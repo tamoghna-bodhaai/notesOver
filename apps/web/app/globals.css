@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+:root {
+  --bg-canvas: #0e1116;
+  --bg-surface: #161b22;
+  --bg-raised: #1f2630;
+  --border-subtle: #2a323d;
+  --text-primary: #eceff4;
+  --text-secondary: #9aa4b2;
+  --text-muted: #6b7685;
+  --accent-blue: #58c4dd;
+  --accent-yellow: #ffd54f;
+  --accent-teal: #5cd0b3;
+  --accent-red: #fc6255;
+  --accent-purple: #b189f5;
+  --accent-green: #83c167;
+  --on-accent: #0e1116;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f7f8fa;
+  --bg-surface: #ffffff;
+  --bg-raised: #eef1f5;
+  --border-subtle: #d9dee5;
+  --text-primary: #11151b;
+  --text-secondary: #4a5462;
+  --text-muted: #6b7685;
+  --accent-blue: #1e88a8;
+  --accent-yellow: #b98900;
+  --accent-teal: #1e8a6e;
+  --accent-red: #d23a2d;
+  --accent-purple: #7b4fd1;
+  --accent-green: #4e8a33;
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-raised: var(--bg-raised);
+  --color-subtle: var(--border-subtle);
+  --color-fg: var(--text-primary);
+  --color-fg2: var(--text-secondary);
+  --color-fg3: var(--text-muted);
+  --color-blue: var(--accent-blue);
+  --color-yellow: var(--accent-yellow);
+  --color-teal: var(--accent-teal);
+  --color-red: var(--accent-red);
+  --color-purple: var(--accent-purple);
+  --color-green: var(--accent-green);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-serif: "CMU Serif", KaTeX_Main, Georgia, serif;
+  --radius-input: 8px;
+  --radius-card: 14px;
+  --radius-sheet: 20px;
+  --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html, body { background: var(--bg-canvas); color: var(--text-primary); }
+body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; -webkit-font-smoothing: antialiased; }
+
+:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; border-radius: 6px; }
+
+.t-display { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 36px; }
+@media (min-width: 768px) { .t-display { font-size: 32px; line-height: 40px; } }
+.t-h1 { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 32px; }
+.t-h2 { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 28px; }
+.t-small { font-size: 14px; line-height: 20px; }
+.t-caption { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em; }
+
+.glow-blue { box-shadow: 0 0 24px color-mix(in srgb, var(--accent-blue) 30%, transparent); }
+.glow-yellow { box-shadow: 0 0 24px color-mix(in srgb, var(--accent-yellow) 30%, transparent); }
+
+/* Write-style stroke reveal */
+.write-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: write 1.6s var(--ease) forwards; }
+@keyframes write { to { stroke-dashoffset: 0; } }
+@keyframes shake { 0%,100% { transform: translateX(0) } 20%,60% { transform: translateX(-6px) } 40%,80% { transform: translateX(6px) } }
+.shake { animation: shake 320ms var(--ease); }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.fade-up { animation: fadeUp 320ms var(--ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  .write-path { stroke-dashoffset: 0; }
+  @keyframes fadeUp { from { opacity: 0 } to { opacity: 1 } }
+}
+
+.line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }

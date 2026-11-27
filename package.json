@@ -1,0 +1,9 @@
+{
+  "name": "notesover",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "npm run dev -w @notesover/web",
+    "build": "npm run build -w @notesover/web"
+  }
+}
