@@ -29,8 +29,8 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
   return (
     <>
       <div className="px-3">
-        <Link href="/" onClick={onNavigate} title={collapsed ? "New chat" : undefined}
-          className={`flex items-center gap-3 h-9 px-3 rounded-[7px] border border-subtle bg-surface elev-1 hover:bg-raised transition-colors ${path === "/" ? "text-fg" : "text-fg2 hover:text-fg"}`}>
+        <Link href="/app" onClick={onNavigate} title={collapsed ? "New chat" : undefined}
+          className={`flex items-center gap-3 h-9 px-3 rounded-[7px] border border-subtle bg-surface elev-1 hover:bg-raised transition-colors ${path === "/app" ? "text-fg" : "text-fg2 hover:text-fg"}`}>
           <SquarePen size={18} strokeWidth={1.75} className="text-fg2 shrink-0" />
           {!collapsed && <span className="t-small font-medium">New chat</span>}
         </Link>
@@ -81,7 +81,7 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
 }
 
 const Logo = ({ collapsed = false }: { collapsed?: boolean }) => (
-  <Link href="/" className="flex items-center gap-2">
+  <Link href="/app" className="flex items-center gap-2">
     <span className="grid place-items-center size-7 rounded-[7px] bg-fg text-canvas"><Sigma size={16} strokeWidth={2} /></span>
     {!collapsed && <span className="font-semibold text-[15px] tracking-[-0.02em]">notesOver</span>}
   </Link>
@@ -99,11 +99,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => { startSync(); }, []);
   useEffect(() => {
-    if (hydrated && !onboarded && path !== "/onboarding") router.replace("/onboarding");
+    if (hydrated && !onboarded && path !== "/onboarding" && path !== "/") router.replace("/onboarding");
   }, [hydrated, onboarded, path, router]);
   useEffect(() => { setDrawer(false); }, [path]);
 
   // Focused screens hide chrome entirely (UI §7: onboarding, voice recording).
+  if (path === "/") return <>{children}</>;
   if (path === "/onboarding") return <main className="min-h-dvh">{children}</main>;
 
   return (
@@ -126,7 +127,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="md:hidden sticky top-0 z-30 h-14 flex items-center justify-between px-2 bg-surface/90 backdrop-blur border-b border-subtle">
         <button onClick={() => setDrawer(true)} aria-label="Open menu" className="size-11 grid place-items-center text-fg2"><Menu size={22} strokeWidth={1.75} /></button>
         <Logo />
-        <Link href="/" aria-label="New chat" className="size-11 grid place-items-center text-blue"><SquarePen size={20} strokeWidth={1.75} /></Link>
+        <Link href="/app" aria-label="New chat" className="size-11 grid place-items-center text-blue"><SquarePen size={20} strokeWidth={1.75} /></Link>
       </header>
       {drawer && (
         <div className="md:hidden fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Menu">

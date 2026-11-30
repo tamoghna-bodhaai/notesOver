@@ -50,7 +50,7 @@ export default function MaterialDetail() {
           </div>
         </div>
       ) : material.status === "failed" ? (
-        <EmptyState title="We couldn't find problems here" body={material.error ?? "Try a clearer photo, a PDF, or paste the text instead."} cta={<ButtonLink href="/">Try another upload</ButtonLink>} />
+        <EmptyState title="We couldn't find problems here" body={material.error ?? "Try a clearer photo, a PDF, or paste the text instead."} cta={<ButtonLink href="/app">Try another upload</ButtonLink>} />
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {problems.map((p, i) => (

@@ -1,80 +1,200 @@
-"use client";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  AudioLines,
+  Check,
+  FileText,
+  MessageSquare,
+  Mic,
+  Play,
+  Sigma,
+  Upload,
+} from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { BookOpenCheck, ChevronRight, Footprints, ListOrdered, Mic, PlayCircle, Timer, Loader2 } from "lucide-react";
-import { Composer } from "@/components/Composer";
-import { sendMessage, useHydrated, useStore } from "@/lib/store";
+import type { Metadata } from "next";
+import "./welcome.css";
 
-const TRY = [
-  { icon: ListOrdered, text: "Only solve question 3 from this sheet" },
-  { icon: Timer, text: "Keep it quick, just the key idea" },
-  { icon: Footprints, text: "Show every algebra step, I keep getting lost" },
-  { icon: BookOpenCheck, text: "I'm new to this topic, start from the basics" },
+export const metadata: Metadata = {
+  title: "notesOver — Turn your notes into video lessons",
+  description: "Upload a worksheet or PDF, watch a step-by-step video lesson, and ask a live voice tutor about the steps you want to understand.",
+};
+
+const STEPS = [
+  {
+    icon: Upload,
+    title: "Add your material",
+    description: "Upload a worksheet photo or PDF, or type the question you’re working on.",
+  },
+  {
+    icon: MessageSquare,
+    title: "Tell us what to explain",
+    description: "Pick a question and say how much detail you need. Ask for every algebra step if that helps.",
+  },
+  {
+    icon: Play,
+    title: "Watch and ask",
+    description: "Follow the animated solution, then ask the voice tutor about any step you want to revisit.",
+  },
 ];
 
-export default function Home() {
-  const router = useRouter();
-  const hydrated = useHydrated();
-  const videos = useStore((s) => s.videos);
-  const voice = useStore((s) => s.voice.status);
-  const [seed, setSeed] = useState<{ text: string; n: number }>();
-
+function Brand() {
   return (
-    <div className="relative flex flex-col items-center">
-      <section className="relative w-full max-w-[820px] flex flex-col items-center text-center pt-10 md:pt-[12vh]">
-        <h1 className="t-hero fade-up">Turn your notes into a video lesson</h1>
-        <p className="mt-4 text-fg2 md:text-[17px] max-w-xl fade-up">
-          Drop in a worksheet, photo or PDF, then tell us what you need: one question, a quick recap, or every step spelled out.
-        </p>
+    <Link href="/" className="wl-logo">
+      <span className="wl-mark"><Sigma size={18} aria-hidden="true" /></span>
+      notesOver
+    </Link>
+  );
+}
 
-        <div className="w-full mt-9 text-left fade-up">
-          <Composer autoFocus seed={seed} onSend={(text, files, opts) => router.push(`/chat/${sendMessage(null, text, files, opts)}`)} />
+export default function Landing() {
+  return (
+    <div className="wl">
+      <header className="wl-header">
+        <div className="wl-wrap wl-nav">
+          <Brand />
+          <nav aria-label="Landing page">
+            <a href="#how">How it works</a>
+            <a href="#tutor">Live tutor</a>
+          </nav>
+          <Link href="/app" className="wl-btn wl-btn-small">
+            Open workspace <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
         </div>
+      </header>
 
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
-          {TRY.map(({ icon: Icon, text }, i) => (
-            <button key={text} onClick={() => setSeed({ text, n: i + Date.now() })}
-              className="h-9 px-3.5 rounded-full border border-subtle bg-surface t-small text-fg2 hover:text-fg hover:border-fg3 flex items-center gap-2 transition-colors">
-              <Icon size={15} strokeWidth={1.75} className="text-blue" />{text}
-            </button>
-          ))}
-        </div>
-      </section>
+      <main>
+        <section className="wl-hero">
+          <div className="wl-wrap wl-hero-inner">
+            <div className="wl-hero-copy">
+              <h1>Turn notes into <span>video lessons.</span></h1>
+              <p>
+                Upload a worksheet, PDF, or question. Watch it worked out step by step, then ask a live voice tutor
+                about anything that doesn’t click.
+              </p>
+              <div className="wl-actions">
+                <Link href="/app" className="wl-btn">
+                  Create a lesson <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+                <a href="#demo" className="wl-btn wl-btn-outline">
+                  <Play size={16} aria-hidden="true" /> See a sample
+                </a>
+              </div>
+            </div>
 
-      {hydrated && voice !== "ready" && (
-        <Link href="/voice" className="relative mt-10 w-full max-w-[760px] flex items-center gap-3 rounded-[10px] border border-subtle bg-surface elev-1 p-3.5 hover:bg-raised transition-colors">
-          <span className="grid place-items-center size-9 rounded-full bg-raised text-fg2 border border-subtle shrink-0"><Mic size={18} strokeWidth={1.75} /></span>
-          <span className="flex-1 min-w-0 t-small"><span className="font-medium">Want it in your own voice?</span> <span className="text-fg2">Record about 3 minutes and we&apos;ll clone it. Preset narrators work right away.</span></span>
-          <ChevronRight className="text-fg3 shrink-0" size={18} />
-        </Link>
-      )}
-
-      {hydrated && videos.length > 0 && (
-        <section className="relative w-full max-w-[1000px] mt-14">
-          <div className="flex items-baseline justify-between mb-3">
-            <h2 className="t-h2">Recent videos</h2>
-            <Link href="/library" className="t-small text-fg2 hover:text-fg">View library</Link>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {videos.slice(0, 3).map((v) => (
-              <Link key={v.id} href={`/videos/${v.id}`} className="group rounded-[10px] border border-subtle bg-surface elev-1 overflow-hidden hover:border-fg3 transition-colors">
-                <div className="aspect-video thumb relative grid place-items-center">
-                  <svg viewBox="0 0 160 90" className="absolute inset-0 w-full h-full opacity-60" aria-hidden>
-                    <path d="M10 70 Q50 70 70 40 T150 15" fill="none" stroke="var(--accent-blue)" strokeWidth="1.5" />
-                    <line x1="10" y1="75" x2="150" y2="75" stroke="var(--border-subtle)" />
-                  </svg>
-                  {v.status === "done" ? <PlayCircle className="relative text-fg group-hover:scale-110 transition-transform" size={38} strokeWidth={1.5} />
-                    : v.status === "failed" ? <span className="relative t-caption text-red">Failed</span>
-                    : v.status === "paused" ? <span className="relative t-caption text-fg2">Paused</span>
-                    : <span className="relative t-caption text-blue flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" />Generating</span>}
+            <div className="wl-demo" id="demo" tabIndex={-1}>
+              <figure className="wl-demo-card" aria-labelledby="sample-title">
+                <figcaption className="wl-demo-header">
+                  <span className="wl-icon"><Play size={18} aria-hidden="true" /></span>
+                  <div>
+                    <p className="wl-meta">Sample lesson</p>
+                    <p className="wl-demo-title" id="sample-title">Work in a thermodynamic cycle</p>
+                  </div>
+                </figcaption>
+                <video
+                  aria-labelledby="sample-title"
+                  src="/landing/luna-test-hinglish.mp4"
+                  poster="/landing/thermodynamics-poster.webp"
+                  controls
+                  playsInline
+                  preload="metadata"
+                  width={854}
+                  height={480}
+                />
+                <div className="wl-demo-footer">
+                  <span><AudioLines size={16} aria-hidden="true" /> Hinglish · 1:07</span>
+                  <a href="/landing/thermo-cycle-q2.png" target="_blank" rel="noopener">
+                    <FileText size={15} aria-hidden="true" /> View worksheet
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
                 </div>
-                <p className="p-3.5 t-small font-medium line-clamp-2">{v.title}</p>
-              </Link>
-            ))}
+              </figure>
+            </div>
           </div>
         </section>
-      )}
+
+        <section className="wl-wrap wl-how" id="how">
+          <p className="wl-label">How it works</p>
+          <h2>From a question to a lesson</h2>
+          <ol className="wl-steps" role="list">
+            {STEPS.map(({ icon: Icon, title, description }) => (
+              <li key={title}>
+                <span className="wl-icon"><Icon size={21} aria-hidden="true" /></span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="wl-tutor" id="tutor">
+          <div className="wl-wrap wl-tutor-inner">
+            <div>
+              <p className="wl-label">Live voice tutor</p>
+              <h2>Stuck on a step?<br />Ask out loud.</h2>
+              <p className="wl-section-copy">
+                The tutor can see the equation or graph you’re looking at, so you can ask a follow-up as you watch.
+              </p>
+              <ul className="wl-checks" role="list">
+                <li><Check size={17} aria-hidden="true" /> Interrupt the tutor mid-answer to ask a follow-up.</li>
+                <li><Check size={17} aria-hidden="true" /> Switch between English, Hindi and Hinglish.</li>
+              </ul>
+              <Link href="/app" className="wl-text-link">Try the tutor <ArrowRight size={17} aria-hidden="true" /></Link>
+            </div>
+
+            <div className="wl-conversation">
+              <div className="wl-conversation-header">
+                <span className="wl-icon"><Mic size={18} aria-hidden="true" /></span>
+                <div>
+                  <h3>Example tutor conversation</h3>
+                  <p className="wl-meta">Lesson paused on the pressure–volume graph</p>
+                </div>
+              </div>
+              <div className="wl-messages">
+                <div className="wl-message wl-message-you">
+                  <p className="wl-meta">You</p>
+                  <p>Why is the work from C to A zero?</p>
+                </div>
+                <div className="wl-message">
+                  <p className="wl-meta">Tutor</p>
+                  <p>
+                    See the vertical line from C to A? The pressure changes, but the volume stays the same.
+                    With no change in volume, there’s no work done along that path.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="wl-wrap wl-voices" aria-labelledby="voices-title">
+          <div>
+            <p className="wl-label">Lesson narration</p>
+            <h2 id="voices-title">Learn in your language.</h2>
+            <p className="wl-section-copy">Choose a narrator in Hindi, Hinglish or Indian English.</p>
+          </div>
+          <div className="wl-voice-card">
+            <span className="wl-icon"><AudioLines size={21} aria-hidden="true" /></span>
+            <div>
+              <h3>Teach in your own voice</h3>
+              <p>Make lessons for your students using a consent recording of your own voice. You can delete it any time.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="wl-wrap wl-end">
+          <div className="wl-end-inner">
+            <h2>What are you stuck on?</h2>
+            <p>Bring one question and work through it step by step.</p>
+            <Link href="/app" className="wl-btn">Create a lesson <ArrowRight size={17} aria-hidden="true" /></Link>
+          </div>
+        </section>
+      </main>
+
+      <footer className="wl-wrap wl-foot">
+        <Brand />
+        <a href="#demo" className="wl-text-link">Sample lesson <ArrowUpRight size={15} aria-hidden="true" /></a>
+      </footer>
     </div>
   );
 }

@@ -23,7 +23,7 @@ export default function Library() {
       <PageHeader
         title="Library"
         subtitle="Your notes and the videos made from them."
-        action={<ButtonLink href="/" className="hidden md:inline-flex"><Plus size={18} />New chat</ButtonLink>}
+        action={<ButtonLink href="/app" className="hidden md:inline-flex"><Plus size={18} />New chat</ButtonLink>}
       />
 
       {voice !== "ready" && !presetById(narrator) && (
@@ -53,7 +53,7 @@ export default function Library() {
 
       {tab === "materials" ? (
         materials.length === 0 ? (
-          <EmptyState title="Nothing here yet. Upload some notes and we'll find the problems inside." cta={<ButtonLink href="/">New chat</ButtonLink>} />
+          <EmptyState title="Nothing here yet. Upload some notes and we'll find the problems inside." cta={<ButtonLink href="/app">New chat</ButtonLink>} />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {materials.map((m) => {

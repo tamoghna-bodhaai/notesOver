@@ -60,7 +60,7 @@ export default function VoicePage() {
         </div>
         <PresetPicker value={narrator} onChange={(id) => updateSettings({ narrator: id })} />
         <div className="flex gap-2 flex-wrap items-center">
-          <ButtonLink href="/">{chosen ? `Use ${chosen.label} for new videos` : "Go to library"}</ButtonLink>
+          <ButtonLink href="/app">{chosen ? `Use ${chosen.label} for new videos` : "Go to library"}</ButtonLink>
           {voice.status === "ready" && narrator !== "clone" && <Button variant="ghost" onClick={() => updateSettings({ narrator: "clone" })}>Switch back to my voice</Button>}
         </div>
       </div>
@@ -92,7 +92,7 @@ export default function VoicePage() {
           )}
         </Card>
         <div className="flex gap-2 flex-wrap justify-center">
-          <ButtonLink href="/">Go to library</ButtonLink>
+          <ButtonLink href="/app">Go to library</ButtonLink>
           <Button variant="secondary" onClick={() => setStep("presets")}><Languages size={18} />Preset voices</Button>
           <Button variant="ghost" onClick={startOver}><RotateCcw size={18} />Start over</Button>
         </div>

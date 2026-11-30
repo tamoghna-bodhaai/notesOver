@@ -17,7 +17,7 @@ export default function ChatPage() {
   useEffect(() => { end.current?.scrollIntoView({ behavior: count > 2 ? "smooth" : "auto", block: "end" }); }, [count]);
 
   if (!hydrated) return null;
-  if (!thread) return <EmptyState title="We couldn't find that chat." cta={<ButtonLink href="/">Start a new one</ButtonLink>} />;
+  if (!thread) return <EmptyState title="We couldn't find that chat." cta={<ButtonLink href="/app">Start a new one</ButtonLink>} />;
 
   return (
     <div className="mx-auto w-full max-w-[760px] flex flex-col min-h-[calc(100dvh-7rem)] md:min-h-[calc(100dvh-5rem)]">

@@ -32,7 +32,7 @@ export default function VideoPage() {
   useEffect(() => { if (video) persistIfDone(video); }, [video?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!hydrated) return null;
-  if (!video) return <EmptyState title="We couldn't find that video." cta={<ButtonLink href="/">Back to library</ButtonLink>} />;
+  if (!video) return <EmptyState title="We couldn't find that video." cta={<ButtonLink href="/app">Back to library</ButtonLink>} />;
 
   const back = problem ? `/materials/${problem.materialId}` : "/";
 
@@ -97,7 +97,7 @@ export default function VideoPage() {
             {!paused && <Card className="mt-4 p-4 flex items-center gap-3">
               <Bell size={20} strokeWidth={1.75} className="text-fg2 shrink-0" />
               <p className="t-small text-fg2 flex-1">You can leave this page. Keep the app open in a tab to receive enabled browser notifications.</p>
-              <ButtonLink href="/" variant="ghost">Leave</ButtonLink>
+              <ButtonLink href="/app" variant="ghost">Leave</ButtonLink>
             </Card>}
           </div>
           <div>
