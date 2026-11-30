@@ -5,14 +5,14 @@ import { Fragment, useMemo, type ButtonHTMLAttributes, type ReactNode } from "re
 
 type Variant = "primary" | "secondary" | "ghost" | "destructive" | "destructive-solid";
 const variants: Record<Variant, string> = {
-  primary: "bg-blue text-on-accent hover:brightness-110",
-  secondary: "bg-raised text-fg hover:bg-subtle",
+  primary: "bg-blue text-on-accent elev-1 hover:brightness-110",
+  secondary: "bg-surface border border-subtle text-fg elev-1 hover:bg-raised",
   ghost: "text-blue hover:bg-raised",
   destructive: "border border-red text-red hover:bg-red/10",
   "destructive-solid": "bg-red text-on-accent hover:brightness-110",
 };
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-[8px] px-4 h-12 md:h-10 min-w-11 font-medium text-[15px] transition-[transform,filter,background-color] duration-[120ms] ease-smooth active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-2 rounded-[7px] px-3.5 h-11 md:h-9 min-w-11 font-medium text-[13.5px] transition-[transform,filter,background-color] duration-[120ms] ease-smooth active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none";
 
 export function Button({ variant = "primary", className = "", ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return <button className={`${base} ${variants[variant]} ${className}`} {...p} />;
@@ -23,7 +23,7 @@ export function ButtonLink({ href, variant = "primary", className = "", children
 }
 
 export function Card({ className = "", children, ...p }: { className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={`bg-surface border border-subtle rounded-[14px] ${className}`} {...p}>{children}</div>;
+  return <div className={`bg-surface border border-subtle rounded-[10px] elev-1 ${className}`} {...p}>{children}</div>;
 }
 
 const TAG_ACCENT: Record<string, string> = {
@@ -38,7 +38,7 @@ const TAG_ACCENT: Record<string, string> = {
   probability: "text-red border-red/40",
 };
 export function Chip({ label }: { label: string }) {
-  return <span className={`t-caption inline-flex items-center rounded-[8px] border px-2 py-0.5 ${TAG_ACCENT[label] ?? "text-fg2 border-subtle"}`}>{label}</span>;
+  return <span className={`t-caption inline-flex items-center rounded-[6px] border px-2 py-0.5 ${TAG_ACCENT[label] ?? "text-fg2 border-subtle"}`}>{label}</span>;
 }
 
 /** Spoken-ish aria-label from LaTeX source. */

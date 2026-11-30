@@ -2,40 +2,47 @@
 @import "katex/dist/katex.min.css";
 
 :root {
-  --bg-canvas: #0e1116;
-  --bg-surface: #161b22;
-  --bg-raised: #1f2630;
-  --border-subtle: #2a323d;
-  --text-primary: #eceff4;
-  --text-secondary: #9aa4b2;
-  --text-muted: #6b7685;
-  --accent-blue: #58c4dd;
+  /* Light (default): cool paper, graphite ink, cobalt primary, marker-yellow highlight */
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-raised: #f2f2f3;
+  --border-subtle: #e6e6e9;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #8b8b94;
+  --accent-blue: #2b4acb;
+  --accent-yellow: #a77a00;
+  --accent-teal: #12805f;
+  --accent-red: #d0362a;
+  --accent-purple: #52525b;
+  --accent-green: #3f7f2a;
+  --on-accent: #ffffff;
+  --marker: #ffe86b;
+  --shadow-1: 0 1px 2px rgb(22 24 29 / 0.04), 0 1px 1px rgb(22 24 29 / 0.03);
+  --shadow-2: 0 1px 2px rgb(22 24 29 / 0.05), 0 8px 24px -10px rgb(22 24 29 / 0.14);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0f1115;
+  --bg-surface: #171a20;
+  --bg-raised: #20242c;
+  --border-subtle: #2b3039;
+  --text-primary: #eceef2;
+  --text-secondary: #a0a7b3;
+  --text-muted: #6d7480;
+  --accent-blue: #7d93ff;
   --accent-yellow: #ffd54f;
   --accent-teal: #5cd0b3;
   --accent-red: #fc6255;
   --accent-purple: #b189f5;
   --accent-green: #83c167;
-  --on-accent: #0e1116;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --on-accent: #0f1115;
+  --marker: #5a4c00;
+  --shadow-1: none;
+  --shadow-2: 0 12px 32px -12px rgb(0 0 0 / 0.5);
   color-scheme: dark;
-}
-
-[data-theme="light"] {
-  --bg-canvas: #f7f8fa;
-  --bg-surface: #ffffff;
-  --bg-raised: #eef1f5;
-  --border-subtle: #d9dee5;
-  --text-primary: #11151b;
-  --text-secondary: #4a5462;
-  --text-muted: #6b7685;
-  --accent-blue: #1e88a8;
-  --accent-yellow: #b98900;
-  --accent-teal: #1e8a6e;
-  --accent-red: #d23a2d;
-  --accent-purple: #7b4fd1;
-  --accent-green: #4e8a33;
-  --on-accent: #ffffff;
-  color-scheme: light;
 }
 
 @theme inline {
@@ -53,30 +60,44 @@
   --color-purple: var(--accent-purple);
   --color-green: var(--accent-green);
   --color-on-accent: var(--on-accent);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-body), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-serif: "CMU Serif", KaTeX_Main, Georgia, serif;
   --radius-input: 8px;
-  --radius-card: 14px;
+  --radius-card: 10px;
   --radius-sheet: 20px;
   --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html, body { background: var(--bg-canvas); color: var(--text-primary); }
-body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); font-size: 14.5px; line-height: 22px; -webkit-font-smoothing: antialiased;  }
+::selection { background: color-mix(in srgb, var(--accent-blue) 18%, transparent); }
 
 :focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; border-radius: 6px; }
 
-.t-display { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 36px; }
+.t-display { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 36px; letter-spacing: -0.02em; }
 @media (min-width: 768px) { .t-display { font-size: 32px; line-height: 40px; } }
-.t-h1 { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 32px; }
-.t-h2 { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 28px; }
-.t-small { font-size: 14px; line-height: 20px; }
-.t-caption { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em; }
+.t-h1 { font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 28px; letter-spacing: -0.02em; }
+.t-h2 { font-family: var(--font-display); font-weight: 600; font-size: 16px; line-height: 24px; letter-spacing: -0.01em; }
+.t-small { font-size: 13.5px; line-height: 20px; }
+.t-caption { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.005em; }
 
-.glow-blue { box-shadow: 0 0 24px color-mix(in srgb, var(--accent-blue) 30%, transparent); }
-.glow-yellow { box-shadow: 0 0 24px color-mix(in srgb, var(--accent-yellow) 30%, transparent); }
+/* Live states: a crisp halo ring instead of neon glow */
+.glow-blue { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-blue) 14%, transparent); }
+.glow-yellow { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-yellow) 18%, transparent); }
+
+/* Signature: highlighter-marker swipe for the current place */
+.marker { background: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%); background-repeat: no-repeat; padding: 0 2px; }
+
+/* Graph-paper thumbnail placeholder */
+.thumb {
+  background-color: var(--bg-raised);
+  background-image: linear-gradient(var(--border-subtle) 1px, transparent 1px), linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+  background-size: 16px 16px; background-position: -1px -1px;
+}
+.elev-1 { box-shadow: var(--shadow-1); }
+.elev-2 { box-shadow: var(--shadow-2); }
 
 /* Write-style stroke reveal */
 .write-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: write 1.6s var(--ease) forwards; }
@@ -85,6 +106,10 @@ body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; -webki
 .shake { animation: shake 320ms var(--ease); }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
 .fade-up { animation: fadeUp 320ms var(--ease) both; }
+/* Sidebar: a chat whose video is generating gets a light sweeping across its title */
+.shimmer-text { background: linear-gradient(90deg, var(--text-secondary) 0%, var(--text-secondary) 40%, var(--accent-blue) 50%, var(--text-secondary) 60%, var(--text-secondary) 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: shimmer 2.2s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0 } to { background-position: -150% 0 } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
@@ -94,3 +119,13 @@ body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; -webki
 
 .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ---------- Chat-first home ---------- */
+.t-hero { font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance; }
+@media (min-width: 768px) { .t-hero { font-size: 42px; } }
+.composer { box-shadow: var(--shadow-2); }
+.composer:focus-within { border-color: color-mix(in srgb, var(--accent-blue) 55%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-blue) 12%, transparent), var(--shadow-2); }
+/* The composer's halo is the focus indicator; drop the global ring on its text field so they don't stack. */
+.composer textarea:focus, .composer textarea:focus-visible, .composer input[type="text"]:focus-visible { outline: none; }
+@keyframes slideIn { from { transform: translateX(-100%) } to { transform: none } }
+.slide-in { animation: slideIn 240ms var(--ease) both; }

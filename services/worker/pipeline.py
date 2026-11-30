@@ -1,0 +1,497 @@
+"""Render worker: the stages the web app currently simulates (voicing -> animating -> finalizing).
+
+Input is exactly what the app produces:
+  problem.json  one item of POST /api/extract's {"problems": [...]}   ({text, answer?, tags})
+  script.json   POST /api/script's response                          ({title, scenes:[{idx,title,visual,narration,duration}]})
+usage: uv run python pipeline.py <problem.json> <script.json> <voice_reference_audio> [--out runs/<name>] [--quality l|m|h|k]
+
+Every stage caches its output in the run directory, so re-running only redoes what is missing
+(delete a file to force that stage again).
+"""
+import argparse, base64, json, math, os, re, shutil, subprocess, sys, tempfile, textwrap, time
+from pathlib import Path
+
+import httpx
+from dotenv import load_dotenv
+from render_sandbox import check_sandbox, render_scene
+
+ROOT = Path(__file__).resolve().parent
+load_dotenv(ROOT.parents[1] / ".env")
+API = "https://openrouter.ai/api/v1"
+KEY = os.environ.get("OPENROUTER_API_KEY", "")
+CODEGEN_MODEL = os.getenv("CODEGEN_MODEL", "openai/gpt-6-luna")
+TTS_MODEL = os.getenv("TTS_MODEL", "bytedance-seed/seed-audio-1-0")
+MAX_REPAIRS = 2
+PROFILES = {"l": (854, 480, 15), "m": (1280, 720, 30), "h": (1920, 1080, 60), "k": (3840, 2160, 60)}
+HDR = {"Authorization": f"Bearer {KEY}"}
+usage = {"llm_calls": 0, "tts_chars": 0, "cost_usd": 0.0}
+# Live progress for the web app (GET /api/videos/:id reads <run>/progress.json).
+progress = {"stage": "voicing", "sub": "", "scenes": [], "error": None, "pid": os.getpid()}
+RUN: Path | None = None
+
+
+def save_progress(**kw):
+    progress.update(kw)
+    if RUN:
+        tmp = RUN / "progress.json.tmp"
+        tmp.write_text(json.dumps(progress))
+        tmp.replace(RUN / "progress.json")
+
+
+def scene_status(i, status, **kw):
+    progress["scenes"][i].update(status=status, **kw)
+    save_progress()
+
+
+def log(msg): print(f"[pipeline] {msg}", flush=True)
+
+
+# ---------- cost ledger: <run>/costs.jsonl, one line per paid API call ----------
+def ledger(stage, kind, model, cost=None, gen_id=None, **extra):
+    e = {"at": time.time(), "stage": stage, "kind": kind, "model": model, "cost": cost, "gen_id": gen_id, **extra}
+    if RUN:
+        with open(RUN / "costs.jsonl", "a") as f: f.write(json.dumps(e) + "\n")
+    log(f"cost: {stage} {model} " + (f"${cost:.5f}" if cost is not None else f"(pending {gen_id})"))
+
+
+def resolve_costs(tries=6):
+    """TTS responses carry no cost; look it up by generation id (available a few seconds later)."""
+    f = RUN / "costs.jsonl" if RUN else None
+    if not f or not f.exists(): return
+    for attempt in range(tries):
+        rows = [json.loads(l) for l in f.read_text().splitlines() if l.strip()]
+        pending = [r for r in rows if r.get("cost") is None and r.get("gen_id")]
+        if not pending: return
+        for r in pending:
+            try:
+                d = httpx.get(f"{API}/generation", params={"id": r["gen_id"]}, headers=HDR, timeout=20).json().get("data") or {}
+                c = d.get("total_cost", d.get("usage"))
+                if c is not None: r["cost"] = float(c)
+            except Exception: pass
+        f.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        if all(r.get("cost") is not None or not r.get("gen_id") for r in rows): return
+        time.sleep(3)
+
+
+def chat(model, messages, max_tokens=8000, stage="llm", scene=None):
+    body = {"model": model, "messages": messages, "max_tokens": max_tokens, "usage": {"include": True}}
+    label = f"Scene {scene[1:]}" if scene else "Animation"
+    for attempt in range(2):
+        r = httpx.post(f"{API}/chat/completions", headers=HDR, json=body, timeout=300)
+        r.raise_for_status()
+        response = r.json()
+        metrics = response.get("usage") or {}
+        cost = float(metrics.get("cost") or 0)
+        usage["llm_calls"] += 1
+        usage["cost_usd"] += cost
+        ledger(stage, "llm", model, cost, response.get("id"), scene=scene,
+               tokens_in=metrics.get("prompt_tokens"), tokens_out=metrics.get("completion_tokens"))
+
+        choices = response.get("choices") or []
+        choice = (choices[0] or {}) if choices else {}
+        message = choice.get("message") or {}
+        finish = choice.get("finish_reason")
+        content = message.get("content")
+        if finish == "content_filter" or message.get("refusal"):
+            raise RuntimeError(f"{label}: the animation provider declined this request.")
+        if finish != "length" and isinstance(content, str) and content.strip():
+            return content
+        if attempt == 0:
+            log(f"{stage}: {label} returned no complete animation code (finish: {finish}); retrying once")
+            save_progress(sub=f"{label}: asking for a complete animation")
+            body["max_tokens"] = max_tokens * 2
+    raise RuntimeError(f"{label}: the animation provider returned no complete code after two attempts. "
+                       "Retry the video to resume from the saved scenes and narration.")
+
+
+def b64(p: Path): return base64.b64encode(p.read_bytes()).decode()
+
+
+# ---------- stage 3: TTS with cloned voice ----------
+def duration(p: Path) -> float:
+    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                          "-of", "csv=p=0", str(p)]).strip())
+
+
+def media_info(path, required, expected=None, profile=None):
+    """Return duration only for a complete local container with its expected streams."""
+    if not path.is_file() or not path.stat().st_size:
+        return None
+    cmd = ["ffprobe", "-v", "error", "-protocol_whitelist", "file", "-f",
+           "mov" if "video" in required else "mp3", "-show_entries",
+           "stream=codec_type,codec_name,width,height,avg_frame_rate,duration:format=duration", "-of", "json", str(path)]
+    try:
+        data = json.loads(subprocess.check_output(cmd, stderr=subprocess.DEVNULL, timeout=30))
+        seconds = float(data["format"]["duration"])
+        tracks = {t["codec_type"]: t for t in data["streams"]}
+        if not required.issubset(tracks) or not math.isfinite(seconds) or seconds <= 0:
+            return None
+        if expected is not None and any(abs(float(tracks[k]["duration"]) - expected) > 0.25 for k in required):
+            return None
+        if profile:
+            width, height, fps = profile
+            v = tracks["video"]
+            if (v["width"], v["height"], v["avg_frame_rate"], v["codec_name"]) != (width, height, f"{fps}/1", "h264"):
+                return None
+        return seconds
+    except (subprocess.SubprocessError, KeyError, ValueError, TypeError):
+        return None
+
+
+def tts(scene: dict, ref: Path, run: Path) -> Path:
+    """`ref` is either a voice reference clip (clone) or a preset voice.json {model, voice, instructions}."""
+    out = run / "audio" / f"{scene['id']}.mp3"
+    if media_info(out, {"audio"}): return out
+    pending = out.with_suffix(".tmp.mp3")
+    out.parent.mkdir(exist_ok=True)
+    if ref.suffix == ".json":
+        preset = json.loads(ref.read_text())
+        log(f"tts: {scene['id']} ({len(scene['narration'])} chars) with {preset['model']} voice={preset['voice']}")
+        r = httpx.post(f"{API}/audio/speech", headers=HDR, timeout=300, json={
+            "model": preset["model"], "input": scene["narration"], "voice": preset["voice"],
+            "instructions": preset.get("instructions", ""), "response_format": "wav"})
+        if r.status_code != 200:
+            raise RuntimeError(f"Voice generation failed for {scene['id']}: {r.status_code} {r.text[:300]}")
+        ledger("voicing", "tts", preset["model"], None, r.headers.get("x-generation-id"), scene=scene["id"], chars=len(scene["narration"]))
+        wav = out.with_suffix(".wav"); wav.write_bytes(r.content)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(wav), "-c:a", "libmp3lame", "-b:a", "128k", str(pending)], check=True)
+        wav.unlink()
+    else:
+        log(f"tts: {scene['id']} ({len(scene['narration'])} chars) with {TTS_MODEL}")
+        fmt = ref.suffix.lstrip(".").lower()
+        r = httpx.post(f"{API}/audio/speech", headers=HDR, timeout=300, json={
+            "model": TTS_MODEL, "input": scene["narration"], "response_format": "mp3",
+            "input_references": [{"type": "input_audio", "input_audio": {"data": b64(ref), "format": fmt}}]})
+        if r.status_code != 200:
+            raise RuntimeError(f"Voice generation failed for {scene['id']}: {r.status_code} {r.text[:300]}")
+        ledger("voicing", "tts", TTS_MODEL, None, r.headers.get("x-generation-id"), scene=scene["id"], chars=len(scene["narration"]))
+        pending.write_bytes(r.content)
+    if not media_info(pending, {"audio"}):
+        raise RuntimeError(f"Voice provider returned unreadable audio for {scene['id']}")
+    pending.replace(out)
+    usage["tts_chars"] += len(scene["narration"])
+    return out
+
+
+# ---------- stage 4: Manim codegen + render/repair ----------
+CODEGEN_PROMPT = """Write one Manim Community v0.22 scene for a 3Blue1Brown-style explainer.
+Full problem (for context):
+---
+{problem}
+---
+This scene: {goal}
+Visual plan: {visuals}
+Narration spoken during this scene (may be Hindi or Hinglish; on-screen text and labels must still be in English/math) ({dur:.1f} seconds total):
+"{narration}"
+
+Rules:
+- Start with `from manim_kit import *` (re-exports all of manim plus colors BLUE_3B, YELLOW_3B, TEAL_3B, RED_3B, sizes FS_TITLE/FS_BODY/FS_SMALL/FS_LABEL, and layout helpers fit/card/stack/grid; dark background is preset).
+- Define exactly `class {cls}(Scene):`. No external files, images, sounds, or network.
+- Total animation time (run_times + waits) must be about {dur:.1f}s; pace animations to match the narration order, end with a self.wait to fill the remaining time.
+- Use MathTex/Tex for math (LaTeX works).
+- Layout (3Blue1Brown style — calm, spacious, consistent):
+  * Safe area is x in [-6.3,6.3], y in [-3.4,3.4]; the title sits at the top, so content lives in y in [-3.4,2.8] (the bottom strip is hidden by player controls). Nothing may be cut off — the renderer checks and rejects scenes with off-frame content.
+  * Fixed type scale: MathTex/Tex default size for main equations (font_size=FS_BODY), FS_SMALL for secondary math, FS_LABEL for diagram labels. NEVER use scale_to_fit_width/scale to make text bigger; use `fit(m, max_w, max_h)` which only shrinks. Items of the same kind (a list of statements, options, cards) must share one font size — build them, then shrink the whole group together with `stack(...)` or `grid(...)`.
+  * Boxes wrap content: `card(mob, color)` draws a rounded box sized to the content. Never draw a fixed-size box and squeeze text into it.
+  * Split the screen into regions (e.g. diagram on the left half, equations on the right half, or top/bottom) and size each region's group with fit(group, region_w, region_h) before placing it. Use .arrange/.next_to/.to_edge; never hard-code coordinates that push things to the edge.
+  * At most ~4 text items on screen; FadeOut old content before adding new. Prefer TransformMatchingTex / ReplacementTransform to evolve an equation step by step instead of stacking many lines.
+- Shared look (use these so all scenes match): `title_text("...")` for the scene title.
+  * Function graphs: `ax, labels = graph_axes((x_min, x_max), f=f, x_label="x", y_label="f(x)", pi_ticks=True)` — the x-range MUST be exactly the domain you plot (negative values are fine; use pi_ticks=True for trig domains). Then `curve = plot(ax, f)` (clipped to the axes, so it can never leave the plot). Put points with `Dot(ax.c2p(x, f(x)))`.
+  * P-V / physics plots: `ax, labels = pv_axes(x_max, y_max, x_step, y_step)` (starts at 0; pass x_min/y_min for negatives); curves with `path_between(ax, f, x0, x1, color)` (x1 may be smaller than x0, to follow the cycle direction) or `Line(ax.c2p(...), ax.c2p(...))`; direction with `direction_arrow(curve)`.
+  * Never plot a point or curve at an x outside the axes' x-range. Group `VGroup(ax, labels)`, fit it to its region (e.g. `fit(group, 7, 5)`), and place equations NEXT to the graph group (`.next_to(group, RIGHT)`), never on top of the axes or at hard-coded coordinates over it. The renderer rejects overlapping text.
+- Known pitfalls: ParametricFunction/graphs have NO add_tip — use direction_arrow. Never index into ranges, axis numbers/labels, or submobjects by position you didn't create (no `ax.x_axis.numbers[3]`, no `range(...)[i]` beyond its length); compute points with ax.c2p. Fill areas with `ax.get_area(graph, x_range=...)` or a Polygon of c2p points.
+- Colors: use the named constants (BLUE_3B, TEAL_3B, YELLOW_3B, RED_3B, WHITE, GREY_B...). Never use set_color_by_tex / tex_to_color_map / substrings_to_isolate — color a whole MathTex, or build an equation from separate MathTex parts with .arrange(RIGHT) and color each part.
+- LaTeX: one MathTex per line of math; put spacing like \\qquad inside a single string; never use \\text with non-ASCII; no \\begin environments (MathTex is already in align*).
+- Every scene must SHOW the idea visually (a diagram, number line, bar, graph, moving dot, highlighted equation) — never put the narration sentences on screen; on-screen text is short labels and equations only.
+- Keep it visually clean: few elements at once, highlight with color/Indicate/SurroundingRectangle.
+Return only Python code in a single ```python block."""
+
+
+def extract_code(s):
+    m = re.search(r"```(?:python|py)?[ \t]*\n(.*?)(?:```|$)", s, re.S)  # tolerate a missing closing fence
+    code = (m.group(1) if m else s).strip()
+    return "\n".join(l for l in code.splitlines() if not l.strip().startswith("```")) + "\n"
+
+
+def render(code_file: Path, cls: str, run: Path, q: str, check_layout: bool = False):
+    quality_dir = {"l": "480p15", "m": "720p30", "h": "1080p60", "k": "2160p60"}[q]
+    with tempfile.TemporaryDirectory(prefix="manim-render-") as tmp:
+        scratch = Path(tmp)
+        ok, diagnostics = render_scene(code_file, cls, q, scratch)
+        if not ok:
+            return None, diagnostics.strip() or "Renderer exited without diagnostics"
+        vid = scratch / "media" / "videos" / "scene" / quality_dir / f"{cls}.mp4"
+        layout = scratch / "layout.json"
+        for artifact in (vid, layout):
+            if not artifact.resolve().is_relative_to(scratch) or not artifact.is_file() or artifact.stat().st_nlink != 1:
+                return None, f"Renderer produced no valid {artifact.name}"
+        if layout.stat().st_size > 64_000:
+            return None, "Layout report exceeded its size limit"
+        try:
+            issues = json.loads(layout.read_text())
+        except (ValueError, UnicodeError):
+            return None, "Renderer produced an invalid layout report"
+        if not isinstance(issues, list) or any(not isinstance(issue, str) for issue in issues):
+            return None, "Renderer produced an invalid layout report"
+        if check_layout and issues:
+            return None, "Fix these layout problems: " + " | ".join(issues[:8])
+        if not media_info(vid, {"video"}):
+            return None, "Renderer produced an unreadable video"
+        kept = run / "media" / "videos" / code_file.stem / quality_dir / f"{cls}.mp4"
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(vid, kept)
+        return kept, None
+
+
+def final_render(code_file: Path, cls: str, run: Path, q: str, draft: Path, warnings: list[str]) -> Path:
+    """Drafts/repairs run at -ql for speed; the kept video is rendered once at the target quality."""
+    if q == "l": return draft
+    vid, err = render(code_file, cls, run, q, check_layout=True)
+    if vid: return vid
+    log(f"final render at -q{q} failed, keeping draft: {(err or '').strip().splitlines()[-1:]}")
+    warnings.append("Only the preview resolution rendered successfully for this scene.")
+    return draft
+
+
+def scene_video(scene: dict, idx: int, problem: str, dur: float, run: Path, q: str, warnings: list[str]) -> Path:
+    cls = f"Scene{idx + 1}"
+    code_file = run / "scenes" / f"{scene['id']}.py"
+    code_file.parent.mkdir(exist_ok=True)
+    if not code_file.exists():
+        log(f"codegen: {scene['id']} with {CODEGEN_MODEL}")
+        code_file.write_text(extract_code(chat(CODEGEN_MODEL, [{"role": "user", "content": CODEGEN_PROMPT.format(
+            problem=problem, dur=dur, cls=cls, **scene)}], stage="codegen", scene=scene["id"])))
+    for attempt in range(MAX_REPAIRS + 1):
+        log(f"render: {scene['id']} (attempt {attempt + 1})")
+        vid, err = render(code_file, cls, run, "l", check_layout=True)
+        if vid: return final_render(code_file, cls, run, q, vid, warnings)
+        if attempt == MAX_REPAIRS: break
+        scene_status(idx, "retrying"); save_progress(sub="Fixing an animation…")
+        log(f"repair: {scene['id']} -> {err.strip().splitlines()[-1][:160]}")
+        failed = code_file.with_name(f"{code_file.stem}.fail{attempt + 1}.py")  # keep for debugging
+        failed.write_text(code_file.read_text() + "\n# --- render error ---\n" + "".join(f"# {l}\n" for l in err.strip().splitlines()[-25:]))
+        code_file.write_text(extract_code(chat(CODEGEN_MODEL, [{"role": "user", "content":
+            f"This Manim scene failed to render. Fix it and return the full corrected file in one ```python block.\n\n"
+            f"```python\n{code_file.read_text()}```\n\nError:\n{err}"}], stage="repair", scene=scene["id"])))
+    errors = [err.strip().splitlines()[-1][:200] if err else "?"]
+    code_file.with_name(f"{code_file.stem}.fail{MAX_REPAIRS + 1}.py").write_text(code_file.read_text() + "\n# --- render error ---\n" + "".join(f"# {l}\n" for l in (err or "").strip().splitlines()[-25:]))
+    # repairs can spiral on one bad idea: start over once, simpler, told what broke
+    log(f"rewrite: {scene['id']} from scratch, simpler")
+    save_progress(sub="Redrawing an animation more simply…")
+    code_file.write_text(extract_code(chat(CODEGEN_MODEL, [{"role": "user", "content": CODEGEN_PROMPT.format(
+        problem=problem, dur=dur, cls=cls, **scene) + "\n\nA previous attempt at this scene crashed with: " + "; ".join(errors)
+        + "\nWrite a SIMPLER version: basic shapes, Lines, Arrows, NumberLine, plain MathTex strings (no substrings/indexing), "
+          "no custom color math. It must still visualise the idea, not show the narration text."}], stage="codegen", scene=scene["id"])))
+    vid, err = render(code_file, cls, run, "l", check_layout=True)
+    if vid: return final_render(code_file, cls, run, q, vid, warnings)
+    # last resort so the job never fails: a clean title card with the scene's key math (never the narration paragraph)
+    warnings.append("The intended animation could not be rendered. This scene uses a summary card.")
+    log(f"fallback: {scene['id']} rendering title card")
+    code_file.with_name(f"{code_file.stem}.fail{MAX_REPAIRS + 2}.py").write_text(code_file.read_text())
+    code_file.write_text(textwrap.dedent(f"""\
+        from manim_kit import *
+        class {cls}(Scene):
+            def construct(self):
+                t = title_text({scene['goal']!r})
+                bar = Line(LEFT * 3, RIGHT * 3, color=BLUE_3B).next_to(t, DOWN, buff=0.3)
+                pts = VGroup(*[Text(s, font_size=30) for s in {key_points(scene)!r}]).arrange(DOWN, aligned_edge=LEFT, buff=0.45)
+                dots = VGroup(*[Dot(color=YELLOW_3B).next_to(p, LEFT, buff=0.3) for p in pts])
+                body = VGroup(pts, dots).next_to(bar, DOWN, buff=0.7)
+                if body.width > 12: body.scale_to_fit_width(12)
+                self.play(Write(t), Create(bar), run_time=1)
+                step = max(({dur:.2f} - 1.5) / max(len(pts), 1), 0.3)
+                for p, d in zip(pts, dots):
+                    self.play(FadeIn(d, scale=0.5), FadeIn(p, shift=RIGHT * 0.3), run_time=0.6); self.wait(max(step - 0.6, 0.05))
+        """))
+    vid, err = render(code_file, cls, run, q, check_layout=True)
+    if not vid: raise RuntimeError(f"Fallback render failed for {scene['id']}:\n{err}")
+    return vid
+
+
+def key_points(scene: dict) -> list[str]:
+    """Up to 3 short phrases for the fallback card, from the explanation for use when the animation cannot render."""
+    src = scene.get("narration") or scene["goal"]
+    parts = [p.strip(" .") for p in re.split(r"[.;\n]|, then ", src) if len(p.strip()) > 3]
+    return [textwrap.shorten(p, 48, placeholder="…") for p in parts[:3]] or [scene["goal"]]
+
+
+# ---------- intro card: the extracted problem, shown for the first seconds ----------
+INTRO_SECONDS = 2.0
+
+
+def intro_part(problem_text: str, run: Path, q: str) -> Path:
+    """A silent card at the start of the video: the problem in a white box, so viewers know what is being solved."""
+    out = run / "parts" / "intro.mp4"
+    if media_info(out, {"video", "audio"}, INTRO_SECONDS, PROFILES[q]): return out
+    code_file = run / "scenes" / "intro.py"; code_file.parent.mkdir(exist_ok=True)
+    vid, err = None, None
+    for body in (intro_latex(problem_text), intro_plain(problem_text)):  # LaTeX first, plain text if it won't compile
+        code_file.write_text(textwrap.dedent(f"""\
+            from manim_kit import *
+            class Intro(Scene):
+                def construct(self):
+                    head = Text("Here's what we are going to solve", font_size=36, color=YELLOW_3B)
+                    body = {body}
+                    body.set_color(BLACK)
+                    fit(body, 11.2, 4.6)
+                    box = RoundedRectangle(corner_radius=0.2, width=body.width + 0.8, height=body.height + 0.7,
+                                           fill_color=WHITE, fill_opacity=1, stroke_color=GREY_B, stroke_width=2)
+                    body.move_to(box)
+                    card_g = VGroup(box, body)
+                    VGroup(head, card_g).arrange(DOWN, buff=0.45).move_to(UP * 0.2)
+                    self.play(FadeIn(head, shift=DOWN * 0.2), FadeIn(card_g, scale=0.96), run_time=0.5)
+                    self.wait({INTRO_SECONDS - 0.5:.2f})
+            """))
+        vid, err = render(code_file, "Intro", run, q)
+        if vid: break
+        log(f"intro: render failed, retrying with plain text: {(err or '').strip().splitlines()[-1:]}")
+    if not vid: raise RuntimeError(f"Intro card failed to render:\n{err}")
+    width, height, fps = PROFILES[q]
+    pending = out.with_suffix(".tmp.mp4")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-protocol_whitelist", "file,lavfi", "-f", "mov", "-i", str(vid),
+                    "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-filter_complex",
+                    f"[0:v]fps={fps},scale={width}:{height},setsar=1,tpad=stop_mode=clone:stop=-1[v]",
+                    "-map", "[v]", "-map", "1:a", "-t", f"{INTRO_SECONDS:.2f}", "-crf", "18", "-preset", "medium",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-ac", "1", str(pending)], check=True)
+    if not media_info(pending, {"video", "audio"}, INTRO_SECONDS):
+        raise RuntimeError("Intro card failed its media check")
+    pending.replace(out)
+    return out
+
+
+def intro_latex(text: str) -> str:
+    """Tex body that lets LaTeX wrap the paragraph; $...$ math is kept, specials outside math are escaped."""
+    esc = {"&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\~{}", "^": r"\^{}"}
+    chunks = re.split(r"(\$[^$]+\$)", text.strip())
+    out = "".join(c if c.startswith("$") and c.endswith("$") and len(c) > 1 else "".join(esc.get(ch, ch) for ch in c) for c in chunks)
+    out = re.sub(r"\n\s*\n", lambda _: r"\par\medskip ", out).replace("\n", r"\newline ")
+    if len(out) > 900: out = out[:900].rsplit(" ", 1)[0] + r" \ldots"
+    tex = r"\parbox{12cm}{\raggedright " + out + "}"
+    return f"Tex({tex!r}, font_size=30)"
+
+
+def intro_plain(text: str) -> str:
+    t = re.sub(r"\\(to|rightarrow)\b", "→", text)
+    t = re.sub(r"\\(ln|sin|cos|tan|log)\b", r"\1", t)
+    t = re.sub(r"\\[a-zA-Z]+", "", t).replace("$", "").replace("{", "").replace("}", "")
+    lines = []
+    for para in t.strip().splitlines():
+        lines += textwrap.wrap(para, 60) or [""]
+    if len(lines) > 9: lines = lines[:8] + [textwrap.shorten(lines[8], 56, placeholder="") + " …"]
+    return f"Text({chr(10).join(lines)!r}, font_size=28, line_spacing=0.9)"
+
+
+# ---------- stage 5: compose ----------
+def mux(video: Path, audio: Path, dur: float, out: Path, quality: str, warnings: list[str]):
+    total = dur + 0.4
+    visual_duration = duration(video)
+    if abs(visual_duration - dur) > max(2, dur * 0.15):
+        warnings.append("Animation pacing was adjusted to fit the recorded narration.")
+    width, height, fps = PROFILES[quality]
+    pending = out.with_suffix(".tmp.mp4")
+    # Fit the complete animation to the spoken scene, including the reveal, and hold only the breath.
+    vf = (f"[0:v]setpts={dur / visual_duration:.9f}*(PTS-STARTPTS),fps={fps},"
+          f"scale={width}:{height},setsar=1,tpad=stop_mode=clone:stop=-1[v];[1:a]apad[a]")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-protocol_whitelist", "file", "-f", "mov", "-i", str(video),
+                    "-i", str(audio), "-filter_complex", vf, "-map", "[v]", "-map", "[a]",
+                    "-t", f"{total:.2f}", "-crf", "18", "-preset", "medium", "-c:v", "libx264",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-ac", "1", str(pending)], check=True)
+    if not media_info(pending, {"video", "audio"}, total):
+        raise RuntimeError(f"Composed scene {out.stem} failed its media check")
+    report = out.with_suffix(".quality.json")
+    temporary_report = report.with_suffix(".tmp.json")
+    temporary_report.write_text(json.dumps(warnings))
+    temporary_report.replace(report)
+    pending.replace(out)
+
+
+def normalize_legacy_part(part, quality, expected):
+    """Keep older completed scenes while making their streams safe for concatenation."""
+    width, height, fps = PROFILES[quality]
+    tmp = part.with_suffix(".tmp.mp4")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "mov", "-i", str(part),
+                    "-vf", f"scale={width}:{height},setsar=1,fps={fps}", "-c:v", "libx264",
+                    "-pix_fmt", "yuv420p", "-crf", "18", "-c:a", "aac", "-ar", "44100",
+                    "-ac", "1", str(tmp)], check=True)
+    if not media_info(tmp, {"video", "audio"}, expected, PROFILES[quality]):
+        raise RuntimeError("Could not normalize an existing scene for this export.")
+    tmp.replace(part)
+
+
+def main():
+    global RUN
+    ap = argparse.ArgumentParser()
+    ap.add_argument("problem", type=Path)
+    ap.add_argument("script", type=Path)
+    ap.add_argument("voice_ref", type=Path, help="voice reference audio (clone) or preset voice.json")
+    ap.add_argument("--out", type=Path, default=ROOT / "runs" / "draft")
+    ap.add_argument("--quality", default="h", choices="lmhk")
+    a = ap.parse_args()
+    run = a.out.resolve(); run.mkdir(parents=True, exist_ok=True)
+    RUN = run
+    try:
+        build(a, run)
+    except Exception as e:  # report to the app instead of dying silently
+        log(f"failed: {e}")
+        save_progress(failed=True, error=str(e)[:500])
+        resolve_costs(tries=3)
+        sys.exit(1)
+
+
+def build(a, run: Path):
+    check_sandbox()
+    prob = json.loads(a.problem.read_text())
+    problem = prob["text"] + (f"\n\nGiven answer: {prob['answer']}" if prob.get("answer") else "")
+    script = json.loads(a.script.read_text())
+    scenes = [{"id": f"s{s.get('idx', i) + 1}", "goal": s["title"], "visuals": s.get("visual", "") + ("\nRequested visual correction: " + s["feedback"] if s.get("feedback") else ""), "narration": s["narration"]}
+              for i, s in enumerate(script["scenes"])]
+    save_progress(stage="voicing", failed=False, error=None, scenes=[{"idx": i, "status": "pending", "duration": None} for i in range(len(scenes))])
+
+    # voicing: all narration first so scene durations are known up front
+    audios, durs = [], []
+    for i, sc in enumerate(scenes):
+        save_progress(sub=f"Recording narration for scene {i + 1}/{len(scenes)}")
+        audio = tts(sc, a.voice_ref.resolve(), run)
+        audios.append(audio); durs.append(duration(audio))
+        progress["scenes"][i]["duration"] = round(durs[-1] + 0.4, 2)
+    save_progress(stage="animating")
+
+    parts = []
+    for i, sc in enumerate(scenes):
+        part = run / "parts" / f"{sc['id']}.mp4"; part.parent.mkdir(exist_ok=True)
+        report = part.with_suffix(".quality.json")
+        warnings = []
+        if not media_info(part, {"video", "audio"}, durs[i] + 0.4):
+            scene_status(i, "rendering"); save_progress(sub=f"Scene {i + 1}/{len(scenes)}: {sc['goal'].lower()}")
+            vid = scene_video(sc, i, problem, durs[i], run, a.quality, warnings)
+            mux(vid, audios[i], durs[i], part, a.quality, warnings)
+        else:
+            if not media_info(part, {"video", "audio"}, durs[i] + 0.4, PROFILES[a.quality]):
+                normalize_legacy_part(part, a.quality, durs[i] + 0.4)
+            if report.exists():
+                warnings = json.loads(report.read_text())
+        scene_status(i, "done", qualityWarnings=warnings)
+        parts.append(part)
+
+    save_progress(stage="finalizing", sub="Adding the problem card")
+    parts.insert(0, intro_part(prob["text"], run, a.quality))
+    # the player derives scene start times from durations; fold the intro into scene 1 so the timeline stays aligned
+    if progress["scenes"]: progress["scenes"][0]["duration"] = round(durs[0] + 0.4 + INTRO_SECONDS, 2)
+    save_progress(stage="finalizing", sub="Stitching scenes and levelling the audio")
+    lst = run / "parts" / "list.txt"
+    lst.write_text("".join(f"file '{x}'\n" for x in parts))
+    final = run / "final.mp4"
+    tmp = run / "final.tmp.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
+                    "-af", "loudnorm=I=-16:TP=-1.5", "-c:v", "copy", "-c:a", "aac", "-movflags", "+faststart", str(tmp)], check=True)
+    if not media_info(tmp, {"video", "audio"}, sum(durs) + 0.4 * len(durs) + INTRO_SECONDS):
+        raise RuntimeError("Final export failed its media check")
+    tmp.replace(final)
+    resolve_costs()
+    log(f"done: {final} ({duration(final):.1f}s) | usage: {usage}")
+    (run / "usage.json").write_text(json.dumps(usage))
+    save_progress(stage="done", sub="", usage=usage)
+
+
+if __name__ == "__main__":
+    main()

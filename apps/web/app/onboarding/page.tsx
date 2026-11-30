@@ -19,9 +19,9 @@ function PanelArt({ i, color }: { i: number; color: string }) {
     "M10 85 L90 85 M15 90 L15 10 M15 80 Q45 80 55 45 T90 15",
   ];
   return (
-    <svg key={i} viewBox="0 0 100 100" className="w-40 h-40 md:w-48 md:h-48" aria-hidden>
+    <svg key={i} viewBox="0 0 100 100" className="w-28 h-28 md:w-32 md:h-32" aria-hidden>
       <circle cx="50" cy="50" r="46" fill="none" stroke="var(--border-subtle)" />
-      <path d={paths[i]} pathLength={1} className="write-path" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={paths[i]} pathLength={1} className="write-path" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -35,7 +35,7 @@ export default function Onboarding() {
   return (
     <div className="min-h-dvh flex flex-col items-center px-6 py-8 md:py-16">
       <div className="flex items-center gap-2 self-start md:self-center">
-        <Sigma className="text-blue" size={24} strokeWidth={1.75} />
+        <Sigma className="text-fg" size={20} strokeWidth={1.75} />
         <span className="font-display font-semibold text-lg">notesOver</span>
       </div>
       <div key={i} className="flex-1 flex flex-col items-center justify-center text-center max-w-md gap-6 fade-up">

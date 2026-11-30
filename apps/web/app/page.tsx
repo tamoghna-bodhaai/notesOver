@@ -1,117 +1,80 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { FileText, Image as ImageIcon, FileType, Plus, Loader2, PlayCircle, Check, ChevronRight, Mic } from "lucide-react";
-import { ButtonLink, Card, EmptyState, PageHeader, timeAgo } from "@/components/ui";
-import { liveVideo, useStore } from "@/lib/store";
-import type { Material } from "@/lib/types";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { BookOpenCheck, ChevronRight, Footprints, ListOrdered, Mic, PlayCircle, Timer, Loader2 } from "lucide-react";
+import { Composer } from "@/components/Composer";
+import { sendMessage, useHydrated, useStore } from "@/lib/store";
 
-const KIND_ICON: Record<Material["kind"], typeof FileText> = { pdf: FileType, image: ImageIcon, docx: FileText, text: FileText };
+const TRY = [
+  { icon: ListOrdered, text: "Only solve question 3 from this sheet" },
+  { icon: Timer, text: "Keep it quick, just the key idea" },
+  { icon: Footprints, text: "Show every algebra step, I keep getting lost" },
+  { icon: BookOpenCheck, text: "I'm new to this topic, start from the basics" },
+];
 
-export default function Library() {
-  const [tab, setTab] = useState<"materials" | "videos">("materials");
-  const materials = useStore((s) => s.materials);
+export default function Home() {
+  const router = useRouter();
+  const hydrated = useHydrated();
   const videos = useStore((s) => s.videos);
   const voice = useStore((s) => s.voice.status);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const [seed, setSeed] = useState<{ text: string; n: number }>();
 
   return (
-    <>
-      <PageHeader
-        title="Library"
-        subtitle="Your notes and the videos made from them."
-        action={<ButtonLink href="/upload" className="hidden md:inline-flex"><Plus size={18} />Upload</ButtonLink>}
-      />
+    <div className="relative flex flex-col items-center">
+      <section className="relative w-full max-w-[820px] flex flex-col items-center text-center pt-10 md:pt-[12vh]">
+        <h1 className="t-hero fade-up">Turn your notes into a video lesson</h1>
+        <p className="mt-4 text-fg2 md:text-[17px] max-w-xl fade-up">
+          Drop in a worksheet, photo or PDF, then tell us what you need: one question, a quick recap, or every step spelled out.
+        </p>
 
-      {voice !== "ready" && (
-        <Link href="/voice" className="mb-6 flex items-center gap-3 rounded-[14px] border border-subtle bg-surface p-4 hover:bg-raised transition-colors">
-          <span className="grid place-items-center size-10 rounded-full bg-purple/15 text-purple shrink-0"><Mic size={20} strokeWidth={1.75} /></span>
-          <span className="flex-1 min-w-0">
-            <span className="block font-medium">Set up your voice</span>
-            <span className="block t-small text-fg2">About 3 minutes. Until then, videos use a stand-in narrator.</span>
-          </span>
-          <ChevronRight className="text-fg3" size={20} />
+        <div className="w-full mt-9 text-left fade-up">
+          <Composer autoFocus seed={seed} onSend={(text, files, opts) => router.push(`/chat/${sendMessage(null, text, files, opts)}`)} />
+        </div>
+
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          {TRY.map(({ icon: Icon, text }, i) => (
+            <button key={text} onClick={() => setSeed({ text, n: i + Date.now() })}
+              className="h-9 px-3.5 rounded-full border border-subtle bg-surface t-small text-fg2 hover:text-fg hover:border-fg3 flex items-center gap-2 transition-colors">
+              <Icon size={15} strokeWidth={1.75} className="text-blue" />{text}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {hydrated && voice !== "ready" && (
+        <Link href="/voice" className="relative mt-10 w-full max-w-[760px] flex items-center gap-3 rounded-[10px] border border-subtle bg-surface elev-1 p-3.5 hover:bg-raised transition-colors">
+          <span className="grid place-items-center size-9 rounded-full bg-raised text-fg2 border border-subtle shrink-0"><Mic size={18} strokeWidth={1.75} /></span>
+          <span className="flex-1 min-w-0 t-small"><span className="font-medium">Want it in your own voice?</span> <span className="text-fg2">Record about 3 minutes and we&apos;ll clone it. Preset narrators work right away.</span></span>
+          <ChevronRight className="text-fg3 shrink-0" size={18} />
         </Link>
       )}
 
-      <div role="tablist" className="flex gap-1 border-b border-subtle mb-6">
-        {(["materials", "videos"] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={`h-11 px-4 -mb-px border-b-2 capitalize font-medium t-small transition-colors ${tab === t ? "border-blue text-fg" : "border-transparent text-fg2 hover:text-fg"}`}
-          >
-            {t} <span className="text-fg3 ml-1">{t === "materials" ? materials.length : videos.length}</span>
-          </button>
-        ))}
-      </div>
-
-      {tab === "materials" ? (
-        materials.length === 0 ? (
-          <EmptyState title="Nothing here yet. Upload some notes and we'll find the problems inside." cta={<ButtonLink href="/upload">Upload notes</ButtonLink>} />
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {materials.map((m) => {
-              const Icon = KIND_ICON[m.kind];
-              return (
-                <Link key={m.id} href={`/materials/${m.id}`} className="group">
-                  <Card className="p-4 h-full flex gap-3 group-hover:bg-raised transition-colors">
-                    <span className="grid place-items-center size-10 rounded-[8px] bg-raised text-fg2 shrink-0 group-hover:bg-surface"><Icon size={20} strokeWidth={1.75} /></span>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium truncate">{m.name}</p>
-                      <p className="t-small text-fg2 flex items-center gap-1.5 mt-0.5">
-                        {m.status === "extracting" ? (
-                          <><Loader2 size={14} className="animate-spin text-blue" /> Reading…</>
-                        ) : m.status === "failed" ? (
-                          <span className="text-red">Couldn&apos;t read this file</span>
-                        ) : (
-                          <>{m.problemIds.length} problem{m.problemIds.length === 1 ? "" : "s"} · {timeAgo(m.createdAt)}</>
-                        )}
-                      </p>
-                    </div>
-                  </Card>
-                </Link>
-              );
-            })}
+      {hydrated && videos.length > 0 && (
+        <section className="relative w-full max-w-[1000px] mt-14">
+          <div className="flex items-baseline justify-between mb-3">
+            <h2 className="t-h2">Recent videos</h2>
+            <Link href="/library" className="t-small text-fg2 hover:text-fg">View library</Link>
           </div>
-        )
-      ) : videos.length === 0 ? (
-        <EmptyState title="No videos yet. Pick a problem and tap “Explain this”." />
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {videos.map((raw) => {
-            const v = liveVideo(raw, now);
-            const done = v.status === "done";
-            return (
-              <Link key={v.id} href={`/videos/${v.id}`} className="group">
-                <Card className="overflow-hidden h-full group-hover:bg-raised transition-colors">
-                  <div className="aspect-video bg-black relative grid place-items-center">
-                    <svg viewBox="0 0 160 90" className="absolute inset-0 w-full h-full opacity-70" aria-hidden>
-                      <path d="M10 70 Q50 70 70 40 T150 15" fill="none" stroke="var(--accent-blue)" strokeWidth="1.5" />
-                      <line x1="10" y1="75" x2="150" y2="75" stroke="#2A323D" />
-                    </svg>
-                    {done ? <PlayCircle className="relative text-fg" size={40} strokeWidth={1.5} /> : <span className="relative t-caption text-blue flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" />{v.subStatus}</span>}
-                  </div>
-                  <div className="p-4">
-                    <p className="font-medium line-clamp-2">{v.title}</p>
-                    <p className="t-small text-fg2 mt-1 flex items-center gap-1.5">
-                      {done ? <><Check size={14} className="text-teal" /> Ready</> : "Generating"} · {v.scenes.length} scenes · {timeAgo(v.createdAt)}
-                    </p>
-                  </div>
-                </Card>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {videos.slice(0, 3).map((v) => (
+              <Link key={v.id} href={`/videos/${v.id}`} className="group rounded-[10px] border border-subtle bg-surface elev-1 overflow-hidden hover:border-fg3 transition-colors">
+                <div className="aspect-video thumb relative grid place-items-center">
+                  <svg viewBox="0 0 160 90" className="absolute inset-0 w-full h-full opacity-60" aria-hidden>
+                    <path d="M10 70 Q50 70 70 40 T150 15" fill="none" stroke="var(--accent-blue)" strokeWidth="1.5" />
+                    <line x1="10" y1="75" x2="150" y2="75" stroke="var(--border-subtle)" />
+                  </svg>
+                  {v.status === "done" ? <PlayCircle className="relative text-fg group-hover:scale-110 transition-transform" size={38} strokeWidth={1.5} />
+                    : v.status === "failed" ? <span className="relative t-caption text-red">Failed</span>
+                    : v.status === "paused" ? <span className="relative t-caption text-fg2">Paused</span>
+                    : <span className="relative t-caption text-blue flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" />Generating</span>}
+                </div>
+                <p className="p-3.5 t-small font-medium line-clamp-2">{v.title}</p>
               </Link>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        </section>
       )}
-
-      {/* Mobile floating upload */}
-      <Link href="/upload" aria-label="Upload" className="md:hidden fixed right-4 bottom-24 z-20 h-14 px-5 rounded-full bg-blue text-on-accent font-medium flex items-center gap-2 shadow-lg">
-        <Plus size={20} /> Upload
-      </Link>
-    </>
+    </div>
   );
 }

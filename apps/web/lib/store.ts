@@ -1,21 +1,27 @@
 "use client";
 /**
- * Client-side store for notesOver. Extraction (/api/extract) and scripting (/api/script)
- * call OpenRouter via Next route handlers; the rest of the pipeline is still simulated.
+ * Client-side store for notesOver. Extraction, voice cloning and video rendering run on the local
+ * Next server (/api/*), which drives OpenRouter and the Python worker. When the server can't
+ * (no API key, no ffmpeg/uv, no voice yet) each flow falls back to an offline simulation.
  * Originally a client-side mock of the notesOver API (ARCHITECTURE.md §6).
- * State persists to localStorage so the app is fully usable before the
+ * State persists to a SQLite database on the Next server (/api/state, data/notesover.db), with an
+ * IndexedDB copy as an offline cache, so the app is fully usable before the
  * FastAPI backend exists. Each function maps 1:1 to an endpoint so swapping
  * in real fetch calls is mechanical.
  */
 import { useSyncExternalStore } from "react";
-import type { Material, Problem, Settings, Video, VideoStage, VoicePrompt, VoiceProfile, Scene } from "./types";
+import { sourceFiles } from "./source-files";
+import { presetById } from "./presets";
+import type { Attachment, Caps, Material, Message, Problem, SendOpts, Settings, Thread, Video, VideoStage, VoicePrompt, VoiceProfile, Scene } from "./types";
 
 type State = {
   materials: Material[];
   problems: Problem[];
   videos: Video[];
+  threads: Thread[];
   voice: VoiceProfile;
   settings: Settings;
+  caps: Caps | null;
 };
 
 const KEY = "notesover:v1";
@@ -23,28 +29,154 @@ const initial: State = {
   materials: [],
   problems: [],
   videos: [],
+  threads: [],
   voice: { status: "none", consent: false, clipsDone: [] },
-  settings: { theme: "dark", notifications: true, pttMode: "hold", onboarded: false },
+  settings: { theme: "light", notifications: true, pttMode: "hold", onboarded: false, narrator: "clone" },
+  caps: null,
 };
 
 let state: State = initial;
-let loaded = false;
+let loaded = false; // load started
+let ready = false; // saved state read (or none found)
+let pending: ((s: State) => State)[] = []; // updates made before the saved state arrived
 const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+let markReady: () => void = () => {};
+const whenReady = new Promise<void>((r) => { markReady = r; });
+
+/*
+ * The SQLite database on the server is the source of truth. IndexedDB holds a browser copy used when
+ * the server is unreachable. (localStorage was dropped: it is capped at ~5 MB per origin and
+ * localhost:3000 is shared with other dev apps, so every write failed silently once it filled up.)
+ */
+const DB = "notesover", STORE = "kv";
+function idb(): Promise<IDBDatabase> {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 2);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbGet(): Promise<unknown> {
+  const db = await idb();
+  return new Promise((res, rej) => { const q = db.transaction(STORE).objectStore(STORE).get(KEY); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+}
+async function idbPut(v: unknown) {
+  const db = await idb();
+  return new Promise<void>((res, rej) => { const t = db.transaction(STORE, "readwrite"); t.objectStore(STORE).put(v, KEY); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
+}
+
+function hydrate(saved: Record<string, unknown> | null) {
+  if (saved) {
+    state = { ...initial, ...saved, settings: { ...initial.settings, ...(saved.settings as Settings) } } as State;
+    // One-time move to the new light theme as default.
+    if (!saved.themeV2) { state.settings.theme = "light"; (state as State & { themeV2?: boolean }).themeV2 = true; }
+    // Extraction and chat routing run in the page, so a reload kills them. Don't leave them spinning forever.
+    const cut = "This was interrupted when the page reloaded. Please upload it again.";
+    state = { ...state,
+      materials: state.materials.map((m) => (m.status === "extracting" ? { ...m, status: "failed", error: cut } : m)),
+      threads: state.threads.map((t) => ({ ...t, messages: t.messages.map((m) => (m.status === "thinking" ? { ...m, status: "failed", text: cut } : m)) })) };
+  }
+  // Older chats started from a file are titled "image.png": name them after their problem instead.
+  state = { ...state, threads: state.threads.map((t) => {
+    if (!looksLikeFile(t.title)) return t;
+    const pid = t.messages.flatMap((m) => m.problemIds ?? [])[0];
+    const p = pid && state.problems.find((x) => x.id === pid);
+    return p ? { ...t, title: problemTitle(p.text) } : t;
+  }) };
+  for (const fn of pending) state = fn(state);
+  pending = [];
+  ready = true;
+  markReady();
+  if (saved || state !== initial || dirtyServer) persist();
+  emit();
+}
+
+type Snapshot = Record<string, unknown>;
+type CachedState = { format: 2; state: Snapshot; base: Snapshot | null; pending: boolean };
+let base: Snapshot | null = null;
+let writeTimer: ReturnType<typeof setTimeout> | null = null;
+let saving: Promise<void> | null = null;
+let dirtyServer = false;
+let deleting = false;
+let again = false;
+const snapshot = (): Snapshot => JSON.parse(JSON.stringify(state));
+const cached = (data: Snapshot, pending: boolean): CachedState => ({ format: 2, state: data, base, pending });
+
+async function saveServer(data: Snapshot) {
+  const r = await fetch("/api/state", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ base, state: data }) });
+  if (!r.ok) throw new Error(`Database save failed (${r.status})`);
+}
 
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) state = { ...initial, ...JSON.parse(raw) };
-  } catch {}
+  void (async () => {
+    let local: Snapshot | null = null;
+    try { local = (await idbGet()) as Snapshot | null; } catch {}
+    if (!local) {
+      try { const old = localStorage.getItem(KEY); if (old) local = JSON.parse(old); } catch {}
+    }
+    const cache = local?.format === 2 ? local as unknown as CachedState : null;
+    let saved = cache?.state ?? local;
+    base = cache?.base ?? (cache ? null : local);
+    try {
+      // Replay an interrupted/offline write against its original baseline before adopting the server copy.
+      if (cache?.pending) { await saveServer(cache.state); base = cache.state; }
+      const r = await fetch("/api/state", { cache: "no-store" });
+      if (!r.ok) throw new Error("Database is unavailable");
+      const remote = (await r.json()).state as Snapshot | null;
+      base = remote;
+      if (remote) saved = remote;
+      else if (saved) dirtyServer = true;
+    } catch { dirtyServer = !!saved; }
+    hydrate(saved);
+  })();
 }
+
+function flush() {
+  if (deleting) return;
+  if (saving) { again = true; return; }
+  const data = snapshot();
+  dirtyServer = true;
+  saving = (async () => {
+    try { await idbPut(cached(data, true)); } catch {}
+    try {
+      await saveServer(data);
+      base = data;
+      dirtyServer = false;
+      try { await idbPut(cached(data, false)); localStorage.removeItem(KEY); } catch {}
+    } catch {
+      if (!deleting) setTimeout(persist, 3000);
+    }
+  })().finally(() => {
+    saving = null;
+    if (again) { again = false; flush(); }
+  });
+}
+function persist() {
+  if (deleting || writeTimer) return;
+  writeTimer = setTimeout(() => { writeTimer = null; flush(); }, 300);
+}
+if (typeof window !== "undefined") window.addEventListener("pagehide", () => {
+  if (deleting || !ready || (!writeTimer && !dirtyServer && !saving)) return;
+  const data = snapshot();
+  void idbPut(cached(data, true)).catch(() => {});
+  if (!saving) {
+    const body = JSON.stringify({ base, state: data });
+    navigator.sendBeacon("/api/state", new Blob([body], { type: "application/json" }));
+  }
+});
+
 function set(fn: (s: State) => State) {
+  load();
+  if (!ready) pending.push(fn); // replayed on top of saved data so nothing gets overwritten
   state = fn(state);
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
-  listeners.forEach((l) => l());
+  if (ready) persist();
+  emit();
 }
-function subscribe(l: () => void) { listeners.add(l); return () => listeners.delete(l); }
+function subscribe(l: () => void) { listeners.add(l); load(); return () => listeners.delete(l); }
 
 export function useStore<T>(sel: (s: State) => T): T {
   return useSyncExternalStore(
@@ -54,22 +186,32 @@ export function useStore<T>(sel: (s: State) => T): T {
   );
 }
 
+/** True once saved data has been read, so pages don't flash "not found" before it arrives. */
 export function useHydrated() {
-  return useSyncExternalStore(subscribe, () => true, () => false);
+  return useSyncExternalStore(subscribe, () => ready, () => false);
+}
+
+/* ---------------- Server capabilities (GET /api/health) ---------------- */
+
+export async function refreshCaps(): Promise<Caps | null> {
+  try {
+    const r = await fetch("/api/health", { cache: "no-store" });
+    const d = await r.json();
+    const caps: Caps = { openrouter: !!d.openrouter, ffmpeg: !!d.ffmpeg, worker: !!d.worker, voice: !!d.voice };
+    set((s) => ({ ...s, caps }));
+    return caps;
+  } catch { return null; }
+}
+
+/** Real rendering needs the key and the worker toolchain, plus a built voice reference unless a preset narrates. */
+export function canRender(c: Caps | null, narrator = "clone") {
+  return !!(c && c.openrouter && c.worker && (presetById(narrator) ? true : c.voice));
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------------- Materials (POST /materials, GET /materials/:id/problems) ---------------- */
-
-const SAMPLE_PROBLEMS: Omit<Problem, "id" | "materialId">[] = [
-  { text: "Find $\\dfrac{d}{dx}\\left(x^2 \\sin x\\right)$ and explain why the product rule works.", tags: ["calculus", "derivatives"] },
-  { text: "A ball is thrown at $20\\,\\text{m/s}$ at $45^\\circ$. How far does it travel before landing? Take $g = 9.8\\,\\text{m/s}^2$.", answer: "$R = v^2/g \\approx 40.8\\,\\text{m}$", tags: ["physics", "simulation"] },
-  { text: "Show that the area under $y = \\sin x$ from $0$ to $\\pi$ equals $2$.", answer: "$\\int_0^\\pi \\sin x\\,dx = 2$", tags: ["calculus", "integrals", "graph"] },
-  { text: "What does the matrix $\\begin{pmatrix}0 & -1\\\\ 1 & 0\\end{pmatrix}$ do to the plane? Find its eigenvalues.", tags: ["linear algebra", "geometry"] },
-  { text: "Two dice are rolled. What is the probability that the sum is $7$, given that at least one die shows a $3$?", answer: "$2/11$", tags: ["probability"] },
-];
 
 function guessKind(name: string): Material["kind"] {
   const n = name.toLowerCase();
@@ -80,11 +222,13 @@ function guessKind(name: string): Material["kind"] {
 }
 
 function splitText(raw: string): Omit<Problem, "id" | "materialId">[] {
+  if (raw.length > 60_000) throw new Error("Split notes over 60,000 characters into smaller sections.");
   const parts = raw
     .split(/\n\s*\n|\n(?=\s*(?:\d+[.)]|Q\d*[:.]))/i)
     .map((p) => p.replace(/^\s*(?:\d+[.)]|Q\d*[:.])\s*/i, "").trim())
     .filter((p) => p.length > 12);
-  return parts.slice(0, 20).map((text) => ({ text, tags: inferTags(text) }));
+  if (parts.length > 20) throw new Error("Split notes with more than 20 problems into smaller sections.");
+  return parts.map((text) => ({ text, tags: inferTags(text) }));
 }
 
 function inferTags(t: string): string[] {
@@ -101,6 +245,7 @@ function inferTags(t: string): string[] {
 /** Returns the material id immediately; extraction continues in the background. */
 export function uploadMaterial(file: File): string {
   const id = uid();
+  sourceFiles.set(id, file);
   const kind = guessKind(file.name);
   set((s) => ({ ...s, materials: [{ id, name: file.name, kind, createdAt: Date.now(), status: "extracting", problemIds: [] }, ...s.materials] }));
   void extract(id, kind, file);
@@ -131,14 +276,9 @@ function failMaterial(id: string, error: string) {
   set((s) => ({ ...s, materials: s.materials.map((m) => (m.id === id ? { ...m, status: "failed", error } : m)) }));
 }
 
-function sampleProblems(): Extracted {
-  const n = 3 + Math.floor(Math.random() * 3);
-  const start = Math.floor(Math.random() * SAMPLE_PROBLEMS.length);
-  return Array.from({ length: n }, (_, i) => SAMPLE_PROBLEMS[(start + i) % SAMPLE_PROBLEMS.length]);
-}
-
 async function extract(id: string, kind: Material["kind"], file: File) {
   try {
+    if (file.size > 15 * 1024 * 1024) return failMaterial(id, "Files must be 15 MB or smaller.");
     const fd = new FormData();
     fd.append("file", file);
     let extracted = await apiExtract(fd);
@@ -146,7 +286,7 @@ async function extract(id: string, kind: Material["kind"], file: File) {
       // No API key: local fallback so the UI stays usable.
       await sleep(1500);
       extracted = kind === "text" ? splitText(await file.text()) : [];
-      if (!extracted.length) extracted = sampleProblems();
+      if (!extracted.length) return failMaterial(id, "Extraction is unavailable. Connect the extraction service or paste the question as text.");
     }
     if (!extracted.length) return failMaterial(id, "We couldn't find any problems in that file.");
     finishMaterial(id, extracted);
@@ -171,8 +311,178 @@ export function addTextMaterial(title: string, text: string): string {
   return id;
 }
 
+export function updateProblem(id: string, text: string, answer?: string) {
+  if (!text.trim()) throw new Error("Enter the question before saving.");
+  set((s) => ({ ...s, problems: s.problems.map((p) => p.id === id ? { ...p, text: text.trim(), answer: answer?.trim() || undefined } : p) }));
+}
+
 export function deleteMaterial(id: string) {
+  sourceFiles.delete(id);
   set((s) => ({ ...s, materials: s.materials.filter((m) => m.id !== id), problems: s.problems.filter((p) => p.materialId !== id) }));
+}
+
+/* ---------------- Chat threads ---------------- */
+
+function patchThread(id: string, fn: (t: Thread) => Thread) {
+  set((s) => ({ ...s, threads: s.threads.map((t) => (t.id === id ? fn(t) : t)) }));
+}
+function patchMessage(threadId: string, msgId: string, patch: Partial<Message>) {
+  patchThread(threadId, (t) => ({ ...t, messages: t.messages.map((m) => (m.id === msgId ? { ...m, ...patch } : m)) }));
+}
+
+/** Resolves once every material is ready or failed (extraction runs in the background). */
+async function waitForMaterials(ids: string[], timeoutMs = 180_000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    if (ids.every((id) => state.materials.find((m) => m.id === id)?.status !== "extracting")) return;
+    await sleep(500);
+  }
+}
+
+type Intent = { pick: number[]; instructions: string; length: Video["length"] | null; style: Video["style"] | null; reply: string; clarify: boolean };
+
+/** Offline fallback for /api/intent: question numbers and a few keywords. */
+function localIntent(text: string, n: number): Intent {
+  const t = text.toLowerCase();
+  const nums = [...t.matchAll(/(?:q|question|problem|ques|#|no\.?)\s*(\d{1,2})/g)].map((m) => Number(m[1]) - 1).filter((i) => i >= 0 && i < n);
+  const pick = nums.length ? [...new Set(nums)].slice(0, 3) : /\ball\b/.test(t) ? Array.from({ length: Math.min(n, 3) }, (_, i) => i) : n === 1 ? [0] : [];
+  const length = /quick|short|brief|fast|summary/.test(t) ? "short" : /deep|detail|thorough|in depth/.test(t) ? "deep" : null;
+  const style = /every step|rigor|proof|step by step|derive/.test(t) ? "rigorous" : /intuit|visual|picture|idea/.test(t) ? "intuitive" : null;
+  return { pick, instructions: text, length, style, reply: "", clarify: !pick.length && n > 1 };
+}
+
+async function routeIntent(text: string, problems: Problem[]): Promise<Intent> {
+  try {
+    const res = await fetch("/api/intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text, problems: problems.map((p) => p.text) }) });
+    if (res.ok) return await res.json();
+  } catch {}
+  return localIntent(text, problems.length);
+}
+
+const LENGTH_WORD = { short: "quick", medium: "standard", deep: "in-depth" } as const;
+
+function describe(videos: number, length: Video["length"], style: Video["style"], narrator: string) {
+  const who = presetById(narrator)?.label ?? "your voice";
+  return `${videos > 1 ? `Making ${videos} videos` : "Making your video"}: ${LENGTH_WORD[length]}, ${style}, narrated by ${who}.`;
+}
+
+/** Readable one-line chat title from a problem's text: LaTeX turned into plain symbols, cut at a word. */
+const SYM: Record<string, string> = { pi: "π", theta: "θ", alpha: "α", beta: "β", gamma: "γ", lambda: "λ", mu: "μ", omega: "ω", sigma: "σ", Delta: "Δ", infty: "∞", cdot: "·", times: "×", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", pm: "±", to: "→", rightarrow: "→", int: "∫", sum: "Σ", sqrt: "√", circ: "°" };
+const SUP: Record<string, string> = Object.fromEntries([..."0123456789+-=()nix"].map((c, i) => [c, "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱˣ"[i]]));
+const SUB: Record<string, string> = Object.fromEntries([..."0123456789+-=()aeinrx"].map((c, i) => [c, "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑᵢₙᵣₓ"[i]]));
+/** Turn x^2, a_{n-1} into x², aₙ₋₁; scripts with no Unicode form fall back to ^(..)/_(..). */
+export function scripts(t: string): string {
+  return t.replace(/([\^_])\{([^{}]*)\}|([\^_])([A-Za-z0-9+\-])/g, (_m, a, body, b, ch) => {
+    const op = a ?? b, s = body ?? ch, map = op === "^" ? SUP : SUB;
+    const out = [...s.replace(/\s+/g, "")].map((c) => map[c]);
+    return out.every(Boolean) ? out.join("") : s.length > 1 ? `${op}(${s})` : `${op}${s}`;
+  });
+}
+export function problemTitle(text: string, max = 48): string {
+  let t = text
+    .replace(/\\(?:d|t)?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "$1/$2")
+    .replace(/\\sqrt\s*\{([^{}]*)\}/g, "√$1")
+    .replace(/\\(?:left|right|displaystyle|,|;|!|quad)/g, "")
+    .replace(/\\(?:text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g, "$1")
+    .replace(/\\([a-zA-Z]+)/g, (_, w: string) => SYM[w] ?? ` ${w} `)
+    .replace(/\s+/g, " ");
+  t = scripts(t).replace(/[${}]/g, "").replace(/\s+/g, " ").trim();
+  if (t.length > max) t = t.slice(0, max).replace(/[\s,;:.]+\S*$/, "") + "…";
+  return t || "New chat";
+}
+const looksLikeFile = (t: string) => /\.(png|jpe?g|webp|gif|heic|pdf|txt|docx?)$/i.test(t) || /^Screenshot from /.test(t) || t === "New chat";
+/** Chats started from a file alone are named after the file; rename them after the problem once it's known. */
+function nameThread(tid: string, problemIds: string[]) {
+  const t = state.threads.find((x) => x.id === tid);
+  const p = state.problems.find((x) => x.id === problemIds[0]);
+  if (!t || !p || !looksLikeFile(t.title)) return;
+  const title = problemTitle(p.text) + (problemIds.length > 1 ? ` (+${problemIds.length - 1} more)` : "");
+  patchThread(tid, (x) => ({ ...x, title }));
+}
+
+/** Sends a chat message: reads any attached files, works out which problem(s) and how, then starts the videos. Returns the thread id. */
+export function sendMessage(threadId: string | null, text: string, files: File[], opts: SendOpts): string {
+  const tid = threadId ?? uid();
+  const attachments: Attachment[] = files.map((f) => ({ name: f.name, kind: guessKind(f.name), materialId: uploadMaterial(f) }));
+  const user: Message = { id: uid(), role: "user", text, createdAt: Date.now(), attachments };
+  const bot: Message = { id: uid(), role: "assistant", text: files.length ? `Reading ${files.length === 1 ? files[0].name : `${files.length} files`}…` : "Thinking…", createdAt: Date.now(), status: "thinking", opts };
+  if (threadId) patchThread(tid, (t) => ({ ...t, messages: [...t.messages, user, bot] }));
+  else {
+    const title = (text.trim() || files[0]?.name || "New chat").replace(/\s+/g, " ").slice(0, 60);
+    set((s) => ({ ...s, threads: [{ id: tid, title, createdAt: Date.now(), messages: [user, bot] }, ...s.threads] }));
+  }
+  updateSettings({ narrator: opts.narrator, length: opts.length, style: opts.style });
+  void (async () => {
+    try {
+      const thread = state.threads.find((t) => t.id === tid)!;
+      const materialIds = attachments.map((a) => a.materialId);
+      const previousTurn = thread.messages.slice(0, -2).filter((m) => m.role === "assistant" && m.problemIds?.length).at(-1);
+      const priorIds = previousTurn?.problemIds ?? [];
+      const priorMaterials = new Set(state.problems.filter((p) => priorIds.includes(p.id)).map((p) => p.materialId));
+      // A numbered follow-up can refer to another question in the same worksheet.
+      const numbered = /(?:question|problem|q|#)\s*\d+/i.test(text);
+      const lastVideoId = previousTurn?.videoIds?.at(-1);
+      const lastProblem = state.videos.find((v) => v.id === lastVideoId)?.problemId;
+      const previousProblems = numbered
+        ? state.problems.filter((p) => priorMaterials.has(p.materialId))
+        : (lastProblem ? [lastProblem] : priorIds).flatMap((id) => state.problems.filter((p) => p.id === id));
+      const isRevision = /(?:\b(?:it|this|that|same|again|shorter|longer|slower|faster|redo|repeat|instead|hindi|hinglish|english|more detail|every step|step by step)\b)/i.test(text);
+      if (!materialIds.length && (!previousProblems.length || (!numbered && !isRevision))) {
+        materialIds.push(addTextMaterial(text.slice(0, 60) || "Question", text));
+      }
+      await waitForMaterials(materialIds);
+      const unavailable = materialIds.map((id) => state.materials.find((m) => m.id === id)).filter((m) => !m || m.status !== "ready");
+      if (unavailable.length) {
+        const details = unavailable.map((m) => m ? m.name + " — " + (m.error || "extraction did not finish") : "Material unavailable").join("\n");
+        return patchMessage(tid, bot.id, { status: "failed", text: "Please retry the affected material before generating.\n" + details });
+      }
+      const pool = materialIds.length ? materialIds.flatMap((id) => state.problems.filter((p) => p.materialId === id)) : previousProblems;
+      if (!pool.length) {
+        const err = materialIds.map((id) => state.materials.find((m) => m.id === id)?.error).find(Boolean);
+        return patchMessage(tid, bot.id, { status: "failed", text: err ?? "I couldn't find any problems there. Try a clearer photo, a PDF, or paste the question." });
+      }
+      // Follow-ups ("make it shorter") get the earlier request as context.
+      const prior = thread.messages.filter((m) => m.role === "user" && m.id !== user.id && m.text).map((m) => m.text).slice(-2);
+      nameThread(tid, pool.map((p) => p.id));
+      patchMessage(tid, bot.id, { text: `Found ${pool.length} problem${pool.length === 1 ? "" : "s"}. Working out what you need…` });
+      const intent = await routeIntent(prior.length ? `Earlier: ${prior.join(" / ")}\nNow: ${text}` : text, pool);
+      const length = intent.length ?? opts.length;
+      const style = intent.style ?? opts.style;
+      const final = { ...opts, length, style };
+      if (materialIds.length || intent.clarify || !intent.pick.length) {
+        return patchMessage(tid, bot.id, { status: "pick", problemIds: pool.map((p) => p.id), opts: final, instructions: intent.instructions,
+          text: materialIds.length ? "Review the extracted questions and answers, then choose which to explain." : intent.reply || `I found ${pool.length} problems. Which one should I explain?` });
+      }
+      const picked = intent.pick.map((i) => pool[i]).filter(Boolean);
+      const t0 = state.threads.find((t) => t.id === tid);
+      if (t0 && / \(\+\d+ more\)$/.test(t0.title)) patchThread(tid, (x) => ({ ...x, title: "New chat" }));
+      nameThread(tid, picked.map((p) => p.id));
+      const videoIds = picked.map((p) => createVideo(p.id, length, style, opts.narrator, intent.instructions || undefined));
+      if (state.settings.notifications) void requestNotifications();
+      patchMessage(tid, bot.id, { status: "done", problemIds: picked.map((p) => p.id), videoIds, opts: final, instructions: intent.instructions,
+        text: intent.reply || describe(videoIds.length, length, style, opts.narrator) });
+    } catch (e) {
+      patchMessage(tid, bot.id, { status: "failed", text: e instanceof Error ? e.message : "Something went wrong." });
+    }
+  })();
+  return tid;
+}
+
+/** The user picked a problem from an assistant "which one?" message. */
+export function pickProblem(threadId: string, msgId: string, problemId: string) {
+  const m = state.threads.find((t) => t.id === threadId)?.messages.find((x) => x.id === msgId);
+  if (!m?.opts) return;
+  if (m.videoIds?.some((id) => state.videos.some((v) => v.id === id && v.problemId === problemId && v.status !== "failed"))) return;
+  const th = state.threads.find((t) => t.id === threadId);
+  if (th && / \(\+\d+ more\)$/.test(th.title)) patchThread(threadId, (x) => ({ ...x, title: "New chat" }));
+  nameThread(threadId, [problemId]);
+  if (state.settings.notifications) void requestNotifications();
+  const vid = createVideo(problemId, m.opts.length, m.opts.style, m.opts.narrator, m.instructions || undefined);
+  patchMessage(threadId, msgId, { videoIds: [...(m.videoIds ?? []), vid] });
+}
+
+export function deleteThread(id: string) {
+  set((s) => ({ ...s, threads: s.threads.filter((t) => t.id !== id) }));
 }
 
 /* ---------------- Videos (POST /videos, GET /videos/:id, WS events) ---------------- */
@@ -188,7 +498,7 @@ export const STAGES: { key: VideoStage; label: string }[] = [
 
 // Simulated stage durations (seconds). Real pipeline: 3–8 minutes.
 const STAGE_SECS: Record<Exclude<VideoStage, "done">, number> = {
-  understanding: 4, planning: 6, script: 6, voicing: 8, animating: 0, finalizing: 5,
+  review: 0, understanding: 4, planning: 6, script: 6, voicing: 8, animating: 0, finalizing: 5,
 };
 const SCENE_SECS = 4;
 
@@ -209,23 +519,145 @@ function makeScenes(p: Problem, length: Video["length"]): Scene[] {
   return pick.map((i, idx) => ({ idx, title: titles[i], narration: lines[i], duration: 8 + ((i * 7) % 6), status: "pending" }));
 }
 
-export function createVideo(problemId: string, length: Video["length"], style: Video["style"]): string {
+export function createVideo(problemId: string, length: Video["length"], style: Video["style"], narrator = state.settings.narrator ?? "clone", instructions?: string): string {
   const p = state.problems.find((x) => x.id === problemId);
   if (!p) throw new Error("Problem not found");
   const id = uid();
   const scenes = makeScenes(p, length);
   const total = Object.values(STAGE_SECS).reduce((a, b) => a + b, 0) + scenes.length * SCENE_SECS;
   const title = p.text.replace(/\$[^$]*\$/g, "…").replace(/\s+/g, " ").slice(0, 60);
-  const v: Video = { id, problemId, title, createdAt: Date.now(), status: "running", stage: "understanding", length, style, scenes, startedAt: Date.now(), etaSeconds: total };
+  const server = canRender(state.caps, narrator);
+  const v: Video = server
+    ? { id, problemId, title, createdAt: Date.now(), status: "running", stage: "planning", subStatus: "Choosing visuals and pacing", length, style, scenes, startedAt: Date.now(), etaSeconds: 60 + scenes.length * 50, mode: "server", narrator, instructions }
+    : { id, problemId, title, createdAt: Date.now(), status: "running", stage: "understanding", length, style, scenes, startedAt: Date.now(), etaSeconds: total, narrator, instructions };
   set((s) => ({ ...s, videos: [v, ...s.videos] }));
-  void writeScript(id, p, length, style);
+  if (server) void startServerVideo(id, p, length, style, narrator, instructions);
+  else void writeScript(id, p, length, style, narrator, instructions);
   return id;
 }
 
-/** POST /api/script: replaces the placeholder plan with the LLM's title and narration. Keeps placeholders if no key. */
-async function writeScript(id: string, p: Problem, length: Video["length"], style: Video["style"]) {
+function patchVideo(id: string, patch: Partial<Video>) {
+  set((s) => ({ ...s, videos: s.videos.map((v) => (v.id === id ? { ...v, ...patch } : v)) }));
+}
+
+async function startServerVideo(id: string, p: Problem, length: Video["length"], style: Video["style"], narrator: string, instructions?: string) {
   try {
-    const res = await fetch("/api/script", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ problem: p.text, answer: p.answer, length, style }) });
+    const res = await fetch("/api/videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, review: true, problem: p.text, answer: p.answer, length, style, narrator, instructions }) });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Couldn't start the video (${res.status})`);
+  } catch (e) {
+    patchVideo(id, { status: "failed", error: e instanceof Error ? e.message : String(e) });
+  }
+}
+
+type ServerVideo = { status: Video["status"]; stage: VideoStage; subStatus?: string; error?: string; title?: string; url?: string; scenes?: Scene[]; verificationIssue?: string; cost?: Video["cost"] };
+
+/** Stands in for WS /videos/:id/events: polls every running server video, wherever the user is in the app. */
+async function pollServerVideos() {
+  const running = state.videos.filter((v) => v.mode === "server" && (v.status === "running" || v.status === "queued"));
+  await Promise.all(running.map(async (v) => {
+    try {
+      const res = await fetch(`/api/videos/${v.id}`, { cache: "no-store" });
+      if (res.status === 404) return patchVideo(v.id, { status: "failed", error: "This video's files are gone from the server." });
+      if (!res.ok) return;
+      const d: ServerVideo = await res.json();
+      const prev = state.videos.find((x) => x.id === v.id);
+      if (!prev || (prev.status !== "running" && prev.status !== "queued")) return; // deleted or changed meanwhile
+      patchVideo(v.id, {
+        status: d.status, stage: d.stage, subStatus: d.subStatus, error: d.error, url: d.url, cost: d.cost, verificationIssue: d.verificationIssue,
+        ...(d.title ? { title: d.title } : {}),
+        ...(d.scenes?.length ? { scenes: d.scenes } : {}),
+      });
+      if (d.status === "done") notify("Your video is ready", d.title || v.title, `/videos/${v.id}`);
+      if (d.status === "failed") notify("A video hit a problem", d.error || v.title, `/videos/${v.id}`);
+    } catch { /* server briefly unavailable: try again next tick */ }
+  }));
+}
+
+/** Reconciles saved video statuses and restores jobs that are missing from browser storage. */
+async function restoreServerVideos() {
+  try {
+    const res = await fetch("/api/videos", { cache: "no-store" });
+    if (!res.ok) return;
+    const { videos } = (await res.json()) as { videos: (ServerVideo & { id: string; problem: string; answer?: string; length?: string; style?: string; narrator?: string; instructions?: string; createdAt: number })[] };
+    const remoteById = new Map(videos.map((video) => [video.id, video]));
+    const reconcile = (local: Video): Video => {
+      const remote = remoteById.get(local.id);
+      if (!remote || local.mode !== "server") return local;
+      return {
+        ...local, status: remote.status, stage: remote.stage, subStatus: remote.subStatus,
+        url: remote.url, error: remote.error, verificationIssue: remote.verificationIssue, cost: remote.cost,
+        title: remote.title || local.title, scenes: remote.scenes?.length ? remote.scenes : local.scenes,
+      };
+    };
+    const missing = videos.filter((sv) => !state.videos.some((v) => v.id === sv.id));
+    if (!missing.length) {
+      if (remoteById.size) set((s) => ({ ...s, videos: s.videos.map(reconcile) }));
+      return;
+    }
+    const RESTORED = "restored";
+    const problems: Problem[] = [];
+    const restored: Video[] = missing.map((sv) => {
+      let p = state.problems.find((x) => x.text === sv.problem) ?? problems.find((x) => x.text === sv.problem);
+      if (!p) { p = { id: uid(), materialId: RESTORED, text: sv.problem, answer: sv.answer, tags: inferTags(sv.problem) }; problems.push(p); }
+      return {
+        id: sv.id, problemId: p.id, title: sv.title || sv.problem.replace(/\$[^$]*\$/g, "…").slice(0, 60), createdAt: sv.createdAt,
+        status: sv.status, stage: sv.stage, verificationIssue: sv.verificationIssue, subStatus: sv.subStatus, error: sv.error, url: sv.url, cost: sv.cost,
+        length: (sv.length as Video["length"]) || "medium", style: (sv.style as Video["style"]) || "intuitive",
+        scenes: sv.scenes ?? [], startedAt: sv.createdAt, etaSeconds: 0, mode: "server", narrator: sv.narrator, instructions: sv.instructions,
+      };
+    });
+    set((s) => {
+      const hasMat = s.materials.some((m) => m.id === RESTORED);
+      const allProblems = [...s.problems, ...problems];
+      const mat: Material = { id: RESTORED, name: "Restored from earlier sessions", kind: "text", createdAt: Math.min(...restored.map((v) => v.createdAt)), status: "ready", problemIds: allProblems.filter((p) => p.materialId === RESTORED).map((p) => p.id) };
+      return {
+        ...s,
+        problems: allProblems,
+        materials: hasMat ? s.materials.map((m) => (m.id === RESTORED ? mat : m)) : [...s.materials, mat],
+        videos: [...s.videos.map(reconcile), ...restored].sort((a, b) => b.createdAt - a.createdAt),
+      };
+    });
+  } catch { /* server unavailable: nothing to restore */ }
+}
+
+/** One-off refresh of a finished server video (cost lines get their final prices a few seconds after rendering). */
+export async function refreshVideoCost(id: string) {
+  try {
+    const res = await fetch(`/api/videos/${id}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const d: ServerVideo = await res.json();
+    if (d.cost) patchVideo(id, { cost: d.cost });
+  } catch {}
+}
+
+function notify(title: string, body: string, href: string) {
+  if (!state.settings.notifications || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  if (document.visibilityState === "visible" && location.pathname === href) return;
+  const n = new Notification(title, { body, icon: "/favicon.ico" });
+  n.onclick = () => { window.focus(); location.href = href; };
+}
+
+export async function requestNotifications() {
+  if (typeof Notification === "undefined") return false;
+  if (Notification.permission === "default") await Notification.requestPermission();
+  return Notification.permission === "granted";
+}
+
+let syncing = false;
+/** Called once from AppShell: refresh capabilities and keep server videos in sync. */
+export function startSync() {
+  if (syncing || typeof window === "undefined") return;
+  syncing = true;
+  load();
+  void refreshCaps();
+  void whenReady.then(restoreServerVideos).then(() => pollServerVideos());
+  setInterval(() => { void pollServerVideos(); }, 2000);
+}
+
+/** POST /api/script: replaces the placeholder plan with the LLM's title and narration. Keeps placeholders if no key. */
+async function writeScript(id: string, p: Problem, length: Video["length"], style: Video["style"], narrator: string, instructions?: string) {
+  try {
+    const res = await fetch("/api/script", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ problem: p.text, answer: p.answer, length, style, instructions, language: presetById(narrator)?.language ?? "en" }) });
     if (res.status === 503) return;
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `Script failed (${res.status})`);
@@ -246,7 +678,7 @@ async function writeScript(id: string, p: Problem, length: Video["length"], styl
 
 /** Derive live pipeline state from elapsed time (stands in for WS /videos/:id/events). */
 export function liveVideo(v: Video, now: number): Video {
-  if (v.status === "done" || v.status === "failed") return v;
+  if (v.mode === "server" || v.status === "done" || v.status === "failed") return v;
   let t = (now - v.startedAt) / 1000;
   const scenes = v.scenes.map((s) => ({ ...s }));
   for (const st of STAGES) {
@@ -277,7 +709,15 @@ export function persistIfDone(v: Video) {
   if (stored && stored.status !== "done") set((s) => ({ ...s, videos: s.videos.map((x) => (x.id === v.id ? v : x)) }));
 }
 
-export function regenerateScene(videoId: string, idx: number) {
+export async function regenerateScene(videoId: string, idx: number, instructions?: string) {
+  const target = state.videos.find((v) => v.id === videoId);
+  if (target?.mode === "server") {
+    const res = await fetch(`/api/videos/${videoId}/regenerate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idx, instructions }) });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't regenerate that scene");
+    patchVideo(videoId, { status: "running", stage: "animating", subStatus: "Restarting the renderer", error: undefined, startedAt: Date.now(), etaSeconds: 60,
+      scenes: target.scenes.map((s) => (s.idx === idx ? { ...s, status: "pending" } : s)) });
+    return;
+  }
   set((s) => ({
     ...s,
     videos: s.videos.map((v) => {
@@ -289,7 +729,28 @@ export function regenerateScene(videoId: string, idx: number) {
   }));
 }
 
-export function deleteVideo(id: string) { set((s) => ({ ...s, videos: s.videos.filter((v) => v.id !== id) })); }
+export async function retryVideo(id: string) {
+  const res = await fetch(`/api/videos/${id}/retry`, { method: "POST" });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't retry");
+  patchVideo(id, { status: "running", error: undefined, subStatus: "Resuming", startedAt: Date.now() });
+}
+
+export async function pauseVideo(id: string) {
+  const res = await fetch(`/api/videos/${id}/pause`, { method: "POST" });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't pause");
+  patchVideo(id, { status: "paused", subStatus: "Paused" });
+}
+
+async function deleteResource(path: string) {
+  const res = await fetch(path, { method: "DELETE" });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Deletion failed. Please try again.");
+}
+
+export async function deleteVideo(id: string) {
+  const v = state.videos.find((x) => x.id === id);
+  if (v?.mode === "server") await deleteResource(`/api/videos/${id}`);
+  set((s) => ({ ...s, videos: s.videos.filter((x) => x.id !== id) }));
+}
 
 /* ---------------- Voice (GET /voice/prompts, POST /voice/clips, POST /voice/clone) ---------------- */
 
@@ -312,28 +773,91 @@ export const VOICE_PROMPTS: VoicePrompt[] = [
 ];
 export const CONSENT_TEXT = "I'm creating a copy of my own voice for notesOver, and I agree to its use for my videos.";
 
-export function setConsent() { set((s) => ({ ...s, voice: { ...s.voice, consent: true, status: "enrolling" } })); }
+export function setConsent() { set((s) => ({ ...s, voice: { ...s.voice, consent: true, status: "enrolling", source: "clips" } })); }
 
 export type ClipQC = { ok: true } | { ok: false; reason: string };
 
-/** Mirrors server-side QC (SNR / clipping / silence / WER). Here we only have duration & level. */
+/** POST /api/voice/clips. Quick client checks first, then the server stores the take and checks its level. */
 export async function submitClip(promptId: string, blob: Blob | null, durationMs: number, peak: number): Promise<ClipQC> {
-  await sleep(500);
   if (durationMs < 1200) return { ok: false, reason: "That was a bit short. Try reading the whole sentence." };
-  if (blob && peak < 0.02) return { ok: false, reason: "Too quiet. Move closer." };
+  if (!blob?.size) return { ok: false, reason: "No audio was captured. Allow microphone access, then record again." };
+  if (peak < 0.02) return { ok: false, reason: "Too quiet. Move closer." };
   if (peak > 0.98) return { ok: false, reason: "That clipped a little. Try a touch softer?" };
+  if (blob && state.caps?.ffmpeg) {
+    try {
+      const fd = new FormData();
+      fd.append("promptId", promptId);
+      fd.append("file", blob, `${promptId}.webm`);
+      const res = await fetch("/api/voice/clips", { method: "POST", body: fd });
+      const d = await res.json();
+      if (!d.ok) return { ok: false, reason: d.reason || "Let's try that one again." };
+    } catch {
+      return { ok: false, reason: "We couldn't save that take. Check the app is still running and try again." };
+    }
+  } else {
+    return { ok: false, reason: "Recording needs the local voice service with ffmpeg. Check the service and retry." };
+  }
   if (promptId !== "consent") set((s) => ({ ...s, voice: { ...s.voice, clipsDone: Array.from(new Set([...s.voice.clipsDone, promptId])) } }));
   return { ok: true };
 }
 
-export async function cloneVoice() {
-  await sleep(2500);
-  set((s) => ({ ...s, voice: { ...s.voice, status: "ready" } }));
+/** POST /api/voice/upload: an existing recording of the user's own voice, instead of reading prompts. */
+export async function uploadVoiceFile(file: File): Promise<{ ok: true; duration: number } | { ok: false; reason: string }> {
+  if (!state.caps?.ffmpeg) return { ok: false, reason: "Uploading needs the local server with ffmpeg installed. Record with push-to-talk instead." };
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("attest", "yes");
+  try {
+    const res = await fetch("/api/voice/upload", { method: "POST", body: fd });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, reason: d.error || `Upload failed (${res.status})` };
+    set((s) => ({ ...s, voice: { ...s.voice, consent: true, status: "enrolling", source: "upload" } }));
+    return { ok: true, duration: d.duration };
+  } catch {
+    return { ok: false, reason: "Upload failed. Check the app is still running." };
+  }
 }
 
-export function resetVoice() { set((s) => ({ ...s, voice: { status: "none", consent: false, clipsDone: [] } })); }
+/** POST /api/voice/clone: builds the reference clip and a cloned preview sample. */
+export async function cloneVoice(): Promise<{ ok: boolean; reason?: string; previewError?: string }> {
+  const source = state.voice.source ?? "clips";
+  if (!state.caps?.ffmpeg) {
+    return { ok: false, reason: "The voice service needs ffmpeg before it can build your voice." };
+  }
+  try {
+    const res = await fetch("/api/voice/clone", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source }) });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, reason: d.error || `Couldn't build your voice (${res.status})` };
+    set((s) => ({ ...s, voice: { ...s.voice, status: "ready", hasPreview: !!d.preview } }));
+    void refreshCaps();
+    return { ok: true, previewError: d.previewError };
+  } catch {
+    return { ok: false, reason: "Couldn't reach the server. Is the app still running?" };
+  }
+}
+
+export async function resetVoice() {
+  await deleteResource("/api/voice");
+  void refreshCaps();
+  set((s) => ({ ...s, voice: { status: "none", consent: false, clipsDone: [] } }));
+}
 
 /* ---------------- Settings ---------------- */
 export function updateSettings(p: Partial<Settings>) { set((s) => ({ ...s, settings: { ...s.settings, ...p } })); }
 
-export function deleteAllData() { set(() => initial); }
+export async function deleteAllData() {
+  deleting = true;
+  if (writeTimer) clearTimeout(writeTimer);
+  writeTimer = null;
+  try {
+    await saving;
+    await deleteResource("/api/state");
+    base = null;
+    dirtyServer = false;
+    sourceFiles.clear();
+    state = { ...initial, caps: state.caps && { ...state.caps, voice: false } };
+    await idbPut(cached(snapshot(), false));
+    try { localStorage.removeItem(KEY); } catch {}
+    emit();
+  } finally { deleting = false; }
+}

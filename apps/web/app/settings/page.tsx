@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Mic, Moon, Sun, Bell, Trash2, ChevronRight, Hand } from "lucide-react";
 import { Button, Card, PageHeader } from "@/components/ui";
-import { deleteAllData, resetVoice, updateSettings, useHydrated, useStore } from "@/lib/store";
+import { presetById } from "@/lib/presets";
+import { deleteAllData, requestNotifications, resetVoice, updateSettings, useHydrated, useStore } from "@/lib/store";
 
 function Row({ icon: Icon, title, hint, children }: { icon: typeof Mic; title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -33,16 +34,27 @@ export default function SettingsPage() {
   const s = useStore((x) => x.settings);
   const voice = useStore((x) => x.voice.status);
   const [confirm, setConfirm] = useState<null | "voice" | "all">(null);
+  const [blocked, setBlocked] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const remove = async (kind: "voice" | "all") => {
+    setDeleting(true);
+    setDeleteError("");
+    try { await (kind === "voice" ? resetVoice() : deleteAllData()); setConfirm(null); }
+    catch (error) { setDeleteError(error instanceof Error ? error.message : "Deletion failed. Please try again."); }
+    finally { setDeleting(false); }
+  };
   if (!hydrated) return null;
 
   return (
     <div className="max-w-2xl mx-auto">
       <PageHeader title="Settings" />
+      {deleteError && <p role="alert" className="text-red my-3">{deleteError}</p>}
 
-      <h2 className="t-caption text-fg3 uppercase mb-2">Voice</h2>
+      <h2 className="t-caption text-fg3 mb-2">Voice</h2>
       <Card className="mb-6">
         <Link href="/voice" className="block hover:bg-raised rounded-t-[14px]">
-          <Row icon={Mic} title={voice === "ready" ? "Your voice" : "Set up your voice"} hint={voice === "ready" ? "Ready. Tap to preview or re-record." : voice === "enrolling" ? "In progress" : "Not set up"}>
+          <Row icon={Mic} title={voice === "ready" ? "Your voice" : "Set up your voice"} hint={presetById(s.narrator) ? `Narrator: ${presetById(s.narrator)!.label} (${presetById(s.narrator)!.languageLabel}). Tap to change.` : voice === "ready" ? "Ready. Tap to preview, re-record or pick a preset." : voice === "enrolling" ? "In progress" : "Not set up. Record, upload, or pick a preset."}>
             <ChevronRight size={20} className="text-fg3" />
           </Row>
         </Link>
@@ -50,15 +62,15 @@ export default function SettingsPage() {
           <Toggle label="Tap to start and stop recording" on={s.pttMode === "tap"} onChange={(v) => updateSettings({ pttMode: v ? "tap" : "hold" })} />
         </Row>
         {voice !== "none" && (
-          <Row icon={Trash2} title="Delete my voice" hint="Removes recordings, the reference clip and the provider voice.">
+          <Row icon={Trash2} title="Delete my voice" hint="Removes recordings, the reference clip and saved copies used for rendering.">
             {confirm === "voice" ? (
-              <div className="flex gap-2"><Button variant="secondary" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="destructive-solid" onClick={() => { resetVoice(); setConfirm(null); }}>Delete</Button></div>
+              <div className="flex gap-2"><Button disabled={deleting} variant="secondary" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="destructive-solid" disabled={deleting} onClick={() => void remove("voice")}>{deleting ? "Deleting…" : "Delete"}</Button></div>
             ) : <Button variant="destructive" onClick={() => setConfirm("voice")}>Delete</Button>}
           </Row>
         )}
       </Card>
 
-      <h2 className="t-caption text-fg3 uppercase mb-2">Appearance</h2>
+      <h2 className="t-caption text-fg3 mb-2">Appearance</h2>
       <Card className="mb-6">
         <Row icon={s.theme === "dark" ? Moon : Sun} title="Theme">
           <div className="flex bg-raised rounded-[8px] p-1" role="radiogroup" aria-label="Theme">
@@ -69,18 +81,18 @@ export default function SettingsPage() {
         </Row>
       </Card>
 
-      <h2 className="t-caption text-fg3 uppercase mb-2">Notifications</h2>
+      <h2 className="t-caption text-fg3 mb-2">Notifications</h2>
       <Card className="mb-6">
-        <Row icon={Bell} title="When a video is ready">
-          <Toggle label="Notify when a video is ready" on={s.notifications} onChange={(v) => updateSettings({ notifications: v })} />
+        <Row icon={Bell} title="When a video is ready" hint={blocked ? "Blocked by your browser. Allow notifications for this site to get them." : "A browser notification, even if you're on another tab."}>
+          <Toggle label="Notify when a video is ready" on={s.notifications} onChange={async (v) => { updateSettings({ notifications: v }); if (v) setBlocked(!(await requestNotifications())); }} />
         </Row>
       </Card>
 
-      <h2 className="t-caption text-fg3 uppercase mb-2">Data and privacy</h2>
+      <h2 className="t-caption text-fg3 mb-2">Data and privacy</h2>
       <Card>
-        <Row icon={Trash2} title="Delete all my data" hint="Materials, videos, voice and settings on this device.">
+        <Row icon={Trash2} title="Delete all my data" hint="Materials, videos, voice recordings and settings, on this device and the local server.">
           {confirm === "all" ? (
-            <div className="flex gap-2"><Button variant="secondary" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="destructive-solid" onClick={() => { deleteAllData(); setConfirm(null); }}>Delete</Button></div>
+            <div className="flex gap-2"><Button disabled={deleting} variant="secondary" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="destructive-solid" disabled={deleting} onClick={() => void remove("all")}>{deleting ? "Deleting…" : "Delete"}</Button></div>
           ) : <Button variant="destructive" onClick={() => setConfirm("all")}>Delete</Button>}
         </Row>
       </Card>

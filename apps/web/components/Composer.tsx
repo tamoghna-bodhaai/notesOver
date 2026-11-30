@@ -1,0 +1,207 @@
+"use client";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowUp, Check, ChevronDown, FileText, FileType, Gauge, Image as ImageIcon, Loader2, Mic2, Paperclip, Camera, X } from "lucide-react";
+import { PRESETS, presetById } from "@/lib/presets";
+import { useStore } from "@/lib/store";
+import type { SendOpts, Video } from "@/lib/types";
+
+const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.heic,.docx,.txt,.md,application/pdf,image/*,text/plain";
+const MAX = 15 * 1024 * 1024;
+const LANG_ORDER = ["hinglish", "hindi", "en-IN"] as const;
+
+export const DEPTHS: { v: Video["length"]; label: string; hint: string }[] = [
+  { v: "short", label: "Quick", hint: "Up to ~2 min, just the key idea" },
+  { v: "medium", label: "Standard", hint: "Up to ~4 min, full walkthrough" },
+  { v: "deep", label: "Deep dive", hint: "Up to ~7 min, every step" },
+];
+const STYLES: { v: Video["style"]; label: string; hint: string }[] = [
+  { v: "intuitive", label: "Intuitive", hint: "Pictures first" },
+  { v: "rigorous", label: "Rigorous", hint: "Every algebra step" },
+];
+
+function kindIcon(name: string) {
+  const n = name.toLowerCase();
+  if (n.endsWith(".pdf")) return FileType;
+  if (/\.(png|jpe?g|heic|webp|gif)$/.test(n)) return ImageIcon;
+  return FileText;
+}
+
+/** Small popover anchored above/below a pill trigger. Closes on outside click and Escape. */
+function Menu({ trigger, label, children, align = "left" }: { trigger: ReactNode; label: string; children: (close: () => void) => ReactNode; align?: "left" | "right" }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
+  }, [open]);
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}
+        className={`h-9 pl-3 pr-2.5 rounded-full border t-small font-medium flex items-center gap-1.5 transition-colors ${open ? "border-blue/60 bg-blue/10 text-fg" : "border-subtle bg-canvas/40 text-fg2 hover:text-fg hover:border-fg3"}`}>
+        {trigger}
+        <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div role="menu" className={`absolute z-50 bottom-full mb-2 ${align === "right" ? "right-0" : "left-0"} w-72 max-h-[60vh] overflow-y-auto rounded-[10px] border border-subtle bg-surface shadow-2xl shadow-black/40 p-1.5 fade-up`}>
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Item({ selected, onClick, title, hint }: { selected: boolean; onClick: () => void; title: ReactNode; hint?: ReactNode }) {
+  return (
+    <button type="button" role="menuitemradio" aria-checked={selected} onClick={onClick}
+      className={`w-full text-left flex items-start gap-2.5 rounded-[8px] px-2.5 py-2 transition-colors ${selected ? "bg-raised" : "hover:bg-raised"}`}>
+      <span className="size-4 mt-0.5 shrink-0 text-blue">{selected && <Check size={16} />}</span>
+      <span className="min-w-0">
+        <span className="block t-small font-medium text-fg">{title}</span>
+        {hint && <span className="block t-caption text-fg3 font-normal mt-0.5">{hint}</span>}
+      </span>
+    </button>
+  );
+}
+
+const Section = ({ children }: { children: ReactNode }) => <p className="px-2.5 pt-2 pb-1 t-caption text-fg3">{children}</p>;
+
+export function Composer({ onSend, busy = false, autoFocus = false, placeholder, seed }: {
+  onSend: (text: string, files: File[], opts: SendOpts) => void;
+  busy?: boolean;
+  autoFocus?: boolean;
+  placeholder?: string;
+  /** Changing this replaces the text (used by "Try asking" chips). */
+  seed?: { text: string; n: number };
+}) {
+  const settings = useStore((s) => s.settings);
+  const caps = useStore((s) => s.caps);
+  const cloneReady = useStore((s) => s.voice.status === "ready");
+  const [text, setText] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [drag, setDrag] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [narrator, setNarrator] = useState<string | null>(null);
+  const [length, setLength] = useState<Video["length"] | null>(null);
+  const [style, setStyle] = useState<Video["style"] | null>(null);
+  const ta = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const camRef = useRef<HTMLInputElement>(null);
+
+  // Defaults come from the last request (persisted in settings) until the user changes them here.
+  const defNarr = settings.narrator && (settings.narrator !== "clone" || cloneReady) ? settings.narrator : "hinglish-f";
+  const n = narrator ?? defNarr;
+  const len = length ?? settings.length ?? "medium";
+  const sty = style ?? settings.style ?? "intuitive";
+  const preset = presetById(n);
+  const depth = DEPTHS.find((d) => d.v === len)!;
+
+  useEffect(() => { if (seed) { setText(seed.text); ta.current?.focus(); } }, [seed]);
+  useEffect(() => {
+    const el = ta.current; if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 240)}px`;
+  }, [text]);
+
+  function add(list: FileList | File[] | null) {
+    if (!list) return;
+    const arr = Array.from(list);
+    const big = arr.find((f) => f.size > MAX);
+    setError(big ? `${big.name} exceeds the 15 MB limit. Try splitting it.` : files.length + arr.length > 5 ? "You can attach up to five files per message." : null);
+    setFiles((prev) => [...prev, ...arr.filter((f) => f.size <= MAX)].slice(0, 5));
+  }
+
+  const canSend = !busy && (text.trim().length > 0 || files.length > 0);
+  function send() {
+    if (!canSend) return;
+    onSend(text.trim(), files, { narrator: n, length: len, style: sty });
+    setText(""); setFiles([]); setError(null);
+  }
+
+  return (
+    <div className="w-full">
+      {(!caps?.openrouter || !caps.worker || (n === "clone" && !caps.voice)) && <p className="t-small text-fg2 mb-2 w-fit rounded-md bg-canvas px-2 py-0.5" role="status">{caps ? "Preview mode. An MP4 requires a configured renderer and available narrator." : "Checking renderer availability…"}</p>}
+      <div
+        onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false); }}
+        onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}
+        className={`composer relative rounded-[20px] border bg-surface transition-[border-color,box-shadow] duration-[200ms] ${drag ? "border-blue border-dashed glow-blue" : "border-subtle focus-within:border-blue/50"}`}
+      >
+        {drag && <div className="absolute inset-0 z-10 grid place-items-center rounded-[20px] bg-canvas/80 text-blue font-medium pointer-events-none">Drop to attach</div>}
+
+        {files.length > 0 && (
+          <div className="flex flex-wrap gap-2 px-4 pt-4">
+            {files.map((f, i) => {
+              const Icon = kindIcon(f.name);
+              return (
+                <span key={i} className="flex items-center gap-2 h-10 pl-2 pr-1 rounded-[10px] bg-raised border border-subtle max-w-[260px] fade-up">
+                  <span className="grid place-items-center size-7 rounded-[6px] bg-blue/15 text-blue shrink-0"><Icon size={15} /></span>
+                  <span className="t-small truncate">{f.name}</span>
+                  <button type="button" onClick={() => setFiles((p) => p.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`} className="size-7 grid place-items-center rounded-full text-fg3 hover:text-fg hover:bg-subtle shrink-0"><X size={14} /></button>
+                </span>
+              );
+            })}
+          </div>
+        )}
+
+        <textarea
+          ref={ta}
+          value={text}
+          autoFocus={autoFocus}
+          rows={2}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
+          onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); add(f); } }}
+          placeholder={placeholder ?? "Upload a worksheet or type a question, then tell us what you need…"}
+          aria-label="Message"
+          className="block w-full resize-none bg-transparent px-5 pt-4 pb-2 text-[16px] leading-6 placeholder:text-fg3 focus:outline-none focus-visible:outline-none"
+        />
+
+        <div className="flex items-center gap-2 px-3 pb-3 pt-1">
+          <Menu label="Voice" trigger={<><Mic2 size={15} className="text-purple" /><span className="max-w-[9rem] truncate">{preset ? `${preset.label} · ${preset.languageLabel === "English (Indian)" ? "English" : preset.languageLabel}` : "My voice"}</span></>}>
+            {(close) => (
+              <>
+                <Section>Your voice</Section>
+                <Item selected={n === "clone"} onClick={() => { setNarrator("clone"); close(); }} title="My voice" hint={cloneReady ? "Your cloned narrator" : "Not set up yet: you'll get a preview only"} />
+                {LANG_ORDER.map((lang) => {
+                  const group = PRESETS.filter((p) => p.language === lang);
+                  return (
+                    <div key={lang}>
+                      <Section>{group[0].languageLabel}</Section>
+                      {group.map((p) => <Item key={p.id} selected={n === p.id} onClick={() => { setNarrator(p.id); close(); }} title={<>{p.label} <span className="text-fg3 font-normal">· {p.gender}</span></>} hint={p.blurb} />)}
+                    </div>
+                  );
+                })}
+              </>
+            )}
+          </Menu>
+
+          <Menu label="Depth and style" trigger={<><Gauge size={15} className="text-teal" /><span>{depth.label}</span><span className="hidden sm:inline text-fg3 font-normal">· {sty === "rigorous" ? "Rigorous" : "Intuitive"}</span></>}>
+            {(close) => (
+              <>
+                <Section>Depth</Section>
+                {DEPTHS.map((d) => <Item key={d.v} selected={len === d.v} onClick={() => { setLength(d.v); close(); }} title={d.label} hint={d.hint} />)}
+                <Section>Style</Section>
+                {STYLES.map((s) => <Item key={s.v} selected={sty === s.v} onClick={() => { setStyle(s.v); close(); }} title={s.label} hint={s.hint} />)}
+              </>
+            )}
+          </Menu>
+
+          <div className="flex-1" />
+          <input ref={fileRef} type="file" multiple accept={ACCEPT} className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+          <input ref={camRef} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+          <button type="button" onClick={() => camRef.current?.click()} aria-label="Take a photo" className="md:hidden size-10 grid place-items-center rounded-full text-fg2 hover:text-fg hover:bg-raised"><Camera size={19} strokeWidth={1.75} /></button>
+          <button type="button" onClick={() => fileRef.current?.click()} aria-label="Attach files" title="Attach PDF, image, DOCX or text" className="size-10 grid place-items-center rounded-full text-fg2 hover:text-fg hover:bg-raised"><Paperclip size={19} strokeWidth={1.75} /></button>
+          <button type="button" onClick={send} disabled={!canSend} aria-label="Send"
+            className="size-10 grid place-items-center rounded-full bg-blue text-on-accent transition-[filter,transform,opacity] hover:brightness-110 active:scale-95 disabled:opacity-30">
+            {busy ? <Loader2 size={18} className="animate-spin" /> : <ArrowUp size={19} strokeWidth={2.25} />}
+          </button>
+        </div>
+      </div>
+      {error && <p role="alert" className="mt-2 px-2 t-small text-red">{error}</p>}
+    </div>
+  );
+}

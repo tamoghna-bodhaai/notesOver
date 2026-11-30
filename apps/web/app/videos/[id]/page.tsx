@@ -2,11 +2,15 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Share2, Download, Bell, Check, Loader2, Wrench } from "lucide-react";
+import { ArrowLeft, Share2, Download, Bell, Check, Loader2, Wrench, AlertTriangle, RotateCcw, Pause, Play } from "lucide-react";
 import { Button, ButtonLink, Card, EmptyState, MathText } from "@/components/ui";
+import { StoryboardReview } from "@/components/StoryboardReview";
 import { Stepper } from "@/components/Stepper";
 import { Player } from "@/components/Player";
-import { liveVideo, persistIfDone, regenerateScene, useHydrated, useStore } from "@/lib/store";
+import { CostCard, fmtUSD } from "@/components/CostCard";
+import { presetById } from "@/lib/presets";
+import { deleteVideo, liveVideo, pauseVideo, persistIfDone, regenerateScene, retryVideo, useHydrated, useStore } from "@/lib/store";
+import { useRouter } from "next/navigation";
 
 export default function VideoPage() {
   const { id } = useParams<{ id: string }>();
@@ -14,10 +18,12 @@ export default function VideoPage() {
   const raw = useStore((s) => s.videos.find((v) => v.id === id));
   const problem = useStore((s) => s.problems.find((p) => p.id === raw?.problemId));
   const [now, setNow] = useState(() => Date.now());
-  const [copied, setCopied] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
-    if (raw?.status === "done") return;
+    if (raw?.status === "done" || raw?.status === "failed" || raw?.status === "paused") return;
     const t = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(t);
   }, [raw?.status]);
@@ -30,8 +36,43 @@ export default function VideoPage() {
 
   const back = problem ? `/materials/${problem.materialId}` : "/";
 
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true); setActionError(null);
+    try { await fn(); } catch (e) { setActionError(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+  };
+
+  if (video.status === "failed") {
+    return (
+      <div className="max-w-2xl mx-auto">
+        <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} />Back</Link>
+        <div className="flex flex-col items-center text-center gap-4 py-10">
+          <span className="grid place-items-center size-14 rounded-full bg-red/15 text-red"><AlertTriangle size={28} strokeWidth={1.75} /></span>
+          <h1 className="t-h1">This video hit a problem</h1>
+          {video.url && <div className="w-full"><p>Previous export</p><video controls src={video.url} className="w-full" /></div>}
+          {problem && <p className="text-fg2 line-clamp-2"><MathText text={problem.text} /></p>}
+          <pre className="t-small text-fg2 bg-surface border border-subtle rounded-[8px] p-3 max-w-full overflow-x-auto whitespace-pre-wrap text-left">{video.error || "Something went wrong while rendering."}</pre>
+          <p role="alert" className="t-small text-red min-h-5">{actionError}</p>
+          <div className="flex gap-2 flex-wrap justify-center">
+            {video.mode === "server" && <Button disabled={busy} onClick={() => run(() => retryVideo(video.id))}><RotateCcw size={18} />Try again</Button>}
+            <Button variant="destructive" disabled={busy} onClick={() => run(async () => { await deleteVideo(video.id); router.replace(back); })}>Delete</Button>
+          </div>
+          <p className="t-small text-fg3">Finished steps are saved, so trying again picks up where it stopped.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (video.status === "running" && video.stage === "review") {
+    return <div className="max-w-3xl mx-auto">
+      <Link href={back} className="inline-flex items-center gap-1 t-small text-fg2 mb-4"><ArrowLeft size={16} />Back</Link>
+      {problem && <div className="mb-4"><MathText text={problem.text} /></div>}
+      <StoryboardReview key={video.id} video={video} />
+    </div>;
+  }
+
   if (video.status !== "done") {
-    const remaining = Math.max(0, Math.round(video.etaSeconds - (now - video.startedAt) / 1000));
+    const remaining = Math.round(video.etaSeconds - (now - video.startedAt) / 1000);
+    const paused = video.status === "paused";
     return (
       <div className="max-w-5xl mx-auto">
         <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} />Back</Link>
@@ -40,32 +81,44 @@ export default function VideoPage() {
         <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6 md:gap-10 mt-8">
           <div>
             <Stepper video={video} />
-            <p className="t-small text-fg2 mt-2" aria-live="polite">About {remaining < 60 ? `${remaining} s` : `${Math.ceil(remaining / 60)} min`} left</p>
-            <Card className="mt-4 p-4 flex items-center gap-3">
+            {video.url && <details className="my-3"><summary>Watch previous export</summary><video controls preload="metadata" src={video.url} className="w-full" /></details>}
+            <p className="t-small text-fg2 mt-2" aria-live="polite">{paused ? "Paused. Finished steps are saved, so resuming picks up where it stopped." : remaining <= 0 ? "Almost there…" : `About ${remaining < 60 ? `${remaining} s` : `${Math.ceil(remaining / 60)} min`} left`}{video.cost?.calls ? ` · ${fmtUSD(video.cost.total)} spent so far` : ""}</p>
+            {video.mode === "server" && (
+              <div className="mt-4 flex flex-col gap-2">
+                <div className="flex gap-2 flex-wrap">
+                  {paused
+                    ? <Button disabled={busy} onClick={() => run(() => retryVideo(video.id))}><Play size={18} />Resume</Button>
+                    : <Button variant="secondary" disabled={busy} onClick={() => run(() => pauseVideo(video.id))}><Pause size={18} />{busy ? "Pausing…" : "Pause"}</Button>}
+                  {paused && <Button variant="destructive" disabled={busy} onClick={() => run(async () => { await deleteVideo(video.id); router.replace(back); })}>Delete</Button>}
+                </div>
+                {actionError && <p role="alert" className="t-small text-red">{actionError}</p>}
+              </div>
+            )}
+            {!paused && <Card className="mt-4 p-4 flex items-center gap-3">
               <Bell size={20} strokeWidth={1.75} className="text-fg2 shrink-0" />
-              <p className="t-small text-fg2 flex-1">Feel free to leave. We&apos;ll notify you when it&apos;s ready.</p>
+              <p className="t-small text-fg2 flex-1">You can leave this page. Keep the app open in a tab to receive enabled browser notifications.</p>
               <ButtonLink href="/" variant="ghost">Leave</ButtonLink>
-            </Card>
+            </Card>}
           </div>
           <div>
-            <h2 className="t-caption text-fg3 uppercase mb-3">Scenes</h2>
+            <h2 className="t-caption text-fg3 mb-3">Scenes</h2>
             <div className="grid grid-cols-2 gap-3">
-              {video.scenes.map((s) => (
-                <div key={s.idx} className={`rounded-[14px] border overflow-hidden transition-colors ${s.status === "rendering" ? "border-blue glow-blue" : s.status === "retrying" ? "border-yellow glow-yellow" : "border-subtle"}`}>
-                  <div className="aspect-video bg-black grid place-items-center relative">
+              {video.scenes.map((s0) => { const s = paused && s0.status !== "done" ? { ...s0, status: "pending" as const } : s0; return (
+                <div key={s.idx} className={`rounded-[10px] border overflow-hidden transition-colors ${s.status === "rendering" ? "border-blue glow-blue" : s.status === "retrying" ? "border-yellow glow-yellow" : "border-subtle"}`}>
+                  <div className="aspect-video thumb grid place-items-center relative">
                     {s.status === "done" ? (
                       <svg viewBox="0 0 160 90" className="w-full h-full fade-up" aria-hidden>
                         <line x1="16" y1="74" x2="148" y2="74" stroke="#ECEFF4" strokeOpacity=".4" />
                         <path d={`M16 ${60 - (s.idx % 3) * 10} Q70 ${10 + s.idx * 6} 148 ${30 + (s.idx % 2) * 20}`} fill="none" stroke="#58C4DD" strokeWidth="2" />
                       </svg>
-                    ) : s.status === "pending" ? <span className="t-caption text-fg3">Waiting</span> : s.status === "retrying" ? <Wrench className="text-yellow" size={20} /> : <Loader2 className="text-blue animate-spin" size={20} />}
+                    ) : s.status === "pending" ? <span className="t-caption text-fg3">{paused ? "Paused" : "Waiting"}</span> : s.status === "retrying" ? <Wrench className="text-yellow" size={20} /> : <Loader2 className="text-blue animate-spin" size={20} />}
                   </div>
                   <div className="px-3 py-2 flex items-center gap-1.5 bg-surface">
                     {s.status === "done" && <Check size={14} className="text-teal shrink-0" aria-label="Done" />}
                     <span className="t-small truncate">{s.idx + 1}. {s.title}</span>
                   </div>
                 </div>
-              ))}
+              ); })}
             </div>
           </div>
         </div>
@@ -74,25 +127,42 @@ export default function VideoPage() {
   }
 
   const share = async () => {
-    const url = window.location.href;
-    if (navigator.share) { try { await navigator.share({ title: video.title, url }); } catch {} }
-    else { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); }
+    if (!video.url) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      const res = await fetch(video.url);
+      if (!res.ok) throw new Error("Could not open the export. Try Download.");
+      const fileName = video.title.replace(/[\\/:*?"<>|]/g, "_").slice(0, 80) || "notesover";
+      const file = new File([await res.blob()], `${fileName}.mp4`, { type: "video/mp4" });
+      if (!navigator.canShare?.({ files: [file] })) throw new Error("File sharing is unavailable in this browser. Use Download to share the MP4.");
+      await navigator.share({ title: video.title, files: [file] });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setActionError(error instanceof Error ? error.message : "Could not share this export. Try Download.");
+    } finally { setBusy(false); }
   };
 
   return (
     <div className="max-w-5xl mx-auto">
       <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} />Back</Link>
-      <Player video={video} onRegenerate={(i) => regenerateScene(video.id, i)} />
+      <Player video={video} onRegenerate={(i, instructions) => regenerateScene(video.id, i, instructions)} />
+      {actionError && <p role="alert" className="t-small text-red mt-2">{actionError}</p>}
       <div className="flex flex-col sm:flex-row sm:items-start gap-4 mt-6">
         <div className="flex-1 min-w-0">
           <h1 className="t-h1">{video.title}</h1>
-          <p className="t-small text-fg2 mt-1 capitalize">{video.length} · {video.style} · {video.scenes.length} scenes</p>
+          <p className="t-small text-fg2 mt-1 capitalize">{video.length} · {video.style} · {video.scenes.length} scenes{presetById(video.narrator) ? ` · narrated by ${presetById(video.narrator)!.label} (${presetById(video.narrator)!.languageLabel})` : ""}{video.cost?.calls ? ` · ${fmtUSD(video.cost.total)}${video.cost.pending ? "+" : ""}` : ""}</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="secondary" onClick={share}><Share2 size={18} />{copied ? "Link copied" : "Share"}</Button>
-          <Button variant="secondary" disabled={!video.url} title={video.url ? undefined : "Available once the render service is connected"}><Download size={18} />Download</Button>
+          {video.url && <Button variant="secondary" disabled={busy} onClick={share}><Share2 size={18} />{busy ? "Preparing…" : "Share MP4"}</Button>}
+          {video.url ? (
+            <a href={`${video.url}?download=${encodeURIComponent(video.title.slice(0, 50) || "notesover")}`} className="inline-flex items-center justify-center gap-2 rounded-[8px] px-4 h-12 md:h-10 font-medium text-[15px] bg-raised text-fg hover:bg-subtle"><Download size={18} />Download</a>
+          ) : (
+            <Button variant="secondary" disabled title="Previews can't be downloaded. Set up your voice to render real videos."><Download size={18} />Download</Button>
+          )}
         </div>
       </div>
+      <CostCard video={video} />
     </div>
   );
 }

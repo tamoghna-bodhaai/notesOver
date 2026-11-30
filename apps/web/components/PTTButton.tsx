@@ -17,11 +17,23 @@ export function PTTButton({ mode, onTake, disabled }: { mode: "hold" | "tap"; on
   const phaseRef = useRef<Phase>("idle");
   phaseRef.current = phase;
 
+  const release = useCallback((r: NonNullable<typeof rec.current>) => {
+    cancelAnimationFrame(r.raf);
+    if (r.mr?.state === "recording") r.mr.stop();
+    r.stream?.getTracks().forEach((track) => track.stop());
+    if (r.ctx && r.ctx.state !== "closed") void r.ctx.close().catch(() => {});
+  }, []);
+  useEffect(() => () => {
+    const r = rec.current;
+    rec.current = null;
+    if (r) release(r);
+  }, [release]);
+
   const start = useCallback(async () => {
-    if (disabled || phaseRef.current === "recording" || phaseRef.current === "checking") return;
+    if (disabled || rec.current || phaseRef.current === "recording" || phaseRef.current === "checking") return;
     setMsg(null);
     navigator.vibrate?.(10);
-    const r = { mr: null as MediaRecorder | null, chunks: [] as Blob[], start: performance.now(), peak: 0, stream: null as MediaStream | null, ctx: null as AudioContext | null, raf: 0 };
+    const r = { mr: null as MediaRecorder | null, chunks: [] as Blob[], start: 0, peak: 0, stream: null as MediaStream | null, ctx: null as AudioContext | null, raf: 0 };
     rec.current = r;
     setPhase("recording");
     try {
@@ -31,6 +43,7 @@ export function PTTButton({ mode, onTake, disabled }: { mode: "hold" | "tap"; on
       r.mr = new MediaRecorder(stream);
       r.mr.ondataavailable = (e) => r.chunks.push(e.data);
       r.mr.start();
+      r.start = performance.now();
       const ctx = new AudioContext();
       r.ctx = ctx;
       const an = ctx.createAnalyser();
@@ -47,32 +60,39 @@ export function PTTButton({ mode, onTake, disabled }: { mode: "hold" | "tap"; on
       };
       loop();
     } catch {
+      release(r);
+      if (rec.current !== r) return;
       rec.current = null;
       setPhase("fail");
       setMsg("We need microphone access to hear you. Check your browser's permissions.");
     }
-  }, [disabled]);
+  }, [disabled, release]);
 
   const stop = useCallback(async () => {
     const r = rec.current;
     if (!r || phaseRef.current !== "recording") return;
     rec.current = null;
     navigator.vibrate?.(10);
+    if (!r.mr || !r.start) {
+      release(r);
+      setPhase("idle");
+      setMsg("Allow microphone access first, then record your sentence.");
+      return;
+    }
     const durationMs = performance.now() - r.start;
     cancelAnimationFrame(r.raf);
     setLevel(0);
     const blob: Blob | null = r.mr
       ? await new Promise((res) => { r.mr!.onstop = () => res(new Blob(r.chunks, { type: r.mr!.mimeType })); r.mr!.stop(); })
       : null;
-    r.stream?.getTracks().forEach((t) => t.stop());
-    r.ctx?.close();
+    release(r);
     if (durationMs < 1000) { setPhase("idle"); setMsg(mode === "hold" ? "Hold the button while you read the sentence." : "Tap again once you've finished reading."); return; }
     setPhase("checking");
     const res = await onTake({ blob, durationMs, peak: r.peak });
     setPhase(res.ok ? "ok" : "fail");
     setMsg(res.ok ? null : res.reason ?? "Let's try that one again.");
     setTimeout(() => setPhase((p) => (p === "ok" || p === "fail" ? "idle" : p)), res.ok ? 700 : 900);
-  }, [mode, onTake]);
+  }, [mode, onTake, release]);
 
   // Spacebar PTT on web.
   useEffect(() => {

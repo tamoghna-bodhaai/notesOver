@@ -1,24 +1,49 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Play, Pause, RotateCcw, Captions, Maximize, MoreVertical, RefreshCw } from "lucide-react";
+import { Play, Pause, RotateCcw, Captions, Maximize, MoreVertical, RefreshCw, Download, MessageCircleQuestion } from "lucide-react";
+import { useLiveTutor } from "@/lib/useLiveTutor";
+import { TutorPanel } from "@/components/TutorPanel";
 import type { Video } from "@/lib/types";
 
 /**
- * Video player. Uses <video> when the backend supplies a URL; otherwise plays a
- * time-driven Manim-style preview so chapters, captions and transcript sync work end to end.
+ * Video player. With a URL it drives a real <video> (custom controls, chapters, captions and
+ * transcript follow its clock); otherwise it plays a time-driven Manim-style preview.
  */
-export function Player({ video, onRegenerate }: { video: Video; onRegenerate: (idx: number) => void }) {
+export function Player({ video, onRegenerate, compact = false }: { video: Video; compact?: boolean; onRegenerate: (idx: number, instructions?: string) => void | Promise<void> }) {
   const total = useMemo(() => video.scenes.reduce((a, s) => a + s.duration, 0), [video.scenes]);
   const starts = useMemo(() => { let t = 0; return video.scenes.map((s) => { const st = t; t += s.duration; return st; }); }, [video.scenes]);
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [cc, setCc] = useState(true);
+  const [revision, setRevision] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState("");
+  const [revisionError, setRevisionError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [active, setActive] = useState(true);
+  const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
+  const vid = useRef<HTMLVideoElement>(null);
   const last = useRef(0);
+  const real = Boolean(video.url);
+  const tutor = useLiveTutor(video.id);
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const [tutorScene, setTutorScene] = useState(0);
+
+  // Real video: the element is the clock. Play/pause follow `playing`; rAF keeps captions smooth.
+  useEffect(() => {
+    const el = vid.current;
+    if (!real || !el) return;
+    if (playing) { if (el.ended) el.currentTime = 0; el.play().catch(() => setPlaying(false)); } else el.pause();
+    if (!playing) return;
+    let raf = 0;
+    const tick = () => { setT(el.currentTime); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, real]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (real || !playing) return;
     let raf = 0;
     last.current = performance.now();
     const tick = (now: number) => {
@@ -33,33 +58,43 @@ export function Player({ video, onRegenerate }: { video: Video; onRegenerate: (i
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, total]);
+  }, [playing, total, real]);
+
+  // Auto-hide controls after 2.5s without pointer/keyboard activity while playing.
+  const poke = () => {
+    setActive(true);
+    if (idle.current) clearTimeout(idle.current);
+    idle.current = setTimeout(() => setActive(false), 2500);
+  };
+  useEffect(() => { if (playing) poke(); return () => { if (idle.current) clearTimeout(idle.current); }; }, [playing]);
+  const showControls = !playing || active || menu;
 
   const sceneIdx = Math.max(0, starts.findLastIndex((s) => s <= t));
   const scene = video.scenes[sceneIdx];
-  const local = (t - starts[sceneIdx]) / scene.duration;
-  const words = scene.narration.split(" ");
-  const shown = words.slice(0, Math.ceil(words.length * Math.min(1, local * 1.15))).join(" ");
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === "INPUT" || (e.target as HTMLElement).tagName === "TEXTAREA") return;
-      if (e.code === "Space" || e.key === "k") { e.preventDefault(); setPlaying((p) => !p); }
-      if (e.key === "ArrowRight") setT((x) => Math.min(total, x + 5));
-      if (e.key === "ArrowLeft") setT((x) => Math.max(0, x - 5));
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [total]);
-
+  const local = scene?.duration ? Math.max(0, Math.min(1, (t - starts[sceneIdx]) / scene.duration)) : 0;
+  const seek = (s: number) => { setT(s); if (vid.current) vid.current.currentTime = s; };
+  if (!scene) return <p role="status">Scene details are unavailable for this video.</p>;
+  const downloadHref = video.url ? `${video.url}?download=${encodeURIComponent(video.title.slice(0, 50) || "notesover")}` : null;
+  const askTutor = () => { setPlaying(false); setMenu(false); setTutorScene(sceneIdx); setTutorOpen(true); void tutor.start(sceneIdx, t); };
+  const endTutor = () => { tutor.stop(); setTutorOpen(false); if (t < total) setPlaying(true); };
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  const seek = (s: number) => { setT(s); };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div ref={wrap} className="relative aspect-video bg-black rounded-[14px] md:rounded-[14px] overflow-hidden -mx-4 md:mx-0 rounded-none select-none">
+    <div className="flex flex-col gap-4 min-w-0 w-full">
+      <div ref={wrap} tabIndex={0} role="region" aria-label="Video player" onMouseMove={poke} onTouchStart={poke} onMouseLeave={() => playing && setActive(false)} onFocusCapture={poke} onKeyDown={(event) => {
+        poke();
+        if (event.target !== event.currentTarget) return;
+        if (event.code === "Space" || event.key === "k") { event.preventDefault(); setPlaying((p) => !p); }
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          seek(Math.max(0, Math.min(total, t + (event.key === "ArrowRight" ? 5 : -5))));
+        }
+      }} className={`relative aspect-video bg-black overflow-hidden select-none ${compact ? "rounded-[10px]" : "-mx-4 md:mx-0 rounded-none md:rounded-[10px]"} ${showControls ? "" : "cursor-none"}`}>
         {video.url ? (
-          <video src={video.url} controls className="w-full h-full" />
+          <>
+            <video ref={vid} src={video.url} preload="metadata" playsInline className="w-full h-full" onEnded={() => { setPlaying(false); setT(total); }} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />
+            <button className="absolute inset-0 w-full h-full" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} />
+          </>
         ) : (
           <button className="absolute inset-0 w-full h-full" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>
             <SceneArt idx={sceneIdx} p={local} />
@@ -67,8 +102,8 @@ export function Player({ video, onRegenerate }: { video: Video; onRegenerate: (i
         )}
 
         {cc && t > 0 && (
-          <div className="absolute inset-x-0 bottom-16 flex justify-center px-6 pointer-events-none">
-            <p className="bg-black/75 text-white text-[15px] md:text-[18px] leading-snug px-3 py-1.5 rounded-md max-w-[80%] text-center">{shown}</p>
+          <div className={`absolute inset-x-0 flex justify-center px-6 pointer-events-none transition-[bottom] duration-300 ${showControls ? "bottom-20" : "bottom-4"}`}>
+            <p className="bg-black/75 text-white text-[15px] md:text-[18px] leading-snug px-3 py-1.5 rounded-md max-w-[80%] text-center">{captionAt(scene.narration, local)}</p>
           </div>
         )}
 
@@ -79,7 +114,7 @@ export function Player({ video, onRegenerate }: { video: Video; onRegenerate: (i
         )}
 
         {/* Controls */}
-        <div className="absolute inset-x-0 bottom-0 bg-surface/80 backdrop-blur px-2 md:px-3 pt-2 pb-1">
+        <div aria-hidden={!showControls} className={`absolute inset-x-0 bottom-0 bg-surface/80 backdrop-blur px-2 md:px-3 pt-2 pb-1 transition-all duration-300 ${showControls ? "opacity-100 translate-y-0" : "opacity-0 translate-y-full pointer-events-none"}`}>
           <div className="relative h-4 flex items-center group">
             <input
               type="range" min={0} max={total} step={0.1} value={t}
@@ -98,15 +133,22 @@ export function Player({ video, onRegenerate }: { video: Video; onRegenerate: (i
             <span className="t-caption font-mono text-fg2 tabular-nums">{fmt(t)} / {fmt(total)}</span>
             <span className="t-caption text-fg2 truncate ml-2 hidden sm:block">{scene.title}</span>
             <span className="flex-1" />
+            {real && <button className={`h-11 px-2 inline-flex items-center gap-1.5 rounded-full ${tutorOpen ? "text-blue" : "text-fg2 hover:text-fg"}`} onClick={() => (tutorOpen ? endTutor() : askTutor())} aria-pressed={tutorOpen} aria-label={tutorOpen ? "End tutor chat" : "Ask the tutor"} title="Ask the tutor out loud"><MessageCircleQuestion size={20} /><span className="t-small hidden sm:inline">Ask tutor</span></button>}
+            {downloadHref && <a href={downloadHref} download className="size-11 grid place-items-center text-fg2 hover:text-fg" aria-label="Download video" title="Download video"><Download size={20} /></a>}
             <button className={`size-11 grid place-items-center ${cc ? "text-blue" : "text-fg2"}`} onClick={() => setCc((c) => !c)} aria-pressed={cc} aria-label="Captions"><Captions size={20} /></button>
             <button className="size-11 grid place-items-center text-fg2" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : wrap.current?.requestFullscreen())} aria-label="Fullscreen"><Maximize size={20} /></button>
             <div className="relative">
               <button className="size-11 grid place-items-center text-fg2" onClick={() => setMenu((m) => !m)} aria-label="More options" aria-expanded={menu}><MoreVertical size={20} /></button>
               {menu && (
                 <div className="absolute right-0 bottom-12 w-56 bg-raised border border-subtle rounded-[8px] py-1 z-10">
-                  <button className="w-full text-left px-3 h-11 t-small hover:bg-subtle flex items-center gap-2" onClick={() => { setMenu(false); onRegenerate(sceneIdx); }}>
+                  <button className="w-full text-left px-3 h-11 t-small hover:bg-subtle flex items-center gap-2" onClick={() => { setMenu(false); setPlaying(false); setRevision(sceneIdx); setFeedback(""); setRevisionError(""); }}>
                     <RefreshCw size={16} />Regenerate this scene
                   </button>
+                  {downloadHref ? (
+                    <a href={downloadHref} download onClick={() => setMenu(false)} className="w-full text-left px-3 h-11 t-small hover:bg-subtle flex items-center gap-2"><Download size={16} />Download video (MP4)</a>
+                  ) : (
+                    <span className="w-full px-3 h-11 t-small text-fg3 flex items-center gap-2" title="Previews can't be downloaded"><Download size={16} />Download unavailable for previews</span>
+                  )}
                 </div>
               )}
             </div>
@@ -114,18 +156,36 @@ export function Player({ video, onRegenerate }: { video: Video; onRegenerate: (i
         </div>
       </div>
 
+      {tutorOpen && <TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} />}
+
+      {revision !== null && <form className="rounded-[8px] border border-subtle p-3 grid gap-2" onSubmit={async (e) => {
+        e.preventDefault();
+        if (submitting) return;
+        setSubmitting(true);
+        try { await onRegenerate(revision, feedback.trim() || undefined); setRevision(null); }
+        catch (err) { setRevisionError(err instanceof Error ? err.message : "Regeneration failed. Try again."); }
+        finally { setSubmitting(false); }
+      }}>
+        <label className="grid gap-1">Changes for scene {revision + 1} (optional)
+          <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={1000} rows={2} className="rounded bg-surface border border-subtle p-2" />
+        </label>
+        <div className="flex gap-3"><button disabled={submitting} className="text-blue">Regenerate scene</button><button disabled={submitting} type="button" onClick={() => setRevision(null)}>Cancel</button></div>
+        {revisionError && <p role="alert">{revisionError}</p>}
+      </form>}
+      {!!scene.qualityWarnings?.length && <p className="t-small text-fg2" role="status">{scene.qualityWarnings.join(" ")}</p>}
+
       {/* Chapters */}
-      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 pb-1">
+      <div className={`flex gap-2 overflow-x-auto pb-1 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${compact ? "" : "-mx-4 px-4 md:mx-0 md:px-0"}`}>
         {video.scenes.map((s, i) => (
           <button key={i} onClick={() => seek(starts[i] + 0.01)} className={`shrink-0 rounded-[8px] border px-3 py-2 text-left transition-colors ${i === sceneIdx ? "border-blue bg-blue/10" : "border-subtle bg-surface hover:bg-raised"}`}>
             <span className="block t-caption text-fg3 font-mono">{fmt(starts[i])}</span>
-            <span className="block t-small font-medium whitespace-nowrap">{s.title}</span>
+            <span className="block t-small font-medium whitespace-nowrap">{s.title}{!!s.qualityWarnings?.length && <span className="block text-yellow">Needs review</span>}</span>
           </button>
         ))}
       </div>
 
       {/* Transcript synced to playback */}
-      <section aria-label="Transcript">
+      {!compact && <section aria-label="Transcript">
         <h2 className="t-h2 mb-3">Transcript</h2>
         <div className="flex flex-col gap-1">
           {video.scenes.map((s, i) => (
@@ -135,9 +195,17 @@ export function Player({ video, onRegenerate }: { video: Video; onRegenerate: (i
             </button>
           ))}
         </div>
-      </section>
+      </section>}
     </div>
   );
+}
+
+/** Display short, readable transcript cues using the measured scene duration. */
+function captionAt(narration: string, progress: number) {
+  const words = narration.trim().split(/\s+/);
+  const width = 8;
+  const start = Math.floor(Math.min(words.length - 1, Math.floor(words.length * progress)) / width) * width;
+  return words.slice(start, start + width).join(" ");
 }
 
 /** Procedural 3b1b-style visual per scene, driven by progress p ∈ [0,1]. */

@@ -18,13 +18,14 @@ export type Problem = {
   tags: string[];
 };
 
-export type VideoStage = "understanding" | "planning" | "script" | "voicing" | "animating" | "finalizing" | "done";
+export type VideoStage = "understanding" | "planning" | "review" | "script" | "voicing" | "animating" | "finalizing" | "done";
 
 export type Scene = {
   idx: number;
   title: string;
   narration: string;
   visual?: string; // planned animation, from /api/script
+  qualityWarnings?: string[];
   duration: number; // seconds
   status: "pending" | "rendering" | "retrying" | "done";
 };
@@ -34,7 +35,7 @@ export type Video = {
   problemId: string;
   title: string;
   createdAt: number;
-  status: "queued" | "running" | "done" | "failed";
+  status: "queued" | "running" | "paused" | "done" | "failed";
   stage: VideoStage;
   subStatus?: string;
   length: "short" | "medium" | "deep";
@@ -43,6 +44,13 @@ export type Video = {
   startedAt: number;
   etaSeconds: number;
   url?: string;
+  /** "server": rendered by the worker and polled from /api/videos/:id. Absent: offline preview simulation. */
+  mode?: "server";
+  narrator?: string;
+  cost?: VideoCost;
+  verificationIssue?: string;
+  instructions?: string;
+  error?: string;
 };
 
 export type VoicePrompt = { id: string; text: string; emotion: "Curious" | "Excited" | "Calm" | "Emphatic" | "Questioning" };
@@ -51,6 +59,37 @@ export type VoiceProfile = {
   status: "none" | "enrolling" | "ready";
   consent: boolean;
   clipsDone: string[]; // prompt ids
+  source?: "clips" | "upload";
+  hasPreview?: boolean; // a real cloned sample exists at /api/voice/preview
 };
 
-export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; onboarded: boolean };
+export type CostEntry = { at: number; stage: string; kind: "llm" | "tts"; model: string; cost: number | null; scene?: string; chars?: number; tokens_in?: number; tokens_out?: number };
+/** Real spend from OpenRouter for one video. `pending` = calls whose price OpenRouter hasn't published yet. */
+export type VideoCost = { total: number; pending: number; calls: number; byStage: Record<string, number>; entries: CostEntry[] };
+
+/** What the local server can do (GET /api/health). */
+export type Caps = { openrouter: boolean; ffmpeg: boolean; worker: boolean; voice: boolean };
+
+/** narrator: "clone" (the user's own voice) or a preset id from lib/presets.ts. */
+export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; onboarded: boolean; narrator?: string; length?: Video["length"]; style?: Video["style"] };
+
+export type Attachment = { name: string; kind: Material["kind"]; materialId: string };
+
+export type Message = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  createdAt: number;
+  attachments?: Attachment[];
+  /** assistant: "thinking" while reading files / routing; "pick" when it asks which problem. */
+  status?: "thinking" | "pick" | "done" | "failed";
+  problemIds?: string[];
+  videoIds?: string[];
+  /** Options the request was made with (used when the user picks a problem from a "pick" message). */
+  opts?: SendOpts;
+  instructions?: string;
+};
+
+export type SendOpts = { length: Video["length"]; style: Video["style"]; narrator: string };
+
+export type Thread = { id: string; title: string; createdAt: number; messages: Message[] };
