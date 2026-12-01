@@ -1,3 +1,5 @@
+import { withUser } from "@/lib/server/auth";
+import { rateLimit } from "@/lib/server/queue";
 import { execFile } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -29,17 +31,18 @@ export const maxDuration = 120;
 const MAX_BYTES = 15 * 1024 * 1024;
 
 const SYSTEM = `You extract study problems from a student's notes, worksheets or textbook pages.
-Return JSON: {"hasMore":boolean,"problems":[{"text":string,"answer":string|null,"tags":string[]}]}
+Return JSON: {"hasMore":boolean,"problems":[{"text":string,"answer":string|null,"solution":string|null,"tags":string[]}]}
 Rules:
 - One entry per distinct question/exercise. Keep sub-parts together in one entry.
 - "text": the full question in Markdown, with ALL math as LaTeX in $...$ (inline) or $$...$$ (display). Use \\dfrac, \\text{} etc. Escape backslashes properly for JSON.
 - "answer": the given final answer if the material states one, else null. Never invent answers.
+- "solution": the worked solution or steps if the material includes them for this question (Markdown, LaTeX math, steps in their original order), else null. Transcribe it; never write one yourself.
 - "tags": 1-4 lowercase topics, e.g. "calculus","derivatives","physics","linear algebra","probability","geometry","graph".
 - If the material is notes with no explicit questions, turn each key idea into a question a student would ask ("Why does ...?").
 - Include the information needed from every diagram: axes, labels, dimensions, units, direction, and relationships. Explicitly identify illegible or missing information. Never guess a label.
 - Return at most 20 problems. Set hasMore to true if the source contains additional problems. Transcribe handwriting faithfully.`;
 
-type Out = { hasMore: boolean; problems: { text: string; answer?: string | null; tags?: string[] }[] };
+type Out = { hasMore: boolean; problems: { text: string; answer?: string | null; solution?: string | null; tags?: string[] }[] };
 
 function textContent(text: string): Part[] {
   if (text.length > 60_000) throw new OpenRouterError("These notes exceed 60,000 characters. Split them into smaller sections and upload each section.", 413);
@@ -47,7 +50,8 @@ function textContent(text: string): Part[] {
 }
 
 /** POST /api/extract — multipart `file` (pdf/image/text) or JSON `{text}` → problems. */
-export async function POST(req: Request) {
+export const POST = withUser(async (req, user) => {
+  if (!(await rateLimit(user.id, "extract", 60, 3600))) return Response.json({ error: "Too many requests this hour. Try again later." }, { status: 429 });
   try {
     let content: Part[];
     const ct = req.headers.get("content-type") ?? "";
@@ -85,9 +89,9 @@ export async function POST(req: Request) {
     }
     const problems = (out.problems ?? [])
       .filter((p) => typeof p?.text === "string" && p.text.trim())
-      .map((p) => ({ text: p.text.trim(), answer: p.answer || undefined, tags: (p.tags ?? []).slice(0, 4).map(String) }));
+      .map((p) => ({ text: p.text.trim(), answer: p.answer || undefined, solution: typeof p.solution === "string" && p.solution.trim() ? p.solution.trim() : undefined, tags: (p.tags ?? []).slice(0, 4).map(String) }));
     return Response.json({ problems });
   } catch (e) {
     return errorResponse(e);
   }
-}
+});

@@ -19,6 +19,7 @@ export default function VoicePage() {
   const [cloning, setCloning] = useState(false);
   const [buildError, setBuildError] = useState<string | null>(null);
   const [previewNote, setPreviewNote] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   if (!hydrated) return null;
 
@@ -37,7 +38,7 @@ export default function VoicePage() {
   };
 
   const startOver = async () => {
-    if (!window.confirm("Delete your saved voice recordings and start over?")) return;
+    setConfirmReset(false);
     try { await resetVoice(); setStep("choose"); setBuildError(null); }
     catch (error) { setBuildError(error instanceof Error ? error.message : "Could not delete your voice."); }
   };
@@ -60,7 +61,7 @@ export default function VoicePage() {
         </div>
         <PresetPicker value={narrator} onChange={(id) => updateSettings({ narrator: id })} />
         <div className="flex gap-2 flex-wrap items-center">
-          <ButtonLink href="/app">{chosen ? `Use ${chosen.label} for new videos` : "Go to library"}</ButtonLink>
+          <ButtonLink href={chosen ? "/app" : "/library"}>{chosen ? `Use ${chosen.label} for new videos` : "Go to library"}</ButtonLink>
           {voice.status === "ready" && narrator !== "clone" && <Button variant="ghost" onClick={() => updateSettings({ narrator: "clone" })}>Switch back to my voice</Button>}
         </div>
       </div>
@@ -78,7 +79,7 @@ export default function VoicePage() {
           {voice.hasPreview ? (
             <>
               <p className="t-small font-medium flex items-center gap-2"><Volume2 size={16} className="text-purple" />Sample in your cloned voice</p>
-              <audio controls src={`/api/voice/preview?v=${voice.clipsDone.length}`} className="w-full" />
+              <audio controls src={`/api/voice/preview?v=${voice.previewVersion ?? voice.clipsDone.length}`} className="w-full" />
               <details className="t-small text-fg2">
                 <summary className="cursor-pointer">Compare with your original recording</summary>
                 <audio controls src="/api/voice/preview?ref=1" className="w-full mt-2" />
@@ -92,9 +93,15 @@ export default function VoicePage() {
           )}
         </Card>
         <div className="flex gap-2 flex-wrap justify-center">
-          <ButtonLink href="/app">Go to library</ButtonLink>
+          <ButtonLink href="/library">Go to library</ButtonLink>
           <Button variant="secondary" onClick={() => setStep("presets")}><Languages size={18} />Preset voices</Button>
-          <Button variant="ghost" onClick={startOver}><RotateCcw size={18} />Start over</Button>
+          {confirmReset ? (
+            <span className="flex gap-2 items-center" role="alertdialog" aria-label="Delete your saved voice recordings and start over?">
+              <span className="t-small text-fg2">Delete your recordings and start over?</span>
+              <Button variant="secondary" autoFocus onClick={() => setConfirmReset(false)}>Cancel</Button>
+              <Button variant="destructive-solid" onClick={startOver}>Delete</Button>
+            </span>
+          ) : <Button variant="ghost" onClick={() => setConfirmReset(true)}><RotateCcw size={18} />Start over</Button>}
         </div>
         {buildError && <p role="alert" className="text-red">{buildError}</p>}
       </div>

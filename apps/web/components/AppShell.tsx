@@ -18,6 +18,8 @@ function isActive(path: string, href: string) {
 function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed: boolean; onNavigate?: () => void }) {
   const threads = useStore((s) => s.threads);
   const videos = useStore((s) => s.videos);
+  const router = useRouter();
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   /** What a chat's videos are doing: generating beats paused; review (waiting on the user) doesn't count as generating. */
   const activity = (t: (typeof threads)[number]) => {
     const vs = t.messages.flatMap((m) => m.videoIds ?? []).map((id) => videos.find((v) => v.id === id)).filter(Boolean);
@@ -43,6 +45,7 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
               {threads.slice(0, 30).map((t) => {
                 const active = path === `/chat/${t.id}`;
                 const act = activity(t);
+                const asking = confirmId === t.id;
                 return (
                   <li key={t.id} className="group relative">
                     <Link href={`/chat/${t.id}`} onClick={onNavigate} aria-current={active ? "page" : undefined}
@@ -53,10 +56,23 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
                       <span className={`truncate ${active ? "font-medium" : ""} ${act === "running" ? "shimmer-text" : ""}`}>{scripts(t.title)}</span>
                       {act && <span className="sr-only">{act === "running" ? " (video generating)" : " (video paused)"}</span>}
                     </Link>
-                    <button onClick={() => deleteThread(t.id)} aria-label={`Delete chat ${t.title}`}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 size-7 grid place-items-center rounded-[6px] text-fg3 hover:text-red opacity-0 group-hover:opacity-100 focus:opacity-100">
-                      <Trash2 size={14} />
-                    </button>
+                    {asking ? (
+                      <div role="alertdialog" aria-label={`Delete chat ${t.title}?`} className="absolute inset-0 flex items-center gap-1 pl-3 pr-1 rounded-[8px] bg-raised t-small"
+                        title="Videos and uploads from this chat stay in your Library.">
+                        <span className="flex-1 truncate text-fg2">Delete chat?</span>
+                        <button autoFocus onClick={() => setConfirmId(null)} className="h-7 px-2 rounded-[6px] text-fg2 hover:text-fg">Cancel</button>
+                        <button onClick={() => {
+                          setConfirmId(null);
+                          deleteThread(t.id);
+                          if (active) router.replace("/app");
+                        }} className="h-7 px-2 rounded-[6px] text-red font-medium hover:bg-red/10">Delete</button>
+                      </div>
+                    ) : (
+                      <button onClick={() => setConfirmId(t.id)} aria-label={`Delete chat ${t.title}`}
+                        className="absolute right-1 top-1/2 -translate-y-1/2 size-7 grid place-items-center rounded-[6px] text-fg3 hover:text-red opacity-0 group-hover:opacity-100 focus:opacity-100">
+                        <Trash2 size={14} />
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -76,7 +92,31 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
           );
         })}
       </nav>
+      <AccountChip collapsed={collapsed} />
     </>
+  );
+}
+
+type Me = { user: { email: string; name: string | null; isDemo: boolean }; authMode: "demo" | "session" };
+
+/** Who is signed in. In demo mode this is the local demo user; login/signup will hang off this slot. */
+function AccountChip({ collapsed }: { collapsed: boolean }) {
+  const [me, setMe] = useState<Me | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (live) setMe(d); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  if (!me) return null;
+  const label = me.user.name || me.user.email;
+  return (
+    <div className="px-3 pt-2" title={collapsed ? label : undefined}>
+      <div className="flex items-center gap-3 h-9 px-3 rounded-[7px] text-fg2">
+        <span className="grid place-items-center size-[19px] rounded-full bg-raised text-[11px] font-semibold text-fg">{label.slice(0, 1).toUpperCase()}</span>
+        {!collapsed && <span className="t-small truncate">{label}</span>}
+        {!collapsed && me.user.isDemo && <span className="ml-auto t-caption px-1.5 rounded-[5px] border border-subtle text-fg3">Demo</span>}
+      </div>
+    </div>
   );
 }
 
@@ -96,10 +136,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
 
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("notesover-theme", theme); } catch {} // read by the inline script in layout.tsx
+  }, [theme]);
   useEffect(() => { startSync(); }, []);
   useEffect(() => {
-    if (hydrated && !onboarded && path !== "/onboarding" && path !== "/") router.replace("/onboarding");
+    // Shared video links open straight away; anything else returns to where it was headed after onboarding.
+    if (hydrated && !onboarded && path !== "/onboarding" && path !== "/" && !path.startsWith("/videos/")) {
+      const next = path + window.location.search;
+      router.replace(next === "/app" ? "/onboarding" : `/onboarding?next=${encodeURIComponent(next)}`);
+    }
   }, [hydrated, onboarded, path, router]);
   useEffect(() => { setDrawer(false); }, [path]);
 

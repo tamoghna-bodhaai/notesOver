@@ -1,10 +1,10 @@
 /** Live voice tutor: builds the grounded system prompt and mints single-use Gemini Live tokens. Server-only. */
-import path from "node:path";
-import { appendFile } from "node:fs/promises";
 import { GoogleGenAI, Modality } from "@google/genai";
-import { readJSON } from "./paths";
-import { runDir } from "./jobs";
+import { db, schema } from "./db";
+import { getJob } from "./jobs";
 import { presetById } from "../presets";
+import { solutionText, type Solution } from "./solver";
+import { TUTOR_TOOLS } from "../tutorTools";
 
 export const LIVE_MODEL = process.env.LIVE_MODEL || "gemini-3.8-live";
 export const MAX_SESSION_SECONDS = 10 * 60;
@@ -12,40 +12,47 @@ export const MAX_SESSION_SECONDS = 10 * 60;
 const RATE_IN = Number(process.env.LIVE_RATE_IN ?? 3);
 const RATE_OUT = Number(process.env.LIVE_RATE_OUT ?? 12);
 
-type Script = { title: string; scenes: { idx: number; title: string; narration: string }[] };
-type Problem = { text: string; answer?: string };
+type Script = { title: string; scenes: { idx: number; title: string; narration: string; visual?: string }[]; solution?: Solution };
+type Problem = { text: string; answer?: string | null; solution?: string };
 type Req = { narrator?: string };
 
 export function hasGeminiKey() { return Boolean(process.env.GEMINI_API_KEY); }
 
-export async function buildInstruction(id: string, sceneIdx: number, t: number) {
-  const dir = runDir(id);
-  const [script, problem, req] = await Promise.all([
-    readJSON<Script>(path.join(dir, "script.json")),
-    readJSON<Problem>(path.join(dir, "problem.json")),
-    readJSON<Req>(path.join(dir, "request.json")),
-  ]);
+export async function buildInstruction(userId: string, id: string, sceneIdx: number, t: number) {
+  const job = await getJob(userId, id);
+  const script = job?.script as Script | null;
+  const problem = job?.problem as Problem | null;
+  const req = job?.request as Req | null;
   if (!script) throw new Error("This video has no script yet.");
   const preset = presetById(req?.narrator);
   const scene = script.scenes[sceneIdx] ?? script.scenes[0];
   const lang = preset?.language === "hindi" ? "Hindi" : preset?.language === "en-IN" ? "Indian English" : "natural Hinglish";
-  const transcript = script.scenes.map((s) => `[Scene ${s.idx + 1}: ${s.title}]\n${s.narration}`).join("\n\n");
-  const text = `You are ${preset?.label ?? "the tutor"}, the friendly tutor who narrated the explainer video "${script.title}". The learner paused the video to ask you questions out loud.
+  const solution = script.solution ? solutionText(script.solution) : problem?.solution;
+  const earlier = script.scenes.filter((s) => s.idx < scene.idx).map((s) => `[Scene ${s.idx + 1}: ${s.title}]\n${s.narration}`).join("\n\n");
+  const at = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  const text = `You are ${preset?.label ?? "the tutor"}, the friendly tutor who narrated the explainer video "${script.title}". The learner paused the video at ${at} to ask about what is on screen right now.
 
-How to talk:
-- This is a spoken conversation. Keep each answer short (2-5 sentences), then check understanding or invite a follow-up.
-- Default to ${lang}, but mirror whatever language the learner uses (English, Hindi, or Hinglish).
-- Say math aloud the way a teacher would ("tan inverse of x", "n squared"), never read out LaTeX symbols.
-- Ground answers in the video and problem below. If asked something unrelated, gently steer back to this topic.
-- If you're not sure, say so rather than guessing.
+CURRENT SCENE (this is your whole scope):
+Scene ${scene.idx + 1} of ${script.scenes.length}: "${scene.title}"
+On screen: ${scene.visual || "(see narration)"}
+Narration of this scene:
+${scene.narration}
 
-The learner paused at ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}, in scene ${scene.idx + 1} "${scene.title}". Assume questions like "this" or "here" refer to that scene.
+Rules:
+- Answer only about this scene and the earlier steps it builds on. "This" or "here" means this scene.
+- Do not explain later steps, the rest of the solution or the final answer unless the learner explicitly asks for them. The video covers them next.
+- Never suggest new problems, practice questions, or other topics.
+- Spoken conversation: 2-4 short sentences per answer. Say math aloud like a teacher ("x squared"), never read LaTeX and never say or output dollar signs, backslashes or LaTeX commands.
+- Whenever your answer involves an equation, identity, substitution or a calculation step, first call show_math with that math in LaTeX (one call per idea, keep it short), then explain it aloud. The learner sees it on screen, so you can say "dekho screen pe". Do not call it for plain words.
+- After each answer, ask one short check like "Does that make sense, or shall we continue the video?" and then stop and wait silently.
+- When the learner says they understand, wants to continue, or says thanks/okay, say one short closing line and call resume_video.
+- For an unrelated question, redirect in one sentence and offer to continue the video.
+- Your voice must match how you sounded in the video. Voice and delivery: ${preset?.instructions ?? "warm, patient teacher."}
+- Default to ${lang}, but mirror the learner's language (English, Hindi, or Hinglish). If unsure, say so rather than guessing.
 
-Problem the video solves:
-${problem?.text ?? "(unavailable)"}${problem?.answer ? `\nFinal answer: ${problem.answer}` : ""}
-
-Full narration of the video:
-${transcript}`;
+Background (reference only, do not recite):
+Problem: ${problem?.text ?? "(unavailable)"}${problem?.answer ? `\nFinal answer: ${problem.answer}` : ""}
+${solution ? `\nVerified solution${script.solution?.source === "supplied" ? " (provided with the problem)" : ""}; use only the step(s) matching this scene, and the same method and values:\n${solution}\n` : ""}${earlier ? `\nEarlier scenes (already watched):\n${earlier}` : ""}`;
   return { text, voice: preset?.voice ?? "Kore" };
 }
 
@@ -65,6 +72,7 @@ export async function mintToken(instruction: string, voice: string) {
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
           inputAudioTranscription: {},
           outputAudioTranscription: {},
+          tools: TUTOR_TOOLS,
         },
       },
       lockAdditionalFields: [],
@@ -74,7 +82,7 @@ export async function mintToken(instruction: string, voice: string) {
   return token.name;
 }
 
-export async function logUsage(id: string, tokensIn: number, tokensOut: number) {
+export async function logUsage(userId: string, id: string, tokensIn: number, tokensOut: number) {
   const cost = (tokensIn * RATE_IN + tokensOut * RATE_OUT) / 1e6;
-  await appendFile(path.join(runDir(id), "costs.jsonl"), JSON.stringify({ at: Date.now() / 1000, stage: "tutor", kind: "llm", model: LIVE_MODEL, cost, tokens_in: tokensIn, tokens_out: tokensOut }) + "\n");
+  await db().insert(schema.videoCosts).values({ userId, videoId: id, at: Date.now() / 1000, stage: "tutor", kind: "llm", model: LIVE_MODEL, cost, meta: { tokens_in: tokensIn, tokens_out: tokensOut, src: "web" } });
 }

@@ -1,145 +1,130 @@
-/** Video jobs: one run dir per video under data/videos/<id>, rendered by services/worker/pipeline.py. */
-import { execFileSync, spawn } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync } from "node:fs";
-import { appendFile, copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
+/**
+ * Video jobs: one render_jobs row per (user, video). Web routes change state and enqueue work; the worker
+ * service (worker/index.ts) runs planning and rendering and writes progress back to the row.
+ * Every (re)start gets a new `attempt`; results from an older attempt are discarded.
+ */
 import { randomUUID } from "node:crypto";
-import { withJobOperation } from "./db";
-import { generateScript, verifyScript, type Script } from "./script";
-import { REFERENCE, VIDEOS_DIR, WORKER_DIR, readJSON, writeJSON } from "./paths";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { db, schema, withLock } from "./db";
+import { verifyScript, type Script } from "./script";
+import { enqueue, publishProgress, signalCancel } from "./queue";
+import * as storage from "./storage";
 import { presetById } from "../presets";
 import { PRESET_TTS_MODEL } from "./tts";
+import type { Usage } from "./openrouter";
 
-export type JobRequest = { problem: string; answer?: string; length: string; style: string; narrator?: string; instructions?: string; review?: boolean };
-type Status = { stage: string; paused?: boolean; failed?: boolean; sub?: string; error?: string | null; pid?: number; token?: string; startedAt?: number; scenes?: { idx: number; status: string; duration: number | null; qualityWarnings?: string[] }[] };
+export type JobRequest = { problem: string; answer?: string; solution?: string; length: string; style: string; narrator?: string; instructions?: string; review?: boolean };
+export type JobRow = typeof schema.renderJobs.$inferSelect;
+export type JobVoice = { kind: "clone"; key: string } | { kind: "preset"; model: string; voice: string; instructions: string };
+type Progress = { stage?: string; sub?: string; error?: string | null; scenes?: { idx?: number; status: string; duration: number | null; qualityWarnings?: string[] }[] };
 
-export const runDir = (id: string) => path.join(VIDEOS_DIR, id);
+/** A running job whose worker has been silent this long is reported as interrupted (BullMQ also re-runs stalled jobs). */
+const STALE_MS = 5 * 60_000;
 
-function alive(pid?: number) {
-  if (!pid) return false;
-  try { process.kill(pid, 0); return true; } catch { return false; }
+const lockKey = (userId: string, videoId: string) => `job:${userId}:${videoId}`;
+const where = (userId: string, videoId: string) => and(eq(schema.renderJobs.userId, userId), eq(schema.renderJobs.videoId, videoId));
+
+export async function getJob(userId: string, videoId: string): Promise<JobRow | null> {
+  const [row] = await db().select().from(schema.renderJobs).where(where(userId, videoId)).limit(1);
+  return row ?? null;
 }
 
-async function startWorker(id: string) {
-  const run = runDir(id);
-  const voiceArg = existsSync(path.join(run, "voice.json")) ? path.join(run, "voice.json") : path.join(run, "voice.mp3");
-  const log = openSync(path.join(run, "worker.log"), "a");
-  try {
-    const child = spawn("uv", ["run", "python", "pipeline.py", path.join(run, "problem.json"), path.join(run, "script.json"), voiceArg, "--out", run], {
-      cwd: WORKER_DIR, detached: true, stdio: ["ignore", log, log], env: process.env,
-    });
-    await new Promise<void>((resolve, reject) => { child.once("spawn", resolve); child.once("error", reject); });
-    child.unref();
-    return child.pid;
-  } finally { closeSync(log); }
+async function update(userId: string, videoId: string, set: Partial<typeof schema.renderJobs.$inferInsert>) {
+  await db().update(schema.renderJobs).set({ ...set, updatedAt: new Date() }).where(where(userId, videoId));
+  await publishProgress(userId, videoId).catch(() => {});
 }
 
-async function launch(id: string) {
-  const status = path.join(runDir(id), "status.json");
-  try {
-    await writeJSON(status, { stage: "voicing", sub: "Starting the renderer", pid: await startWorker(id) });
-  } catch (e) {
-    await writeJSON(status, { stage: "failed", error: e instanceof Error ? e.message : String(e) });
-    throw e;
-  }
+export async function recordCost(userId: string, videoId: string, u: Usage, stage = "script") {
+  await db().insert(schema.videoCosts).values({
+    userId, videoId, at: Date.now() / 1000, stage, kind: "llm", model: u.model, cost: u.cost, genId: u.genId ?? null,
+    meta: { tokens_in: u.tokensIn, tokens_out: u.tokensOut, src: "web" },
+  }).catch((e) => console.warn("[costs] couldn't record", videoId, e instanceof Error ? e.message : e));
 }
 
-// A completed model call may arrive after a deletion, restart or retry. Only its original attempt can publish.
-async function plan(id: string, req: JobRequest, token: string) {
-  const run = runDir(id);
-  const file = path.join(run, "status.json");
-  let script: Script | undefined;
-  let message: string | undefined;
-  try {
-    script = await generateScript(req.problem, req.answer, req.length, req.style, presetById(req.narrator)?.language ?? "en",
-      (u) => { void appendFile(path.join(run, "costs.jsonl"), JSON.stringify({ at: Date.now() / 1000, stage: "script", kind: "llm", model: u.model, cost: u.cost, gen_id: u.genId, tokens_in: u.tokensIn, tokens_out: u.tokensOut }) + "\n").catch(() => {}); }, req.instructions, req.review);
-  } catch (e) { message = e instanceof Error ? e.message : String(e); }
-  await withJobOperation(id, async () => {
-    if ((await readJSON<Status>(file))?.token !== token) return;
-    if (!script) return writeJSON(file, { stage: "failed", error: message || "Planning failed." });
-    await writeJSON(path.join(run, "script.json"), script);
-    if (req.review) return writeJSON(file, { stage: "review", sub: "Review your script before rendering" });
-    await launch(id);
-  }, true);
-}
-
-async function beginPlanning(id: string, req: JobRequest) {
-  const token = randomUUID();
-  await writeJSON(path.join(runDir(id), "status.json"), { stage: "planning", sub: "Choosing visuals and pacing", token, pid: process.pid, startedAt: Date.now() });
-  void plan(id, req, token).catch((e) => console.error("[video] couldn't finish planning", id, e));
-}
-
-export async function createJob(id: string, req: JobRequest) {
-  await withJobOperation(id, async () => {
-    const run = runDir(id);
+export async function createJob(userId: string, id: string, req: JobRequest) {
+  await withLock(lockKey(userId, id), async () => {
+    if (await getJob(userId, id)) throw new Error("A video with this id already exists.");
     const preset = presetById(req.narrator);
     if (req.narrator && req.narrator !== "clone" && !preset) throw new Error("Unknown voice preset.");
-    await mkdir(VIDEOS_DIR, { recursive: true });
-    await mkdir(run); // reserve this ID; never reuse an existing job's caches
-    try {
-      if (preset) {
-        await writeJSON(path.join(run, "voice.json"), { model: PRESET_TTS_MODEL, voice: preset.voice, instructions: preset.instructions });
-      } else {
-        await withJobOperation(":voice", async () => {
-          if (!existsSync(REFERENCE)) throw new Error("Set up your voice first, or pick a preset voice.");
-          await copyFile(REFERENCE, path.join(run, "voice.mp3"));
-        });
-      }
-      await writeJSON(path.join(run, "problem.json"), { text: req.problem, answer: req.answer ?? null });
-      await writeJSON(path.join(run, "request.json"), req);
-      await beginPlanning(id, req);
-    } catch (e) {
-      await rm(run, { recursive: true, force: true });
+    let voice: JobVoice;
+    if (preset) voice = { kind: "preset", model: PRESET_TTS_MODEL, voice: preset.voice, instructions: preset.instructions };
+    else {
+      // Snapshot the reference so re-recording the voice later doesn't change this video mid-render.
+      const key = storage.keys.jobVoice(userId, id);
+      await withLock(`voice:${userId}`, async () => {
+        const [vp] = await db().select().from(schema.voiceProfiles).where(eq(schema.voiceProfiles.userId, userId)).limit(1);
+        if (!vp?.referenceKey) throw new Error("Set up your voice first, or pick a preset voice.");
+        await storage.copy(vp.referenceKey, key, "audio/mpeg");
+      });
+      voice = { kind: "clone", key };
+    }
+    const attempt = randomUUID();
+    await db().insert(schema.renderJobs).values({
+      userId, videoId: id, state: "planning", stage: "planning", attempt,
+      sub: req.solution ? "Checking the supplied solution" : "Solving and verifying the problem",
+      request: req, voice, problem: { text: req.problem, answer: req.answer ?? null }, startedAt: new Date(),
+    });
+    try { await enqueue({ kind: "plan", userId, videoId: id, attempt }); }
+    catch (e) {
+      await db().delete(schema.renderJobs).where(where(userId, id));
+      if (voice.kind === "clone") await storage.remove(voice.key).catch(() => {});
       throw e;
     }
   });
 }
 
-function stalePlanning(st: Status) {
-  return !alive(st.pid) || !st.startedAt || Date.now() - st.startedAt > 10 * 60_000;
-}
-
-async function stateOfRun(run: string) {
-  const pre = (await readJSON<Status>(path.join(run, "status.json"))) ?? { stage: "planning" };
-  const prog = await readJSON<Status>(path.join(run, "progress.json"));
-  const st = (pre.stage === "voicing" && prog) || pre;
-  const playable = existsSync(path.join(run, "final.mp4"));
-  const done = st.stage === "done" && !st.failed && playable;
-  let error = st.error ?? undefined;
-  let failed = Boolean(st.failed || st.stage === "failed");
-  const paused = !done && !failed && Boolean(pre.paused);
-  if (!done && !failed && !paused && st.stage !== "review") {
-    const stopped = st.stage === "planning" ? stalePlanning(st) : !alive(st.pid ?? pre.pid);
-    if (stopped) { failed = true; error = "Generation was interrupted. Retry to resume."; }
-  }
-  return { st, done, failed, paused, playable, error };
-}
-
-export async function jobState(id: string) {
-  const run = runDir(id);
-  if (!existsSync(run)) return null;
-  const script = await readJSON<Script>(path.join(run, "script.json"));
-  const { st, done, failed, paused, playable, error } = await stateOfRun(run);
-  const scenes = script?.scenes.map((s, i) => {
-    const p = st.scenes?.[i];
+function scenesOf(row: JobRow, done: boolean) {
+  const script = row.script as Script | null;
+  const prog = (row.state === "planning" ? null : row.progress) as Progress | null;
+  return script?.scenes.map((s, i) => {
+    const p = prog?.scenes?.[i];
     return { idx: s.idx, title: s.title, narration: s.narration, visual: s.visual, duration: p?.duration ?? s.duration, status: done ? "done" : (p?.status ?? "pending"), qualityWarnings: p?.qualityWarnings };
   });
-  const cost = await costSummary(id, !done && !failed);
+}
+
+function stale(row: JobRow) {
+  if (row.state !== "planning" && row.state !== "rendering") return false;
+  return !!row.heartbeatAt && Date.now() - row.heartbeatAt.getTime() > STALE_MS;
+}
+
+/** The shape the browser polls (GET /api/videos/:id). */
+export async function jobState(userId: string, id: string) {
+  const row = await getJob(userId, id);
+  if (!row) return null;
+  const done = row.state === "done" && !!row.finalKey;
+  const interrupted = stale(row);
+  const failed = row.state === "failed" || interrupted;
+  const prog = (row.progress ?? {}) as Progress;
+  const stage = done ? "done" : row.state === "review" ? "review" : row.state === "planning" ? "planning" : (prog.stage && prog.stage !== "failed" ? prog.stage : row.stage);
+  const queued = (row.state === "planning" || row.state === "rendering") && !row.heartbeatAt;
+  const script = row.script as Script | null;
   return {
-    cost,
-    status: done ? "done" : failed ? "failed" : paused ? "paused" : "running",
-    stage: done ? "done" : st.stage === "failed" ? "planning" : st.stage,
-    subStatus: st.sub || undefined, error, title: script?.title, scenes, verificationIssue: script?.verificationIssue,
-    url: playable ? `/api/videos/${id}/file` : undefined,
+    cost: await costSummary(userId, id, !done && !failed),
+    status: done ? "done" : failed ? "failed" : row.state === "paused" ? "paused" : "running",
+    stage: stage === "failed" ? "planning" : stage,
+    subStatus: (queued ? "Waiting for a renderer" : row.state === "rendering" ? prog.sub || row.sub : row.sub) || undefined,
+    error: interrupted ? "Generation was interrupted. Retry to resume." : (row.error ?? undefined),
+    title: script?.title, scenes: scenesOf(row, done), verificationIssue: script?.verificationIssue,
+    url: row.finalKey ? `/api/videos/${id}/file` : undefined,
   };
 }
 
-export async function approveJob(id: string, edits?: unknown) {
-  await withJobOperation(id, async () => {
-    const run = runDir(id);
-    if ((await readJSON<Status>(path.join(run, "status.json")))?.stage !== "review") throw new Error("This script is not awaiting approval.");
-    const file = path.join(run, "script.json");
-    const script = await readJSON<Script>(file);
+/** Every job for this user, newest first (lets the client rebuild its library if browser storage was lost). */
+export async function listJobs(userId: string) {
+  return db().select().from(schema.renderJobs).where(eq(schema.renderJobs.userId, userId)).orderBy(desc(schema.renderJobs.createdAt));
+}
+
+async function startRender(userId: string, id: string, extra: Partial<typeof schema.renderJobs.$inferInsert> = {}, invalidate?: string[]) {
+  const attempt = randomUUID();
+  await update(userId, id, { state: "rendering", stage: "voicing", sub: "Starting the renderer", error: null, attempt, heartbeatAt: null, progress: null, ...extra });
+  await enqueue({ kind: "render", userId, videoId: id, attempt, ...(invalidate?.length ? { invalidate } : {}) });
+}
+
+export async function approveJob(userId: string, id: string, edits?: unknown) {
+  await withLock(lockKey(userId, id), async () => {
+    const row = await getJob(userId, id);
+    if (row?.state !== "review") throw new Error("This script is not awaiting approval.");
+    const script = structuredClone(row.script as Script | null);
     if (!script) throw new Error("Script missing.");
     if (script.verificationIssue && edits === undefined) throw new Error(script.verificationIssue);
     if (edits !== undefined) {
@@ -150,139 +135,113 @@ export async function approveJob(id: string, edits?: unknown) {
         }
         return { idx, title: edit.title.trim(), visual: edit.visual.trim(), narration: edit.narration.trim(), duration: Math.max(5, Math.round(edit.narration.trim().split(/\s+/).length / 2.5)) };
       });
-      const original = await readJSON<Script>(file);
-      if (script.verificationIssue || JSON.stringify(original?.scenes) !== JSON.stringify(script.scenes)) {
-        const req = await readJSON<JobRequest>(path.join(run, "request.json"));
-        if (!req) throw new Error("Original problem missing.");
-        await verifyScript(req.problem, req.answer, script.scenes, (u) => {
-          void appendFile(path.join(run, "costs.jsonl"), JSON.stringify({ at: Date.now() / 1000, stage: "script", kind: "llm", model: u.model, cost: u.cost, gen_id: u.genId, tokens_in: u.tokensIn, tokens_out: u.tokensOut }) + "\n").catch(() => {});
-        });
+      const original = row.script as Script;
+      if (script.verificationIssue || JSON.stringify(original.scenes) !== JSON.stringify(script.scenes)) {
+        const req = row.request as JobRequest;
+        await verifyScript(req.problem, req.answer, script.scenes, (u) => void recordCost(userId, id, u), script.solution);
         delete script.verificationIssue;
-        await writeJSON(file, script);
       }
     }
-    await launch(id);
+    await startRender(userId, id, { script });
   });
 }
 
-export async function regenerateScene(id: string, idx: number, feedback?: string) {
-  await withJobOperation(id, async () => {
-    const run = runDir(id);
-    const script = await readJSON<Script>(path.join(run, "script.json"));
-    if (!script?.scenes[idx]) throw new Error("Scene not found");
-    const { done, failed, playable } = await stateOfRun(run);
-    if (!playable || (!done && !failed)) throw new Error("Wait for a completed video before regenerating a scene.");
-    const scene = script.scenes[idx];
-    Object.assign(scene, { feedback: feedback?.trim() || undefined });
-    const sid = `s${(scene.idx ?? idx) + 1}`;
-    await writeJSON(path.join(run, "script.json"), script);
-    await rm(path.join(run, "scenes", `${sid}.py`), { force: true });
-    await rm(path.join(run, "parts", `${sid}.mp4`), { force: true });
-    await rm(path.join(run, "parts", `${sid}.quality.json`), { force: true });
-    await rm(path.join(run, "media", "videos", sid), { recursive: true, force: true });
-    await rm(path.join(run, "progress.json"), { force: true });
-    await launch(id);
+export async function regenerateScene(userId: string, id: string, idx: number, feedback?: string) {
+  await withLock(lockKey(userId, id), async () => {
+    const row = await getJob(userId, id);
+    const script = structuredClone(row?.script as Script | null);
+    if (!row || !script?.scenes[idx]) throw new Error("Scene not found");
+    if (!row.finalKey || (row.state !== "done" && row.state !== "failed")) throw new Error("Wait for a completed video before regenerating a scene.");
+    const scene = script.scenes[idx] as Script["scenes"][number] & { feedback?: string };
+    scene.feedback = feedback?.trim() || undefined;
+    await startRender(userId, id, { script }, [`s${(scene.idx ?? idx) + 1}`]);
   });
 }
 
-export async function retryJob(id: string) {
-  await withJobOperation(id, async () => {
-    const run = runDir(id);
-    const req = await readJSON<JobRequest>(path.join(run, "request.json"));
-    if (!req) throw new Error("Nothing to retry");
-    const { failed, paused, st } = await stateOfRun(run);
-    if (!failed && !paused) throw new Error("Only a failed or paused video can be resumed.");
-    await rm(path.join(run, "progress.json"), { force: true });
-    const script = await readJSON<Script>(path.join(run, "script.json"));
-    if (!script) return beginPlanning(id, req);
-    if (req.review && (st.stage === "planning" || script.verificationIssue)) {
-      await writeJSON(path.join(run, "status.json"), { stage: "review", sub: "Review your script before rendering" });
-      return;
+export async function retryJob(userId: string, id: string) {
+  await withLock(lockKey(userId, id), async () => {
+    const row = await getJob(userId, id);
+    if (!row) throw new Error("Nothing to retry");
+    if (row.state !== "failed" && row.state !== "paused" && !stale(row)) throw new Error("Only a failed or paused video can be resumed.");
+    const req = row.request as JobRequest;
+    const script = row.script as Script | null;
+    if (!script) {
+      const attempt = randomUUID();
+      await update(userId, id, { state: "planning", stage: "planning", sub: "Solving and verifying the problem", error: null, attempt, heartbeatAt: null });
+      return enqueue({ kind: "plan", userId, videoId: id, attempt });
     }
-    await launch(id);
+    if (req.review && (row.stage === "planning" || script.verificationIssue)) {
+      return update(userId, id, { state: "review", stage: "review", sub: "Review your script before rendering", error: null });
+    }
+    await startRender(userId, id);
   });
 }
 
-function ownsWorker(pid: number, run: string) {
-  if (!alive(pid)) return false;
-  try {
-    const cmd = process.platform === "linux"
-      ? readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0")
-      : [execFileSync("ps", ["-ww", "-o", "args=", "-p", String(pid)], { encoding: "utf8" }).trim()];
-    return cmd.some((v) => v.includes("pipeline.py")) && (process.platform === "linux" ? cmd.includes(run) : cmd[0].includes(run + "/problem.json"));
-  } catch { return false; }
-}
-
-async function stopWorker(run: string) {
-  const prog = await readJSON<Status>(path.join(run, "progress.json"));
-  const pre = await readJSON<Status>(path.join(run, "status.json"));
-  for (const pid of [pre?.pid, prog?.pid]) {
-    if (!pid || !ownsWorker(pid, run)) continue;
-    try { process.kill(-pid, "SIGTERM"); } catch { try { process.kill(pid, "SIGTERM"); } catch {} }
-  }
-}
-
-/** Stop the running stage; finished stages stay cached, so resuming (retryJob) picks up where it stopped. */
-export async function pauseJob(id: string) {
-  await withJobOperation(id, async () => {
-    const run = runDir(id);
-    const { done, failed, paused, st } = await stateOfRun(run);
-    if (done || failed || paused || st.stage === "review") throw new Error("Only a video that is generating can be paused.");
-    await stopWorker(run);
-    // "voicing" keeps reading the worker's progress.json, so finished scenes still show as done.
-    // A new status without the planning token also makes an in-flight planning call discard its result
-    await writeJSON(path.join(run, "status.json"), { stage: st.stage === "planning" ? "planning" : "voicing", paused: true, sub: "Paused" });
+/** Stop the running stage. The worker keeps finished stages in the run archive, so resuming picks up where it stopped. */
+export async function pauseJob(userId: string, id: string) {
+  await withLock(lockKey(userId, id), async () => {
+    const row = await getJob(userId, id);
+    if (!row || (row.state !== "planning" && row.state !== "rendering") || stale(row)) throw new Error("Only a video that is generating can be paused.");
+    // A new attempt makes any in-flight result from the old one be discarded.
+    await update(userId, id, { state: "paused", sub: "Paused", attempt: randomUUID() });
+    await signalCancel(userId, id);
   });
 }
 
-export async function deleteJob(id: string) {
-  await withJobOperation(id, async () => {
-    const run = runDir(id);
-    await stopWorker(run);
-    await rm(run, { recursive: true, force: true });
-  });
+export async function deleteJob(userId: string, id: string) {
+  await withLock(lockKey(userId, id), async () => {
+    await signalCancel(userId, id).catch(() => {});
+    await db().delete(schema.renderJobs).where(where(userId, id));
+    await db().delete(schema.videoCosts).where(and(eq(schema.videoCosts.userId, userId), eq(schema.videoCosts.videoId, id)));
+    await db().delete(schema.tutorSessions).where(and(eq(schema.tutorSessions.userId, userId), eq(schema.tutorSessions.videoId, id)));
+    await db().delete(schema.tutorChats).where(and(eq(schema.tutorChats.userId, userId), eq(schema.tutorChats.videoId, id)));
+    await storage.removePrefix(storage.keys.videoDir(userId, id));
+  }, true);
 }
 
-export async function listJobs() { return existsSync(VIDEOS_DIR) ? readdir(VIDEOS_DIR) : []; }
-
-/* ---------------- Cost ledger (data/videos/<id>/costs.jsonl) ---------------- */
+/* ---------------- Cost ledger (video_costs) ---------------- */
 
 export type CostEntry = { at: number; stage: string; kind: "llm" | "tts"; model: string; cost: number | null; gen_id?: string; scene?: string; chars?: number; tokens_in?: number; tokens_out?: number };
 export type CostSummary = { total: number; pending: number; calls: number; byStage: Record<string, number>; entries: CostEntry[] };
 
-async function readLedger(id: string): Promise<CostEntry[]> {
-  try { return (await readFile(path.join(runDir(id), "costs.jsonl"), "utf8")).split("\n").filter(Boolean).map((l) => JSON.parse(l)); }
-  catch { return []; }
-}
-
+const MAX_COST_LOOKUPS = 5;
+const COST_LOOKUP_WINDOW = 3600; // seconds; OpenRouter publishes costs within seconds, so older rows never resolve
 const resolving = new Set<string>();
-/** Fill in TTS costs the worker couldn't resolve (OpenRouter publishes them a few seconds after the call). Only while the worker is idle, so we never race its writes. */
-async function resolvePending(id: string, rows: CostEntry[]) {
-  const key = process.env.OPENROUTER_API_KEY;
-  if (!key || resolving.has(id)) return;
-  resolving.add(id);
+
+type CostRow = typeof schema.videoCosts.$inferSelect;
+
+/** Fill in TTS costs the worker couldn't resolve (OpenRouter publishes them a few seconds after the call). */
+async function resolvePending(key: string, rows: CostRow[]) {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey || resolving.has(key)) return;
+  const now = Date.now() / 1000;
+  const todo = rows.filter((r) => r.cost === null && r.genId && now - r.at >= 5 && now - r.at < COST_LOOKUP_WINDOW && r.tries < MAX_COST_LOOKUPS);
+  if (!todo.length) return;
+  resolving.add(key);
   try {
-    let changed = false;
-    for (const r of rows) {
-      if (r.cost !== null || !r.gen_id || Date.now() / 1000 - r.at < 5) continue;
-      const res = await fetch(`https://openrouter.ai/api/v1/generation?id=${encodeURIComponent(r.gen_id)}`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
-      const d = res?.ok ? (await res.json()).data : null;
+    await Promise.all(todo.map(async (r) => {
+      const res = await fetch(`https://openrouter.ai/api/v1/generation?id=${encodeURIComponent(r.genId!)}`, { headers: { Authorization: `Bearer ${apiKey}` }, signal: AbortSignal.timeout(5_000) }).catch(() => null);
+      const d = res?.ok ? (await res.json().catch(() => null))?.data : null;
       const c = d?.total_cost ?? d?.usage;
-      if (typeof c === "number") { r.cost = c; changed = true; }
-    }
-    if (changed) await writeFile(path.join(runDir(id), "costs.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
-  } finally { resolving.delete(id); }
+      if (typeof c === "number") { r.cost = c; await db().update(schema.videoCosts).set({ cost: c }).where(eq(schema.videoCosts.id, r.id)); }
+      else await db().update(schema.videoCosts).set({ tries: sql`${schema.videoCosts.tries} + 1` }).where(eq(schema.videoCosts.id, r.id));
+    }));
+  } catch (e) {
+    console.warn("[costs] couldn't resolve pending costs for", key, e instanceof Error ? e.message : e);
+  } finally { resolving.delete(key); }
 }
 
-export async function costSummary(id: string, workerBusy: boolean): Promise<CostSummary> {
-  const rows = await readLedger(id);
-  if (!workerBusy && rows.some((r) => r.cost === null && r.gen_id)) await resolvePending(id, rows);
+export async function costSummary(userId: string, id: string, workerBusy: boolean): Promise<CostSummary> {
+  const rows = await db().select().from(schema.videoCosts)
+    .where(and(eq(schema.videoCosts.userId, userId), eq(schema.videoCosts.videoId, id))).orderBy(schema.videoCosts.at, schema.videoCosts.id);
+  if (!workerBusy) await resolvePending(`${userId}:${id}`, rows);
   const byStage: Record<string, number> = {};
   let total = 0, pending = 0;
+  const entries: CostEntry[] = rows.map((r) => ({ ...(r.meta as object ?? {}), at: r.at, stage: r.stage, kind: r.kind as CostEntry["kind"], model: r.model, cost: r.cost, gen_id: r.genId ?? undefined }));
   for (const r of rows) {
     if (r.cost === null) { pending++; continue; }
     total += r.cost;
     byStage[r.stage] = (byStage[r.stage] ?? 0) + r.cost;
   }
-  return { total, pending, calls: rows.length, byStage, entries: rows };
+  return { total, pending, calls: rows.length, byStage, entries };
 }

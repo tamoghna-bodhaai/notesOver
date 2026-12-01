@@ -10,7 +10,7 @@
  * in real fetch calls is mechanical.
  */
 import { useSyncExternalStore } from "react";
-import { sourceFiles } from "./source-files";
+import { clearSourceFiles, deleteSourceFile, getSourceFile, putSourceFile } from "./source-files";
 import { presetById } from "./presets";
 import type { Attachment, Caps, Material, Message, Problem, SendOpts, Settings, Thread, Video, VideoStage, VoicePrompt, VoiceProfile, Scene } from "./types";
 
@@ -72,11 +72,11 @@ function hydrate(saved: Record<string, unknown> | null) {
     state = { ...initial, ...saved, settings: { ...initial.settings, ...(saved.settings as Settings) } } as State;
     // One-time move to the new light theme as default.
     if (!saved.themeV2) { state.settings.theme = "light"; (state as State & { themeV2?: boolean }).themeV2 = true; }
-    // Extraction and chat routing run in the page, so a reload kills them. Don't leave them spinning forever.
-    const cut = "This was interrupted when the page reloaded. Please upload it again.";
-    state = { ...state,
-      materials: state.materials.map((m) => (m.status === "extracting" ? { ...m, status: "failed", error: cut } : m)),
-      threads: state.threads.map((t) => ({ ...t, messages: t.messages.map((m) => (m.status === "thinking" ? { ...m, status: "failed", text: cut } : m)) })) };
+    // Extraction and chat routing run in the page, so a reload kills them. Resume them once loaded (see resumeInterrupted).
+    interrupted = {
+      materials: state.materials.filter((m) => m.status === "extracting").map((m) => m.id),
+      turns: state.threads.flatMap((t) => t.messages.filter((m) => m.status === "thinking").map((m) => ({ tid: t.id, mid: m.id }))),
+    };
   }
   // Older chats started from a file are titled "image.png": name them after their problem instead.
   state = { ...state, threads: state.threads.map((t) => {
@@ -91,6 +91,61 @@ function hydrate(saved: Record<string, unknown> | null) {
   markReady();
   if (saved || state !== initial || dirtyServer) persist();
   emit();
+  void resumeInterrupted();
+}
+
+let interrupted: { materials: string[]; turns: { tid: string; mid: string }[] } = { materials: [], turns: [] };
+const CUT = "This was interrupted when the page reloaded.";
+
+/** Restart extractions from the saved originals; re-run chat turns that only read files (no paid work starts without a pick). */
+async function resumeInterrupted() {
+  const { materials, turns } = interrupted;
+  interrupted = { materials: [], turns: [] };
+  if (!materials.length && !turns.length) return;
+  // Several tabs reloading together would each resume (and pay for) the same work: only the tab holding the lock does it.
+  if (typeof navigator !== "undefined" && navigator.locks) {
+    const got = await navigator.locks.request("notesover-resume", { ifAvailable: true }, async (lock) => {
+      if (lock) await resumeNow(materials, turns);
+      return !!lock;
+    });
+    // Another tab is resuming: wait for it to finish, then copy its results from the server.
+    if (!got) await navigator.locks.request("notesover-resume", () => adoptResumed(materials, turns));
+    return;
+  }
+  await resumeNow(materials, turns);
+}
+
+async function adoptResumed(materials: string[], turns: { tid: string; mid: string }[]) {
+  await sleep(1000); // let the other tab's last save land
+  try {
+    const r = await fetch("/api/state", { cache: "no-store" });
+    const remote = r.ok ? ((await r.json()).state as State | null) : null;
+    if (!remote) return;
+    set((s) => ({
+      ...s,
+      materials: s.materials.map((m) => (materials.includes(m.id) && remote.materials.find((x) => x.id === m.id)) || m),
+      problems: [...s.problems, ...remote.problems.filter((p) => materials.includes(p.materialId) && !s.problems.some((x) => x.id === p.id))],
+      videos: [...s.videos, ...remote.videos.filter((v) => !s.videos.some((x) => x.id === v.id))],
+      threads: s.threads.map((t) => {
+        const rt = remote.threads.find((x) => x.id === t.id);
+        if (!rt || !turns.some((x) => x.tid === t.id)) return t;
+        return { ...t, messages: t.messages.map((m) => (turns.some((x) => x.mid === m.id) && rt.messages.find((x) => x.id === m.id)) || m) };
+      }),
+    }));
+  } catch {}
+}
+
+async function resumeNow(materials: string[], turns: { tid: string; mid: string }[]) {
+  await Promise.all(materials.map(async (id) => {
+    if (!(await runExtraction(id))) failMaterial(id, `${CUT} The original file isn't available here, so please upload it again.`);
+  }));
+  for (const { tid, mid } of turns) {
+    const t = state.threads.find((x) => x.id === tid);
+    const i = t?.messages.findIndex((m) => m.id === mid) ?? -1;
+    const user = i > 0 ? t!.messages[i - 1] : undefined;
+    if (user?.role === "user" && user.attachments?.length) retryTurn(tid, mid);
+    else patchMessage(tid, mid, { status: "failed", text: `${CUT} Tap Try again to continue.` });
+  }
 }
 
 type Snapshot = Record<string, unknown>;
@@ -146,6 +201,7 @@ function flush() {
       await saveServer(data);
       base = data;
       dirtyServer = false;
+      tabs?.postMessage(data); // other open tabs adopt what was just saved
       try { await idbPut(cached(data, false)); localStorage.removeItem(KEY); } catch {}
     } catch {
       if (!deleting) setTimeout(persist, 3000);
@@ -169,6 +225,16 @@ if (typeof window !== "undefined") window.addEventListener("pagehide", () => {
   }
 });
 
+/** Keeps open tabs in step: each tab posts what it saved; idle tabs adopt it (tabs with unsaved edits keep theirs, and the server merges). */
+const tabs = typeof window !== "undefined" && "BroadcastChannel" in window ? new BroadcastChannel("notesover-state") : null;
+tabs?.addEventListener("message", (e: MessageEvent<Snapshot>) => {
+  if (!ready || deleting || saving || writeTimer || dirtyServer) return;
+  base = e.data;
+  state = { ...(e.data as unknown as State), caps: state.caps };
+  void idbPut(cached(e.data, false)).catch(() => {});
+  emit();
+});
+
 function set(fn: (s: State) => State) {
   load();
   if (!ready) pending.push(fn); // replayed on top of saved data so nothing gets overwritten
@@ -177,6 +243,10 @@ function set(fn: (s: State) => State) {
   emit();
 }
 function subscribe(l: () => void) { listeners.add(l); load(); return () => listeners.delete(l); }
+
+
+/** Plain-text preview of Markdown+LaTeX: display ($$…$$) and inline ($…$) math become `with`. */
+const stripMath = (t: string, w: string) => t.replace(/\$\$[\s\S]*?\$\$/g, ` ${w} `).replace(/\$[^$]*\$/g, w).replace(/\s+/g, " ").trim();
 
 export function useStore<T>(sel: (s: State) => T): T {
   return useSyncExternalStore(
@@ -245,7 +315,7 @@ function inferTags(t: string): string[] {
 /** Returns the material id immediately; extraction continues in the background. */
 export function uploadMaterial(file: File): string {
   const id = uid();
-  sourceFiles.set(id, file);
+  putSourceFile(id, file);
   const kind = guessKind(file.name);
   set((s) => ({ ...s, materials: [{ id, name: file.name, kind, createdAt: Date.now(), status: "extracting", problemIds: [] }, ...s.materials] }));
   void extract(id, kind, file);
@@ -295,29 +365,54 @@ async function extract(id: string, kind: Material["kind"], file: File) {
   }
 }
 
+async function extractText(id: string, text: string) {
+  try {
+    let extracted = await apiExtract({ text });
+    if (extracted === null) { extracted = splitText(text); if (!extracted.length) extracted = [{ text, tags: inferTags(text) }]; }
+    if (!extracted.length) return failMaterial(id, "We couldn't find any problems in that text.");
+    finishMaterial(id, extracted);
+  } catch (e) {
+    failMaterial(id, e instanceof Error ? e.message : "Something went wrong reading that text.");
+  }
+}
+
 export function addTextMaterial(title: string, text: string): string {
   const id = uid();
-  set((s) => ({ ...s, materials: [{ id, name: title || "Pasted notes", kind: "text", createdAt: Date.now(), status: "extracting", problemIds: [] }, ...s.materials] }));
-  void (async () => {
-    try {
-      let extracted = await apiExtract({ text });
-      if (extracted === null) { extracted = splitText(text); if (!extracted.length) extracted = [{ text, tags: inferTags(text) }]; }
-      if (!extracted.length) return failMaterial(id, "We couldn't find any problems in that text.");
-      finishMaterial(id, extracted);
-    } catch (e) {
-      failMaterial(id, e instanceof Error ? e.message : "Something went wrong reading that text.");
-    }
-  })();
+  putSourceFile(id, new File([text], "pasted.txt", { type: "text/plain" }));
+  set((s) => ({ ...s, materials: [{ id, name: title || "Pasted notes", kind: "text", pasted: true, createdAt: Date.now(), status: "extracting", problemIds: [] }, ...s.materials] }));
+  void extractText(id, text);
   return id;
 }
 
-export function updateProblem(id: string, text: string, answer?: string) {
+/** Re-run extraction from the saved original. Resolves false when the original isn't stored in this browser. */
+async function runExtraction(id: string): Promise<boolean> {
+  const m = state.materials.find((x) => x.id === id);
+  const file = m && await getSourceFile(id);
+  if (!m || !file) return false;
+  set((s) => ({ ...s, materials: s.materials.map((x) => (x.id === id ? { ...x, status: "extracting", error: undefined } : x)) }));
+  if (m.pasted) await extractText(id, await file.text());
+  else await extract(id, m.kind, file);
+  return true;
+}
+
+/** "Try again" on a failed material. Throws when the original has to be uploaded again. */
+export async function retryMaterial(id: string) {
+  if (!(await runExtraction(id))) throw new Error("The original file isn't saved in this browser. Please upload it again.");
+}
+
+export function updateProblem(id: string, text: string, answer?: string, solution?: string) {
   if (!text.trim()) throw new Error("Enter the question before saving.");
-  set((s) => ({ ...s, problems: s.problems.map((p) => p.id === id ? { ...p, text: text.trim(), answer: answer?.trim() || undefined } : p) }));
+  set((s) => ({ ...s, problems: s.problems.map((p) => p.id === id ? { ...p, text: text.trim(), answer: answer?.trim() || undefined, solution: solution?.trim() || undefined } : p) }));
+}
+
+/** Videos made from a material's problems. They are kept (with their own title) when the material is deleted. */
+export function videosForMaterial(s: { problems: Problem[]; videos: Video[] }, id: string) {
+  const pids = new Set(s.problems.filter((p) => p.materialId === id).map((p) => p.id));
+  return s.videos.filter((v) => pids.has(v.problemId));
 }
 
 export function deleteMaterial(id: string) {
-  sourceFiles.delete(id);
+  deleteSourceFile(id);
   set((s) => ({ ...s, materials: s.materials.filter((m) => m.id !== id), problems: s.problems.filter((p) => p.materialId !== id) }));
 }
 
@@ -349,6 +444,17 @@ function localIntent(text: string, n: number): Intent {
   const length = /quick|short|brief|fast|summary/.test(t) ? "short" : /deep|detail|thorough|in depth/.test(t) ? "deep" : null;
   const style = /every step|rigor|proof|step by step|derive/.test(t) ? "rigorous" : /intuit|visual|picture|idea/.test(t) ? "intuitive" : null;
   return { pick, instructions: text, length, style, reply: "", clarify: !pick.length && n > 1 };
+}
+
+const REVISION_WORDS = /\b(?:it|this|that|same|again|shorter|longer|slower|faster|simpler|easier|harder|deeper|differently|redo|repeat|instead|explain more|go slow|hindi|hinglish|english|more detail|every step|step by step)\b/i;
+
+/** Is this message about the previous problem (a revision) or a new question? The model decides; keywords offline. */
+async function classifyFollowUp(text: string, previous: string): Promise<boolean> {
+  try {
+    const res = await fetch("/api/intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "followup", message: text, previous }) });
+    if (res.ok) return !!(await res.json()).revision;
+  } catch {}
+  return REVISION_WORDS.test(text);
 }
 
 async function routeIntent(text: string, problems: Problem[]): Promise<Intent> {
@@ -412,11 +518,37 @@ export function sendMessage(threadId: string | null, text: string, files: File[]
     set((s) => ({ ...s, threads: [{ id: tid, title, createdAt: Date.now(), messages: [user, bot] }, ...s.threads] }));
   }
   updateSettings({ narrator: opts.narrator, length: opts.length, style: opts.style });
+  void runTurn(tid, user, bot.id, opts);
+  return tid;
+}
+
+/** "Try again" on a failed (or interrupted) assistant turn: retries failed attachments, then re-runs routing. */
+export function retryTurn(tid: string, botId: string) {
+  const t = state.threads.find((x) => x.id === tid);
+  const i = t?.messages.findIndex((m) => m.id === botId) ?? -1;
+  const user = i > 0 ? t!.messages[i - 1] : undefined;
+  const bot = t?.messages[i];
+  if (!user || user.role !== "user" || !bot) return;
+  const opts = bot.opts ?? { length: state.settings.length ?? "medium", style: state.settings.style ?? "intuitive", narrator: state.settings.narrator ?? "clone" };
+  patchMessage(tid, botId, { status: "thinking", text: "Trying again…", problemIds: undefined });
   void (async () => {
+    for (const a of user.attachments ?? []) {
+      const m = state.materials.find((x) => x.id === a.materialId);
+      if (m?.status === "failed") await runExtraction(a.materialId);
+    }
+    await runTurn(tid, user, botId, opts);
+  })();
+}
+
+async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts) {
+  const bot = { id: botId };
+  const attachments = user.attachments ?? [];
+  const text = user.text;
     try {
       const thread = state.threads.find((t) => t.id === tid)!;
       const materialIds = attachments.map((a) => a.materialId);
-      const previousTurn = thread.messages.slice(0, -2).filter((m) => m.role === "assistant" && m.problemIds?.length).at(-1);
+      const userIdx = thread.messages.findIndex((m) => m.id === user.id);
+      const previousTurn = thread.messages.slice(0, userIdx).filter((m) => m.role === "assistant" && m.problemIds?.length).at(-1);
       const priorIds = previousTurn?.problemIds ?? [];
       const priorMaterials = new Set(state.problems.filter((p) => priorIds.includes(p.id)).map((p) => p.materialId));
       // A numbered follow-up can refer to another question in the same worksheet.
@@ -426,15 +558,18 @@ export function sendMessage(threadId: string | null, text: string, files: File[]
       const previousProblems = numbered
         ? state.problems.filter((p) => priorMaterials.has(p.materialId))
         : (lastProblem ? [lastProblem] : priorIds).flatMap((id) => state.problems.filter((p) => p.id === id));
-      const isRevision = /(?:\b(?:it|this|that|same|again|shorter|longer|slower|faster|redo|repeat|instead|hindi|hinglish|english|more detail|every step|step by step)\b)/i.test(text);
+      const isRevision = !materialIds.length && !numbered && previousProblems.length > 0 && await classifyFollowUp(text, previousProblems[0].text);
       if (!materialIds.length && (!previousProblems.length || (!numbered && !isRevision))) {
-        materialIds.push(addTextMaterial(text.slice(0, 60) || "Question", text));
+        // On a retry, reuse the question material the first attempt made instead of adding a copy.
+        const name = text.slice(0, 60) || "Question";
+        const earlier = state.materials.find((m) => m.pasted && m.name === name && m.createdAt >= user.createdAt && m.status !== "failed");
+        materialIds.push(earlier?.id ?? addTextMaterial(name, text));
       }
       await waitForMaterials(materialIds);
       const unavailable = materialIds.map((id) => state.materials.find((m) => m.id === id)).filter((m) => !m || m.status !== "ready");
       if (unavailable.length) {
         const details = unavailable.map((m) => m ? m.name + " — " + (m.error || "extraction did not finish") : "Material unavailable").join("\n");
-        return patchMessage(tid, bot.id, { status: "failed", text: "Please retry the affected material before generating.\n" + details });
+        return patchMessage(tid, bot.id, { status: "failed", text: "I couldn't read everything you attached. Tap Try again, or open the file to fix it.\n" + details });
       }
       const pool = materialIds.length ? materialIds.flatMap((id) => state.problems.filter((p) => p.materialId === id)) : previousProblems;
       if (!pool.length) {
@@ -442,7 +577,7 @@ export function sendMessage(threadId: string | null, text: string, files: File[]
         return patchMessage(tid, bot.id, { status: "failed", text: err ?? "I couldn't find any problems there. Try a clearer photo, a PDF, or paste the question." });
       }
       // Follow-ups ("make it shorter") get the earlier request as context.
-      const prior = thread.messages.filter((m) => m.role === "user" && m.id !== user.id && m.text).map((m) => m.text).slice(-2);
+      const prior = thread.messages.slice(0, userIdx).filter((m) => m.role === "user" && m.text).map((m) => m.text).slice(-2);
       nameThread(tid, pool.map((p) => p.id));
       patchMessage(tid, bot.id, { text: `Found ${pool.length} problem${pool.length === 1 ? "" : "s"}. Working out what you need…` });
       const intent = await routeIntent(prior.length ? `Earlier: ${prior.join(" / ")}\nNow: ${text}` : text, pool);
@@ -460,12 +595,13 @@ export function sendMessage(threadId: string | null, text: string, files: File[]
       const videoIds = picked.map((p) => createVideo(p.id, length, style, opts.narrator, intent.instructions || undefined));
       if (state.settings.notifications) void requestNotifications();
       patchMessage(tid, bot.id, { status: "done", problemIds: picked.map((p) => p.id), videoIds, opts: final, instructions: intent.instructions,
-        text: intent.reply || describe(videoIds.length, length, style, opts.narrator) });
+        text: (intent.reply || describe(videoIds.length, length, style, opts.narrator))
+          + (canRender(state.caps, opts.narrator) ? "" : opts.narrator === "clone" && state.voice.status !== "ready"
+            ? "\n\nPreview only: set up your voice (Voice in the sidebar) or pick a preset narrator to get a real MP4."
+            : "\n\nPreview only: the render service isn't available right now.") });
     } catch (e) {
       patchMessage(tid, bot.id, { status: "failed", text: e instanceof Error ? e.message : "Something went wrong." });
     }
-  })();
-  return tid;
 }
 
 /** The user picked a problem from an assistant "which one?" message. */
@@ -505,7 +641,7 @@ const SCENE_SECS = 4;
 function makeScenes(p: Problem, length: Video["length"]): Scene[] {
   const titles = ["The question", "Building intuition", "A picture of it", "The key step", "Working it out", "Checking the answer", "Why it matters"];
   const n = length === "short" ? 4 : length === "medium" ? 6 : 7;
-  const plain = p.text.replace(/\$[^$]*\$/g, "this").slice(0, 80);
+  const plain = stripMath(p.text, "this").slice(0, 80);
   const lines = [
     `Let's look at this problem: ${plain}… What is it really asking?`,
     "Before any formulas, let's get a feel for what's going on.",
@@ -519,13 +655,29 @@ function makeScenes(p: Problem, length: Video["length"]): Scene[] {
   return pick.map((i, idx) => ({ idx, title: titles[i], narration: lines[i], duration: 8 + ((i * 7) % 6), status: "pending" }));
 }
 
+/** A video started from a material page shows up in chat: in the chat that uploaded the material, else a new one. */
+export function linkVideoToChat(videoId: string, problemId: string): string {
+  const p = state.problems.find((x) => x.id === problemId);
+  const material = state.materials.find((m) => m.id === p?.materialId);
+  const v = state.videos.find((x) => x.id === videoId);
+  const msg: Message = {
+    id: uid(), role: "assistant", createdAt: Date.now(), status: "done", problemIds: [problemId], videoIds: [videoId],
+    text: v ? describe(1, v.length, v.style, v.narrator ?? "clone") + (material && material.id !== "restored" ? ` From ${material.name}.` : "") : "Making your video.",
+  };
+  const owner = state.threads.find((t) => t.messages.some((m) => m.attachments?.some((a) => a.materialId === p?.materialId) || m.problemIds?.includes(problemId)));
+  if (owner) { patchThread(owner.id, (t) => ({ ...t, messages: [...t.messages, msg] })); return owner.id; }
+  const tid = uid();
+  set((s) => ({ ...s, threads: [{ id: tid, title: p ? problemTitle(p.text) : "New chat", createdAt: Date.now(), messages: [msg] }, ...s.threads] }));
+  return tid;
+}
+
 export function createVideo(problemId: string, length: Video["length"], style: Video["style"], narrator = state.settings.narrator ?? "clone", instructions?: string): string {
   const p = state.problems.find((x) => x.id === problemId);
   if (!p) throw new Error("Problem not found");
   const id = uid();
   const scenes = makeScenes(p, length);
   const total = Object.values(STAGE_SECS).reduce((a, b) => a + b, 0) + scenes.length * SCENE_SECS;
-  const title = p.text.replace(/\$[^$]*\$/g, "…").replace(/\s+/g, " ").slice(0, 60);
+  const title = stripMath(p.text, "…").replace(/\s+/g, " ").slice(0, 60);
   const server = canRender(state.caps, narrator);
   const v: Video = server
     ? { id, problemId, title, createdAt: Date.now(), status: "running", stage: "planning", subStatus: "Choosing visuals and pacing", length, style, scenes, startedAt: Date.now(), etaSeconds: 60 + scenes.length * 50, mode: "server", narrator, instructions }
@@ -542,7 +694,7 @@ function patchVideo(id: string, patch: Partial<Video>) {
 
 async function startServerVideo(id: string, p: Problem, length: Video["length"], style: Video["style"], narrator: string, instructions?: string) {
   try {
-    const res = await fetch("/api/videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, review: true, problem: p.text, answer: p.answer, length, style, narrator, instructions }) });
+    const res = await fetch("/api/videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, review: true, problem: p.text, answer: p.answer, solution: p.solution, length, style, narrator, instructions }) });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Couldn't start the video (${res.status})`);
   } catch (e) {
     patchVideo(id, { status: "failed", error: e instanceof Error ? e.message : String(e) });
@@ -578,7 +730,7 @@ async function restoreServerVideos() {
   try {
     const res = await fetch("/api/videos", { cache: "no-store" });
     if (!res.ok) return;
-    const { videos } = (await res.json()) as { videos: (ServerVideo & { id: string; problem: string; answer?: string; length?: string; style?: string; narrator?: string; instructions?: string; createdAt: number })[] };
+    const { videos } = (await res.json()) as { videos: (ServerVideo & { id: string; problem: string; answer?: string; solution?: string; length?: string; style?: string; narrator?: string; instructions?: string; createdAt: number })[] };
     const remoteById = new Map(videos.map((video) => [video.id, video]));
     const reconcile = (local: Video): Video => {
       const remote = remoteById.get(local.id);
@@ -598,9 +750,9 @@ async function restoreServerVideos() {
     const problems: Problem[] = [];
     const restored: Video[] = missing.map((sv) => {
       let p = state.problems.find((x) => x.text === sv.problem) ?? problems.find((x) => x.text === sv.problem);
-      if (!p) { p = { id: uid(), materialId: RESTORED, text: sv.problem, answer: sv.answer, tags: inferTags(sv.problem) }; problems.push(p); }
+      if (!p) { p = { id: uid(), materialId: RESTORED, text: sv.problem, answer: sv.answer, solution: sv.solution, tags: inferTags(sv.problem) }; problems.push(p); }
       return {
-        id: sv.id, problemId: p.id, title: sv.title || sv.problem.replace(/\$[^$]*\$/g, "…").slice(0, 60), createdAt: sv.createdAt,
+        id: sv.id, problemId: p.id, title: sv.title || stripMath(sv.problem, "…").slice(0, 60), createdAt: sv.createdAt,
         status: sv.status, stage: sv.stage, verificationIssue: sv.verificationIssue, subStatus: sv.subStatus, error: sv.error, url: sv.url, cost: sv.cost,
         length: (sv.length as Video["length"]) || "medium", style: (sv.style as Video["style"]) || "intuitive",
         scenes: sv.scenes ?? [], startedAt: sv.createdAt, etaSeconds: 0, mode: "server", narrator: sv.narrator, instructions: sv.instructions,
@@ -652,12 +804,14 @@ export function startSync() {
   void refreshCaps();
   void whenReady.then(restoreServerVideos).then(() => pollServerVideos());
   setInterval(() => { void pollServerVideos(); }, 2000);
+  // Paused jobs aren't polled; a video resumed in another tab or device catches up when this tab is focused.
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") void restoreServerVideos(); });
 }
 
 /** POST /api/script: replaces the placeholder plan with the LLM's title and narration. Keeps placeholders if no key. */
 async function writeScript(id: string, p: Problem, length: Video["length"], style: Video["style"], narrator: string, instructions?: string) {
   try {
-    const res = await fetch("/api/script", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ problem: p.text, answer: p.answer, length, style, instructions, language: presetById(narrator)?.language ?? "en" }) });
+    const res = await fetch("/api/script", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ problem: p.text, answer: p.answer, solution: p.solution, length, style, instructions, language: presetById(narrator)?.language ?? "en" }) });
     if (res.status === 503) return;
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `Script failed (${res.status})`);
@@ -673,6 +827,7 @@ async function writeScript(id: string, p: Problem, length: Video["length"], styl
     }));
   } catch (e) {
     console.warn("[notesOver] script generation failed, keeping placeholder script:", e);
+    patchVideo(id, { notice: "We couldn't write a script for this one, so the narration is a placeholder." });
   }
 }
 
@@ -750,6 +905,14 @@ export async function deleteVideo(id: string) {
   const v = state.videos.find((x) => x.id === id);
   if (v?.mode === "server") await deleteResource(`/api/videos/${id}`);
   set((s) => ({ ...s, videos: s.videos.filter((x) => x.id !== id) }));
+  try { localStorage.removeItem(`tutor-history:${id}`); } catch {}
+}
+
+/** Leftover pre-migration tutor transcripts in localStorage (server copies are removed by DELETE /api/state). */
+function clearTutorHistory() {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith("tutor-history:")) localStorage.removeItem(k);
+  } catch {}
 }
 
 /* ---------------- Voice (GET /voice/prompts, POST /voice/clips, POST /voice/clone) ---------------- */
@@ -828,7 +991,7 @@ export async function cloneVoice(): Promise<{ ok: boolean; reason?: string; prev
     const res = await fetch("/api/voice/clone", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source }) });
     const d = await res.json().catch(() => ({}));
     if (!res.ok) return { ok: false, reason: d.error || `Couldn't build your voice (${res.status})` };
-    set((s) => ({ ...s, voice: { ...s.voice, status: "ready", hasPreview: !!d.preview } }));
+    set((s) => ({ ...s, voice: { ...s.voice, status: "ready", hasPreview: !!d.preview, previewVersion: Date.now() } }));
     void refreshCaps();
     return { ok: true, previewError: d.previewError };
   } catch {
@@ -854,8 +1017,10 @@ export async function deleteAllData() {
     await deleteResource("/api/state");
     base = null;
     dirtyServer = false;
-    sourceFiles.clear();
-    state = { ...initial, caps: state.caps && { ...state.caps, voice: false } };
+    clearSourceFiles();
+    clearTutorHistory();
+    // Keep onboarding and theme: deleting data shouldn't replay the intro or flip the colours.
+    state = { ...initial, settings: { ...initial.settings, onboarded: state.settings.onboarded, theme: state.settings.theme }, caps: state.caps && { ...state.caps, voice: false } };
     await idbPut(cached(snapshot(), false));
     try { localStorage.removeItem(KEY); } catch {}
     emit();

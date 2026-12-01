@@ -1,16 +1,27 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Scene, Video } from "@/lib/types";
 import { Button, Card } from "@/components/ui";
 
 export function StoryboardReview({ video }: { video: Video }) {
-  const [draft, setDraft] = useState(() => video.scenes.map(({ title, visual, narration }) => ({ title, visual: visual ?? "", narration })));
+  const fromServer = () => video.scenes.map(({ title, visual, narration }) => ({ title, visual: visual ?? "", narration }));
+  const [draft, setDraft] = useState(fromServer);
+  const [dirty, setDirty] = useState(false);
+  const serverKey = JSON.stringify(video.scenes.map((s) => [s.title, s.visual, s.narration]));
+  // Scenes can arrive or be re-planned after this mounts: follow them until the user starts editing.
+  useEffect(() => { if (!dirty) setDraft(fromServer()); }, [serverKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [accepted, setAccepted] = useState(false);
   const change = (idx: number, key: keyof Pick<Scene, "visual" | "narration">, value: string) =>
-    setDraft(scenes => scenes.map((scene, i) => i === idx ? { ...scene, [key]: value } : scene));
-  const changed = draft.some((s, i) => s.visual !== (video.scenes[i].visual ?? "") || s.narration !== video.scenes[i].narration);
+    (setDirty(true), setDraft(scenes => scenes.map((scene, i) => i === idx ? { ...scene, [key]: value } : scene)));
+  const changed = draft.length !== video.scenes.length || draft.some((s, i) => s.visual !== (video.scenes[i]?.visual ?? "") || s.narration !== video.scenes[i]?.narration);
+  // If the job is still waiting for review well after approval, the request didn't take: let the user try again.
+  useEffect(() => {
+    if (!accepted) return;
+    const t = setTimeout(() => { setAccepted(false); setError("The render didn't start. Try approving again."); }, 30_000);
+    return () => clearTimeout(t);
+  }, [accepted]);
   const submit = async () => {
     setBusy(true);
     setError("");

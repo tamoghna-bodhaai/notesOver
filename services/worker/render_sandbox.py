@@ -1,4 +1,9 @@
-"""Launch generated Manim scenes in a private Linux mount, network and PID namespace."""
+"""Launch generated Manim scenes in a private Linux mount, network and PID namespace.
+
+RENDER_SANDBOX=bwrap (default) uses Bubblewrap. RENDER_SANDBOX=none is a reduced-isolation fallback for hosts
+that forbid user namespaces (e.g. Railway): the scene runs as a child process with a cleared environment (no API
+keys), resource limits, and its own working directory. The worker selects the mode at boot (worker/index.ts).
+"""
 import os
 from pathlib import Path
 import shutil
@@ -48,7 +53,24 @@ def sandbox_args(work, scene):
                   "--as=8589934592", "--fsize=1073741824", "--nofile=256", "--nproc=256", "--"]
 
 
+def _mode():
+    return os.environ.get("RENDER_SANDBOX", "bwrap")
+
+
+def _plain_env(work):
+    return {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(work / ".home"), "LANG": "C.UTF-8",
+            "PYTHONPATH": str(ROOT), "PYTHONDONTWRITEBYTECODE": "1", "OPENBLAS_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1", "MANIM_KIT_LAYOUT": str(work / "layout.json")}
+
+
+def _limits():
+    prlimit = shutil.which("prlimit")
+    return [prlimit, "--cpu=1700", "--as=8589934592", "--fsize=1073741824", "--nofile=256", "--nproc=512", "--"] if prlimit else []
+
+
 def check_sandbox():
+    if _mode() == "none":
+        return
     with tempfile.TemporaryDirectory() as tmp:
         cmd = sandbox_args(Path(tmp), Path(__file__)) + [sys.executable, "-c", "import manim"]
         p = subprocess.run(cmd, capture_output=True, timeout=60)
@@ -58,12 +80,24 @@ def check_sandbox():
 
 
 def render_scene(scene, cls, quality, work):
-    cmd = sandbox_args(work, scene) + [sys.executable, "-m", "manim", "-q" + quality,
-           "--disable_caching", "--media_dir", "/work/media", "/scene.py", cls]
+    env = None
+    if _mode() == "none":
+        work = Path(work)
+        (work / ".home").mkdir(parents=True, exist_ok=True)
+        # Same file name as inside bwrap (/scene.py), so Manim writes to media/videos/scene/... in both modes.
+        local = work / "scene.py"
+        if Path(scene).resolve() != local.resolve():
+            shutil.copyfile(scene, local)
+        cmd = _limits() + [sys.executable, "-m", "manim", "-q" + quality, "--disable_caching",
+                           "--media_dir", str(work / "media"), str(local), cls]
+        env = _plain_env(work)
+    else:
+        cmd = sandbox_args(work, scene) + [sys.executable, "-m", "manim", "-q" + quality,
+               "--disable_caching", "--media_dir", "/work/media", "/scene.py", cls]
     # Capture diagnostics on disk instead of allowing scene output to consume the worker's memory.
     with tempfile.TemporaryFile() as log:
         try:
-            proc = subprocess.run(cmd, stdout=log, stderr=log, timeout=1800)
+            proc = subprocess.run(cmd, stdout=log, stderr=log, timeout=1800, cwd=str(work), env=env)
         except subprocess.TimeoutExpired:
             return False, "Animation rendering exceeded the 30 minute limit."
         log.seek(max(0, log.tell() - 4000))

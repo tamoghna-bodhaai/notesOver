@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Share2, Download, Bell, Check, Loader2, Wrench, AlertTriangle, RotateCcw, Pause, Play } from "lucide-react";
 import { Button, ButtonLink, Card, EmptyState, MathText } from "@/components/ui";
 import { StoryboardReview } from "@/components/StoryboardReview";
+import { SceneThumb } from "@/components/SceneThumb";
 import { Stepper } from "@/components/Stepper";
 import { Player } from "@/components/Player";
 import { CostCard, fmtUSD } from "@/components/CostCard";
@@ -17,6 +18,7 @@ export default function VideoPage() {
   const hydrated = useHydrated();
   const raw = useStore((s) => s.videos.find((v) => v.id === id));
   const problem = useStore((s) => s.problems.find((p) => p.id === raw?.problemId));
+  const threadId = useStore((s) => s.threads.find((t) => t.messages.some((m) => m.videoIds?.includes(id)))?.id);
   const [now, setNow] = useState(() => Date.now());
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -32,9 +34,10 @@ export default function VideoPage() {
   useEffect(() => { if (video) persistIfDone(video); }, [video?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!hydrated) return null;
-  if (!video) return <EmptyState title="We couldn't find that video." cta={<ButtonLink href="/app">Back to library</ButtonLink>} />;
+  if (!video) return <EmptyState title="We couldn't find that video." cta={<ButtonLink href="/library">Back to library</ButtonLink>} />;
 
-  const back = problem ? `/materials/${problem.materialId}` : "/";
+  // Back to the chat that made it, else its material (not the synthetic "restored" one), else the Library.
+  const back = threadId ? `/chat/${threadId}` : problem && problem.materialId !== "restored" ? `/materials/${problem.materialId}` : "/library";
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true); setActionError(null);
@@ -49,8 +52,8 @@ export default function VideoPage() {
           <span className="grid place-items-center size-14 rounded-full bg-red/15 text-red"><AlertTriangle size={28} strokeWidth={1.75} /></span>
           <h1 className="t-h1">This video hit a problem</h1>
           {video.url && <div className="w-full"><p>Previous export</p><video controls src={video.url} className="w-full" /></div>}
-          {problem && <p className="text-fg2 line-clamp-2"><MathText text={problem.text} /></p>}
-          <pre className="t-small text-fg2 bg-surface border border-subtle rounded-[8px] p-3 max-w-full overflow-x-auto whitespace-pre-wrap text-left">{video.error || "Something went wrong while rendering."}</pre>
+          {problem && <div className="text-fg2 w-full max-h-48 overflow-auto"><MathText text={problem.text} /></div>}
+          <div className="t-small text-fg2 bg-surface border border-subtle rounded-[8px] p-3 w-full overflow-x-auto text-left leading-6"><MathText text={video.error || "Something went wrong while rendering."} /></div>
           <p role="alert" className="t-small text-red min-h-5">{actionError}</p>
           <div className="flex gap-2 flex-wrap justify-center">
             {video.mode === "server" && <Button disabled={busy} onClick={() => run(() => retryVideo(video.id))}><RotateCcw size={18} />Try again</Button>}
@@ -76,7 +79,7 @@ export default function VideoPage() {
     return (
       <div className="max-w-5xl mx-auto">
         <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} />Back</Link>
-        <h1 className="t-h1">Let&apos;s see why this works</h1>
+        <h1 className="t-h1">{video.title}</h1>
         {problem && <p className="text-fg2 mt-1 line-clamp-2"><MathText text={problem.text} /></p>}
         <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6 md:gap-10 mt-8">
           <div>
@@ -107,10 +110,7 @@ export default function VideoPage() {
                 <div key={s.idx} className={`rounded-[10px] border overflow-hidden transition-colors ${s.status === "rendering" ? "border-blue glow-blue" : s.status === "retrying" ? "border-yellow glow-yellow" : "border-subtle"}`}>
                   <div className="aspect-video thumb grid place-items-center relative">
                     {s.status === "done" ? (
-                      <svg viewBox="0 0 160 90" className="w-full h-full fade-up" aria-hidden>
-                        <line x1="16" y1="74" x2="148" y2="74" stroke="#ECEFF4" strokeOpacity=".4" />
-                        <path d={`M16 ${60 - (s.idx % 3) * 10} Q70 ${10 + s.idx * 6} 148 ${30 + (s.idx % 2) * 20}`} fill="none" stroke="#58C4DD" strokeWidth="2" />
-                      </svg>
+                      <SceneThumb idx={s.idx} />
                     ) : s.status === "pending" ? <span className="t-caption text-fg3">{paused ? "Paused" : "Waiting"}</span> : s.status === "retrying" ? <Wrench className="text-yellow" size={20} /> : <Loader2 className="text-blue animate-spin" size={20} />}
                   </div>
                   <div className="px-3 py-2 flex items-center gap-1.5 bg-surface">
@@ -148,6 +148,7 @@ export default function VideoPage() {
       <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} />Back</Link>
       <Player video={video} onRegenerate={(i, instructions) => regenerateScene(video.id, i, instructions)} />
       {actionError && <p role="alert" className="t-small text-red mt-2">{actionError}</p>}
+      {video.notice && <p role="status" className="t-small text-yellow mt-2">{video.notice}</p>}
       <div className="flex flex-col sm:flex-row sm:items-start gap-4 mt-6">
         <div className="flex-1 min-w-0">
           <h1 className="t-h1">{video.title}</h1>

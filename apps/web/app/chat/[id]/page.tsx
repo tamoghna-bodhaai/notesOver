@@ -12,7 +12,18 @@ export default function ChatPage() {
   const thread = useStore((s) => s.threads.find((t) => t.id === id));
   const end = useRef<HTMLDivElement>(null);
   const count = thread?.messages.length ?? 0;
-  const busy = thread?.messages.at(-1)?.status === "thinking";
+  // Busy while any reply is still being worked out or any attachment is still being read.
+  const busy = useStore((s) => {
+    const t = s.threads.find((x) => x.id === id);
+    if (!t) return false;
+    const mats = new Set(t.messages.flatMap((m) => m.attachments?.map((a) => a.materialId) ?? []));
+    return t.messages.some((m) => m.status === "thinking") || s.materials.some((m) => mats.has(m.id) && m.status === "extracting");
+  });
+  const working = useStore((s) => {
+    const t = s.threads.find((x) => x.id === id);
+    const ids = new Set(t?.messages.flatMap((m) => m.videoIds ?? []) ?? []);
+    return s.videos.some((v) => ids.has(v.id) && (v.status === "running" || v.status === "queued"));
+  });
 
   useEffect(() => { end.current?.scrollIntoView({ behavior: count > 2 ? "smooth" : "auto", block: "end" }); }, [count]);
 
@@ -28,7 +39,7 @@ export default function ChatPage() {
       </div>
       <div className="sticky bottom-0 pb-4 pt-6 bg-gradient-to-t from-canvas via-canvas to-transparent">
         <Composer busy={busy} placeholder="Ask a follow-up: “make it shorter”, “now explain Q5”, “redo in Hindi”…" onSend={(text, files, opts) => sendMessage(id, text, files, opts)} />
-        <p className="mt-2 text-center t-caption text-fg3 font-normal">Videos take a few minutes. You can leave; we&apos;ll keep working.</p>
+        {working && <p className="mt-2 text-center t-caption text-fg3 font-normal">Videos take a few minutes. You can leave; we&apos;ll keep working.</p>}
       </div>
     </div>
   );

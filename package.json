@@ -1,9 +1,24 @@
 {
   "name": "notesover",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "npm run dev -w @notesover/web",
-    "build": "npm run build -w @notesover/web"
+    "dev": "concurrently -k -n web,worker -c blue,magenta \"npm run dev -w @notesover/web\" \"npm run worker:dev -w @notesover/web\"",
+    "dev:web": "npm run dev -w @notesover/web",
+    "worker:dev": "npm run worker:dev -w @notesover/web",
+    "build": "npm run build -w @notesover/web",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "db:migrate": "npm run db:migrate -w @notesover/web",
+    "db:seed": "npm run db:seed -w @notesover/web",
+    "db:import-legacy": "npm run db:import-legacy -w @notesover/web",
+    "setup": "npm run infra:up && npm run db:migrate && npm run db:seed",
+    "typecheck": "npm run typecheck -w @notesover/web"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
   }
 }

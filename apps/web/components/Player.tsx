@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, Pause, RotateCcw, Captions, Maximize, MoreVertical, RefreshCw, Download, MessageCircleQuestion } from "lucide-react";
 import { useLiveTutor } from "@/lib/useLiveTutor";
-import { TutorPanel } from "@/components/TutorPanel";
+import { TutorPanel, TutorHistory } from "@/components/TutorPanel";
 import type { Video } from "@/lib/types";
 
 /**
@@ -26,7 +26,8 @@ export function Player({ video, onRegenerate, compact = false }: { video: Video;
   const vid = useRef<HTMLVideoElement>(null);
   const last = useRef(0);
   const real = Boolean(video.url);
-  const tutor = useLiveTutor(video.id);
+  const endTutorRef = useRef<() => void>(() => {});
+  const tutor = useLiveTutor(video.id, () => endTutorRef.current());
   const [tutorOpen, setTutorOpen] = useState(false);
   const [tutorScene, setTutorScene] = useState(0);
 
@@ -75,8 +76,9 @@ export function Player({ video, onRegenerate, compact = false }: { video: Video;
   const seek = (s: number) => { setT(s); if (vid.current) vid.current.currentTime = s; };
   if (!scene) return <p role="status">Scene details are unavailable for this video.</p>;
   const downloadHref = video.url ? `${video.url}?download=${encodeURIComponent(video.title.slice(0, 50) || "notesover")}` : null;
-  const askTutor = () => { setPlaying(false); setMenu(false); setTutorScene(sceneIdx); setTutorOpen(true); void tutor.start(sceneIdx, t); };
+  const askTutor = () => { setPlaying(false); setMenu(false); setTutorScene(sceneIdx); setTutorOpen(true); void tutor.start(sceneIdx, t, scene?.title ?? ""); };
   const endTutor = () => { tutor.stop(); setTutorOpen(false); if (t < total) setPlaying(true); };
+  endTutorRef.current = endTutor;
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
   return (
@@ -157,6 +159,7 @@ export function Player({ video, onRegenerate, compact = false }: { video: Video;
       </div>
 
       {tutorOpen && <TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} />}
+      <TutorHistory chats={tutor.history} onSeek={(s) => { if (tutorOpen) endTutor(); seek(s); setPlaying(false); }} onClear={tutor.clearHistory} />
 
       {revision !== null && <form className="rounded-[8px] border border-subtle p-3 grid gap-2" onSubmit={async (e) => {
         e.preventDefault();

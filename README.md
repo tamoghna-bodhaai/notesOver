@@ -3,13 +3,31 @@
 Web app (milestone 4 in ARCHITECTURE.md), built to UI_GUIDELINES.md.
 
 ```
+cp .env.example .env     # add OPENROUTER_API_KEY / GEMINI_API_KEY
 npm install
-npm run dev      # http://localhost:3000
+npm run setup            # docker compose (Postgres, Redis, S3) + migrations + demo user
+npm run dev              # web on http://localhost:3000 + render worker
+npm run db:import-legacy # optional, once: import the old data/ folder into the demo user
 ```
+
+## Architecture (production)
+
+| Piece | Local | Railway |
+|---|---|---|
+| Web + API (Next.js route handlers) | `npm run dev:web` | service from `Dockerfile.web`, config `railway/web.json` (migrations run pre-deploy) |
+| Render worker (BullMQ consumer + `pipeline.py`) | `npm run worker:dev` | service from `Dockerfile.worker`, config `railway/worker.json` |
+| Postgres (Drizzle, `apps/web/lib/server/db/schema.ts`) | docker compose | Postgres plugin → `DATABASE_URL` |
+| Redis (queue, cancel signals, SSE fan-out, rate limits) | docker compose, host port 6380 | Redis plugin → `REDIS_URL` |
+| Object storage (uploads, voice, videos, run archives) | RustFS (S3-compatible) | Railway Bucket / R2 / S3 → `S3_*` |
+
+- **Users:** every row is scoped by `user_id`; storage keys live under `users/<id>/`. `AUTH_MODE=demo` resolves all requests to the seeded `demo@local` user, and production refuses it unless `ALLOW_DEMO_IN_PROD=1`. `AUTH_MODE=session` checks an `nb_session` cookie against the `sessions` table. Login/signup routes that issue that cookie are the next milestone (`lib/server/auth.ts`).
+- **Jobs:** `render_jobs` holds each video's state. Web enqueues `plan`/`render` jobs and the worker runs them, writing progress, heartbeat and costs back. Pause, retry and delete bump an `attempt` id so stale results are discarded. Cached pipeline stages are archived to storage, so any worker can resume a job or regenerate a scene.
+- **Sandbox:** the worker probes Bubblewrap at boot. If the host forbids user namespaces (Railway), it falls back to `RENDER_SANDBOX=none`: an env-stripped, rlimited subprocess. That is weaker isolation. `/api/health` reports the active mode.
+- **Schema changes:** edit `schema.ts`, run `npm run db:generate -w @notesover/web`, then commit `apps/web/drizzle/`.
 
 - `packages/ui/tokens.ts`: design tokens (dark and light)
 - `apps/web`: Next.js App Router + Tailwind v4 + KaTeX + Lucide
-- `apps/web/lib/store.ts`: client-side mock of the API (§6), saved to localStorage. Each function maps to one endpoint, so it can be swapped for real calls once FastAPI exists.
+- `apps/web/lib/store.ts`: client state, synced per user to Postgres through `/api/state` (IndexedDB is an offline cache).
 
 ## Real video exports
 

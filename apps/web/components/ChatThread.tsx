@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AlertTriangle, ArrowUpRight, FileText, FileType, Image as ImageIcon, Loader2, Pause, Sigma, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, FileText, FileType, Image as ImageIcon, Loader2, Pause, RotateCcw, Sigma, Sparkles } from "lucide-react";
 import { ProblemReview } from "@/components/ProblemReview";
 import { MathText } from "@/components/ui";
 import { Player } from "@/components/Player";
 import { presetById } from "@/lib/presets";
-import { liveVideo, persistIfDone, pickProblem, regenerateScene, STAGES, useStore } from "@/lib/store";
+import { liveVideo, persistIfDone, pickProblem, regenerateScene, retryTurn, STAGES, useStore } from "@/lib/store";
 import type { Material, Message, Thread } from "@/lib/types";
 
 const KIND_ICON: Record<Material["kind"], typeof FileText> = { pdf: FileType, image: ImageIcon, docx: FileText, text: FileText };
@@ -96,14 +96,19 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
       <div className="flex-1 min-w-0 flex flex-col gap-3">
         <p className={`pt-1 flex items-center gap-2 ${m.status === "failed" ? "text-red" : ""}`}>
           {m.status === "thinking" && <Loader2 size={16} className="animate-spin text-blue shrink-0" />}
-          <span>{m.text}</span>
+          <span className="whitespace-pre-wrap">{m.text}</span>
         </p>
+        {m.status === "failed" && (
+          <button onClick={() => retryTurn(thread.id, m.id)} className="self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium bg-raised hover:bg-subtle">
+            <RotateCcw size={15} />Try again
+          </button>
+        )}
         {m.instructions && m.status === "done" && (
           <p className="t-small text-fg2 border-l-2 border-yellow/60 pl-3">Following your note: {m.instructions}</p>
         )}
 
         {m.status === "pick" && (
-          <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
+          <div className="grid gap-2 grid-cols-1">
             {shown.map((p, i) => {
               const started = (m.videoIds?.length ?? 0) > 0;
               return (

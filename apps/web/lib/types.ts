@@ -8,6 +8,8 @@ export type Material = {
   status: "extracting" | "ready" | "failed";
   problemIds: string[];
   error?: string;
+  /** Pasted text (re-extracted as text rather than as an uploaded file). */
+  pasted?: boolean;
 };
 
 export type Problem = {
@@ -15,6 +17,7 @@ export type Problem = {
   materialId: string;
   text: string; // Markdown with $...$ LaTeX
   answer?: string;
+  solution?: string; // worked steps supplied with the problem, if any
   tags: string[];
 };
 
@@ -51,6 +54,8 @@ export type Video = {
   verificationIssue?: string;
   instructions?: string;
   error?: string;
+  /** Something the viewer should know about how this video was made (e.g. placeholder narration). */
+  notice?: string;
 };
 
 export type VoicePrompt = { id: string; text: string; emotion: "Curious" | "Excited" | "Calm" | "Emphatic" | "Questioning" };
@@ -61,6 +66,7 @@ export type VoiceProfile = {
   clipsDone: string[]; // prompt ids
   source?: "clips" | "upload";
   hasPreview?: boolean; // a real cloned sample exists at /api/voice/preview
+  previewVersion?: number; // cache-buster: changes every time the clone is rebuilt
 };
 
 export type CostEntry = { at: number; stage: string; kind: "llm" | "tts"; model: string; cost: number | null; scene?: string; chars?: number; tokens_in?: number; tokens_out?: number };

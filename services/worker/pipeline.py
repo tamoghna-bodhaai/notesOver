@@ -77,7 +77,7 @@ def chat(model, messages, max_tokens=8000, stage="llm", scene=None):
     body = {"model": model, "messages": messages, "max_tokens": max_tokens, "usage": {"include": True}}
     label = f"Scene {scene[1:]}" if scene else "Animation"
     for attempt in range(2):
-        r = httpx.post(f"{API}/chat/completions", headers=HDR, json=body, timeout=300)
+        r = post_with_retry(f"{API}/chat/completions", json=body, timeout=300)
         r.raise_for_status()
         response = r.json()
         metrics = response.get("usage") or {}
@@ -102,6 +102,26 @@ def chat(model, messages, max_tokens=8000, stage="llm", scene=None):
             body["max_tokens"] = max_tokens * 2
     raise RuntimeError(f"{label}: the animation provider returned no complete code after two attempts. "
                        "Retry the video to resume from the saved scenes and narration.")
+
+
+RETRYABLE = {408, 429, 500, 502, 503, 504}
+
+
+def post_with_retry(url, tries=3, **kw):
+    """POST that rides out rate limits and brief provider outages instead of failing the whole render."""
+    for attempt in range(tries):
+        wait = 2 * 2 ** attempt
+        try:
+            r = httpx.post(url, headers=HDR, **kw)
+        except httpx.TransportError as e:
+            if attempt == tries - 1: raise
+            log(f"network error ({e.__class__.__name__}); retrying in {wait}s")
+        else:
+            if r.status_code not in RETRYABLE or attempt == tries - 1: return r
+            try: wait = min(max(float(r.headers.get("retry-after", "")), 1), 30)
+            except ValueError: pass
+            log(f"provider returned {r.status_code}; retrying in {wait:g}s")
+        time.sleep(wait)
 
 
 def b64(p: Path): return base64.b64encode(p.read_bytes()).decode()
@@ -147,7 +167,7 @@ def tts(scene: dict, ref: Path, run: Path) -> Path:
     if ref.suffix == ".json":
         preset = json.loads(ref.read_text())
         log(f"tts: {scene['id']} ({len(scene['narration'])} chars) with {preset['model']} voice={preset['voice']}")
-        r = httpx.post(f"{API}/audio/speech", headers=HDR, timeout=300, json={
+        r = post_with_retry(f"{API}/audio/speech", timeout=300, json={
             "model": preset["model"], "input": scene["narration"], "voice": preset["voice"],
             "instructions": preset.get("instructions", ""), "response_format": "wav"})
         if r.status_code != 200:
@@ -159,7 +179,7 @@ def tts(scene: dict, ref: Path, run: Path) -> Path:
     else:
         log(f"tts: {scene['id']} ({len(scene['narration'])} chars) with {TTS_MODEL}")
         fmt = ref.suffix.lstrip(".").lower()
-        r = httpx.post(f"{API}/audio/speech", headers=HDR, timeout=300, json={
+        r = post_with_retry(f"{API}/audio/speech", timeout=300, json={
             "model": TTS_MODEL, "input": scene["narration"], "response_format": "mp3",
             "input_references": [{"type": "input_audio", "input_audio": {"data": b64(ref), "format": fmt}}]})
         if r.status_code != 200:
@@ -325,7 +345,8 @@ def intro_part(problem_text: str, run: Path, q: str) -> Path:
     if media_info(out, {"video", "audio"}, INTRO_SECONDS, PROFILES[q]): return out
     code_file = run / "scenes" / "intro.py"; code_file.parent.mkdir(exist_ok=True)
     vid, err = None, None
-    for body in (intro_latex(problem_text), intro_plain(problem_text)):  # LaTeX first, plain text if it won't compile
+    bodies = [b for b in (intro_latex(problem_text), intro_plain(problem_text)) if b]  # LaTeX first, plain text if it won't compile
+    for body in bodies:
         code_file.write_text(textwrap.dedent(f"""\
             from manim_kit import *
             class Intro(Scene):
@@ -359,14 +380,31 @@ def intro_part(problem_text: str, run: Path, q: str) -> Path:
     return out
 
 
-def intro_latex(text: str) -> str:
-    """Tex body that lets LaTeX wrap the paragraph; $...$ math is kept, specials outside math are escaped."""
-    esc = {"&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\~{}", "^": r"\^{}"}
-    chunks = re.split(r"(\$[^$]+\$)", text.strip())
-    out = "".join(c if c.startswith("$") and c.endswith("$") and len(c) > 1 else "".join(esc.get(ch, ch) for ch in c) for c in chunks)
-    out = re.sub(r"\n\s*\n", lambda _: r"\par\medskip ", out).replace("\n", r"\newline ")
-    if len(out) > 900: out = out[:900].rsplit(" ", 1)[0] + r" \ldots"
-    tex = r"\parbox{12cm}{\raggedright " + out + "}"
+# File/shell/macro primitives have no place in a problem statement; their presence means the
+# text is trying to make LaTeX read files or redefine commands, so use the plain-text card instead.
+UNSAFE_TEX = re.compile(r"\\(input|include|openin|openout|read|readline|write|immediate|catcode|csname|"
+                        r"def|edef|gdef|xdef|let|newcommand|renewcommand|usepackage|special|directlua|"
+                        r"lstinputlisting|verbatiminput|jobname|endinput)(?![a-zA-Z])")
+
+
+def intro_latex(text: str) -> str | None:
+    """Tex body that lets LaTeX wrap the paragraph; $...$ and $$...$$ math are kept, specials outside math are escaped."""
+    if UNSAFE_TEX.search(text):
+        return None
+    esc = {"&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\~{}", "^": r"\^{}", "$": r"\$"}
+    pieces, size = [], 0
+    for c in re.split(r"(\$\$[\s\S]+?\$\$|\$[^$]+\$)", text.strip()):
+        if c.startswith("$$") and c.endswith("$$") and len(c) > 4:  # display math: centred on its own line
+            piece = r"\par\smallskip{\centering $\displaystyle " + " ".join(c[2:-2].split()) + r"$\par}\smallskip "
+        elif c.startswith("$") and c.endswith("$") and len(c) > 2:
+            piece = "$" + " ".join(c[1:-1].split()) + "$"
+        else:
+            piece = "".join(esc.get(ch, ch) for ch in c)
+            piece = re.sub(r"\n\s*\n", lambda _: r"\par\medskip ", piece.strip("\n")).replace("\n", " ")
+        if size + len(piece) > 900:  # cut only between pieces, never inside math
+            pieces.append(r" \ldots"); break
+        pieces.append(piece); size += len(piece)
+    tex = r"\parbox{12cm}{\raggedright " + "".join(pieces) + "}"
     return f"Tex({tex!r}, font_size=30)"
 
 
@@ -441,7 +479,8 @@ def main():
 def build(a, run: Path):
     check_sandbox()
     prob = json.loads(a.problem.read_text())
-    problem = prob["text"] + (f"\n\nGiven answer: {prob['answer']}" if prob.get("answer") else "")
+    problem = prob["text"] + (f"\n\nGiven answer: {prob['answer']}" if prob.get("answer") else "") \
+        + (f"\n\nVerified solution (show these steps and values on screen; do not derive different ones):\n{prob['solution']}" if prob.get("solution") else "")
     script = json.loads(a.script.read_text())
     scenes = [{"id": f"s{s.get('idx', i) + 1}", "goal": s["title"], "visuals": s.get("visual", "") + ("\nRequested visual correction: " + s["feedback"] if s.get("feedback") else ""), "narration": s["narration"]}
               for i, s in enumerate(script["scenes"])]

@@ -84,13 +84,18 @@ export default function SettingsPage() {
       <h2 className="t-caption text-fg3 mb-2">Notifications</h2>
       <Card className="mb-6">
         <Row icon={Bell} title="When a video is ready" hint={blocked ? "Blocked by your browser. Allow notifications for this site to get them." : "A browser notification, even if you're on another tab."}>
-          <Toggle label="Notify when a video is ready" on={s.notifications} onChange={async (v) => { updateSettings({ notifications: v }); if (v) setBlocked(!(await requestNotifications())); }} />
+          <Toggle label="Notify when a video is ready" on={s.notifications} onChange={async (v) => {
+            // Only switch on once the browser actually allows it.
+            if (!v) { updateSettings({ notifications: false }); return; }
+            const ok = await requestNotifications();
+            setBlocked(!ok); updateSettings({ notifications: ok });
+          }} />
         </Row>
       </Card>
 
       <h2 className="t-caption text-fg3 mb-2">Data and privacy</h2>
       <Card>
-        <Row icon={Trash2} title="Delete all my data" hint="Materials, videos, voice recordings and settings, on this device and the local server.">
+        <Row icon={Trash2} title="Delete all my data" hint="Materials, videos, chats, tutor transcripts, voice recordings and preferences, on this device and the local server. Your theme stays, and you won't see the intro again.">
           {confirm === "all" ? (
             <div className="flex gap-2"><Button disabled={deleting} variant="secondary" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="destructive-solid" disabled={deleting} onClick={() => void remove("all")}>{deleting ? "Deleting…" : "Delete"}</Button></div>
           ) : <Button variant="destructive" onClick={() => setConfirm("all")}>Delete</Button>}

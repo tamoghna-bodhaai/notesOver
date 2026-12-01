@@ -1,10 +1,7 @@
-import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { presetById } from "@/lib/presets";
-import { serveFile } from "@/lib/server/media";
+import { withUser } from "@/lib/server/auth";
 import { errorResponse } from "@/lib/server/openrouter";
-import { DATA } from "@/lib/server/paths";
+import * as storage from "@/lib/server/storage";
 import { PRESET_TTS_MODEL, speakWithPreset } from "@/lib/server/tts";
 
 export const runtime = "nodejs";
@@ -12,25 +9,23 @@ export const maxDuration = 120;
 
 const inflight = new Map<string, Promise<void>>();
 
-/** GET /api/voice/presets/:id — sample clip, generated once per preset+model and cached on disk. */
-export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+/** GET /api/voice/presets/:id — sample clip, generated once per preset+model and cached in shared storage. */
+export const GET = withUser<{ params: Promise<{ id: string }> }>(async (req, _user, { params }) => {
   const preset = presetById((await params).id);
   if (!preset) return Response.json({ error: "Unknown preset" }, { status: 404 });
-  const file = path.join(DATA, "presets", `${preset.id}.${PRESET_TTS_MODEL.replace(/\W+/g, "_")}.mp3`);
+  const key = storage.keys.preset(`${preset.id}.${PRESET_TTS_MODEL.replace(/\W+/g, "_")}.mp3`);
   try {
-    if (!existsSync(file)) {
-      let job = inflight.get(file);
+    if (!(await storage.exists(key))) {
+      let job = inflight.get(key);
       if (!job) {
-        job = (async () => {
-          await mkdir(path.dirname(file), { recursive: true });
-          await writeFile(file, await speakWithPreset(preset.sample, preset.voice, preset.instructions));
-        })().finally(() => inflight.delete(file));
-        inflight.set(file, job);
+        job = (async () => { await storage.put(key, await speakWithPreset(preset.sample, preset.voice, preset.instructions), "audio/mpeg"); })()
+          .finally(() => inflight.delete(key));
+        inflight.set(key, job);
       }
       await job;
     }
-    return serveFile(req, file, "audio/mpeg");
+    return storage.serve(req, key, "audio/mpeg");
   } catch (e) {
     return errorResponse(e);
   }
-}
+});

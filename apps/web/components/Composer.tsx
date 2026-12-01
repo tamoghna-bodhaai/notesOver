@@ -109,9 +109,16 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
   function add(list: FileList | File[] | null) {
     if (!list) return;
     const arr = Array.from(list);
-    const big = arr.find((f) => f.size > MAX);
-    setError(big ? `${big.name} exceeds the 15 MB limit. Try splitting it.` : files.length + arr.length > 5 ? "You can attach up to five files per message." : null);
-    setFiles((prev) => [...prev, ...arr.filter((f) => f.size <= MAX)].slice(0, 5));
+    const big = arr.filter((f) => f.size > MAX);
+    const fits = arr.filter((f) => f.size <= MAX);
+    const room = Math.max(0, 5 - files.length);
+    const dropped = fits.slice(room);
+    const msgs = [
+      big.length ? `${big.map((f) => f.name).join(", ")} ${big.length === 1 ? "is" : "are"} over the 15 MB limit. Try splitting ${big.length === 1 ? "it" : "them"}.` : "",
+      dropped.length ? `Up to five files per message: left out ${dropped.map((f) => f.name).join(", ")}.` : "",
+    ].filter(Boolean);
+    setError(msgs.length ? msgs.join(" ") : null);
+    setFiles((prev) => [...prev, ...fits.slice(0, room)]);
   }
 
   const canSend = !busy && (text.trim().length > 0 || files.length > 0);

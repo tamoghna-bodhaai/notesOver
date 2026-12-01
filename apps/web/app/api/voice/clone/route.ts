@@ -1,12 +1,13 @@
-import { changeVoice } from "@/lib/server/voice";
-import { existsSync } from "node:fs";
-import { readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { eq } from "drizzle-orm";
+import { withUser } from "@/lib/server/auth";
+import { db, schema } from "@/lib/server/db";
 import { buildReference } from "@/lib/server/media";
 import { errorResponse, hasKey } from "@/lib/server/openrouter";
-import { CLIPS_DIR, PREVIEW, REFERENCE, VOICE_DIR, VOICE_META, readJSON, writeJSON, type VoiceMeta } from "@/lib/server/paths";
+import { rateLimit } from "@/lib/server/queue";
+import * as storage from "@/lib/server/storage";
 import { speakWithReference } from "@/lib/server/tts";
-
+import { changeVoice, getProfile, saveProfile, tempDir } from "@/lib/server/voice";
 
 export const runtime = "nodejs";
 export const maxDuration = 180;
@@ -14,40 +15,51 @@ export const maxDuration = 180;
 const PREVIEW_TEXT = "Let's see why this actually works. Notice how the area grows... as we stretch the rectangle.";
 
 /** POST /api/voice/clone — {source:"clips"|"upload"}. Builds reference.mp3 and (with a key) a cloned preview sample. */
-export async function POST(req: Request) {
-  return changeVoice(() => build(req));
-}
+export const POST = withUser(async (req, user) => {
+  if (!(await rateLimit(user.id, "clone", 10, 3600))) return Response.json({ error: "Too many voice builds this hour. Try again later." }, { status: 429 });
+  return changeVoice(user.id, () => build(req, user.id));
+});
 
-async function build(req: Request) {
+async function build(req: Request, userId: string) {
   try {
     const { source } = await req.json();
-    const meta = (await readJSON<VoiceMeta>(VOICE_META)) ?? {};
-    if (!meta.consent) return Response.json({ error: "Consent is missing. Start the voice setup again." }, { status: 400 });
+    const vp = await getProfile(userId);
+    if (!vp?.consentKind) return Response.json({ error: "Consent is missing. Start the voice setup again." }, { status: 400 });
 
-    let inputs: string[];
+    let inputKeys: string[];
     if (source === "upload") {
-      if (!meta.uploadFile || !existsSync(path.join(VOICE_DIR, meta.uploadFile))) return Response.json({ error: "Upload a recording first." }, { status: 400 });
-      inputs = [path.join(VOICE_DIR, meta.uploadFile)];
+      if (!vp.uploadKey || !(await storage.exists(vp.uploadKey))) return Response.json({ error: "Upload a recording first." }, { status: 400 });
+      inputKeys = [vp.uploadKey];
     } else {
-      const files = existsSync(CLIPS_DIR) ? (await readdir(CLIPS_DIR)).filter((f) => !f.startsWith("consent.")).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) : [];
-      if (files.length < 5) return Response.json({ error: "We need at least 5 recorded sentences." }, { status: 400 });
-      inputs = files.map((f) => path.join(CLIPS_DIR, f));
+      const clips = (await db().select().from(schema.voiceClips).where(eq(schema.voiceClips.userId, userId)))
+        .filter((c) => c.promptId !== "consent").sort((a, b) => a.promptId.localeCompare(b.promptId, undefined, { numeric: true }));
+      if (clips.length < 5) return Response.json({ error: "We need at least 5 recorded sentences." }, { status: 400 });
+      inputKeys = clips.map((c) => c.storageKey);
     }
 
-    const staged = path.join(VOICE_DIR, "reference.next.mp3");
-    try {
-      await buildReference(inputs, staged, 20);
-      await rename(staged, REFERENCE);
-    } finally { await rm(staged, { force: true }); }
-    await rm(PREVIEW, { force: true });
+    return await tempDir(async (dir) => {
+      const inputs: string[] = [];
+      for (const [i, k] of inputKeys.entries()) {
+        const f = path.join(dir, `in${i}${path.extname(k)}`);
+        if (!(await storage.download(k, f))) throw new Error("A recording is missing. Record it again.");
+        inputs.push(f);
+      }
+      const ref = path.join(dir, "reference.mp3");
+      await buildReference(inputs, ref, 20);
+      await storage.putFile(storage.keys.reference(userId), ref, "audio/mpeg");
+      await storage.remove(storage.keys.preview(userId));
 
-    let preview = false, previewError: string | undefined;
-    if (hasKey()) {
-      try { await writeFile(PREVIEW, await speakWithReference(PREVIEW_TEXT, REFERENCE)); preview = true; }
-      catch (e) { previewError = e instanceof Error ? e.message : String(e); console.error("[voice] preview failed:", previewError); }
-    }
-    await writeJSON(VOICE_META, { ...meta, source: source === "upload" ? "upload" : "clips", builtAt: Date.now() });
-    return Response.json({ ok: true, preview, previewError });
+      let preview = false, previewError: string | undefined;
+      if (hasKey()) {
+        try { await storage.put(storage.keys.preview(userId), await speakWithReference(PREVIEW_TEXT, ref), "audio/mpeg"); preview = true; }
+        catch (e) { previewError = e instanceof Error ? e.message : String(e); console.error("[voice] preview failed:", previewError); }
+      }
+      await saveProfile(userId, {
+        source: source === "upload" ? "upload" : "clips", builtAt: new Date(),
+        referenceKey: storage.keys.reference(userId), previewKey: preview ? storage.keys.preview(userId) : null,
+      });
+      return Response.json({ ok: true, preview, previewError });
+    });
   } catch (e) {
     return errorResponse(e);
   }

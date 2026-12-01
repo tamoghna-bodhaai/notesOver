@@ -1,10 +1,13 @@
-import { PREVIEW, REFERENCE } from "@/lib/server/paths";
-import { serveFile } from "@/lib/server/media";
+import { withUser } from "@/lib/server/auth";
+import * as storage from "@/lib/server/storage";
+import { getProfile } from "@/lib/server/voice";
 
 export const runtime = "nodejs";
 
 /** GET /api/voice/preview — the cloned sample; ?ref=1 plays the reference clip instead. */
-export function GET(req: Request) {
-  const ref = new URL(req.url).searchParams.get("ref");
-  return serveFile(req, ref ? REFERENCE : PREVIEW, "audio/mpeg");
-}
+export const GET = withUser(async (req, user) => {
+  const vp = await getProfile(user.id);
+  const key = new URL(req.url).searchParams.get("ref") ? vp?.referenceKey : vp?.previewKey;
+  if (!key) return new Response("Not found", { status: 404 });
+  return storage.serve(req, key, "audio/mpeg");
+});

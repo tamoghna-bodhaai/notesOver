@@ -15,6 +15,10 @@ export const viewport: Viewport = { themeColor: "#F5F6F8", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="light" className={`${body.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Apply the last theme before first paint, so dark mode doesn't flash light on load. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("notesover-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}` }} />
+      </head>
       <body>
         <AppShell>{children}</AppShell>
       </body>

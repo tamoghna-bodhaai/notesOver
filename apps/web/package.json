@@ -5,25 +5,42 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "worker": "tsx --env-file-if-exists=.env worker/index.mts",
+    "worker:dev": "tsx watch --env-file-if-exists=.env worker/index.mts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.mts",
+    "db:seed": "tsx --env-file-if-exists=.env scripts/seed.mts",
+    "db:import-legacy": "tsx --env-file-if-exists=.env scripts/import-legacy.mts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1182.0",
+    "@aws-sdk/s3-request-presigner": "^3.1182.0",
     "@google/genai": "^3.6.1",
     "@notesover/ui": "*",
+    "bullmq": "^6.7.10",
+    "drizzle-orm": "^0.45.4",
+    "ioredis": "^6.1.0",
     "katex": "^0.19.1",
     "lucide-react": "^1.81.0",
     "next": "^16.4.6",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/katex": "^0.16.8",
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
     "postcss": "^8.5.33",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
 }

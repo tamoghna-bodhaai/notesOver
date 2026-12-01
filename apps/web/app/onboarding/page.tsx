@@ -30,7 +30,12 @@ export default function Onboarding() {
   const [i, setI] = useState(0);
   const router = useRouter();
   const p = PANELS[i];
-  const finish = () => { updateSettings({ onboarded: true }); router.replace("/app"); };
+  const finish = () => {
+    updateSettings({ onboarded: true });
+    // Only same-origin paths: "/x" but not "//evil.com" or "/\\evil.com".
+    const next = new URLSearchParams(window.location.search).get("next");
+    router.replace(next && /^\/(?![/\\])/.test(next) ? next : "/app");
+  };
 
   return (
     <div className="min-h-dvh flex flex-col items-center px-6 py-8 md:py-16">

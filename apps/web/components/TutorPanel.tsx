@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { Mic, MicOff, PhoneOff, Loader2 } from "lucide-react";
-import type { Line, TutorState } from "@/lib/useLiveTutor";
+import { Mic, MicOff, PhoneOff, Loader2, GraduationCap } from "lucide-react";
+import type { Line, TutorChat, TutorState } from "@/lib/useLiveTutor";
+import { MathText } from "@/components/ui";
 
 const LABEL: Record<TutorState, string> = { idle: "Ended", connecting: "Connecting…", listening: "Listening — ask anything", speaking: "Tutor is speaking — talk to interrupt", error: "Something went wrong" };
 
@@ -27,12 +28,77 @@ export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, s
       </div>
       {error && <p role="alert" className="t-small text-red">{error}</p>}
       {lines.length > 0 && (
-        <div ref={log} className="max-h-48 overflow-y-auto grid gap-1.5 t-small">
-          {lines.map((l, i) => (
-            <p key={i} className={l.who === "you" ? "text-fg2" : "text-fg"}><span className="t-caption text-fg3 mr-2 uppercase">{l.who}</span>{l.text}</p>
-          ))}
+        <div ref={log} className="max-h-72 overflow-y-auto">
+          <Bubbles lines={lines} />
         </div>
       )}
     </section>
+  );
+}
+
+const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
+/** Past tutor conversations for this video, newest first. Saved in this browser. */
+export function TutorHistory({ chats, onSeek, onClear }: { chats: TutorChat[]; onSeek: (t: number) => void; onClear: () => void }) {
+  if (!chats.length) return null;
+  return (
+    <details className="rounded-[10px] border border-subtle bg-surface p-4">
+      <summary className="cursor-pointer font-medium">Tutor conversations <span className="t-caption text-fg3">({chats.length})</span></summary>
+      <div className="mt-3 grid gap-4 max-h-96 overflow-y-auto">
+        {[...chats].reverse().map((c) => (
+          <div key={c.at} className="grid gap-2 border-t border-subtle pt-3 first:border-0 first:pt-0">
+            <div className="flex items-center gap-2 t-caption text-fg3">
+              <button onClick={() => onSeek(c.t)} className="font-mono text-blue hover:underline" title="Jump to this moment">{fmt(c.t)}</button>
+              <span className="truncate">{c.sceneTitle}</span>
+              <span className="ml-auto shrink-0">{new Date(c.at).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}</span>
+            </div>
+            <Bubbles lines={c.lines} fallbackAt={c.at} />
+          </div>
+        ))}
+        <button onClick={onClear} className="justify-self-start t-caption text-fg3 hover:text-red">Clear history</button>
+      </div>
+    </details>
+  );
+}
+
+const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+/** Chat-style message bubbles: learner on the right, tutor on the left, time under each. */
+function Bubbles({ lines, fallbackAt }: { lines: Line[]; fallbackAt?: number }) {
+  return (
+    <ul className="grid gap-2 py-1">
+      {lines.map((l, i) => {
+        const you = l.who === "you", at = l.at ?? fallbackAt;
+        const grouped = lines[i - 1]?.who === l.who;
+        return (
+          <li key={i} className={`flex gap-2 max-w-[85%] ${you ? "justify-self-end" : "justify-self-start"} ${grouped ? "-mt-1" : ""}`}>
+            {!you && (grouped ? <span className="w-8 shrink-0" /> : <TutorAvatar />)}
+            <div className={`flex flex-col min-w-0 ${you ? "items-end" : "items-start"}`}>
+            {!grouped && <span className="t-caption text-fg3 px-1 mb-0.5">{you ? "You" : "Tutor"}</span>}
+            {l.math ? (
+              <figure className="rounded-2xl rounded-bl-md border border-subtle bg-surface shadow-sm overflow-hidden max-w-full">
+                {l.math.caption && <figcaption className="t-caption text-fg3 px-3.5 pt-2">{l.math.caption}</figcaption>}
+                <div className="px-3.5 py-2 overflow-x-auto text-fg tutor-math-card"><MathText text={`$$${l.math.latex}$$`} /></div>
+              </figure>
+            ) : (
+              <div className={`px-3.5 py-2 t-small leading-relaxed break-words ${you ? "bg-blue text-on-accent rounded-2xl rounded-br-md" : "bg-raised text-fg rounded-2xl rounded-bl-md"}`}>
+                <MathText text={l.text} />
+              </div>
+            )}
+            {at && <time className="t-caption text-fg3 px-1 mt-0.5" dateTime={new Date(at).toISOString()}>{clock(at)}</time>}
+          </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Profile-picture style avatar for the tutor, like a chat app DP. */
+export function TutorAvatar({ size = 32 }: { size?: number }) {
+  return (
+    <span aria-hidden className="shrink-0 rounded-full grid place-items-center text-white shadow-sm ring-2 ring-[var(--bg-surface,white)]" style={{ width: size, height: size, background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #14b8a6 100%)" }}>
+      <GraduationCap size={Math.round(size * 0.55)} strokeWidth={2} />
+    </span>
   );
 }

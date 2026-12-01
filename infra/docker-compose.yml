@@ -1,0 +1,26 @@
+# Local backing services. Production uses Railway's Postgres, Redis and a Bucket instead.
+name: notesover
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: notesover, POSTGRES_PASSWORD: notesover, POSTGRES_DB: notesover }
+    ports: ["5432:5432"]
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U notesover"], interval: 3s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports: ["6380:6379"]  # 6380 on the host, so it never collides with a system Redis
+    volumes: [redis:/data]
+  # S3-compatible object store (stands in for a Railway Bucket / R2 / S3). The bucket is created by `npm run db:seed`.
+  s3:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: notesover
+      RUSTFS_SECRET_KEY: notesover-secret
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [s3:/data]
+volumes: { pg: {}, redis: {}, s3: {} }

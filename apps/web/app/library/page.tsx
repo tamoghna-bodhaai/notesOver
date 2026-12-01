@@ -87,6 +87,8 @@ export default function Library() {
           {videos.map((raw) => {
             const v = liveVideo(raw, now);
             const done = v.status === "done";
+            const review = v.status === "running" && v.stage === "review";
+            const label = done ? "Ready" : v.status === "failed" ? "Failed" : v.status === "paused" ? "Paused" : review ? "Needs review" : "Generating";
             return (
               <Link key={v.id} href={`/videos/${v.id}`} className="group">
                 <Card className="overflow-hidden h-full group-hover:bg-raised transition-colors">
@@ -95,12 +97,16 @@ export default function Library() {
                       <path d="M10 70 Q50 70 70 40 T150 15" fill="none" stroke="var(--accent-blue)" strokeWidth="1.5" />
                       <line x1="10" y1="75" x2="150" y2="75" stroke="var(--border-subtle)" />
                     </svg>
-                    {done ? <PlayCircle className="relative text-fg" size={40} strokeWidth={1.5} /> : <span className="relative t-caption text-blue flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" />{v.subStatus}</span>}
+                    {done ? <PlayCircle className="relative text-fg" size={40} strokeWidth={1.5} />
+                      : v.status === "failed" ? <span className="relative t-caption text-red">Failed</span>
+                      : v.status === "paused" ? <span className="relative t-caption text-fg2">Paused</span>
+                      : review ? <span className="relative t-caption text-blue">Review the storyboard</span>
+                      : <span className="relative t-caption text-blue flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" />{v.subStatus || "Generating"}</span>}
                   </div>
                   <div className="p-4">
                     <p className="font-medium line-clamp-2">{v.title}</p>
                     <p className="t-small text-fg2 mt-1 flex items-center gap-1.5">
-                      {done ? <><Check size={14} className="text-teal" /> Ready</> : "Generating"} · {v.scenes.length} scenes · {timeAgo(v.createdAt)}
+                      {done ? <><Check size={14} className="text-teal" /> Ready</> : <span className={v.status === "failed" ? "text-red" : ""}>{label}</span>} · {v.scenes.length} scenes · {timeAgo(v.createdAt)}
                     </p>
                   </div>
                 </Card>

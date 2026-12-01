@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
-import { ArrowLeft, Trash2, X, Sparkles } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowLeft, RotateCcw, Trash2, X, Sparkles } from "lucide-react";
 import { Button, ButtonLink, Card, Chip, EmptyState, MathText, PageHeader, SineArt } from "@/components/ui";
-import { canRender, createVideo, deleteMaterial, requestNotifications, useHydrated, useStore } from "@/lib/store";
+import { canRender, createVideo, deleteMaterial, linkVideoToChat, requestNotifications, retryMaterial, useHydrated, useStore, videosForMaterial } from "@/lib/store";
 import type { Problem, Video } from "@/lib/types";
 import { ProblemReview } from "@/components/ProblemReview";
 import { NarratorSelect } from "@/components/PresetPicker";
@@ -19,6 +19,10 @@ export default function MaterialDetail() {
   const problems = allProblems.filter((p) => p.materialId === id);
   const [picked, setPicked] = useState<Problem | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [retryError, setRetryError] = useState<string | null>(null);
+  const keptVideos = useStore((s) => videosForMaterial(s, id).length);
+  const started = useRef(false);
 
   if (!hydrated) return null;
   if (!material) return <EmptyState title="We couldn't find that material." cta={<Link className="text-blue" href="/library">Back to library</Link>} />;
@@ -31,7 +35,8 @@ export default function MaterialDetail() {
         subtitle={material.status === "extracting" ? "Reading your notes…" : material.status === "failed" ? "We couldn't read this one." : `${problems.length} problem${problems.length === 1 ? "" : "s"} found. Pick one to explain.`}
         action={
           confirmDel ? (
-            <div className="flex gap-2">
+            <div className="flex gap-2 items-center flex-wrap justify-end">
+              {keptVideos > 0 && <span className="t-small text-fg2">{keptVideos === 1 ? "Its video stays" : `Its ${keptVideos} videos stay`} in your Library.</span>}
               <Button variant="secondary" onClick={() => setConfirmDel(false)}>Cancel</Button>
               <Button variant="destructive-solid" onClick={() => { deleteMaterial(id); router.replace("/library"); }}>Delete</Button>
             </div>
@@ -50,7 +55,16 @@ export default function MaterialDetail() {
           </div>
         </div>
       ) : material.status === "failed" ? (
-        <EmptyState title="We couldn't find problems here" body={material.error ?? "Try a clearer photo, a PDF, or paste the text instead."} cta={<ButtonLink href="/app">Try another upload</ButtonLink>} />
+        <EmptyState title="We couldn't find problems here" body={material.error ?? "Try a clearer photo, a PDF, or paste the text instead."} cta={<div className="flex flex-col items-center gap-2">
+          <div className="flex gap-2 flex-wrap justify-center">
+            <Button disabled={retrying} onClick={async () => {
+              setRetrying(true); setRetryError(null);
+              try { await retryMaterial(id); } catch (e) { setRetryError(e instanceof Error ? e.message : String(e)); } finally { setRetrying(false); }
+            }}><RotateCcw size={18} />Try again</Button>
+            <ButtonLink href="/app" variant="secondary">Upload something else</ButtonLink>
+          </div>
+          <p role="alert" className="t-small text-red min-h-5">{retryError}</p>
+        </div>} />
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {problems.map((p, i) => (
@@ -65,7 +79,14 @@ export default function MaterialDetail() {
         </div>
       )}
 
-      {picked && <OptionsSheet problem={picked} onClose={() => setPicked(null)} onGo={(len, style, narrator) => { void requestNotifications(); router.push(`/videos/${createVideo(picked.id, len, style, narrator)}`); }} />}
+      {picked && <OptionsSheet problem={picked} onClose={() => setPicked(null)} onGo={(len, style, narrator) => {
+        // One click, one paid job: ignore repeat clicks while the page navigates away.
+        if (started.current) return;
+        started.current = true;
+        void requestNotifications();
+        const vid = createVideo(picked.id, len, style, narrator);
+        linkVideoToChat(vid, picked.id);
+        router.push(`/videos/${vid}`); }} />}
     </>
   );
 }
@@ -93,6 +114,7 @@ function OptionsSheet({ problem, onClose, onGo }: { problem: Problem; onClose: (
   const defaultNarrator = useStore((s) => s.settings.narrator ?? "clone");
   const cloneReady = useStore((s) => s.voice.status === "ready");
   const [narrator, setNarrator] = useState(defaultNarrator === "clone" && !cloneReady ? "hinglish-f" : defaultNarrator);
+  const [going, setGoing] = useState(false);
   return (
     <div className="fixed inset-0 z-40 flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <button className="absolute inset-0 bg-black/60" aria-label="Close" onClick={onClose} />
@@ -115,7 +137,7 @@ function OptionsSheet({ problem, onClose, onGo }: { problem: Problem; onClose: (
           <NarratorSelect value={narrator} onChange={setNarrator} cloneReady={cloneReady} />
         </div>
         <RenderNote narrator={narrator} />
-        <Button className="w-full mt-4 mb-2" onClick={() => onGo(length, style, narrator)}>Make the video</Button>
+        <Button className="w-full mt-4 mb-2" disabled={going} onClick={() => { setGoing(true); onGo(length, style, narrator); }}>{going ? "Starting…" : "Make the video"}</Button>
       </div>
     </div>
   );
