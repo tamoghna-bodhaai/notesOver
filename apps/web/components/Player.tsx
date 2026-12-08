@@ -137,10 +137,10 @@ export function Player({ video, onRegenerate, compact = false }: { video: Video;
             <span className="flex-1" />
             {real && <button className={`h-11 px-2 inline-flex items-center gap-1.5 rounded-full ${tutorOpen ? "text-blue" : "text-fg2 hover:text-fg"}`} onClick={() => (tutorOpen ? endTutor() : askTutor())} aria-pressed={tutorOpen} aria-label={tutorOpen ? "End tutor chat" : "Ask the tutor"} title="Ask the tutor out loud"><MessageCircleQuestion size={20} /><span className="t-small hidden sm:inline">Ask tutor</span></button>}
             {downloadHref && <a href={downloadHref} download className="size-11 grid place-items-center text-fg2 hover:text-fg" aria-label="Download video" title="Download video"><Download size={20} /></a>}
-            <button className={`size-11 grid place-items-center ${cc ? "text-blue" : "text-fg2"}`} onClick={() => setCc((c) => !c)} aria-pressed={cc} aria-label="Captions"><Captions size={20} /></button>
-            <button className="size-11 grid place-items-center text-fg2" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : wrap.current?.requestFullscreen())} aria-label="Fullscreen"><Maximize size={20} /></button>
-            <div className="relative">
-              <button className="size-11 grid place-items-center text-fg2" onClick={() => setMenu((m) => !m)} aria-label="More options" aria-expanded={menu}><MoreVertical size={20} /></button>
+            <button className={`size-11 grid place-items-center ${cc ? "text-blue" : "text-fg2"}`} onClick={() => setCc((c) => !c)} aria-pressed={cc} aria-label="Captions"><Captions size={20} aria-hidden /></button>
+            <button className="size-11 grid place-items-center text-fg2" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : wrap.current?.requestFullscreen())} aria-label="Full screen"><Maximize size={20} aria-hidden /></button>
+            <div className="relative" onKeyDown={(e) => { if (e.key === "Escape" && menu) { e.preventDefault(); setMenu(false); (e.currentTarget.querySelector("button") as HTMLButtonElement | null)?.focus(); } }}>
+              <button className="size-11 grid place-items-center text-fg2" onClick={() => setMenu((m) => !m)} aria-label="More options" aria-haspopup="true" aria-expanded={menu}><MoreVertical size={20} aria-hidden /></button>
               {menu && (
                 <div className="absolute right-0 bottom-12 w-56 bg-raised border border-subtle rounded-[8px] py-1 z-10">
                   <button className="w-full text-left px-3 h-11 t-small hover:bg-subtle flex items-center gap-2" onClick={() => { setMenu(false); setPlaying(false); setRevision(sceneIdx); setFeedback(""); setRevisionError(""); }}>

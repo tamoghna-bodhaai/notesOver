@@ -1,0 +1,14 @@
+/** One vocabulary for the whole app: what teachers read for boards, subjects and video options. */
+export const BOARD_LABEL: Record<string, string> = { cbse: "CBSE", cisce: "ICSE / ISC", wbbse: "West Bengal" };
+export const SUBJECT_LABEL: Record<string, string> = { mathematics: "Maths", science: "Science", physics: "Physics", chemistry: "Chemistry", biology: "Biology" };
+export const LENGTH_LABEL: Record<string, string> = { short: "Quick", medium: "Standard", deep: "Deep dive" };
+export const LENGTH_HINT: Record<string, string> = { short: "~2 min", medium: "~4 min", deep: "~7 min" };
+export const STYLE_LABEL: Record<string, string> = { intuitive: "Intuitive", rigorous: "Rigorous" };
+
+export const boardLabel = (b: string) => BOARD_LABEL[b] ?? b;
+export const subjectLabel = (s: string) => SUBJECT_LABEL[s] ?? s.charAt(0).toUpperCase() + s.slice(1);
+export const lengthLabel = (l: string) => LENGTH_LABEL[l] ?? l;
+export const styleLabel = (s: string) => STYLE_LABEL[s] ?? s;
+
+/** Only same-origin app paths ("/x", not "//evil.com" or "/\\evil.com"). */
+export const safePath = (p: string | null | undefined) => (p && /^\/(?![/\\])/.test(p) ? p : null);

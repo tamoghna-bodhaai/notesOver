@@ -3,7 +3,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ChatThread } from "@/components/ChatThread";
 import { Composer } from "@/components/Composer";
-import { ButtonLink, EmptyState } from "@/components/ui";
+import { ButtonLink, EmptyState, usePageTitle } from "@/components/ui";
 import { sendMessage, useHydrated, useStore } from "@/lib/store";
 
 export default function ChatPage() {
@@ -25,10 +25,11 @@ export default function ChatPage() {
     return s.videos.some((v) => ids.has(v.id) && (v.status === "running" || v.status === "queued"));
   });
 
+  usePageTitle(thread?.title);
   useEffect(() => { end.current?.scrollIntoView({ behavior: count > 2 ? "smooth" : "auto", block: "end" }); }, [count]);
 
   if (!hydrated) return null;
-  if (!thread) return <EmptyState title="We couldn't find that chat." cta={<ButtonLink href="/app">Start a new one</ButtonLink>} />;
+  if (!thread) return <EmptyState title="We couldn't find that explanation." body="It may have been deleted." cta={<ButtonLink href="/explain">Start a new one</ButtonLink>} />;
 
   return (
     <div className="mx-auto w-full max-w-[760px] flex flex-col min-h-[calc(100dvh-7rem)] md:min-h-[calc(100dvh-5rem)]">
@@ -38,7 +39,7 @@ export default function ChatPage() {
         <div ref={end} />
       </div>
       <div className="sticky bottom-0 pb-4 pt-6 bg-gradient-to-t from-canvas via-canvas to-transparent">
-        <Composer busy={busy} placeholder="Ask a follow-up: “make it shorter”, “now explain Q5”, “redo in Hindi”…" onSend={(text, files, opts) => sendMessage(id, text, files, opts)} />
+        <Composer busy={busy} placeholder="Follow up: “make it shorter”, “now explain Q5”, “redo in Hindi”…" onSend={(text, files, opts) => sendMessage(id, text, files, opts)} />
         {working && <p className="mt-2 text-center t-caption text-fg3 font-normal">Videos take a few minutes. You can leave; we&apos;ll keep working.</p>}
       </div>
     </div>

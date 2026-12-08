@@ -57,11 +57,11 @@ export default function VoicePage() {
         <button onClick={() => setStep(voice.status === "ready" ? "intro" : "choose")} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg h-11 self-start"><ArrowLeft size={16} />Back</button>
         <div>
           <h1 className="t-display">Pick a narrator</h1>
-          <p className="text-fg2 mt-2">Ready-made voices in Hinglish, Hindi and Indian English, tuned for teacher-style pauses and expression. Your script is written in the narrator&apos;s language automatically.</p>
+          <p className="text-fg2 mt-2">Ready-made voices in Hinglish, Hindi, Bengali and Indian English, tuned for teacher-style pauses and expression. Your script is written in the narrator&apos;s language automatically.</p>
         </div>
         <PresetPicker value={narrator} onChange={(id) => updateSettings({ narrator: id })} />
         <div className="flex gap-2 flex-wrap items-center">
-          <ButtonLink href={chosen ? "/app" : "/library"}>{chosen ? `Use ${chosen.label} for new videos` : "Go to library"}</ButtonLink>
+          <ButtonLink href="/lessons">{chosen ? `Use ${chosen.label} and go to lessons` : "Back to lessons"}</ButtonLink>
           {voice.status === "ready" && narrator !== "clone" && <Button variant="ghost" onClick={() => updateSettings({ narrator: "clone" })}>Switch back to my voice</Button>}
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function VoicePage() {
           )}
         </Card>
         <div className="flex gap-2 flex-wrap justify-center">
-          <ButtonLink href="/library">Go to library</ButtonLink>
+          <ButtonLink href="/lessons">Back to lessons</ButtonLink>
           <Button variant="secondary" onClick={() => setStep("presets")}><Languages size={18} />Preset voices</Button>
           {confirmReset ? (
             <span className="flex gap-2 items-center" role="alertdialog" aria-label="Delete your saved voice recordings and start over?">
@@ -118,7 +118,7 @@ export default function VoicePage() {
         <div className="max-w-lg mx-auto text-center flex flex-col items-center gap-5 py-6 md:py-12">
           <span className="grid place-items-center size-14 rounded-full bg-raised text-fg2 border border-subtle"><ShieldCheck size={28} strokeWidth={1.75} /></span>
           <h1 className="t-display">Your voice, only yours</h1>
-          <p className="text-fg2">We build a voice model from a short sample so your videos sound like you. You can delete it any time in Settings.</p>
+          <p className="text-fg2">We build a voice model from a short sample so your lesson videos sound like you, the voice your students know. You can delete it any time in Settings.</p>
           <ul className="text-left t-small text-fg2 flex flex-col gap-2 self-stretch bg-surface border border-subtle rounded-[10px] p-4">
             <li className="flex gap-2"><Check size={16} className="text-teal mt-0.5 shrink-0" />Find a quiet room and hold the device about a hand&apos;s width away.</li>
             <li className="flex gap-2"><Check size={16} className="text-teal mt-0.5 shrink-0" />Read naturally, with the feeling shown on each card.</li>
@@ -149,7 +149,7 @@ export default function VoicePage() {
             <button onClick={() => setStep("presets")} className="text-left rounded-[10px] border border-subtle bg-surface hover:bg-raised p-5 flex flex-col gap-2 transition-colors">
               <span className="grid place-items-center size-10 rounded-full bg-raised text-fg2 border border-subtle"><Languages size={20} /></span>
               <span className="font-medium">Use a preset voice</span>
-              <span className="t-small text-fg2">Hinglish, Hindi or Indian English narrators. Nothing to record.</span>
+              <span className="t-small text-fg2">Hinglish, Hindi, Bengali or Indian English narrators. Nothing to record.</span>
             </button>
           </div>
         </div>
@@ -276,7 +276,7 @@ function Focused({ progress, children }: { progress: { done: number; total: numb
             <span>Reading</span>
             <span className="font-mono tabular-nums">{progress.done + 1} / {progress.total}</span>
           </div>
-          <div className="h-1 rounded-full bg-raised overflow-hidden" role="progressbar" aria-valuenow={progress.done} aria-valuemax={progress.total}>
+          <div className="h-1 rounded-full bg-raised overflow-hidden" role="progressbar" aria-label="Sentences recorded" aria-valuemin={0} aria-valuenow={progress.done} aria-valuemax={progress.total} aria-valuetext={`${progress.done} of ${progress.total} recorded`}>
             <div className="h-full bg-purple transition-[width] duration-[320ms] ease-smooth" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
           </div>
         </div>

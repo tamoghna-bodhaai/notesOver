@@ -7,13 +7,14 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db, schema, withLock } from "./db";
 import { verifyScript, type Script } from "./script";
-import { enqueue, publishProgress, signalCancel } from "./queue";
+import { enqueue, publishProgress, queuedJobState, signalCancel } from "./queue";
 import * as storage from "./storage";
 import { presetById } from "../presets";
 import { PRESET_TTS_MODEL } from "./tts";
 import type { Usage } from "./openrouter";
+import type { Solution } from "./solver";
 
-export type JobRequest = { problem: string; answer?: string; solution?: string; length: string; style: string; narrator?: string; instructions?: string; review?: boolean };
+export type JobRequest = { problem: string; answer?: string; solution?: string; length: string; style: string; narrator?: string; instructions?: string; review?: boolean; presolved?: Solution };
 export type JobRow = typeof schema.renderJobs.$inferSelect;
 export type JobVoice = { kind: "clone"; key: string } | { kind: "preset"; model: string; voice: string; instructions: string };
 type Progress = { stage?: string; sub?: string; error?: string | null; scenes?: { idx?: number; status: string; duration: number | null; qualityWarnings?: string[] }[] };
@@ -41,7 +42,12 @@ export async function recordCost(userId: string, videoId: string, u: Usage, stag
   }).catch((e) => console.warn("[costs] couldn't record", videoId, e instanceof Error ? e.message : e));
 }
 
-export async function createJob(userId: string, id: string, req: JobRequest) {
+/**
+ * opts.batchId tags the job as part of a lesson batch. opts.defer inserts the row without enqueueing
+ * its plan job (the batch-solve job enqueues it); the attempt is returned so the caller can do that.
+ */
+export async function createJob(userId: string, id: string, req: JobRequest, opts: { batchId?: string; defer?: boolean } = {}): Promise<string> {
+  let out = "";
   await withLock(lockKey(userId, id), async () => {
     if (await getJob(userId, id)) throw new Error("A video with this id already exists.");
     const preset = presetById(req.narrator);
@@ -62,8 +68,10 @@ export async function createJob(userId: string, id: string, req: JobRequest) {
     await db().insert(schema.renderJobs).values({
       userId, videoId: id, state: "planning", stage: "planning", attempt,
       sub: req.solution ? "Checking the supplied solution" : "Solving and verifying the problem",
-      request: req, voice, problem: { text: req.problem, answer: req.answer ?? null }, startedAt: new Date(),
+      request: req, voice, problem: { text: req.problem, answer: req.answer ?? null }, startedAt: new Date(), batchId: opts.batchId ?? null,
     });
+    out = attempt;
+    if (opts.defer) return;
     try { await enqueue({ kind: "plan", userId, videoId: id, attempt }); }
     catch (e) {
       await db().delete(schema.renderJobs).where(where(userId, id));
@@ -71,6 +79,7 @@ export async function createJob(userId: string, id: string, req: JobRequest) {
       throw e;
     }
   });
+  return out;
 }
 
 function scenesOf(row: JobRow, done: boolean) {
@@ -92,17 +101,20 @@ export async function jobState(userId: string, id: string) {
   const row = await getJob(userId, id);
   if (!row) return null;
   const done = row.state === "done" && !!row.finalKey;
-  const interrupted = stale(row);
+  // A silent worker usually means it restarted: BullMQ re-queues the job, so it's only interrupted if nothing will pick it up.
+  const requeued = stale(row) && ["waiting", "delayed", "prioritized", "active"].includes(
+    (await queuedJobState({ kind: row.state === "planning" ? "plan" : "render", userId, videoId: id, attempt: row.attempt }).catch(() => null)) ?? "");
+  const interrupted = stale(row) && !requeued;
   const failed = row.state === "failed" || interrupted;
   const prog = (row.progress ?? {}) as Progress;
   const stage = done ? "done" : row.state === "review" ? "review" : row.state === "planning" ? "planning" : (prog.stage && prog.stage !== "failed" ? prog.stage : row.stage);
-  const queued = (row.state === "planning" || row.state === "rendering") && !row.heartbeatAt;
+  const queued = (row.state === "planning" || row.state === "rendering") && (!row.heartbeatAt || requeued);
   const script = row.script as Script | null;
   return {
     cost: await costSummary(userId, id, !done && !failed),
     status: done ? "done" : failed ? "failed" : row.state === "paused" ? "paused" : "running",
     stage: stage === "failed" ? "planning" : stage,
-    subStatus: (queued ? "Waiting for a renderer" : row.state === "rendering" ? prog.sub || row.sub : row.sub) || undefined,
+    subStatus: (queued ? (requeued ? "Renderer restarted, waiting to resume" : "Waiting for a renderer") : row.state === "rendering" ? prog.sub || row.sub : row.sub) || undefined,
     error: interrupted ? "Generation was interrupted. Retry to resume." : (row.error ?? undefined),
     title: script?.title, scenes: scenesOf(row, done), verificationIssue: script?.verificationIssue,
     url: row.finalKey ? `/api/videos/${id}/file` : undefined,
@@ -181,7 +193,7 @@ export async function retryJob(userId: string, id: string) {
 export async function pauseJob(userId: string, id: string) {
   await withLock(lockKey(userId, id), async () => {
     const row = await getJob(userId, id);
-    if (!row || (row.state !== "planning" && row.state !== "rendering") || stale(row)) throw new Error("Only a video that is generating can be paused.");
+    if (!row || (row.state !== "planning" && row.state !== "rendering")) throw new Error("Only a video that is generating can be paused.");
     // A new attempt makes any in-flight result from the old one be discarded.
     await update(userId, id, { state: "paused", sub: "Paused", attempt: randomUUID() });
     await signalCancel(userId, id);

@@ -44,6 +44,7 @@ export function StoryboardReview({ video }: { video: Video }) {
       <label className="t-small">Narration<textarea required value={scene.narration} disabled={busy || accepted} onChange={e => change(i, "narration", e.target.value)} rows={4} className="block w-full p-2 mt-1 rounded bg-raised" /></label>
       <label className="t-small">Visual plan<textarea required value={scene.visual} disabled={busy || accepted} onChange={e => change(i, "visual", e.target.value)} rows={2} className="block w-full p-2 mt-1 rounded bg-raised" /></label>
     </Card>)}
+    {!!video.verificationIssue && !changed && !busy && !accepted && <p className="t-small text-fg3">Edit at least one scene to enable rendering.</p>}
     {error && <p role="alert" className="text-red">{error}</p>}
     <Button disabled={busy || accepted || (!!video.verificationIssue && !changed) || !draft.length || draft.some(s => !s.narration.trim() || !s.visual.trim())}>
       {accepted ? "Render requested" : busy ? "Submitting storyboard…" : "Approve and render"}

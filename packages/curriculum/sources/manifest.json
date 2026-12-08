@@ -1,0 +1,229 @@
+{
+  "documents": [
+    {
+      "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1IX_2026-27.pdf",
+      "title": "CBSE Secondary Curriculum Part 1, Mathematics Class IX (2026-27)",
+      "usedBy": [
+        "syllabus/cbse/09/mathematics.json"
+      ],
+      "sha256": "932ea66d6fbfcefce8182f28ab921c886187f5dea674321088b5c7230bbe6c32",
+      "bytes": 572533,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/ScienceSt_SecP1_2026-27.pdf",
+      "title": "CBSE Secondary Curriculum Part 1, Science (086) Class IX (2026-27)",
+      "usedBy": [
+        "syllabus/cbse/09/science.json"
+      ],
+      "sha256": "ab19589aede5ad8b0b2f87964914c1a55a987f39032903871baa973c02ed6e24",
+      "bytes": 378470,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf",
+      "title": "CBSE Secondary Curriculum Part 1, Mathematics Class X (2026-27)",
+      "usedBy": [
+        "syllabus/cbse/10/mathematics.json"
+      ],
+      "sha256": "d773e7c12b99e0bd498067e2b8268c76d0496bf9cad1c9e41c8652ab68b412a5",
+      "bytes": 270782,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Science_SecP1_2026-27.pdf",
+      "title": "CBSE Secondary Curriculum Part 1, Science (086) Class X (2026-27)",
+      "usedBy": [
+        "syllabus/cbse/10/science.json"
+      ],
+      "sha256": "1bec4a9e44452b22c9d422d8cb528b4de30598f56c243461845165771df7bc37",
+      "bytes": 279280,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Biology_SecP2_2026-27.pdf",
+      "title": "CBSE Senior Secondary Curriculum Part 2, Biology Class XI (2026-27)",
+      "usedBy": [
+        "syllabus/cbse/11/biology.json",
+        "syllabus/cbse/12/biology.json"
+      ],
+      "sha256": "3a5767515b41b12b9356151e759beba48bb15a1b711b96c321fa273a7fa7a6ee",
+      "bytes": 414058,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Chemistry_SecP2_2026-27.pdf",
+      "title": "CBSE Senior Secondary Curriculum Part 2, Chemistry Class XI (2026-27)",
+      "usedBy": [
+        "syllabus/cbse/11/chemistry.json",
+        "syllabus/cbse/12/chemistry.json"
+      ],
+      "sha256": "5610f09d357d3ccc9a7b39fc29cb7b1f4530847753783b16c72fff691acd2418",
+      "bytes": 639598,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Maths_SecP2_2026-27.pdf",
+      "title": "CBSE Senior Secondary Curriculum Part 2, Mathematics Class XI (2026-27)",
+      "usedBy": [
+        "syllabus/cbse/11/mathematics.json",
+        "syllabus/cbse/12/mathematics.json"
+      ],
+      "sha256": "5bf4105d4076189fe00b879fd6d41ffadec87a894a078a7fb912b2f219769572",
+      "bytes": 452732,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Physics_SecP2_2026-27.pdf",
+      "title": "CBSE Senior Secondary Curriculum Part 2, Physics Class XI (2026-27)",
+      "usedBy": [
+        "syllabus/cbse/11/physics.json",
+        "syllabus/cbse/12/physics.json"
+      ],
+      "sha256": "9e32271cf5a86caa605cffe2a4b5e19710abc3d3a8715ef725ba78cd94caf1f7",
+      "bytes": 345709,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cisce.org/wp-content/uploads/2025/03/12.-Biology.pdf",
+      "title": "CISCE ICSE Regulations and Syllabuses 2027, Biology (Science Paper 3, Classes IX\u2013X)",
+      "usedBy": [
+        "syllabus/cisce/09/biology.json",
+        "syllabus/cisce/10/biology.json"
+      ],
+      "sha256": "f804154ed40b35394d85cc25ca59fb2d47089a5e3ba5fe6cfc74759173ab694f",
+      "bytes": 3718583,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cisce.org/wp-content/uploads/2025/03/11.-Chemistry.pdf",
+      "title": "CISCE ICSE Regulations and Syllabuses 2027, Chemistry (Science Paper 2, Classes IX\u2013X)",
+      "usedBy": [
+        "syllabus/cisce/09/chemistry.json",
+        "syllabus/cisce/10/chemistry.json"
+      ],
+      "sha256": "18026d7b758953978288418a3dd1a70abf9e502680b41608ee29d30e100120be",
+      "bytes": 3907440,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cisce.org/wp-content/uploads/2025/03/9.-Mathematics.pdf",
+      "title": "CISCE ICSE Regulations and Syllabuses 2027, Mathematics (Classes IX\u2013X)",
+      "usedBy": [
+        "syllabus/cisce/09/mathematics.json",
+        "syllabus/cisce/10/mathematics.json"
+      ],
+      "sha256": "08b64aa3b4a5ff2b818bb2a92d4459c0a64c99622e2422fec6f26d90d97c7d16",
+      "bytes": 3779431,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cisce.org/wp-content/uploads/2025/03/10.-Physics.pdf",
+      "title": "CISCE ICSE Regulations and Syllabuses 2027, Physics (Science Paper 1, Classes IX\u2013X)",
+      "usedBy": [
+        "syllabus/cisce/09/physics.json",
+        "syllabus/cisce/10/physics.json"
+      ],
+      "sha256": "2acfb898c5377a15c7e89770dba64597a5760bbb4683b3c2c2c47651b9003cac",
+      "bytes": 3756112,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cisce.org/wp-content/uploads/2025/04/29.-ISC-Biology-XI-Revised_2025.pdf",
+      "title": "CISCE ISC Revised Syllabus, Biology Class XI (current for ISC 2027)",
+      "usedBy": [
+        "syllabus/cisce/11/biology.json"
+      ],
+      "sha256": "62891d0159d8e925e953314f73a8a69b4abc398687e8cf3cbe0a4dd6ebd3b8c0",
+      "bytes": 985672,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cisce.org/wp-content/uploads/2025/04/20.-ISC-Chemistry-XI-Revised_020424_ISC2026.pdf",
+      "title": "CISCE ISC Revised Syllabus 2026, Chemistry Class XI (current for ISC 2027)",
+      "usedBy": [
+        "syllabus/cisce/11/chemistry.json"
+      ],
+      "sha256": "9fcf31fb178a6e60be716b30134e3b6ae298c7b13263d002549a73af95057b63",
+      "bytes": 317063,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cisce.org/wp-content/uploads/2025/04/17.-ISC-Mathematics-XI-Revised_020424_ISC2026.pdf",
+      "title": "CISCE ISC Revised Syllabus 2026, Mathematics Class XI (current for ISC 2027)",
+      "usedBy": [
+        "syllabus/cisce/11/mathematics.json"
+      ],
+      "sha256": "c01b85a7b3e988511cbbb6f2abcce86cb077abafbb8a22cddb8f8e2e051e366e",
+      "bytes": 349016,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cisce.org/wp-content/uploads/2026/02/ISC-2027-Physics.pdf",
+      "title": "CISCE ISC Regulations and Syllabuses 2027, Physics (Classes XI\u2013XII)",
+      "usedBy": [
+        "syllabus/cisce/11/physics.json",
+        "syllabus/cisce/12/physics.json"
+      ],
+      "sha256": "18d4fc0f33ff9b5a5cdb575ec92190f3a32bbd4d69931566adff3de32792a6d2",
+      "bytes": 3376583,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cisce.org/wp-content/uploads/2025/04/Biology-XII-Revised.pdf",
+      "title": "CISCE ISC Revised Syllabus, Biology Class XII (current for ISC 2027)",
+      "usedBy": [
+        "syllabus/cisce/12/biology.json"
+      ],
+      "sha256": "39f72107406ff19da0e6ab3a802f7e88b76ccfd683b2cd13de46c4e81f43948b",
+      "bytes": 1115547,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cisce.org/wp-content/uploads/2025/04/Chemistry-XII-Revised.pdf",
+      "title": "CISCE ISC Revised Syllabus 2026, Chemistry Class XII (current for ISC 2027)",
+      "usedBy": [
+        "syllabus/cisce/12/chemistry.json"
+      ],
+      "sha256": "c4d28cc455d7e49d2f4a1d90831f3e4e206b3f66e2247649deb477ecf5e5a448",
+      "bytes": 959655,
+      "retrieved": "2026-12-08"
+    },
+    {
+      "url": "https://cisce.org/wp-content/uploads/2025/04/Mathematics-XII-Revised.pdf",
+      "title": "CISCE ISC Revised Syllabus 2026, Mathematics Class XII (current for ISC 2027)",
+      "usedBy": [
+        "syllabus/cisce/12/mathematics.json"
+      ],
+      "sha256": "086522418c3e5c60f2a976fb5adf09d6caea934c61c65ab265c5351dcc2540f4",
+      "bytes": 313955,
+      "retrieved": "2026-12-08"
+    }
+  ],
+  "pending": [
+    {
+      "board": "wbchse",
+      "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/PHYS.pdf",
+      "status": "not-retrieved",
+      "reason": "site reachable only from Indian IPs"
+    },
+    {
+      "board": "wbchse",
+      "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/CHEM.pdf",
+      "status": "not-retrieved",
+      "reason": "site reachable only from Indian IPs"
+    },
+    {
+      "board": "wbchse",
+      "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/MATH.pdf",
+      "status": "not-retrieved",
+      "reason": "site reachable only from Indian IPs"
+    },
+    {
+      "board": "wbchse",
+      "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/BIOS.pdf",
+      "status": "not-retrieved",
+      "reason": "site reachable only from Indian IPs"
+    }
+  ]
+}

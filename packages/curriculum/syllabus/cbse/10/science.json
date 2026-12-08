@@ -1,0 +1,828 @@
+{
+  "board": "cbse",
+  "grade": 10,
+  "stage": "secondary",
+  "subject": "science",
+  "session": "2026-27",
+  "boardExamYear": 2027,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official PDF text; subtopics follow the matching NCERT chapter sections"
+  },
+  "source": {
+    "title": "CBSE Secondary Curriculum Part 1, Science (086) Class X (2026-27)",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Science_SecP1_2026-27.pdf"
+  },
+  "notes": "Chapters marked assessment=formative are in the syllabus but not assessed in the year-end exam.",
+  "units": [
+    {
+      "name": "Chemical Substances – Nature and Behaviour",
+      "marks": 25,
+      "chapters": [
+        {
+          "id": "chemical-reactions-and-equations",
+          "name": "Chemical Reactions and Equations",
+          "discipline": "chemistry",
+          "topics": [
+            {
+              "name": "Chemical reactions and chemical equations",
+              "subtopics": [
+                "Observations indicating a reaction",
+                "Word equations",
+                "Skeletal equations",
+                "Writing physical states"
+              ]
+            },
+            {
+              "name": "Balancing chemical equations",
+              "subtopics": [
+                "Hit-and-trial method",
+                "Law of conservation of mass"
+              ]
+            },
+            {
+              "name": "Combination, decomposition, displacement and double displacement reactions",
+              "subtopics": [
+                "Combination reactions",
+                "Thermal, electrolytic and photolytic decomposition",
+                "Displacement reactions",
+                "Double displacement reactions"
+              ]
+            },
+            {
+              "name": "Precipitation reactions",
+              "subtopics": [
+                "Formation of insoluble salts"
+              ]
+            },
+            {
+              "name": "Endothermic and exothermic reactions",
+              "subtopics": [
+                "Respiration as exothermic",
+                "Decomposition as endothermic"
+              ]
+            },
+            {
+              "name": "Oxidation and reduction",
+              "subtopics": [
+                "Gain/loss of oxygen and hydrogen",
+                "Redox reactions",
+                "Corrosion",
+                "Rancidity"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "periodic-classification",
+          "name": "Periodic Classification of Elements",
+          "discipline": "chemistry",
+          "assessment": "formative",
+          "topics": [
+            {
+              "name": "Döbereiner's triads",
+              "subtopics": [
+                "Examples and limitations"
+              ]
+            },
+            {
+              "name": "Newlands' law of octaves",
+              "subtopics": [
+                "Examples and limitations"
+              ]
+            },
+            {
+              "name": "Mendeléev's periodic table",
+              "subtopics": [
+                "Basis of arrangement",
+                "Achievements and gaps",
+                "Limitations"
+              ]
+            },
+            {
+              "name": "Modern periodic table",
+              "subtopics": [
+                "Modern periodic law",
+                "Groups and periods",
+                "Position of elements"
+              ]
+            },
+            {
+              "name": "Trends in metallic and non-metallic properties",
+              "subtopics": [
+                "Valency",
+                "Atomic size",
+                "Metallic and non-metallic character across periods and down groups"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "acids-bases-and-salts",
+          "name": "Acids, Bases and Salts",
+          "discipline": "chemistry",
+          "topics": [
+            {
+              "name": "Acids and bases as H⁺ and OH⁻ donors",
+              "subtopics": [
+                "Acids give H⁺(aq) / H₃O⁺",
+                "Bases and alkalis give OH⁻",
+                "Strong and weak acids and bases",
+                "Dilution of acids"
+              ]
+            },
+            {
+              "name": "Indicators",
+              "subtopics": [
+                "Litmus, methyl orange, phenolphthalein",
+                "Natural and olfactory indicators"
+              ]
+            },
+            {
+              "name": "Chemical properties of acids and bases",
+              "subtopics": [
+                "Reaction with metals",
+                "Reaction with metal carbonates and hydrogencarbonates",
+                "Reaction with metal oxides and non-metal oxides"
+              ]
+            },
+            {
+              "name": "Neutralisation",
+              "subtopics": [
+                "Acid + base → salt + water"
+              ]
+            },
+            {
+              "name": "pH scale and its importance in everyday life",
+              "subtopics": [
+                "pH of common substances",
+                "pH in digestion, tooth decay, soil and stings",
+                "Universal indicator"
+              ]
+            },
+            {
+              "name": "Preparation and uses of sodium hydroxide, bleaching powder, baking soda, washing soda and plaster of Paris",
+              "subtopics": [
+                "Families of salts",
+                "pH of salts",
+                "Chlor-alkali process",
+                "Water of crystallisation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "metals-and-non-metals",
+          "name": "Metals and Non-metals",
+          "discipline": "chemistry",
+          "topics": [
+            {
+              "name": "Physical and chemical properties of metals and non-metals",
+              "subtopics": [
+                "Lustre, malleability, ductility, conductivity",
+                "Reaction with oxygen; amphoteric oxides",
+                "Reaction with water",
+                "Reaction with acids",
+                "Reaction with salt solutions"
+              ]
+            },
+            {
+              "name": "Reactivity series",
+              "subtopics": [
+                "Displacement reactions",
+                "Order of reactivity"
+              ]
+            },
+            {
+              "name": "Formation and properties of ionic compounds",
+              "subtopics": [
+                "Electron dot structures",
+                "Properties of ionic compounds"
+              ]
+            },
+            {
+              "name": "Basic metallurgical processes",
+              "subtopics": [
+                "Minerals and ores",
+                "Concentration of ores",
+                "Roasting and calcination",
+                "Reduction by carbon and by more reactive metals",
+                "Electrolytic reduction",
+                "Refining"
+              ]
+            },
+            {
+              "name": "Corrosion and its prevention",
+              "subtopics": [
+                "Rusting of iron",
+                "Painting, galvanising, alloying"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carbon-and-its-compounds",
+          "name": "Carbon and its Compounds",
+          "discipline": "chemistry",
+          "topics": [
+            {
+              "name": "Covalent bonding and properties of covalent compounds",
+              "subtopics": [
+                "Electron-dot structures of H₂, O₂, N₂, CH₄",
+                "Single, double and triple bonds",
+                "Low melting and boiling points"
+              ]
+            },
+            {
+              "name": "Versatile nature of carbon (catenation, tetravalency)",
+              "subtopics": [
+                "Allotropes (brief)",
+                "Chains, branches and rings"
+              ]
+            },
+            {
+              "name": "Saturated and unsaturated hydrocarbons",
+              "subtopics": [
+                "Alkanes, alkenes, alkynes",
+                "Structural isomers"
+              ]
+            },
+            {
+              "name": "Homologous series",
+              "subtopics": [
+                "Common formula and gradation in properties"
+              ]
+            },
+            {
+              "name": "Nomenclature of alkanes, alkenes, alkynes and compounds with functional groups",
+              "subtopics": [
+                "Halo, alcohol, aldehyde, ketone, carboxylic acid groups",
+                "IUPAC names"
+              ]
+            },
+            {
+              "name": "Combustion, oxidation, addition and substitution reactions",
+              "subtopics": [
+                "Combustion and flames",
+                "Oxidation of alcohols",
+                "Hydrogenation",
+                "Chlorination of methane"
+              ]
+            },
+            {
+              "name": "Ethanol and ethanoic acid",
+              "subtopics": [
+                "Properties and uses of ethanol",
+                "Properties of ethanoic acid",
+                "Esterification",
+                "Saponification"
+              ]
+            },
+            {
+              "name": "Soaps and detergents",
+              "subtopics": [
+                "Micelle formation and cleansing action",
+                "Hard water and scum"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "World of Living",
+      "marks": 25,
+      "chapters": [
+        {
+          "id": "life-processes",
+          "name": "Life Processes",
+          "discipline": "biology",
+          "topics": [
+            {
+              "name": "What is a living being",
+              "subtopics": [
+                "Life processes defined",
+                "Maintenance needs energy"
+              ]
+            },
+            {
+              "name": "Nutrition in plants and animals",
+              "subtopics": [
+                "Autotrophic nutrition and photosynthesis",
+                "Stomata",
+                "Heterotrophic nutrition",
+                "Nutrition in Amoeba",
+                "Human digestive system and enzymes"
+              ]
+            },
+            {
+              "name": "Respiration",
+              "subtopics": [
+                "Aerobic and anaerobic respiration",
+                "Breakdown of glucose in different pathways",
+                "Human respiratory system",
+                "Gas exchange in alveoli"
+              ]
+            },
+            {
+              "name": "Transportation in plants and animals",
+              "subtopics": [
+                "Heart and double circulation",
+                "Blood vessels",
+                "Blood and platelets",
+                "Lymph",
+                "Transport of water in xylem",
+                "Transpiration",
+                "Translocation in phloem"
+              ]
+            },
+            {
+              "name": "Excretion in plants and animals",
+              "subtopics": [
+                "Human excretory system",
+                "Nephron structure and urine formation",
+                "Dialysis",
+                "Excretion in plants"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "control-and-coordination",
+          "name": "Control and Coordination",
+          "discipline": "biology",
+          "topics": [
+            {
+              "name": "Tropic movements in plants",
+              "subtopics": [
+                "Phototropism, geotropism, hydrotropism, chemotropism",
+                "Nastic movements (touch-me-not)"
+              ]
+            },
+            {
+              "name": "Plant hormones",
+              "subtopics": [
+                "Auxins, gibberellins, cytokinins, abscisic acid"
+              ]
+            },
+            {
+              "name": "Human nervous system",
+              "subtopics": [
+                "Neuron and synapse",
+                "Reflex arc",
+                "Brain: fore-, mid- and hind-brain",
+                "Spinal cord",
+                "Protection of brain and spinal cord"
+              ]
+            },
+            {
+              "name": "Voluntary, involuntary and reflex actions",
+              "subtopics": [
+                "Examples and pathways",
+                "How muscles move"
+              ]
+            },
+            {
+              "name": "Animal hormones and chemical coordination",
+              "subtopics": [
+                "Endocrine glands and their hormones",
+                "Iodine and goitre",
+                "Diabetes and insulin",
+                "Feedback mechanism"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "how-do-organisms-reproduce",
+          "name": "Reproduction",
+          "discipline": "biology",
+          "topics": [
+            {
+              "name": "Asexual and sexual reproduction in plants and animals",
+              "subtopics": [
+                "DNA copying and variation",
+                "Fission, fragmentation, regeneration, budding, spore formation, vegetative propagation",
+                "Sexual reproduction in flowering plants",
+                "Pollination and fertilisation",
+                "Human reproductive systems",
+                "Changes at puberty"
+              ]
+            },
+            {
+              "name": "Reproductive health and family planning",
+              "subtopics": [
+                "Contraceptive methods",
+                "Population control"
+              ]
+            },
+            {
+              "name": "Safe sex and HIV/AIDS",
+              "subtopics": [
+                "Sexually transmitted diseases",
+                "Prevention"
+              ]
+            },
+            {
+              "name": "Child bearing and women's health",
+              "subtopics": [
+                "Female foeticide and declining sex ratio",
+                "Maternal health"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heredity",
+          "name": "Heredity",
+          "discipline": "biology",
+          "topics": [
+            {
+              "name": "Heredity and variation",
+              "subtopics": [
+                "Inherited traits",
+                "Accumulation of variation"
+              ]
+            },
+            {
+              "name": "Mendel's laws of inheritance",
+              "subtopics": [
+                "Monohybrid cross",
+                "Dominant and recessive traits",
+                "Dihybrid cross",
+                "Genes and how traits are expressed"
+              ]
+            },
+            {
+              "name": "Sex determination",
+              "subtopics": [
+                "XX and XY chromosomes in humans",
+                "Environmental sex determination in some animals"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "evolution",
+          "name": "Evolution",
+          "discipline": "biology",
+          "assessment": "formative",
+          "topics": [
+            {
+              "name": "Acquired and inherited traits",
+              "subtopics": [
+                "Why acquired traits are not inherited"
+              ]
+            },
+            {
+              "name": "Speciation",
+              "subtopics": [
+                "Genetic drift, natural selection, geographical isolation"
+              ]
+            },
+            {
+              "name": "Evolution and classification",
+              "subtopics": [
+                "Characteristics and classification"
+              ]
+            },
+            {
+              "name": "Tracing evolutionary relationships; fossils",
+              "subtopics": [
+                "Homologous and analogous organs",
+                "Fossils and dating"
+              ]
+            },
+            {
+              "name": "Evolution by stages",
+              "subtopics": [
+                "Evolution of the eye and feathers",
+                "Artificial selection (wild cabbage)"
+              ]
+            },
+            {
+              "name": "Human evolution",
+              "subtopics": [
+                "Common African origin",
+                "Spread of humans"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Natural Phenomena",
+      "marks": 12,
+      "chapters": [
+        {
+          "id": "light-reflection-and-refraction",
+          "name": "Light – Reflection and Refraction",
+          "discipline": "physics",
+          "topics": [
+            {
+              "name": "Reflection by curved surfaces",
+              "subtopics": [
+                "Laws of reflection",
+                "Concave and convex mirrors"
+              ]
+            },
+            {
+              "name": "Images formed by spherical mirrors",
+              "subtopics": [
+                "Ray diagrams for concave mirrors at different object positions",
+                "Images by convex mirrors",
+                "Uses of spherical mirrors"
+              ]
+            },
+            {
+              "name": "Centre of curvature, principal axis, principal focus, focal length",
+              "subtopics": [
+                "Pole and aperture",
+                "R = 2f"
+              ]
+            },
+            {
+              "name": "Mirror formula and magnification",
+              "subtopics": [
+                "New Cartesian sign convention",
+                "1/v + 1/u = 1/f",
+                "m = −v/u"
+              ]
+            },
+            {
+              "name": "Laws of refraction and refractive index",
+              "subtopics": [
+                "Refraction through a glass slab; lateral shift",
+                "Snell's law",
+                "Absolute and relative refractive index",
+                "Optical density"
+              ]
+            },
+            {
+              "name": "Images formed by spherical lenses",
+              "subtopics": [
+                "Convex and concave lenses",
+                "Ray diagrams for different object positions"
+              ]
+            },
+            {
+              "name": "Lens formula and magnification",
+              "subtopics": [
+                "1/v − 1/u = 1/f",
+                "m = v/u"
+              ]
+            },
+            {
+              "name": "Power of a lens",
+              "subtopics": [
+                "P = 1/f; dioptre",
+                "Power of lenses in contact"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "human-eye-and-colourful-world",
+          "name": "The Human Eye and the Colourful World",
+          "discipline": "physics",
+          "topics": [
+            {
+              "name": "The lens in the human eye",
+              "subtopics": [
+                "Parts of the eye",
+                "Power of accommodation",
+                "Near point and far point"
+              ]
+            },
+            {
+              "name": "Defects of vision and their correction",
+              "subtopics": [
+                "Myopia",
+                "Hypermetropia",
+                "Presbyopia",
+                "Corrective lenses"
+              ]
+            },
+            {
+              "name": "Applications of spherical mirrors and lenses",
+              "subtopics": [
+                "Everyday optical devices"
+              ]
+            },
+            {
+              "name": "Refraction through a prism",
+              "subtopics": [
+                "Angle of prism and angle of deviation"
+              ]
+            },
+            {
+              "name": "Dispersion of light",
+              "subtopics": [
+                "Spectrum of white light",
+                "Recombination",
+                "Rainbow formation"
+              ]
+            },
+            {
+              "name": "Scattering of light and daily-life applications",
+              "subtopics": [
+                "Atmospheric refraction: twinkling of stars, advance sunrise and delayed sunset",
+                "Tyndall effect",
+                "Blue sky and red sunset"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Effects of Current",
+      "marks": 13,
+      "chapters": [
+        {
+          "id": "electricity",
+          "name": "Electricity",
+          "discipline": "physics",
+          "topics": [
+            {
+              "name": "Electric current and potential difference",
+              "subtopics": [
+                "Charge and current",
+                "Ampere",
+                "Electric circuit symbols",
+                "Potential difference and volt"
+              ]
+            },
+            {
+              "name": "Ohm's law",
+              "subtopics": [
+                "V = IR",
+                "V–I graph",
+                "Verification experiment"
+              ]
+            },
+            {
+              "name": "Resistance, resistivity and factors affecting resistance",
+              "subtopics": [
+                "Dependence on length, area and material",
+                "Resistivity",
+                "Conductors, alloys and insulators"
+              ]
+            },
+            {
+              "name": "Resistors in series",
+              "subtopics": [
+                "Equivalent resistance",
+                "Same current, divided voltage"
+              ]
+            },
+            {
+              "name": "Resistors in parallel and daily-life applications",
+              "subtopics": [
+                "Equivalent resistance",
+                "Same voltage, divided current",
+                "Why household circuits use parallel connection"
+              ]
+            },
+            {
+              "name": "Heating effect of electric current and its applications",
+              "subtopics": [
+                "Joule's law H = I²Rt",
+                "Electric heaters, bulbs and fuses"
+              ]
+            },
+            {
+              "name": "Electric power; relation between P, V, I and R",
+              "subtopics": [
+                "P = VI = I²R = V²/R",
+                "Kilowatt-hour"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "magnetic-effects-of-current",
+          "name": "Magnetic Effects of Electric Current",
+          "discipline": "physics",
+          "topics": [
+            {
+              "name": "Magnetic field and field lines",
+              "subtopics": [
+                "Compass deflection (Oersted)",
+                "Properties of field lines"
+              ]
+            },
+            {
+              "name": "Field due to a current-carrying straight conductor",
+              "subtopics": [
+                "Concentric circles",
+                "Right-hand thumb rule"
+              ]
+            },
+            {
+              "name": "Field due to a current-carrying coil and solenoid",
+              "subtopics": [
+                "Circular loop",
+                "Solenoid and electromagnet"
+              ]
+            },
+            {
+              "name": "Force on a current-carrying conductor; Fleming's left-hand rule",
+              "subtopics": [
+                "Direction of force",
+                "Applications"
+              ]
+            },
+            {
+              "name": "Direct and alternating current; frequency of AC; advantages of AC",
+              "subtopics": [
+                "DC and AC sources",
+                "50 Hz supply in India"
+              ]
+            },
+            {
+              "name": "Domestic electric circuits",
+              "subtopics": [
+                "Live, neutral and earth wires",
+                "Fuse and MCB",
+                "Overloading and short-circuiting"
+              ]
+            },
+            {
+              "name": "Electric motor (formative)",
+              "subtopics": [
+                "Principle and working",
+                "Split-ring commutator"
+              ]
+            },
+            {
+              "name": "Electromagnetic induction (formative)",
+              "subtopics": [
+                "Faraday's experiments",
+                "Fleming's right-hand rule"
+              ]
+            },
+            {
+              "name": "Electric generator (formative)",
+              "subtopics": [
+                "AC and DC generators"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Natural Resources",
+      "marks": 5,
+      "chapters": [
+        {
+          "id": "our-environment",
+          "name": "Our Environment",
+          "discipline": "biology",
+          "topics": [
+            {
+              "name": "Ecosystem",
+              "subtopics": [
+                "Components of an ecosystem",
+                "Food chains and food webs",
+                "Trophic levels",
+                "10% law of energy flow",
+                "Biological magnification"
+              ]
+            },
+            {
+              "name": "Environmental problems",
+              "subtopics": [
+                "How our activities affect the environment"
+              ]
+            },
+            {
+              "name": "Ozone depletion",
+              "subtopics": [
+                "Formation of ozone",
+                "CFCs and depletion",
+                "Montreal protocol"
+              ]
+            },
+            {
+              "name": "Waste production and solutions",
+              "subtopics": [
+                "Managing garbage",
+                "Reduce, reuse, recycle"
+              ]
+            },
+            {
+              "name": "Biodegradable and non-biodegradable substances",
+              "subtopics": [
+                "Examples and environmental effects"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

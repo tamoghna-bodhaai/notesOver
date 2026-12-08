@@ -1,0 +1,686 @@
+{
+  "board": "cisce",
+  "certificate": "ICSE",
+  "grade": 10,
+  "stage": "secondary",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "boardExamYear": 2027,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ICSE Regulations and Syllabuses 2027, Mathematics (Classes IX–X)",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/9.-Mathematics.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "all"
+      ],
+      "marks": 80,
+      "note": "one 80-mark paper + 20 internal assessment"
+    }
+  ],
+  "units": [
+    {
+      "name": "Commercial Mathematics",
+      "chapters": [
+        {
+          "id": "goods-and-services-tax",
+          "name": "Goods and Services Tax",
+          "topics": [
+            {
+              "name": "Computation of GST with discounts, list price, profit and loss",
+              "subtopics": [
+                "Marked price and discount",
+                "GST on selling price",
+                "Input tax credit"
+              ]
+            },
+            {
+              "name": "SGST and CGST; price paid by the consumer",
+              "subtopics": [
+                "Intra-state and inter-state supply (IGST)",
+                "Tax invoice",
+                "Tax payable by dealers"
+              ]
+            },
+            {
+              "name": "Inverse cases",
+              "subtopics": [
+                "Finding marked price or rate of GST"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "banking",
+          "name": "Banking",
+          "topics": [
+            {
+              "name": "Recurring deposit accounts: interest and maturity value",
+              "subtopics": [
+                "Savings bank and RD accounts",
+                "Interest formula I = P·n(n + 1)/(2 × 12)·r/100",
+                "Maturity value",
+                "Finding monthly instalment, rate or period"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shares-and-dividends",
+          "name": "Shares and Dividends",
+          "topics": [
+            {
+              "name": "Face value, market value, dividend, rate of dividend, premium",
+              "subtopics": [
+                "Shares at par, premium and discount",
+                "Number of shares bought",
+                "Dividend calculation"
+              ]
+            },
+            {
+              "name": "Income and return on investment",
+              "subtopics": [
+                "Annual income",
+                "Rate of return",
+                "Comparing investments",
+                "Buying and selling shares"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Algebra",
+      "chapters": [
+        {
+          "id": "linear-inequations",
+          "name": "Linear Inequations",
+          "topics": [
+            {
+              "name": "Linear inequations in one variable over N, W, Z, R",
+              "subtopics": [
+                "Replacement and solution sets",
+                "Rules for solving"
+              ]
+            },
+            {
+              "name": "Solution in set notation and on the number line",
+              "subtopics": [
+                "Combined inequations",
+                "Graphing on the number line"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quadratic-equations",
+          "name": "Quadratic Equations",
+          "topics": [
+            {
+              "name": "Nature of roots from the discriminant",
+              "subtopics": [
+                "Real and distinct, equal, no real roots",
+                "Finding k for given nature"
+              ]
+            },
+            {
+              "name": "Solving by factorisation",
+              "subtopics": [
+                "Standard form",
+                "Splitting the middle term",
+                "Equations reducible to quadratic"
+              ]
+            },
+            {
+              "name": "Quadratic formula",
+              "subtopics": [
+                "Shridharacharya's formula",
+                "Answers to given decimal places"
+              ]
+            },
+            {
+              "name": "Word problems on quadratic equations",
+              "subtopics": [
+                "Numbers, ages, speed, time and work, geometry, money"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ratio-and-proportion",
+          "name": "Ratio and Proportion",
+          "topics": [
+            {
+              "name": "Proportion, continued proportion, mean proportional",
+              "subtopics": [
+                "Fourth and third proportional",
+                "Duplicate, triplicate, sub-duplicate ratios"
+              ]
+            },
+            {
+              "name": "Componendo, dividendo, alternendo, invertendo",
+              "subtopics": [
+                "Properties of proportion",
+                "Componendo and dividendo combined"
+              ]
+            },
+            {
+              "name": "Direct applications",
+              "subtopics": [
+                "Proving equalities",
+                "Solving equations using properties"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "factorisation-of-polynomials",
+          "name": "Factorisation of Polynomials",
+          "topics": [
+            {
+              "name": "Remainder theorem",
+              "subtopics": [
+                "Statement",
+                "Finding remainders without division"
+              ]
+            },
+            {
+              "name": "Factor theorem",
+              "subtopics": [
+                "Statement",
+                "Testing factors",
+                "Finding unknown coefficients"
+              ]
+            },
+            {
+              "name": "Complete factorisation of cubic polynomials",
+              "subtopics": [
+                "Finding one factor by trial",
+                "Long division to get quadratic factor"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "matrices",
+          "name": "Matrices",
+          "topics": [
+            {
+              "name": "Order; row and column matrices",
+              "subtopics": [
+                "Elements and order",
+                "Types of matrices"
+              ]
+            },
+            {
+              "name": "Compatibility for addition and multiplication",
+              "subtopics": [
+                "Conditions on order"
+              ]
+            },
+            {
+              "name": "Null and identity matrices",
+              "subtopics": [
+                "Properties"
+              ]
+            },
+            {
+              "name": "Addition and subtraction of 2 × 2 matrices",
+              "subtopics": [
+                "Properties",
+                "Solving matrix equations"
+              ]
+            },
+            {
+              "name": "Multiplication by a scalar and by a matrix",
+              "subtopics": [
+                "Row-by-column rule",
+                "Properties: non-commutativity, AI = A",
+                "Finding unknowns"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "arithmetic-and-geometric-progressions",
+          "name": "Arithmetic and Geometric Progressions",
+          "topics": [
+            {
+              "name": "General term of an AP and GP",
+              "subtopics": [
+                "Common difference and ratio",
+                "nth term",
+                "Terms from the end",
+                "Three or four terms in AP/GP"
+              ]
+            },
+            {
+              "name": "Sum of first n terms of an AP and GP",
+              "subtopics": [
+                "Sₙ formulas",
+                "Finding n from a sum",
+                "Arithmetic and geometric mean"
+              ]
+            },
+            {
+              "name": "Simple applications",
+              "subtopics": [
+                "Savings, instalments, growth problems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reflection",
+          "name": "Reflection",
+          "topics": [
+            {
+              "name": "Reflection of a point in x = 0, y = 0, x = a, y = a and the origin",
+              "subtopics": [
+                "Coordinates of images",
+                "Combined reflections",
+                "Figures formed by reflections and their areas"
+              ]
+            },
+            {
+              "name": "Invariant points",
+              "subtopics": [
+                "Points unchanged under reflection"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "coordinate-geometry",
+          "name": "Coordinate Geometry",
+          "topics": [
+            {
+              "name": "Section formula and midpoint formula; centroid",
+              "subtopics": [
+                "Internal division",
+                "Ratio in which a line divides a segment",
+                "Centroid of a triangle"
+              ]
+            },
+            {
+              "name": "Slope as gradient and tan θ",
+              "subtopics": [
+                "Inclination",
+                "Slope from two points"
+              ]
+            },
+            {
+              "name": "Slope-intercept and two-point forms",
+              "subtopics": [
+                "y = mx + c",
+                "Equation through two points",
+                "Point-slope form",
+                "Intercepts on axes"
+              ]
+            },
+            {
+              "name": "Conditions for parallel and perpendicular lines",
+              "subtopics": [
+                "m₁ = m₂",
+                "m₁m₂ = −1",
+                "Equations of medians, altitudes and perpendicular bisectors"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geometry",
+      "chapters": [
+        {
+          "id": "similarity",
+          "name": "Similarity",
+          "topics": [
+            {
+              "name": "Similarity as a size transformation",
+              "subtopics": [
+                "Scale factor",
+                "Enlargement and reduction"
+              ]
+            },
+            {
+              "name": "Comparison with congruence",
+              "subtopics": [
+                "Congruence as special similarity"
+              ]
+            },
+            {
+              "name": "SSS, SAS and AA similarity",
+              "subtopics": [
+                "Criteria and proofs of similarity"
+              ]
+            },
+            {
+              "name": "Basic proportionality theorem applications",
+              "subtopics": [
+                "Ratios of segments",
+                "Similar triangles in right triangles"
+              ]
+            },
+            {
+              "name": "Areas of similar triangles",
+              "subtopics": [
+                "Ratio of areas equals square of ratio of sides"
+              ]
+            },
+            {
+              "name": "Maps and models",
+              "subtopics": [
+                "Scale factor for length, area and volume"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "loci",
+          "name": "Loci",
+          "topics": [
+            {
+              "name": "Locus of a point at fixed distance from a fixed point",
+              "subtopics": [
+                "Locus as a circle",
+                "Fixed distance from a line"
+              ]
+            },
+            {
+              "name": "Locus equidistant from two intersecting lines",
+              "subtopics": [
+                "Angle bisectors"
+              ]
+            },
+            {
+              "name": "Locus equidistant from two points",
+              "subtopics": [
+                "Perpendicular bisector",
+                "Constructions using loci",
+                "Circumcentre and incentre"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "circles",
+          "name": "Circles",
+          "topics": [
+            {
+              "name": "Angle at centre is double the angle at circumference",
+              "subtopics": [
+                "Proof and applications"
+              ]
+            },
+            {
+              "name": "Angles in the same segment; angle in a semicircle",
+              "subtopics": [
+                "Theorems and converses"
+              ]
+            },
+            {
+              "name": "Cyclic quadrilateral properties",
+              "subtopics": [
+                "Opposite angles supplementary",
+                "Exterior angle equals interior opposite angle",
+                "Converse"
+              ]
+            },
+            {
+              "name": "Tangent perpendicular to radius",
+              "subtopics": [
+                "Proof and use"
+              ]
+            },
+            {
+              "name": "Touching circles",
+              "subtopics": [
+                "Internal and external contact",
+                "Distance between centres"
+              ]
+            },
+            {
+              "name": "Equal tangents from an external point",
+              "subtopics": [
+                "Proof",
+                "Applications"
+              ]
+            },
+            {
+              "name": "Intersecting chords and secants",
+              "subtopics": [
+                "Products of segments"
+              ]
+            },
+            {
+              "name": "Tangent-secant theorem",
+              "subtopics": [
+                "PA·PB = PT²"
+              ]
+            },
+            {
+              "name": "Alternate segment theorem",
+              "subtopics": [
+                "Statement and applications"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "constructions",
+          "name": "Constructions",
+          "topics": [
+            {
+              "name": "Tangents to a circle from an external point",
+              "subtopics": [
+                "Construction steps",
+                "Measuring tangent length"
+              ]
+            },
+            {
+              "name": "Circumscribing and inscribing a circle on a triangle and a regular hexagon",
+              "subtopics": [
+                "Circumcircle and incircle of triangles",
+                "Circles on regular hexagons"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mensuration",
+      "chapters": [
+        {
+          "id": "mensuration",
+          "name": "Mensuration",
+          "topics": [
+            {
+              "name": "Surface area and volume of cylinder, cone and sphere",
+              "subtopics": [
+                "Curved and total surface area",
+                "Volume formulas",
+                "Hollow cylinder",
+                "Hemisphere"
+              ]
+            },
+            {
+              "name": "Inner and outer volumes; cost problems",
+              "subtopics": [
+                "Thickness of material",
+                "Cost of painting and filling"
+              ]
+            },
+            {
+              "name": "Melting and recasting",
+              "subtopics": [
+                "Number of new solids"
+              ]
+            },
+            {
+              "name": "Combinations of solids",
+              "subtopics": [
+                "Surface area and volume of combined solids",
+                "Water level rise problems"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trigonometry",
+      "chapters": [
+        {
+          "id": "trigonometric-identities",
+          "name": "Trigonometric Identities",
+          "topics": [
+            {
+              "name": "sin²A + cos²A = 1",
+              "subtopics": [
+                "Derivation"
+              ]
+            },
+            {
+              "name": "1 + tan²A = sec²A",
+              "subtopics": [
+                "Derivation"
+              ]
+            },
+            {
+              "name": "1 + cot²A = cosec²A",
+              "subtopics": [
+                "Derivation"
+              ]
+            },
+            {
+              "name": "Proving simple identities",
+              "subtopics": [
+                "Strategies",
+                "Complementary angles in identities"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heights-and-distances",
+          "name": "Heights and Distances",
+          "topics": [
+            {
+              "name": "Angles of elevation and depression",
+              "subtopics": [
+                "Definitions and diagrams"
+              ]
+            },
+            {
+              "name": "2-D problems with up to two right triangles using tables",
+              "subtopics": [
+                "Heights of towers and buildings",
+                "Distances of ships and objects",
+                "Using trigonometric tables"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Statistics",
+      "chapters": [
+        {
+          "id": "statistics",
+          "name": "Statistics",
+          "topics": [
+            {
+              "name": "Mean, median and mode of raw and arrayed data",
+              "subtopics": [
+                "Ungrouped data measures"
+              ]
+            },
+            {
+              "name": "Mean of grouped data: direct, short-cut and step-deviation methods",
+              "subtopics": [
+                "Each method with examples",
+                "Missing frequency problems"
+              ]
+            },
+            {
+              "name": "Median class and modal class",
+              "subtopics": [
+                "Identifying classes"
+              ]
+            },
+            {
+              "name": "Histograms and finding the mode",
+              "subtopics": [
+                "Drawing histograms",
+                "Mode from histogram"
+              ]
+            },
+            {
+              "name": "Less-than ogive; median and quartiles from an ogive",
+              "subtopics": [
+                "Cumulative frequency",
+                "Drawing the ogive",
+                "Reading median, lower and upper quartiles",
+                "Percentile-type readings"
+              ]
+            },
+            {
+              "name": "Inter-quartile range",
+              "subtopics": [
+                "IQR and semi-IQR"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Probability",
+      "chapters": [
+        {
+          "id": "probability",
+          "name": "Probability",
+          "topics": [
+            {
+              "name": "Random experiments and sample space",
+              "subtopics": [
+                "Outcomes",
+                "Coins, dice and cards"
+              ]
+            },
+            {
+              "name": "Events",
+              "subtopics": [
+                "Sure, impossible, complementary events"
+              ]
+            },
+            {
+              "name": "Classical definition of probability",
+              "subtopics": [
+                "P(E) = favourable/total",
+                "P(E) + P(not E) = 1"
+              ]
+            },
+            {
+              "name": "Simple problems on single events",
+              "subtopics": [
+                "Coins, dice, cards, balls, numbers"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

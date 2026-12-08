@@ -1,0 +1,2894 @@
+{
+ "subject": "mathematics",
+ "count": 197,
+ "concepts": [
+  {
+   "id": "rational-numbers-number-line",
+   "name": "Rational numbers on the number line; density",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "number-line",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/mathematics#number-system",
+    "cisce/09/mathematics#rational-and-irrational-numbers"
+   ]
+  },
+  {
+   "id": "decimal-expansions",
+   "name": "Terminating and recurring decimal expansions",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "number-line",
+   "renderer": "manim",
+   "prerequisites": [
+    "rational-numbers-number-line"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#number-system"
+   ]
+  },
+  {
+   "id": "irrational-numbers",
+   "name": "Irrational numbers and proofs of irrationality",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "rational-numbers-number-line"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#number-system",
+    "cisce/09/mathematics#rational-and-irrational-numbers",
+    "cbse/10/mathematics#real-numbers"
+   ]
+  },
+  {
+   "id": "square-root-spiral",
+   "name": "Square root spiral",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "irrational-numbers",
+    "pythagoras-theorem"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#number-system"
+   ]
+  },
+  {
+   "id": "surds-rationalisation",
+   "name": "Surds and rationalising the denominator",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "irrational-numbers"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#rational-and-irrational-numbers"
+   ]
+  },
+  {
+   "id": "fundamental-theorem-arithmetic",
+   "name": "Fundamental theorem of arithmetic",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "counting",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/10/mathematics#real-numbers"
+   ]
+  },
+  {
+   "id": "exponents-laws",
+   "name": "Laws of exponents (including fractional and negative)",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/mathematics#indices-and-exponents"
+   ]
+  },
+  {
+   "id": "logarithms",
+   "name": "Logarithms and their laws",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "exponents-laws"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#logarithms"
+   ]
+  },
+  {
+   "id": "compound-interest",
+   "name": "Compound interest, growth and depreciation",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/mathematics#compound-interest"
+   ]
+  },
+  {
+   "id": "gst",
+   "name": "Goods and Services Tax",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/mathematics#goods-and-services-tax"
+   ]
+  },
+  {
+   "id": "recurring-deposit",
+   "name": "Recurring deposit accounts",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/mathematics#banking"
+   ]
+  },
+  {
+   "id": "shares-dividends",
+   "name": "Shares and dividends",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/mathematics#shares-and-dividends"
+   ]
+  },
+  {
+   "id": "ratio-proportion",
+   "name": "Ratio, proportion and componendo-dividendo",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/mathematics#ratio-and-proportion"
+   ]
+  },
+  {
+   "id": "polynomials-basics",
+   "name": "Polynomials: terms, degree, coefficients",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/mathematics#introduction-to-polynomials"
+   ]
+  },
+  {
+   "id": "linear-growth-slope",
+   "name": "Linear relationships: slope and intercept of y = ax + b",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "polynomials-basics"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#introduction-to-polynomials",
+    "cbse/09/mathematics#linear-equations-in-two-variables",
+    "cisce/10/mathematics#coordinate-geometry"
+   ]
+  },
+  {
+   "id": "algebraic-identities-geometric",
+   "name": "Algebraic identities as area models",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "polynomials-basics"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#exploring-algebraic-identities",
+    "cisce/09/mathematics#expansions"
+   ]
+  },
+  {
+   "id": "factorisation-quadratics",
+   "name": "Factorising quadratics (splitting the middle term, algebra tiles)",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "algebraic-identities-geometric"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#exploring-algebraic-identities",
+    "cisce/09/mathematics#factorisation"
+   ]
+  },
+  {
+   "id": "rational-expressions",
+   "name": "Simplifying rational expressions",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "factorisation-quadratics"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#exploring-algebraic-identities"
+   ]
+  },
+  {
+   "id": "zeros-of-polynomial",
+   "name": "Zeros of a polynomial (graphical meaning)",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "polynomials-basics"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#polynomials"
+   ]
+  },
+  {
+   "id": "zeros-coefficients",
+   "name": "Relationship between zeros and coefficients",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "zeros-of-polynomial"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#polynomials",
+    "cisce/11/mathematics#quadratic-equations"
+   ]
+  },
+  {
+   "id": "remainder-factor-theorem",
+   "name": "Remainder and factor theorems",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "zeros-of-polynomial"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#factorisation-of-polynomials"
+   ]
+  },
+  {
+   "id": "linear-eq-two-var-graph",
+   "name": "Linear equation in two variables and its graph",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "linear-growth-slope"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#linear-equations-in-two-variables",
+    "cisce/09/mathematics#coordinate-geometry"
+   ]
+  },
+  {
+   "id": "pair-linear-graphical",
+   "name": "Pair of linear equations: graphical solution and consistency",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "linear-eq-two-var-graph"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#linear-equations-in-two-variables",
+    "cbse/10/mathematics#pair-of-linear-equations",
+    "cisce/09/mathematics#coordinate-geometry"
+   ]
+  },
+  {
+   "id": "pair-linear-algebraic",
+   "name": "Substitution, elimination and cross-multiplication",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "pair-linear-graphical"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#linear-equations-in-two-variables",
+    "cbse/10/mathematics#pair-of-linear-equations",
+    "cisce/09/mathematics#simultaneous-linear-equations"
+   ]
+  },
+  {
+   "id": "quadratic-equation-solving",
+   "name": "Solving quadratic equations: factorisation and formula",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "factorisation-quadratics"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#quadratic-equations",
+    "cisce/10/mathematics#quadratic-equations",
+    "cisce/11/mathematics#quadratic-equations"
+   ]
+  },
+  {
+   "id": "discriminant-nature-of-roots",
+   "name": "Discriminant and nature of roots",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "quadratic-equation-solving"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#quadratic-equations",
+    "cisce/10/mathematics#quadratic-equations",
+    "cisce/11/mathematics#quadratic-equations"
+   ]
+  },
+  {
+   "id": "linear-inequalities",
+   "name": "Linear inequalities on the number line",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "number-line",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/mathematics#linear-inequations",
+    "cbse/11/mathematics#linear-inequalities",
+    "cisce/11/mathematics#linear-and-quadratic-inequalities"
+   ]
+  },
+  {
+   "id": "quadratic-inequalities",
+   "name": "Quadratic and rational inequalities (method of intervals)",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "number-line",
+   "renderer": "manim",
+   "prerequisites": [
+    "linear-inequalities",
+    "discriminant-nature-of-roots"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#linear-and-quadratic-inequalities"
+   ]
+  },
+  {
+   "id": "sequences-rules",
+   "name": "Sequences: explicit and recursive rules",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "number-line",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/mathematics#sequences-and-progressions",
+    "cbse/11/mathematics#sequences-and-series"
+   ]
+  },
+  {
+   "id": "arithmetic-progression",
+   "name": "Arithmetic progression: nth term",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "number-line",
+   "renderer": "manim",
+   "prerequisites": [
+    "sequences-rules"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#sequences-and-progressions",
+    "cbse/10/mathematics#arithmetic-progressions",
+    "cisce/10/mathematics#arithmetic-and-geometric-progressions",
+    "cisce/11/mathematics#sequences-and-series"
+   ]
+  },
+  {
+   "id": "ap-sum",
+   "name": "Sum of an arithmetic progression",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "arithmetic-progression"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#sequences-and-progressions",
+    "cbse/10/mathematics#arithmetic-progressions",
+    "cisce/10/mathematics#arithmetic-and-geometric-progressions",
+    "cisce/11/mathematics#sequences-and-series"
+   ]
+  },
+  {
+   "id": "geometric-progression",
+   "name": "Geometric progression: nth term and sum",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "sequences-rules"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#sequences-and-progressions",
+    "cisce/10/mathematics#arithmetic-and-geometric-progressions",
+    "cbse/11/mathematics#sequences-and-series",
+    "cisce/11/mathematics#sequences-and-series"
+   ]
+  },
+  {
+   "id": "infinite-gp",
+   "name": "Infinite geometric series",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "geometric-progression"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#sequences-and-series",
+    "cisce/11/mathematics#sequences-and-series"
+   ]
+  },
+  {
+   "id": "am-gm",
+   "name": "AM-GM inequality",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "infinite-gp"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#sequences-and-series",
+    "cisce/11/mathematics#sequences-and-series"
+   ]
+  },
+  {
+   "id": "special-sums",
+   "name": "Sums of n, n², n³",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "ap-sum"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#sequences-and-series"
+   ]
+  },
+  {
+   "id": "fractals-hanoi",
+   "name": "Fractals and the Tower of Hanoi",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "geometric-progression"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#sequences-and-progressions"
+   ]
+  },
+  {
+   "id": "complex-numbers",
+   "name": "Complex numbers and the Argand plane",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "quadratic-equation-solving"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#complex-numbers-and-quadratic-equations",
+    "cisce/11/mathematics#complex-numbers"
+   ]
+  },
+  {
+   "id": "polar-form-cube-roots-unity",
+   "name": "Polar form, square roots and cube roots of unity",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "complex-numbers"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#complex-numbers"
+   ]
+  },
+  {
+   "id": "counting-principle",
+   "name": "Fundamental principle of counting",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "counting",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/11/mathematics#permutations-and-combinations",
+    "cisce/11/mathematics#permutations-and-combinations"
+   ]
+  },
+  {
+   "id": "permutations",
+   "name": "Permutations (including restrictions and circular)",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "counting",
+   "renderer": "manim",
+   "prerequisites": [
+    "counting-principle"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#permutations-and-combinations",
+    "cisce/11/mathematics#permutations-and-combinations"
+   ]
+  },
+  {
+   "id": "combinations",
+   "name": "Combinations",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "counting",
+   "renderer": "manim",
+   "prerequisites": [
+    "permutations"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#permutations-and-combinations",
+    "cisce/11/mathematics#permutations-and-combinations"
+   ]
+  },
+  {
+   "id": "binomial-theorem",
+   "name": "Binomial theorem and Pascal's triangle",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "counting",
+   "renderer": "manim",
+   "prerequisites": [
+    "combinations"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#binomial-theorem",
+    "cisce/11/mathematics#binomial-theorem"
+   ]
+  },
+  {
+   "id": "matrices-operations",
+   "name": "Matrices: types and operations",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "matrix",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/mathematics#matrices",
+    "cbse/12/mathematics#matrices",
+    "cisce/12/mathematics#matrices"
+   ]
+  },
+  {
+   "id": "matrix-multiplication",
+   "name": "Matrix multiplication as composition",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "matrix",
+   "renderer": "manim",
+   "prerequisites": [
+    "matrices-operations"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#matrices",
+    "cbse/12/mathematics#matrices",
+    "cisce/12/mathematics#matrices"
+   ]
+  },
+  {
+   "id": "determinants",
+   "name": "Determinants: meaning as area scale factor; minors and cofactors",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "matrix",
+   "renderer": "manim",
+   "prerequisites": [
+    "matrix-multiplication"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#determinants",
+    "cisce/12/mathematics#determinants"
+   ]
+  },
+  {
+   "id": "matrix-inverse-linear-systems",
+   "name": "Inverse of a matrix and solving linear systems",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "matrix",
+   "renderer": "manim",
+   "prerequisites": [
+    "determinants",
+    "pair-linear-algebraic"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#determinants",
+    "cisce/12/mathematics#determinants",
+    "cbse/12/mathematics#matrices"
+   ]
+  },
+  {
+   "id": "sets-venn",
+   "name": "Sets, subsets, intervals and Venn diagrams",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "probability",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/11/mathematics#sets",
+    "cisce/11/mathematics#sets"
+   ]
+  },
+  {
+   "id": "cartesian-product-relations",
+   "name": "Cartesian product and relations",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "sets-venn"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#relations-and-functions",
+    "cisce/11/mathematics#relations-and-functions"
+   ]
+  },
+  {
+   "id": "functions-graphs",
+   "name": "Functions and graphs of standard functions",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "cartesian-product-relations"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#relations-and-functions",
+    "cisce/11/mathematics#relations-and-functions"
+   ]
+  },
+  {
+   "id": "relation-types",
+   "name": "Reflexive, symmetric, transitive and equivalence relations",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "cartesian-product-relations"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#relations-and-functions",
+    "cisce/12/mathematics#relations-and-functions"
+   ]
+  },
+  {
+   "id": "injective-surjective-inverse",
+   "name": "One-one, onto, composition and inverse functions",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "functions-graphs"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#relations-and-functions",
+    "cisce/12/mathematics#relations-and-functions"
+   ]
+  },
+  {
+   "id": "mathematical-reasoning",
+   "name": "Statements, connectives, converse and contrapositive",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/11/mathematics#mathematical-reasoning"
+   ]
+  },
+  {
+   "id": "euclid-axioms",
+   "name": "Euclid's definitions, axioms and postulates",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/mathematics#euclids-geometry"
+   ]
+  },
+  {
+   "id": "sulbasutra-constructions",
+   "name": "Constructions from the Sulbasutras",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "euclid-axioms"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#euclids-geometry",
+    "cbse/09/mathematics#area-and-perimeter"
+   ]
+  },
+  {
+   "id": "angles-transversals",
+   "name": "Angle pairs and parallel lines with a transversal",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "euclid-axioms"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#lines-and-angles"
+   ]
+  },
+  {
+   "id": "triangle-congruence",
+   "name": "Triangle congruence: SSS, SAS, ASA, AAS, RHS",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "angles-transversals"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#triangles-congruence",
+    "cisce/09/mathematics#triangles"
+   ]
+  },
+  {
+   "id": "isosceles-inequalities",
+   "name": "Isosceles triangle properties and triangle inequalities",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "triangle-congruence"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#triangles-congruence",
+    "cisce/09/mathematics#triangles"
+   ]
+  },
+  {
+   "id": "midpoint-theorem",
+   "name": "Mid-point theorem and equal intercept theorem",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "triangle-congruence"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#quadrilaterals",
+    "cisce/09/mathematics#triangles"
+   ]
+  },
+  {
+   "id": "pythagoras-theorem",
+   "name": "Pythagoras theorem (area proof) and converse",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "triangle-congruence"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#triangles",
+    "cbse/10/mathematics#introduction-to-trigonometry"
+   ]
+  },
+  {
+   "id": "parallelogram-properties",
+   "name": "Parallelograms and special quadrilaterals",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "triangle-congruence"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#quadrilaterals",
+    "cisce/09/mathematics#rectilinear-figures"
+   ]
+  },
+  {
+   "id": "area-theorems",
+   "name": "Areas of parallelograms and triangles on the same base",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "parallelogram-properties"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#rectilinear-figures"
+   ]
+  },
+  {
+   "id": "medians-centroid",
+   "name": "Medians and centroid (2:1)",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "midpoint-theorem"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#quadrilaterals",
+    "cisce/10/mathematics#coordinate-geometry"
+   ]
+  },
+  {
+   "id": "geometric-constructions",
+   "name": "Constructions with ruler and compass",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "triangle-congruence"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#rectilinear-figures",
+    "cisce/10/mathematics#constructions"
+   ]
+  },
+  {
+   "id": "circle-chord-properties",
+   "name": "Chord properties of circles",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "triangle-congruence"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#circles",
+    "cisce/09/mathematics#circle"
+   ]
+  },
+  {
+   "id": "circle-angle-theorems",
+   "name": "Angle at centre, same segment, semicircle",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "circle-chord-properties"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#circles",
+    "cisce/10/mathematics#circles"
+   ]
+  },
+  {
+   "id": "cyclic-quadrilaterals",
+   "name": "Cyclic quadrilaterals",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "circle-angle-theorems"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#circles",
+    "cisce/10/mathematics#circles"
+   ]
+  },
+  {
+   "id": "tangent-properties",
+   "name": "Tangents to a circle",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "circle-chord-properties"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#circles",
+    "cisce/10/mathematics#circles",
+    "cisce/10/mathematics#constructions"
+   ]
+  },
+  {
+   "id": "intersecting-chords-alternate-segment",
+   "name": "Intersecting chords, tangent-secant and alternate segment theorems",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "tangent-properties",
+    "cyclic-quadrilaterals"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#circles"
+   ]
+  },
+  {
+   "id": "similar-triangles",
+   "name": "Similar triangles: AA, SSS, SAS criteria",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "triangle-congruence"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#triangles",
+    "cisce/10/mathematics#similarity"
+   ]
+  },
+  {
+   "id": "basic-proportionality",
+   "name": "Basic proportionality theorem",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "similar-triangles"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#triangles",
+    "cisce/10/mathematics#similarity"
+   ]
+  },
+  {
+   "id": "areas-similar-triangles",
+   "name": "Areas of similar triangles; maps and models",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "similar-triangles"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#similarity"
+   ]
+  },
+  {
+   "id": "loci",
+   "name": "Loci",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "circle-chord-properties"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#loci"
+   ]
+  },
+  {
+   "id": "reflection-transformation",
+   "name": "Reflection in axes, lines and origin",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "cartesian-plane"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#reflection"
+   ]
+  },
+  {
+   "id": "cartesian-plane",
+   "name": "Cartesian plane and plotting points",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/mathematics#coordinate-geometry",
+    "cisce/09/mathematics#coordinate-geometry"
+   ]
+  },
+  {
+   "id": "distance-formula",
+   "name": "Distance formula",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "cartesian-plane",
+    "pythagoras-theorem"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#coordinate-geometry",
+    "cbse/10/mathematics#coordinate-geometry",
+    "cisce/09/mathematics#coordinate-geometry"
+   ]
+  },
+  {
+   "id": "section-midpoint-formula",
+   "name": "Section and midpoint formula",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "distance-formula"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#coordinate-geometry",
+    "cbse/10/mathematics#coordinate-geometry",
+    "cisce/10/mathematics#coordinate-geometry"
+   ]
+  },
+  {
+   "id": "straight-line-forms",
+   "name": "Equations of a straight line in various forms",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "linear-growth-slope"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#coordinate-geometry",
+    "cbse/11/mathematics#straight-lines",
+    "cisce/11/mathematics#straight-lines"
+   ]
+  },
+  {
+   "id": "angle-between-lines-distance",
+   "name": "Angle between lines; distance of a point from a line",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "straight-line-forms"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#straight-lines",
+    "cisce/11/mathematics#straight-lines"
+   ]
+  },
+  {
+   "id": "circle-equation",
+   "name": "Equation of a circle",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "distance-formula"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#conic-sections",
+    "cisce/11/mathematics#circles"
+   ]
+  },
+  {
+   "id": "conic-sections",
+   "name": "Conics as sections of a cone; focus-directrix definition",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "circle-equation"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#conic-sections",
+    "cisce/11/mathematics#conic-sections"
+   ]
+  },
+  {
+   "id": "parabola",
+   "name": "Parabola",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "conic-sections"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#conic-sections",
+    "cisce/11/mathematics#conic-sections"
+   ]
+  },
+  {
+   "id": "ellipse",
+   "name": "Ellipse",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "conic-sections"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#conic-sections",
+    "cisce/11/mathematics#conic-sections"
+   ]
+  },
+  {
+   "id": "hyperbola",
+   "name": "Hyperbola",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "conic-sections"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#conic-sections",
+    "cisce/11/mathematics#conic-sections"
+   ]
+  },
+  {
+   "id": "3d-coordinates",
+   "name": "Coordinates and distance in 3-D",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "distance-formula"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#introduction-to-three-dimensional-geometry",
+    "cisce/11/mathematics#introduction-to-three-dimensional-geometry"
+   ]
+  },
+  {
+   "id": "perimeter-area-plane",
+   "name": "Perimeter and area of plane figures",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/mathematics#area-and-perimeter",
+    "cisce/09/mathematics#mensuration"
+   ]
+  },
+  {
+   "id": "herons-brahmagupta",
+   "name": "Heron's formula and Brahmagupta's formula",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "perimeter-area-plane"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#area-and-perimeter",
+    "cisce/09/mathematics#mensuration"
+   ]
+  },
+  {
+   "id": "pi-circumference-area",
+   "name": "π, circumference and area of a circle",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "perimeter-area-plane"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#area-and-perimeter",
+    "cisce/09/mathematics#mensuration"
+   ]
+  },
+  {
+   "id": "sector-segment-area",
+   "name": "Arc length, sector and segment area",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "pi-circumference-area"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#area-and-perimeter",
+    "cbse/10/mathematics#areas-related-to-circles"
+   ]
+  },
+  {
+   "id": "surface-area-volume-solids",
+   "name": "Surface area and volume of cuboid, cylinder, cone, sphere",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "perimeter-area-plane"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#surface-area-and-volume",
+    "cisce/09/mathematics#mensuration",
+    "cisce/10/mathematics#mensuration"
+   ]
+  },
+  {
+   "id": "combination-of-solids",
+   "name": "Combinations of solids; melting and recasting",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "surface-area-volume-solids"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#surface-areas-and-volumes",
+    "cisce/10/mathematics#mensuration"
+   ]
+  },
+  {
+   "id": "trig-ratios",
+   "name": "Trigonometric ratios in a right triangle",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "pythagoras-theorem"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#trigonometry",
+    "cbse/10/mathematics#introduction-to-trigonometry"
+   ]
+  },
+  {
+   "id": "standard-angle-values",
+   "name": "Ratios of 0°, 30°, 45°, 60°, 90°",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "trig-ratios"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#trigonometry",
+    "cbse/10/mathematics#introduction-to-trigonometry"
+   ]
+  },
+  {
+   "id": "complementary-angles",
+   "name": "Ratios of complementary angles",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "trig-ratios"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#trigonometry"
+   ]
+  },
+  {
+   "id": "pythagorean-identities",
+   "name": "sin²A + cos²A = 1 and related identities",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "trig-ratios"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#trigonometric-identities",
+    "cisce/10/mathematics#trigonometric-identities"
+   ]
+  },
+  {
+   "id": "heights-distances",
+   "name": "Heights and distances",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "standard-angle-values"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#heights-and-distances",
+    "cisce/10/mathematics#heights-and-distances"
+   ]
+  },
+  {
+   "id": "radian-measure",
+   "name": "Radian measure",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "pi-circumference-area"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#trigonometric-functions",
+    "cisce/11/mathematics#trigonometric-functions"
+   ]
+  },
+  {
+   "id": "unit-circle-trig-functions",
+   "name": "Trigonometric functions on the unit circle and their graphs",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "radian-measure",
+    "trig-ratios"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#trigonometric-functions",
+    "cisce/11/mathematics#trigonometric-functions"
+   ]
+  },
+  {
+   "id": "compound-angle-formulae",
+   "name": "Compound, multiple and sum-product formulae",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "unit-circle-trig-functions"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#trigonometric-functions",
+    "cisce/11/mathematics#trigonometric-functions"
+   ]
+  },
+  {
+   "id": "inverse-trig",
+   "name": "Inverse trigonometric functions and principal values",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "unit-circle-trig-functions",
+    "injective-surjective-inverse"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#inverse-trigonometric-functions",
+    "cisce/12/mathematics#inverse-trigonometric-functions"
+   ]
+  },
+  {
+   "id": "limits-intuition",
+   "name": "Limits: intuitive idea",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "functions-graphs"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#limits-and-derivatives",
+    "cisce/11/mathematics#limits-and-derivatives"
+   ]
+  },
+  {
+   "id": "derivative-slope-rate",
+   "name": "Derivative as slope and rate of change",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "limits-intuition",
+    "linear-growth-slope"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#limits-and-derivatives",
+    "cisce/11/mathematics#limits-and-derivatives"
+   ]
+  },
+  {
+   "id": "differentiation-rules",
+   "name": "Sum, product and quotient rules; first principles",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "derivative-slope-rate"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#limits-and-derivatives",
+    "cisce/11/mathematics#limits-and-derivatives"
+   ]
+  },
+  {
+   "id": "continuity-differentiability",
+   "name": "Continuity and differentiability",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "limits-intuition"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#continuity-and-differentiability",
+    "cisce/12/mathematics#continuity-and-differentiability"
+   ]
+  },
+  {
+   "id": "chain-rule-implicit",
+   "name": "Chain rule, implicit and parametric differentiation",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "differentiation-rules"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#continuity-and-differentiability",
+    "cisce/12/mathematics#continuity-and-differentiability"
+   ]
+  },
+  {
+   "id": "exp-log-derivatives",
+   "name": "Derivatives of exponential and logarithmic functions",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "chain-rule-implicit",
+    "logarithms"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#continuity-and-differentiability",
+    "cisce/12/mathematics#continuity-and-differentiability"
+   ]
+  },
+  {
+   "id": "increasing-decreasing",
+   "name": "Increasing and decreasing functions",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "derivative-slope-rate"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#applications-of-derivatives",
+    "cisce/12/mathematics#applications-of-derivatives"
+   ]
+  },
+  {
+   "id": "maxima-minima",
+   "name": "Maxima and minima; derivative tests",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "increasing-decreasing"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#applications-of-derivatives",
+    "cisce/12/mathematics#applications-of-derivatives"
+   ]
+  },
+  {
+   "id": "tangents-normals",
+   "name": "Tangents and normals",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "derivative-slope-rate"
+   ],
+   "appearsIn": [
+    "cisce/12/mathematics#applications-of-derivatives"
+   ]
+  },
+  {
+   "id": "calculus-economics",
+   "name": "Cost, revenue, profit and marginal analysis",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "maxima-minima"
+   ],
+   "appearsIn": [
+    "cisce/12/mathematics#application-of-calculus"
+   ]
+  },
+  {
+   "id": "antiderivative",
+   "name": "Integration as anti-differentiation",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "differentiation-rules"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#integrals",
+    "cisce/12/mathematics#integrals"
+   ]
+  },
+  {
+   "id": "integration-techniques",
+   "name": "Substitution, partial fractions and by parts",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "antiderivative"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#integrals",
+    "cisce/12/mathematics#integrals"
+   ]
+  },
+  {
+   "id": "riemann-definite-integral",
+   "name": "Definite integral as area; fundamental theorem of calculus",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "antiderivative"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#integrals",
+    "cisce/12/mathematics#integrals"
+   ]
+  },
+  {
+   "id": "definite-integral-properties",
+   "name": "Properties of definite integrals",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "riemann-definite-integral"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#integrals",
+    "cisce/12/mathematics#integrals"
+   ]
+  },
+  {
+   "id": "area-under-curves",
+   "name": "Area under and between curves",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "riemann-definite-integral"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#application-of-integrals",
+    "cisce/12/mathematics#application-of-integrals"
+   ]
+  },
+  {
+   "id": "de-basics",
+   "name": "Differential equations: order, degree, solutions",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "antiderivative"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#differential-equations",
+    "cisce/12/mathematics#differential-equations"
+   ]
+  },
+  {
+   "id": "de-separable-homogeneous",
+   "name": "Separable and homogeneous differential equations",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "de-basics",
+    "integration-techniques"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#differential-equations",
+    "cisce/12/mathematics#differential-equations"
+   ]
+  },
+  {
+   "id": "de-linear",
+   "name": "Linear first-order differential equations",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "de-separable-homogeneous"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#differential-equations",
+    "cisce/12/mathematics#differential-equations"
+   ]
+  },
+  {
+   "id": "vectors-basics",
+   "name": "Vectors: types, components and addition",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/12/mathematics#vectors",
+    "cisce/12/mathematics#vectors"
+   ]
+  },
+  {
+   "id": "dot-product",
+   "name": "Scalar (dot) product and projection",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "vectors-basics"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#vectors",
+    "cisce/12/mathematics#vectors"
+   ]
+  },
+  {
+   "id": "cross-product",
+   "name": "Vector (cross) product and area",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "vectors-basics"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#vectors",
+    "cisce/12/mathematics#vectors"
+   ]
+  },
+  {
+   "id": "scalar-triple-product",
+   "name": "Scalar triple product and volume",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "cross-product",
+    "dot-product"
+   ],
+   "appearsIn": [
+    "cisce/12/mathematics#vectors"
+   ]
+  },
+  {
+   "id": "direction-cosines",
+   "name": "Direction cosines and ratios",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "3d-coordinates",
+    "vectors-basics"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#three-dimensional-geometry",
+    "cisce/12/mathematics#three-dimensional-geometry"
+   ]
+  },
+  {
+   "id": "lines-in-3d",
+   "name": "Lines in space; skew lines and shortest distance",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "direction-cosines",
+    "cross-product"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#three-dimensional-geometry",
+    "cisce/12/mathematics#three-dimensional-geometry"
+   ]
+  },
+  {
+   "id": "planes-in-3d",
+   "name": "Equation of a plane; angle and distance",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "lines-in-3d",
+    "dot-product"
+   ],
+   "appearsIn": [
+    "cisce/12/mathematics#three-dimensional-geometry"
+   ]
+  },
+  {
+   "id": "linear-programming",
+   "name": "Linear programming: feasible region and optimum",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "linear-inequalities",
+    "linear-eq-two-var-graph"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#linear-programming",
+    "cisce/12/mathematics#linear-programming"
+   ]
+  },
+  {
+   "id": "data-representation",
+   "name": "Data collection, tally, frequency tables and graphs",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/mathematics#statistics",
+    "cisce/09/mathematics#statistics"
+   ]
+  },
+  {
+   "id": "central-tendency-ungrouped",
+   "name": "Mean, median and mode of ungrouped data",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "data-representation"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#statistics",
+    "cisce/09/mathematics#statistics",
+    "cisce/10/mathematics#statistics",
+    "cisce/11/mathematics#statistics"
+   ]
+  },
+  {
+   "id": "central-tendency-grouped",
+   "name": "Mean, median and mode of grouped data",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "central-tendency-ungrouped"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#statistics",
+    "cisce/10/mathematics#statistics",
+    "cisce/11/mathematics#statistics",
+    "cisce/11/mathematics#statistics-applied"
+   ]
+  },
+  {
+   "id": "histogram-ogive-quartiles",
+   "name": "Histograms, ogives and quartiles",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "central-tendency-grouped"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#statistics",
+    "cisce/11/mathematics#statistics-applied"
+   ]
+  },
+  {
+   "id": "dispersion",
+   "name": "Range, mean deviation, variance and standard deviation",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "central-tendency-grouped"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#statistics",
+    "cisce/11/mathematics#statistics",
+    "cisce/11/mathematics#statistics-applied"
+   ]
+  },
+  {
+   "id": "correlation",
+   "name": "Covariance and correlation coefficients",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "dispersion"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#correlation-analysis"
+   ]
+  },
+  {
+   "id": "index-numbers-moving-averages",
+   "name": "Index numbers and moving averages",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "central-tendency-ungrouped"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#index-numbers-and-moving-averages"
+   ]
+  },
+  {
+   "id": "linear-regression",
+   "name": "Lines of regression",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "correlation",
+    "straight-line-forms"
+   ],
+   "appearsIn": [
+    "cisce/12/mathematics#linear-regression"
+   ]
+  },
+  {
+   "id": "probability-intro",
+   "name": "Probability: randomness, scale, empirical vs theoretical",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "probability",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/mathematics#introduction-to-probability",
+    "cbse/10/mathematics#probability",
+    "cisce/10/mathematics#probability"
+   ]
+  },
+  {
+   "id": "probability-trees-tables",
+   "name": "Probability with tree diagrams and tables",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "probability",
+   "renderer": "manim",
+   "prerequisites": [
+    "probability-intro"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#introduction-to-probability"
+   ]
+  },
+  {
+   "id": "axiomatic-probability",
+   "name": "Events and axiomatic probability; addition rule",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "probability",
+   "renderer": "manim",
+   "prerequisites": [
+    "probability-intro",
+    "sets-venn"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#probability",
+    "cisce/11/mathematics#probability"
+   ]
+  },
+  {
+   "id": "conditional-probability",
+   "name": "Conditional probability and independence",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "probability",
+   "renderer": "manim",
+   "prerequisites": [
+    "axiomatic-probability"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#probability",
+    "cisce/12/mathematics#probability"
+   ]
+  },
+  {
+   "id": "bayes-theorem",
+   "name": "Total probability and Bayes' theorem",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "probability",
+   "renderer": "manim",
+   "prerequisites": [
+    "conditional-probability"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#probability",
+    "cisce/12/mathematics#probability"
+   ]
+  },
+  {
+   "id": "random-variables",
+   "name": "Random variables and probability distributions",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "conditional-probability"
+   ],
+   "appearsIn": [
+    "cisce/12/mathematics#probability"
+   ]
+  },
+  {
+   "id": "polynomial-degree-types",
+   "name": "Degree and types of polynomials",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "polynomials-basics"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#introduction-to-polynomials",
+    "cbse/10/mathematics#polynomials"
+   ]
+  },
+  {
+   "id": "linear-patterns-tables",
+   "name": "Linear patterns: tables, constant difference and graphs",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "linear-growth-slope"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#introduction-to-polynomials"
+   ]
+  },
+  {
+   "id": "cube-identities",
+   "name": "Cube identities (a ± b)³ and a³ ± b³",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "algebraic-identities-geometric"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#exploring-algebraic-identities",
+    "cisce/09/mathematics#expansions",
+    "cisce/09/mathematics#factorisation"
+   ]
+  },
+  {
+   "id": "euclid-fifth-postulate",
+   "name": "Euclid's fifth postulate and parallel lines",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "euclid-axioms"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#euclids-geometry"
+   ]
+  },
+  {
+   "id": "angle-types-pairs",
+   "name": "Types of angles: complementary, supplementary, linear pair",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/mathematics#lines-and-angles"
+   ]
+  },
+  {
+   "id": "vertically-opposite-angles",
+   "name": "Vertically opposite angles theorem",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "angle-types-pairs"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#lines-and-angles"
+   ]
+  },
+  {
+   "id": "triangle-angle-sum",
+   "name": "Angle sum property and exterior angle theorem",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "angles-transversals"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#lines-and-angles",
+    "cbse/09/mathematics#triangles-congruence"
+   ]
+  },
+  {
+   "id": "circle-parts",
+   "name": "Parts of a circle: chord, arc, segment, sector",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/mathematics#circles",
+    "cisce/09/mathematics#circle"
+   ]
+  },
+  {
+   "id": "circle-equal-chords-arcs",
+   "name": "Equal chords, equal arcs and equal angles at the centre",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "circle-chord-properties"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#circles",
+    "cisce/09/mathematics#circle"
+   ]
+  },
+  {
+   "id": "circumcircle-three-points",
+   "name": "Unique circle through three non-collinear points",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "circle-chord-properties"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#circle",
+    "cisce/11/mathematics#circles"
+   ]
+  },
+  {
+   "id": "cylinder-cone-sphere-nets",
+   "name": "Nets and surface areas of cylinder, cone and sphere",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "surface-area-volume-solids"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#surface-area-and-volume"
+   ]
+  },
+  {
+   "id": "pyramid-volume",
+   "name": "Pyramid and cone as one-third of prism and cylinder",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "surface-area-volume-solids"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#surface-area-and-volume"
+   ]
+  },
+  {
+   "id": "empirical-probability",
+   "name": "Empirical probability: relative frequency settles down",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "probability",
+   "renderer": "manim",
+   "prerequisites": [
+    "probability-intro"
+   ],
+   "appearsIn": [
+    "cbse/09/mathematics#introduction-to-probability"
+   ]
+  },
+  {
+   "id": "quadratic-word-problems",
+   "name": "Modelling situations with quadratic equations",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "quadratic-equation-solving"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#quadratic-equations",
+    "cisce/10/mathematics#quadratic-equations"
+   ]
+  },
+  {
+   "id": "similarity-criteria",
+   "name": "AA, SSS and SAS similarity criteria",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "similar-triangles"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#triangles",
+    "cisce/10/mathematics#similarity"
+   ]
+  },
+  {
+   "id": "tangents-external-point",
+   "name": "Two tangents from an external point are equal",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "tangent-properties"
+   ],
+   "appearsIn": [
+    "cbse/10/mathematics#circles",
+    "cisce/10/mathematics#circles",
+    "cisce/10/mathematics#constructions"
+   ]
+  },
+  {
+   "id": "types-of-sets",
+   "name": "Types of sets: empty, finite, infinite, equal",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "classification",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "sets-venn"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#sets",
+    "cisce/11/mathematics#sets"
+   ]
+  },
+  {
+   "id": "subsets-intervals-power-set",
+   "name": "Subsets, intervals and the power set",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "number-line",
+   "renderer": "manim",
+   "prerequisites": [
+    "sets-venn"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#sets",
+    "cisce/11/mathematics#sets"
+   ]
+  },
+  {
+   "id": "set-operations-laws",
+   "name": "Set operations and De Morgan's laws",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "probability",
+   "renderer": "manim",
+   "prerequisites": [
+    "sets-venn"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#sets"
+   ]
+  },
+  {
+   "id": "algebra-of-functions",
+   "name": "Sum, product and quotient of functions",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "functions-graphs"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#relations-and-functions",
+    "cisce/11/mathematics#relations-and-functions"
+   ]
+  },
+  {
+   "id": "trig-graphs-periodicity",
+   "name": "Graphs and periodicity of trigonometric functions",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "unit-circle-trig-functions"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#trigonometric-functions",
+    "cisce/11/mathematics#trigonometric-functions"
+   ]
+  },
+  {
+   "id": "argand-plane",
+   "name": "Argand plane: modulus and conjugate",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "complex-numbers"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#complex-numbers-and-quadratic-equations",
+    "cisce/11/mathematics#complex-numbers"
+   ]
+  },
+  {
+   "id": "pascal-triangle",
+   "name": "Pascal's triangle and binomial coefficients",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "counting",
+   "renderer": "manim",
+   "prerequisites": [
+    "combinations"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#binomial-theorem",
+    "cisce/11/mathematics#binomial-theorem"
+   ]
+  },
+  {
+   "id": "general-middle-term",
+   "name": "General term, middle term and term independent of x",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "binomial-theorem"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#binomial-theorem"
+   ]
+  },
+  {
+   "id": "distance-3d",
+   "name": "Distance and section formula in 3-D",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "3d-coordinates"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#introduction-to-three-dimensional-geometry",
+    "cisce/11/mathematics#introduction-to-three-dimensional-geometry"
+   ]
+  },
+  {
+   "id": "variance-standard-deviation",
+   "name": "Variance and standard deviation",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "dispersion"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#statistics",
+    "cisce/11/mathematics#statistics"
+   ]
+  },
+  {
+   "id": "addition-rule-events",
+   "name": "Addition rule for 'or' events",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "probability",
+   "renderer": "manim",
+   "prerequisites": [
+    "axiomatic-probability"
+   ],
+   "appearsIn": [
+    "cbse/11/mathematics#probability",
+    "cisce/11/mathematics#probability"
+   ]
+  },
+  {
+   "id": "inverse-trig-graphs",
+   "name": "Graphs of inverse trigonometric functions as reflections",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "inverse-trig"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#inverse-trigonometric-functions",
+    "cisce/12/mathematics#inverse-trigonometric-functions"
+   ]
+  },
+  {
+   "id": "area-triangle-determinant",
+   "name": "Area of a triangle using determinants",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "determinants"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#determinants",
+    "cisce/12/mathematics#determinants"
+   ]
+  },
+  {
+   "id": "logarithmic-differentiation",
+   "name": "Logarithmic differentiation",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "exp-log-derivatives"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#continuity-and-differentiability",
+    "cisce/12/mathematics#continuity-and-differentiability"
+   ]
+  },
+  {
+   "id": "parametric-second-derivatives",
+   "name": "Parametric and second-order derivatives",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "chain-rule-implicit"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#continuity-and-differentiability",
+    "cisce/12/mathematics#continuity-and-differentiability"
+   ]
+  },
+  {
+   "id": "related-rates",
+   "name": "Rates of change and related rates",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "derivative-slope-rate"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#applications-of-derivatives",
+    "cisce/12/mathematics#applications-of-derivatives"
+   ]
+  },
+  {
+   "id": "section-formula-vector",
+   "name": "Section formula in vector form",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "vectors-basics"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#vectors",
+    "cisce/12/mathematics#vectors"
+   ]
+  },
+  {
+   "id": "lpp-corner-points",
+   "name": "Feasible regions and the corner-point method",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "linear-programming"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#linear-programming",
+    "cisce/12/mathematics#linear-programming"
+   ]
+  },
+  {
+   "id": "independent-events",
+   "name": "Multiplication theorem and independent events",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "probability",
+   "renderer": "manim",
+   "prerequisites": [
+    "conditional-probability"
+   ],
+   "appearsIn": [
+    "cbse/12/mathematics#probability",
+    "cisce/12/mathematics#probability"
+   ]
+  },
+  {
+   "id": "ci-year-by-year",
+   "name": "Compound interest year by year vs simple interest",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "compound-interest"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#compound-interest"
+   ]
+  },
+  {
+   "id": "growth-depreciation",
+   "name": "Growth and depreciation at a compound rate",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "compound-interest"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#compound-interest"
+   ]
+  },
+  {
+   "id": "cross-multiplication-method",
+   "name": "Cross-multiplication method for linear equations",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "pair-linear-algebraic"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#simultaneous-linear-equations"
+   ]
+  },
+  {
+   "id": "log-laws",
+   "name": "Laws of logarithms: product, quotient, power",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "logarithms"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#logarithms"
+   ]
+  },
+  {
+   "id": "frequency-distribution",
+   "name": "Frequency tables, class intervals and boundaries",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "data-representation"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#statistics"
+   ]
+  },
+  {
+   "id": "frequency-polygon",
+   "name": "Histograms and frequency polygons",
+   "subject": "mathematics",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "frequency-distribution"
+   ],
+   "appearsIn": [
+    "cisce/09/mathematics#statistics",
+    "cbse/09/mathematics#statistics"
+   ]
+  },
+  {
+   "id": "gst-input-tax-credit",
+   "name": "GST along a supply chain: input tax credit",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "gst"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#goods-and-services-tax"
+   ]
+  },
+  {
+   "id": "componendo-dividendo",
+   "name": "Properties of proportion: componendo and dividendo",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "ratio-proportion"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#ratio-and-proportion"
+   ]
+  },
+  {
+   "id": "factorising-cubics",
+   "name": "Factorising a cubic with the factor theorem",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "remainder-factor-theorem"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#factorisation-of-polynomials"
+   ]
+  },
+  {
+   "id": "matrix-order-types",
+   "name": "Order and types of matrices",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "matrix",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/mathematics#matrices",
+    "cbse/12/mathematics#matrices"
+   ]
+  },
+  {
+   "id": "locus-bisectors",
+   "name": "Loci as perpendicular and angle bisectors",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "loci"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#loci"
+   ]
+  },
+  {
+   "id": "touching-circles",
+   "name": "Touching circles and common tangents",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "tangent-properties"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#circles"
+   ]
+  },
+  {
+   "id": "proving-trig-identities",
+   "name": "Strategies for proving trigonometric identities",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "pythagorean-identities"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#trigonometric-identities",
+    "cbse/10/mathematics#trigonometric-identities"
+   ]
+  },
+  {
+   "id": "sample-space-events",
+   "name": "Sample space and events with coins, dice and cards",
+   "subject": "mathematics",
+   "firstGrade": 10,
+   "visual": "probability",
+   "renderer": "manim",
+   "prerequisites": [
+    "probability-intro"
+   ],
+   "appearsIn": [
+    "cisce/10/mathematics#probability",
+    "cbse/10/mathematics#probability"
+   ]
+  },
+  {
+   "id": "square-root-complex",
+   "name": "Square root of a complex number",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "complex-numbers"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#complex-numbers"
+   ]
+  },
+  {
+   "id": "family-of-lines",
+   "name": "Family of lines through an intersection; angle bisectors",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "straight-line-forms"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#straight-lines"
+   ]
+  },
+  {
+   "id": "normal-form-line",
+   "name": "Normal form and shifting of origin",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "straight-line-forms"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#straight-lines"
+   ]
+  },
+  {
+   "id": "truth-tables-connectives",
+   "name": "Connectives, quantifiers and truth tables",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "mathematical-reasoning"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#mathematical-reasoning"
+   ]
+  },
+  {
+   "id": "rank-correlation",
+   "name": "Spearman's rank correlation",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "correlation"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#correlation-analysis"
+   ]
+  },
+  {
+   "id": "moving-averages",
+   "name": "Moving averages and trend lines",
+   "subject": "mathematics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "index-numbers-moving-averages"
+   ],
+   "appearsIn": [
+    "cisce/11/mathematics#index-numbers-and-moving-averages"
+   ]
+  },
+  {
+   "id": "inverse-trig-identities",
+   "name": "Identities of inverse trigonometric functions",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "inverse-trig"
+   ],
+   "appearsIn": [
+    "cisce/12/mathematics#inverse-trigonometric-functions"
+   ]
+  },
+  {
+   "id": "break-even",
+   "name": "Break-even point and marginal analysis",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "calculus-economics"
+   ],
+   "appearsIn": [
+    "cisce/12/mathematics#application-of-calculus"
+   ]
+  },
+  {
+   "id": "regression-coefficients",
+   "name": "Regression coefficients and the two regression lines",
+   "subject": "mathematics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "linear-regression"
+   ],
+   "appearsIn": [
+    "cisce/12/mathematics#linear-regression"
+   ]
+  }
+ ]
+}

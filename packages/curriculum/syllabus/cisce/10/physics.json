@@ -1,0 +1,639 @@
+{
+  "board": "cisce",
+  "certificate": "ICSE",
+  "grade": 10,
+  "stage": "secondary",
+  "subject": "physics",
+  "session": "2026-27",
+  "boardExamYear": 2027,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ICSE Regulations and Syllabuses 2027, Physics (Science Paper 1, Classes IX–X)",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/10.-Physics.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "all"
+      ],
+      "marks": 80,
+      "note": "one 2-hour 80-mark paper + 20 practical internal assessment"
+    }
+  ],
+  "units": [
+    {
+      "name": "Force, Work, Power and Energy",
+      "chapters": [
+        {
+          "id": "force",
+          "name": "Force",
+          "topics": [
+            {
+              "name": "Translational and rotational motion",
+              "subtopics": [
+                "Rigid body",
+                "Examples of each"
+              ]
+            },
+            {
+              "name": "Moment of a force (torque)",
+              "subtopics": [
+                "Moment = F × perpendicular distance",
+                "Clockwise and anticlockwise moments",
+                "Couple and moment of a couple",
+                "Factors affecting turning effect"
+              ]
+            },
+            {
+              "name": "Equilibrium; principle of moments",
+              "subtopics": [
+                "Static and dynamic equilibrium",
+                "Conditions of equilibrium",
+                "Principle of moments and verification",
+                "Beam balance"
+              ]
+            },
+            {
+              "name": "Centre of gravity",
+              "subtopics": [
+                "CG of regular bodies",
+                "Factors affecting CG",
+                "Stability"
+              ]
+            },
+            {
+              "name": "Uniform circular motion; centripetal and centrifugal force",
+              "subtopics": [
+                "Speed constant but velocity changes",
+                "Centripetal force",
+                "Centrifugal force as fictitious"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "work-energy-and-power",
+          "name": "Work, Energy and Power",
+          "topics": [
+            {
+              "name": "Work W = Fs cos θ; W = mgh",
+              "subtopics": [
+                "Positive, negative and zero work",
+                "Work done against gravity",
+                "Units: joule and erg"
+              ]
+            },
+            {
+              "name": "Energy and its units (erg, calorie, kWh, eV)",
+              "subtopics": [
+                "Conversions between units"
+              ]
+            },
+            {
+              "name": "Power and its units; horsepower",
+              "subtopics": [
+                "P = W/t = Fv",
+                "Watt and horsepower",
+                "Difference between work and power"
+              ]
+            },
+            {
+              "name": "Potential energy U = mgh and kinetic energy K = ½mv² (derivations)",
+              "subtopics": [
+                "Gravitational PE",
+                "KE derivation",
+                "Relation of KE with momentum",
+                "Work-energy theorem"
+              ]
+            },
+            {
+              "name": "Forms of energy and conversions",
+              "subtopics": [
+                "Mechanical, heat, light, chemical, nuclear",
+                "Energy transformations in devices"
+              ]
+            },
+            {
+              "name": "Conservation of energy; freely falling body; simple pendulum",
+              "subtopics": [
+                "Mechanical energy constant",
+                "Energy in free fall",
+                "Energy changes in a pendulum"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "machines",
+          "name": "Machines",
+          "topics": [
+            {
+              "name": "Load, effort, mechanical advantage, velocity ratio, efficiency",
+              "subtopics": [
+                "Machine as a force multiplier, speed multiplier, direction changer",
+                "Ideal and actual machines"
+              ]
+            },
+            {
+              "name": "Relation between η, MA and VR",
+              "subtopics": [
+                "η = MA/VR",
+                "Why efficiency is less than 100%"
+              ]
+            },
+            {
+              "name": "Three classes of levers; levers in the human body",
+              "subtopics": [
+                "Class I, II, III with examples",
+                "MA in each class",
+                "Levers in the human body"
+              ]
+            },
+            {
+              "name": "Pulley systems: single fixed, single movable, block and tackle",
+              "subtopics": [
+                "MA, VR and efficiency of each",
+                "Effect of weight of pulley and friction"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Light",
+      "chapters": [
+        {
+          "id": "refraction-of-light-at-plane-surfaces",
+          "name": "Refraction of Light at Plane Surfaces",
+          "topics": [
+            {
+              "name": "Laws of refraction; effect on speed, wavelength and frequency",
+              "subtopics": [
+                "Bending towards and away from the normal",
+                "Frequency unchanged"
+              ]
+            },
+            {
+              "name": "Refractive index µ = c/v",
+              "subtopics": [
+                "Factors affecting refractive index",
+                "Relation with wavelength",
+                "Principle of reversibility"
+              ]
+            },
+            {
+              "name": "Refraction through a glass block; lateral displacement",
+              "subtopics": [
+                "Emergent ray parallel to incident",
+                "Factors affecting lateral displacement"
+              ]
+            },
+            {
+              "name": "Refraction through a prism; deviation",
+              "subtopics": [
+                "Angle of deviation",
+                "Factors affecting deviation",
+                "Minimum deviation"
+              ]
+            },
+            {
+              "name": "Real and apparent depth",
+              "subtopics": [
+                "µ = real depth / apparent depth",
+                "Everyday examples"
+              ]
+            },
+            {
+              "name": "Total internal reflection and critical angle µ = 1/sin C",
+              "subtopics": [
+                "Conditions for TIR",
+                "Critical angle",
+                "Mirage, sparkling of diamond, optical fibres"
+              ]
+            },
+            {
+              "name": "TIR in right-angled prisms; comparison with plane mirror",
+              "subtopics": [
+                "Deviation by 90° and 180°",
+                "Erecting prism",
+                "Prism periscope",
+                "Advantages over mirrors"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refraction-through-a-lens",
+          "name": "Refraction through a Lens",
+          "topics": [
+            {
+              "name": "Convex and concave lenses; lens as a set of prisms",
+              "subtopics": [
+                "Converging and diverging action"
+              ]
+            },
+            {
+              "name": "Technical terms: centre of curvature, principal axis, foci, focal length",
+              "subtopics": [
+                "Optical centre",
+                "First and second focal points"
+              ]
+            },
+            {
+              "name": "Ray diagrams and image formation for various object positions",
+              "subtopics": [
+                "Rules for rays",
+                "Images by a convex lens",
+                "Images by a concave lens",
+                "Locating images experimentally"
+              ]
+            },
+            {
+              "name": "Lens formula and sign convention",
+              "subtopics": [
+                "1/v − 1/u = 1/f",
+                "Magnification m = v/u"
+              ]
+            },
+            {
+              "name": "Power of a lens",
+              "subtopics": [
+                "P = 1/f in dioptres",
+                "Sign of power"
+              ]
+            },
+            {
+              "name": "Magnifying glass",
+              "subtopics": [
+                "Simple microscope",
+                "Uses of lenses"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "spectrum",
+          "name": "Spectrum",
+          "topics": [
+            {
+              "name": "Dispersion by a prism; dependence of deviation on colour",
+              "subtopics": [
+                "Spectrum VIBGYOR",
+                "Violet deviated most, red least",
+                "Recombination"
+              ]
+            },
+            {
+              "name": "Electromagnetic spectrum",
+              "subtopics": [
+                "Order of radiations by wavelength",
+                "Common properties",
+                "Speed in vacuum"
+              ]
+            },
+            {
+              "name": "Properties and uses of infrared and ultraviolet",
+              "subtopics": [
+                "Infrared: heating, remote controls, night vision",
+                "Ultraviolet: sterilisation, vitamin D, fluorescence"
+              ]
+            },
+            {
+              "name": "Scattering of light; blue colour of the sky",
+              "subtopics": [
+                "Scattering ∝ 1/λ⁴",
+                "Red at sunrise and sunset",
+                "Danger signals in red",
+                "White clouds"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sound",
+      "chapters": [
+        {
+          "id": "sound",
+          "name": "Sound",
+          "topics": [
+            {
+              "name": "Reflection of sound; echoes and SONAR",
+              "subtopics": [
+                "Conditions for echo",
+                "Minimum distance",
+                "Calculating speed and depth",
+                "SONAR, RADAR",
+                "Uses of echoes"
+              ]
+            },
+            {
+              "name": "Natural, damped and forced vibrations",
+              "subtopics": [
+                "Definitions and examples",
+                "Natural frequency"
+              ]
+            },
+            {
+              "name": "Resonance",
+              "subtopics": [
+                "Resonance as special forced vibration",
+                "Demonstrations",
+                "Examples: bridges, tuning radio"
+              ]
+            },
+            {
+              "name": "Loudness, intensity and decibels; noise pollution",
+              "subtopics": [
+                "Factors affecting loudness",
+                "Sound level in decibels",
+                "Noise and its effects"
+              ]
+            },
+            {
+              "name": "Pitch and frequency",
+              "subtopics": [
+                "Shrillness",
+                "Pitch of male and female voices"
+              ]
+            },
+            {
+              "name": "Quality and waveform",
+              "subtopics": [
+                "Timbre",
+                "Overtones"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electricity and Magnetism",
+      "chapters": [
+        {
+          "id": "current-electricity",
+          "name": "Current Electricity",
+          "topics": [
+            {
+              "name": "Potential difference, current, resistance and charge",
+              "subtopics": [
+                "Units and measurement"
+              ]
+            },
+            {
+              "name": "Ohm's law; V-I graph",
+              "subtopics": [
+                "Statement",
+                "Experimental verification",
+                "Slope of V–I graph"
+              ]
+            },
+            {
+              "name": "Ohmic and non-ohmic conductors",
+              "subtopics": [
+                "Examples: diode, LED, filament lamp"
+              ]
+            },
+            {
+              "name": "Factors affecting resistance; resistivity; superconductors",
+              "subtopics": [
+                "Length, area, material, temperature",
+                "Specific resistance",
+                "Choice of materials for wires and heaters",
+                "Superconductors"
+              ]
+            },
+            {
+              "name": "EMF and internal resistance",
+              "subtopics": [
+                "E = V + Ir",
+                "Terminal voltage"
+              ]
+            },
+            {
+              "name": "Resistors in series and parallel",
+              "subtopics": [
+                "Equivalent resistance",
+                "Current and voltage distribution",
+                "Numerical problems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "electrical-power-and-household-circuits",
+          "name": "Electrical Power and Household Circuits",
+          "topics": [
+            {
+              "name": "Electrical energy W = VIt = I²Rt",
+              "subtopics": [
+                "Joule's law of heating",
+                "Applications"
+              ]
+            },
+            {
+              "name": "Electrical power P = VI = I²R = V²/R",
+              "subtopics": [
+                "Power rating of appliances",
+                "Meaning of 220 V, 100 W"
+              ]
+            },
+            {
+              "name": "Commercial unit kWh and household consumption",
+              "subtopics": [
+                "Calculating bills"
+              ]
+            },
+            {
+              "name": "Ring main circuit; fuses and MCBs; earthing",
+              "subtopics": [
+                "Power distribution from station to home",
+                "Ring system",
+                "Fuse rating",
+                "Earthing and safety"
+              ]
+            },
+            {
+              "name": "Two-way switch; three-pin plug; colour coding",
+              "subtopics": [
+                "Staircase wiring",
+                "Live, neutral and earth colour codes",
+                "Precautions with electricity"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "electromagnetism",
+          "name": "Electromagnetism",
+          "topics": [
+            {
+              "name": "Oersted's experiment; field due to a straight wire and a loop",
+              "subtopics": [
+                "Field patterns",
+                "Factors affecting field strength"
+              ]
+            },
+            {
+              "name": "Right-hand thumb rule",
+              "subtopics": [
+                "Direction of field",
+                "Clock rule for coils"
+              ]
+            },
+            {
+              "name": "Electromagnets vs permanent magnets",
+              "subtopics": [
+                "Solenoid as electromagnet",
+                "Comparison",
+                "Uses"
+              ]
+            },
+            {
+              "name": "Fleming's left-hand rule; DC motor",
+              "subtopics": [
+                "Force on a current-carrying conductor",
+                "Principle, construction and working of DC motor",
+                "Energy conversion"
+              ]
+            },
+            {
+              "name": "Electromagnetic induction; Fleming's right-hand rule",
+              "subtopics": [
+                "Faraday's experiments",
+                "Laws of EMI",
+                "Lenz's law"
+              ]
+            },
+            {
+              "name": "AC generator; frequency of household AC",
+              "subtopics": [
+                "Principle, construction and working",
+                "Comparison of DC motor and AC generator"
+              ]
+            },
+            {
+              "name": "Transformer: step-up and step-down",
+              "subtopics": [
+                "Principle and construction",
+                "Turns ratio",
+                "Uses in power transmission"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heat",
+      "chapters": [
+        {
+          "id": "calorimetry",
+          "name": "Calorimetry",
+          "topics": [
+            {
+              "name": "Heat capacity and specific heat capacity",
+              "subtopics": [
+                "Definitions and units",
+                "Relation C = mc"
+              ]
+            },
+            {
+              "name": "Principle of method of mixtures",
+              "subtopics": [
+                "Heat lost = heat gained",
+                "Calorimeter",
+                "Numerical problems"
+              ]
+            },
+            {
+              "name": "Consequences of high specific heat of water",
+              "subtopics": [
+                "Coolant in radiators",
+                "Hot-water bottles",
+                "Moderating climate",
+                "Watering crops on frosty nights"
+              ]
+            },
+            {
+              "name": "Change of phase; heating curve of water",
+              "subtopics": [
+                "Melting and boiling points",
+                "Effect of pressure and impurities"
+              ]
+            },
+            {
+              "name": "Specific latent heat of fusion",
+              "subtopics": [
+                "Definition",
+                "Latent heat of ice",
+                "Natural consequences: cooling by ice, freezing of lakes"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Modern Physics",
+      "chapters": [
+        {
+          "id": "radioactivity",
+          "name": "Radioactivity",
+          "topics": [
+            {
+              "name": "Nucleus, atomic number and mass number",
+              "subtopics": [
+                "Isotopes, isobars, isotones"
+              ]
+            },
+            {
+              "name": "Radioactivity as spontaneous disintegration",
+              "subtopics": [
+                "Discovery by Becquerel",
+                "Radioactive elements"
+              ]
+            },
+            {
+              "name": "Alpha, beta and gamma radiation: nature and properties",
+              "subtopics": [
+                "Charge, mass, penetrating and ionising power",
+                "Deflection in fields"
+              ]
+            },
+            {
+              "name": "Changes in Z and A in alpha and beta decay",
+              "subtopics": [
+                "Decay equations",
+                "Gamma emission"
+              ]
+            },
+            {
+              "name": "Uses and harmful effects of radiation; background radiation",
+              "subtopics": [
+                "Medical, industrial and agricultural uses",
+                "Safety precautions",
+                "Sources of background radiation"
+              ]
+            },
+            {
+              "name": "Nuclear fission and fusion",
+              "subtopics": [
+                "Mass converted to energy E = mc²",
+                "Chain reaction",
+                "Fusion in the Sun"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

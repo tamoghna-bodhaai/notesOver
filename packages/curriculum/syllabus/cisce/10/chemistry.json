@@ -1,0 +1,579 @@
+{
+  "board": "cisce",
+  "certificate": "ICSE",
+  "grade": 10,
+  "stage": "secondary",
+  "subject": "chemistry",
+  "session": "2026-27",
+  "boardExamYear": 2027,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ICSE Regulations and Syllabuses 2027, Chemistry (Science Paper 2, Classes IX–X)",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/11.-Chemistry.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "all"
+      ],
+      "marks": 80,
+      "note": "one 2-hour 80-mark paper + 20 practical internal assessment"
+    }
+  ],
+  "units": [
+    {
+      "name": "Periodic Properties",
+      "chapters": [
+        {
+          "id": "periodic-properties-and-variations-of-properties",
+          "name": "Periodic Properties and Variations of Properties",
+          "topics": [
+            {
+              "name": "Periodicity based on atomic number",
+              "subtopics": [
+                "Electronic configuration as basis",
+                "Groups and periods"
+              ]
+            },
+            {
+              "name": "Atomic size",
+              "subtopics": [
+                "Trend across a period and down a group",
+                "Cations and anions"
+              ]
+            },
+            {
+              "name": "Metallic and non-metallic character",
+              "subtopics": [
+                "Trends",
+                "Electropositive and electronegative nature"
+              ]
+            },
+            {
+              "name": "Ionisation potential",
+              "subtopics": [
+                "Definition and trends"
+              ]
+            },
+            {
+              "name": "Electron affinity",
+              "subtopics": [
+                "Definition and trends"
+              ]
+            },
+            {
+              "name": "Electronegativity",
+              "subtopics": [
+                "Definition and trends"
+              ]
+            },
+            {
+              "name": "Trends across periods and down groups",
+              "subtopics": [
+                "Group 1 and group 17 as examples",
+                "Reactivity trends",
+                "Summary table of periodic properties"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chemical Bonding",
+      "chapters": [
+        {
+          "id": "chemical-bonding",
+          "name": "Chemical Bonding",
+          "topics": [
+            {
+              "name": "Electrovalent bonding and properties of ionic compounds",
+              "subtopics": [
+                "Formation of NaCl, MgCl₂, CaO",
+                "Electron dot structures",
+                "Conditions for ionic bonding",
+                "Properties"
+              ]
+            },
+            {
+              "name": "Covalent bonding: polar and non-polar",
+              "subtopics": [
+                "Non-polar: H₂, Cl₂, N₂, CH₄",
+                "Polar: HCl, H₂O, NH₃"
+              ]
+            },
+            {
+              "name": "Properties of covalent compounds",
+              "subtopics": [
+                "Melting point, solubility, conductivity"
+              ]
+            },
+            {
+              "name": "Coordinate bonding: hydronium and ammonium ions",
+              "subtopics": [
+                "Lone pair donation",
+                "Formation of H₃O⁺ and NH₄⁺"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Acids, Bases and Salts",
+      "chapters": [
+        {
+          "id": "acids-bases-and-salts",
+          "name": "Acids, Bases and Salts",
+          "topics": [
+            {
+              "name": "Acids, bases and alkalis in terms of ions",
+              "subtopics": [
+                "Arrhenius definitions",
+                "Basicity of acids and acidity of bases",
+                "Classification of acids"
+              ]
+            },
+            {
+              "name": "Strength of acids and alkalis; pH and indicators",
+              "subtopics": [
+                "Strong and weak",
+                "Concentrated and dilute",
+                "pH scale",
+                "Universal indicator"
+              ]
+            },
+            {
+              "name": "Types of salts: normal, acid, basic",
+              "subtopics": [
+                "Examples",
+                "Double and complex salts"
+              ]
+            },
+            {
+              "name": "Action of dilute acids on salts",
+              "subtopics": [
+                "Carbonates, bicarbonates, sulphites, sulphides"
+              ]
+            },
+            {
+              "name": "Preparation of normal salts: direct combination, displacement, neutralisation, precipitation",
+              "subtopics": [
+                "Choosing a method",
+                "Laboratory preparation of soluble and insoluble salts"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Analytical Chemistry",
+      "chapters": [
+        {
+          "id": "analytical-chemistry",
+          "name": "Analytical Chemistry",
+          "topics": [
+            {
+              "name": "Action of ammonium hydroxide and sodium hydroxide on salt solutions",
+              "subtopics": [
+                "Reactions with Ca²⁺, Fe²⁺, Fe³⁺, Cu²⁺, Zn²⁺, Pb²⁺ salts"
+              ]
+            },
+            {
+              "name": "Identification of cations by colour of precipitate",
+              "subtopics": [
+                "Colour of precipitates",
+                "Solubility in excess reagent"
+              ]
+            },
+            {
+              "name": "Action of alkalis on Al, Zn and Pb and their oxides and hydroxides (amphoteric nature)",
+              "subtopics": [
+                "Formation of aluminate, zincate and plumbite",
+                "Amphoteric oxides and hydroxides"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mole Concept and Stoichiometry",
+      "chapters": [
+        {
+          "id": "mole-concept-and-stoichiometry",
+          "name": "Mole Concept and Stoichiometry",
+          "topics": [
+            {
+              "name": "Gay-Lussac's law of combining volumes",
+              "subtopics": [
+                "Statement and calculations"
+              ]
+            },
+            {
+              "name": "Avogadro's law",
+              "subtopics": [
+                "Statement",
+                "Deducing atomicity"
+              ]
+            },
+            {
+              "name": "Vapour density and its relation to relative molecular mass",
+              "subtopics": [
+                "VD",
+                "Molecular mass = 2 × VD"
+              ]
+            },
+            {
+              "name": "Mole and molar volume",
+              "subtopics": [
+                "Avogadro's number",
+                "Gram molecular volume 22.4 L at STP",
+                "Mole conversions"
+              ]
+            },
+            {
+              "name": "Empirical and molecular formulae",
+              "subtopics": [
+                "Percentage composition",
+                "Finding formulae from data"
+              ]
+            },
+            {
+              "name": "Calculations based on chemical equations",
+              "subtopics": [
+                "Mass–mass, mass–volume and volume–volume relationships"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electrolysis",
+      "chapters": [
+        {
+          "id": "electrolysis",
+          "name": "Electrolysis",
+          "topics": [
+            {
+              "name": "Electrolytes and non-electrolytes",
+              "subtopics": [
+                "Strong and weak electrolytes",
+                "Examples"
+              ]
+            },
+            {
+              "name": "Substances with molecules, ions, or both",
+              "subtopics": [
+                "Classification by particles present"
+              ]
+            },
+            {
+              "name": "Mechanism of electrolysis; electrodes and selective discharge",
+              "subtopics": [
+                "Cathode and anode",
+                "Electrochemical series",
+                "Factors affecting preferential discharge",
+                "Oxidation at anode and reduction at cathode"
+              ]
+            },
+            {
+              "name": "Electrolysis of molten lead bromide, acidified water, copper sulphate",
+              "subtopics": [
+                "Electrode reactions and products",
+                "Copper sulphate with inert and active electrodes"
+              ]
+            },
+            {
+              "name": "Electroplating and electrorefining",
+              "subtopics": [
+                "Electroplating with nickel and silver",
+                "Refining of copper",
+                "Conditions for good plating"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Metallurgy",
+      "chapters": [
+        {
+          "id": "metallurgy",
+          "name": "Metallurgy",
+          "topics": [
+            {
+              "name": "Occurrence of metals: ores and minerals",
+              "subtopics": [
+                "Native and combined state",
+                "Ores of aluminium, zinc, iron"
+              ]
+            },
+            {
+              "name": "Activity series and extraction",
+              "subtopics": [
+                "Choice of extraction method by reactivity",
+                "Reaction of metals with water, acids and oxygen"
+              ]
+            },
+            {
+              "name": "Stages of extraction: concentration, roasting, calcination, reduction, refining",
+              "subtopics": [
+                "Hydraulic washing, magnetic separation, froth flotation",
+                "Roasting vs calcination",
+                "Reduction by carbon, CO, electrolysis"
+              ]
+            },
+            {
+              "name": "Extraction of aluminium: Baeyer's process and Hall-Héroult process",
+              "subtopics": [
+                "Concentration of bauxite",
+                "Electrolytic reduction of alumina",
+                "Role of cryolite and fluorspar",
+                "Electrode reactions"
+              ]
+            },
+            {
+              "name": "Alloys and amalgams",
+              "subtopics": [
+                "Composition and uses: brass, bronze, duralumin, solder, stainless steel",
+                "Amalgam"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Study of Compounds",
+      "chapters": [
+        {
+          "id": "hydrogen-chloride",
+          "name": "Hydrogen Chloride",
+          "topics": [
+            {
+              "name": "Laboratory preparation",
+              "subtopics": [
+                "Reaction of NaCl and conc. H₂SO₄",
+                "Drying and collection"
+              ]
+            },
+            {
+              "name": "Properties and density",
+              "subtopics": [
+                "Physical properties",
+                "Solubility; HCl in water"
+              ]
+            },
+            {
+              "name": "Fountain experiment",
+              "subtopics": [
+                "High solubility demonstration"
+              ]
+            },
+            {
+              "name": "Reactions of hydrochloric acid",
+              "subtopics": [
+                "With ammonia",
+                "With metals, oxides, carbonates",
+                "Test for chloride ions with silver nitrate",
+                "Aqua regia"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ammonia",
+          "name": "Ammonia",
+          "topics": [
+            {
+              "name": "Laboratory preparation from ammonium salts and nitrides",
+              "subtopics": [
+                "NH₄Cl + Ca(OH)₂",
+                "Drying with quicklime",
+                "Collection by downward displacement of air"
+              ]
+            },
+            {
+              "name": "Haber's process",
+              "subtopics": [
+                "Conditions: temperature, pressure, catalyst",
+                "Steps"
+              ]
+            },
+            {
+              "name": "Properties; fountain experiment",
+              "subtopics": [
+                "Solubility",
+                "Basic nature",
+                "Reaction with acids"
+              ]
+            },
+            {
+              "name": "Reducing nature; reaction with oxygen (catalytic oxidation)",
+              "subtopics": [
+                "Reduction of CuO",
+                "Burning in oxygen",
+                "Catalytic oxidation with platinum",
+                "Reaction with chlorine",
+                "Uses of ammonia"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nitric-acid",
+          "name": "Nitric Acid",
+          "topics": [
+            {
+              "name": "Laboratory preparation",
+              "subtopics": [
+                "KNO₃ + conc. H₂SO₄",
+                "All-glass apparatus",
+                "Yellow colour of nitric acid"
+              ]
+            },
+            {
+              "name": "Ostwald's process",
+              "subtopics": [
+                "Catalytic oxidation of ammonia",
+                "Steps"
+              ]
+            },
+            {
+              "name": "Nitric acid as an oxidising agent",
+              "subtopics": [
+                "Reaction with copper (dilute and concentrated)",
+                "Reaction with carbon and sulphur",
+                "Uses"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sulphuric-acid",
+          "name": "Sulphuric Acid",
+          "topics": [
+            {
+              "name": "Contact process",
+              "subtopics": [
+                "Steps and conditions",
+                "Catalyst V₂O₅",
+                "Absorption in oleum"
+              ]
+            },
+            {
+              "name": "Sulphuric acid as an acid, dehydrating agent and oxidising agent",
+              "subtopics": [
+                "Acidic reactions",
+                "Dehydration of sugar and copper sulphate crystals",
+                "Oxidation of copper, carbon, sulphur"
+              ]
+            },
+            {
+              "name": "Dibasic nature; non-volatile nature",
+              "subtopics": [
+                "Formation of normal and acid salts",
+                "Preparation of volatile acids",
+                "Uses"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Organic Chemistry",
+      "chapters": [
+        {
+          "id": "organic-chemistry",
+          "name": "Organic Chemistry",
+          "topics": [
+            {
+              "name": "Introduction: catenation and tetravalency of carbon",
+              "subtopics": [
+                "Unique nature of carbon",
+                "Reasons for large number of organic compounds"
+              ]
+            },
+            {
+              "name": "Structural formulae and isomerism",
+              "subtopics": [
+                "Chain and position isomerism"
+              ]
+            },
+            {
+              "name": "Homologous series and functional groups",
+              "subtopics": [
+                "Characteristics of a homologous series",
+                "Common functional groups"
+              ]
+            },
+            {
+              "name": "IUPAC nomenclature",
+              "subtopics": [
+                "Naming alkanes, alkenes, alkynes, alcohols, aldehydes, ketones, acids"
+              ]
+            },
+            {
+              "name": "Alkanes: methane and ethane",
+              "subtopics": [
+                "Preparation",
+                "Substitution reactions",
+                "Combustion",
+                "Uses"
+              ]
+            },
+            {
+              "name": "Alkenes: ethene",
+              "subtopics": [
+                "Preparation by dehydration of ethanol",
+                "Addition reactions",
+                "Uses"
+              ]
+            },
+            {
+              "name": "Alkynes: ethyne",
+              "subtopics": [
+                "Preparation from calcium carbide",
+                "Addition reactions",
+                "Uses"
+              ]
+            },
+            {
+              "name": "Addition and substitution reactions",
+              "subtopics": [
+                "Test for unsaturation (bromine water)",
+                "Comparison of saturated and unsaturated compounds"
+              ]
+            },
+            {
+              "name": "Alcohols: ethanol",
+              "subtopics": [
+                "Preparation and properties",
+                "Uses",
+                "Denatured alcohol"
+              ]
+            },
+            {
+              "name": "Carboxylic acids: ethanoic acid",
+              "subtopics": [
+                "Properties",
+                "Esterification",
+                "Glacial acetic acid",
+                "Uses"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,607 @@
+{
+  "board": "cisce",
+  "certificate": "ISC",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "subject": "chemistry",
+  "session": "2026-27",
+  "boardExamYear": 2027,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ISC Revised Syllabus 2026, Chemistry Class XII (current for ISC 2027)",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/Chemistry-XII-Revised.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "all"
+      ],
+      "marks": 70,
+      "note": "one 70-mark theory paper + practicals/project"
+    }
+  ],
+  "units": [
+    {
+      "name": "Solutions",
+      "chapters": [
+        {
+          "id": "solutions",
+          "name": "Solutions",
+          "topics": [
+            {
+              "name": "Concentration terms",
+              "subtopics": [
+                "Mass percent, molarity, molality, mole fraction, normality, ppm"
+              ]
+            },
+            {
+              "name": "Solubility of gases: Henry's law",
+              "subtopics": [
+                "Effect of pressure and temperature",
+                "Applications"
+              ]
+            },
+            {
+              "name": "Raoult's law; ideal and non-ideal solutions",
+              "subtopics": [
+                "Vapour pressure of solutions",
+                "Positive and negative deviations",
+                "Azeotropes"
+              ]
+            },
+            {
+              "name": "Colligative properties",
+              "subtopics": [
+                "Relative lowering of vapour pressure",
+                "Elevation of boiling point",
+                "Depression of freezing point",
+                "Osmotic pressure",
+                "Molar mass determination"
+              ]
+            },
+            {
+              "name": "Abnormal molar mass; van't Hoff factor",
+              "subtopics": [
+                "Association and dissociation",
+                "Degree of dissociation"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electrochemistry",
+      "chapters": [
+        {
+          "id": "electrochemistry",
+          "name": "Electrochemistry",
+          "topics": [
+            {
+              "name": "Electrochemical cells and redox reactions",
+              "subtopics": [
+                "Electrolytic vs electrochemical cells"
+              ]
+            },
+            {
+              "name": "Galvanic cells; electrode potential; SHE",
+              "subtopics": [
+                "Daniell cell",
+                "Cell notation",
+                "Standard electrode potential"
+              ]
+            },
+            {
+              "name": "Electrochemical series",
+              "subtopics": [
+                "Applications of the series"
+              ]
+            },
+            {
+              "name": "Nernst equation",
+              "subtopics": [
+                "Cell emf",
+                "ΔG = −nFE",
+                "Equilibrium constant"
+              ]
+            },
+            {
+              "name": "Conductance; molar conductivity; Kohlrausch's law",
+              "subtopics": [
+                "Specific and molar conductivity",
+                "Variation with concentration",
+                "Kohlrausch's law applications"
+              ]
+            },
+            {
+              "name": "Electrolysis",
+              "subtopics": [
+                "Products of electrolysis"
+              ]
+            },
+            {
+              "name": "Faraday's laws of electrolysis",
+              "subtopics": [
+                "First and second laws",
+                "Calculations"
+              ]
+            },
+            {
+              "name": "Batteries: primary and secondary cells; fuel cells",
+              "subtopics": [
+                "Dry cell, mercury cell",
+                "Lead storage battery",
+                "H₂–O₂ fuel cell"
+              ]
+            },
+            {
+              "name": "Corrosion",
+              "subtopics": [
+                "Mechanism of rusting",
+                "Prevention"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chemical Kinetics",
+      "chapters": [
+        {
+          "id": "chemical-kinetics",
+          "name": "Chemical Kinetics",
+          "topics": [
+            {
+              "name": "Rate of reaction",
+              "subtopics": [
+                "Average and instantaneous rate"
+              ]
+            },
+            {
+              "name": "Law of mass action",
+              "subtopics": [
+                "Rate and concentration"
+              ]
+            },
+            {
+              "name": "Effect of concentration; rate law",
+              "subtopics": [
+                "Rate constant",
+                "Units"
+              ]
+            },
+            {
+              "name": "Order and molecularity",
+              "subtopics": [
+                "Differences",
+                "Determining order"
+              ]
+            },
+            {
+              "name": "Integrated rate equations; half-life",
+              "subtopics": [
+                "Zero and first order",
+                "Half-life",
+                "Pseudo-first order"
+              ]
+            },
+            {
+              "name": "Activation energy; exothermic and endothermic profiles",
+              "subtopics": [
+                "Energy profile diagrams"
+              ]
+            },
+            {
+              "name": "Collision theory",
+              "subtopics": [
+                "Effective collisions"
+              ]
+            },
+            {
+              "name": "Effect of temperature: Arrhenius equation",
+              "subtopics": [
+                "Temperature coefficient",
+                "Calculating Ea"
+              ]
+            },
+            {
+              "name": "Catalysis",
+              "subtopics": [
+                "Homogeneous and heterogeneous",
+                "Effect on activation energy",
+                "Enzyme catalysis"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "d- and f-Block Elements",
+      "chapters": [
+        {
+          "id": "d-and-f-block-elements",
+          "name": "d- and f-Block Elements",
+          "topics": [
+            {
+              "name": "Electronic configuration and general properties of transition elements",
+              "subtopics": [
+                "Atomic radii, ionisation enthalpy, oxidation states",
+                "Colour, magnetic properties",
+                "Catalytic properties, complex formation, alloys, interstitial compounds"
+              ]
+            },
+            {
+              "name": "Potassium permanganate: preparation, structure, properties",
+              "subtopics": [
+                "From pyrolusite",
+                "Oxidising action in acidic, neutral and alkaline media"
+              ]
+            },
+            {
+              "name": "Potassium dichromate: preparation, structure, properties",
+              "subtopics": [
+                "From chromite",
+                "Oxidising action",
+                "Chromate–dichromate equilibrium"
+              ]
+            },
+            {
+              "name": "Lanthanoids and lanthanoid contraction",
+              "subtopics": [
+                "Configuration and oxidation states",
+                "Causes and consequences of contraction"
+              ]
+            },
+            {
+              "name": "Actinoids",
+              "subtopics": [
+                "Configuration, oxidation states",
+                "Comparison with lanthanoids"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coordination Compounds",
+      "chapters": [
+        {
+          "id": "coordination-compounds",
+          "name": "Coordination Compounds",
+          "topics": [
+            {
+              "name": "Definitions and Werner's theory",
+              "subtopics": [
+                "Ligands, coordination number, coordination sphere",
+                "Primary and secondary valency",
+                "Denticity and chelates"
+              ]
+            },
+            {
+              "name": "IUPAC nomenclature",
+              "subtopics": [
+                "Naming and formula writing"
+              ]
+            },
+            {
+              "name": "Structural and stereoisomerism",
+              "subtopics": [
+                "Ionisation, linkage, hydrate, coordination isomerism",
+                "Geometrical and optical isomerism"
+              ]
+            },
+            {
+              "name": "Valence bond theory",
+              "subtopics": [
+                "Hybridisation, geometry, magnetic behaviour",
+                "Inner and outer orbital complexes"
+              ]
+            },
+            {
+              "name": "Crystal field theory; splitting in octahedral and tetrahedral fields",
+              "subtopics": [
+                "Δo and Δt",
+                "Strong and weak field ligands",
+                "Spectrochemical series",
+                "Colour"
+              ]
+            },
+            {
+              "name": "Stability of coordination compounds",
+              "subtopics": [
+                "Stability constant",
+                "Factors affecting stability"
+              ]
+            },
+            {
+              "name": "Importance and uses",
+              "subtopics": [
+                "Biological systems, analysis, metallurgy, medicine",
+                "Metal carbonyls"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haloalkanes and Haloarenes",
+      "chapters": [
+        {
+          "id": "haloalkanes-and-haloarenes",
+          "name": "Haloalkanes and Haloarenes",
+          "topics": [
+            {
+              "name": "Classification and nomenclature",
+              "subtopics": [
+                "Mono, di, polyhalo",
+                "Allylic, benzylic, vinylic, aryl"
+              ]
+            },
+            {
+              "name": "Preparation",
+              "subtopics": [
+                "From alcohols, alkenes, alkanes",
+                "Finkelstein and Swarts",
+                "Haloarenes from diazonium salts and electrophilic substitution"
+              ]
+            },
+            {
+              "name": "Physical properties",
+              "subtopics": [
+                "Boiling points and density"
+              ]
+            },
+            {
+              "name": "Nucleophilic substitution: SN1 and SN2",
+              "subtopics": [
+                "Mechanisms",
+                "Stereochemistry: inversion, racemisation",
+                "Optical activity"
+              ]
+            },
+            {
+              "name": "Elimination reactions",
+              "subtopics": [
+                "Saytzeff's rule",
+                "Substitution vs elimination"
+              ]
+            },
+            {
+              "name": "Reactions of haloarenes",
+              "subtopics": [
+                "Low reactivity",
+                "Nucleophilic substitution under drastic conditions",
+                "Electrophilic substitution",
+                "Wurtz–Fittig",
+                "Grignard reagent"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Alcohols, Phenols and Ethers",
+      "chapters": [
+        {
+          "id": "alcohols-phenols-and-ethers",
+          "name": "Alcohols, Phenols and Ethers",
+          "topics": [
+            {
+              "name": "Classification: monohydric, dihydric, trihydric",
+              "subtopics": [
+                "Primary, secondary, tertiary alcohols",
+                "Nomenclature"
+              ]
+            },
+            {
+              "name": "Methods of preparation",
+              "subtopics": [
+                "From alkenes, carbonyls, Grignard reagents, haloalkanes",
+                "Phenol from cumene, diazonium salts"
+              ]
+            },
+            {
+              "name": "Properties and reactions of alcohols",
+              "subtopics": [
+                "Acidic nature",
+                "Esterification",
+                "Dehydration",
+                "Oxidation",
+                "Reaction with HX, PCl₅, SOCl₂"
+              ]
+            },
+            {
+              "name": "Conversion of one alcohol into another",
+              "subtopics": [
+                "Ascent and descent of series"
+              ]
+            },
+            {
+              "name": "Distinguishing primary, secondary and tertiary alcohols",
+              "subtopics": [
+                "Lucas test",
+                "Oxidation and dehydrogenation tests"
+              ]
+            },
+            {
+              "name": "Phenols: acidity and reactions",
+              "subtopics": [
+                "Acidity and effect of substituents",
+                "Bromination, nitration",
+                "Kolbe's and Reimer–Tiemann reactions",
+                "Tests for phenol"
+              ]
+            },
+            {
+              "name": "Ethers",
+              "subtopics": [
+                "Williamson synthesis",
+                "Cleavage with HI",
+                "Uses"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aldehydes, Ketones and Carboxylic Acids",
+      "chapters": [
+        {
+          "id": "aldehydes-ketones-and-carboxylic-acids",
+          "name": "Aldehydes, Ketones and Carboxylic Acids",
+          "topics": [
+            {
+              "name": "Nomenclature and structure",
+              "subtopics": [
+                "Carbonyl group polarity"
+              ]
+            },
+            {
+              "name": "Preparation of aldehydes and ketones",
+              "subtopics": [
+                "Oxidation of alcohols",
+                "Ozonolysis",
+                "From acyl chlorides (Rosenmund)",
+                "From nitriles",
+                "Friedel–Crafts acylation"
+              ]
+            },
+            {
+              "name": "Nucleophilic addition reactions",
+              "subtopics": [
+                "HCN, NaHSO₃, Grignard",
+                "Ammonia derivatives",
+                "Reduction and oxidation",
+                "Tollens' and Fehling's tests",
+                "Iodoform test"
+              ]
+            },
+            {
+              "name": "Named reactions: aldol, Cannizzaro",
+              "subtopics": [
+                "Aldol condensation",
+                "Cannizzaro reaction",
+                "Clemmensen and Wolff–Kishner reductions"
+              ]
+            },
+            {
+              "name": "Carboxylic acids: preparation, acidity and reactions",
+              "subtopics": [
+                "Preparation methods",
+                "Acidity and substituent effects",
+                "Formation of derivatives",
+                "Decarboxylation",
+                "HVZ reaction"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Amines",
+      "chapters": [
+        {
+          "id": "amines",
+          "name": "Amines",
+          "topics": [
+            {
+              "name": "Classification and nomenclature",
+              "subtopics": [
+                "Primary, secondary, tertiary"
+              ]
+            },
+            {
+              "name": "Preparation",
+              "subtopics": [
+                "Reduction of nitro compounds",
+                "Gabriel synthesis",
+                "Hoffmann bromamide",
+                "Reduction of nitriles and amides"
+              ]
+            },
+            {
+              "name": "Physical and chemical properties",
+              "subtopics": [
+                "Basicity comparison",
+                "Alkylation, acylation",
+                "Carbylamine reaction",
+                "Reaction with nitrous acid"
+              ]
+            },
+            {
+              "name": "Identification of primary, secondary and tertiary amines",
+              "subtopics": [
+                "Hinsberg's test"
+              ]
+            },
+            {
+              "name": "Diazonium salts and their reactions",
+              "subtopics": [
+                "Diazotisation",
+                "Sandmeyer, Gattermann",
+                "Coupling to form azo dyes"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Biomolecules",
+      "chapters": [
+        {
+          "id": "biomolecules",
+          "name": "Biomolecules",
+          "topics": [
+            {
+              "name": "Carbohydrates",
+              "subtopics": [
+                "Classification",
+                "Glucose and fructose structures",
+                "Reducing sugars",
+                "Sucrose, maltose, lactose",
+                "Starch and cellulose"
+              ]
+            },
+            {
+              "name": "Amino acids and proteins",
+              "subtopics": [
+                "Zwitterions",
+                "Peptide bond",
+                "Structure of proteins",
+                "Denaturation",
+                "Enzymes"
+              ]
+            },
+            {
+              "name": "Nucleic acids: DNA and RNA",
+              "subtopics": [
+                "Nucleotides",
+                "Double helix",
+                "Functions"
+              ]
+            },
+            {
+              "name": "Vitamins and hormones",
+              "subtopics": [
+                "Classification of vitamins and deficiency diseases",
+                "Hormones (elementary)"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

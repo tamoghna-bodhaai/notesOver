@@ -17,6 +17,7 @@ export const users = pgTable("users", {
   authProvider: text("auth_provider").notNull().default("demo"),
   authSubject: text("auth_subject"),
   isDemo: boolean("is_demo").notNull().default(false),
+  role: text("role").notNull().default("teacher"), // teacher | student
   createdAt: created(),
   updatedAt: updated(),
 });
@@ -117,13 +118,14 @@ export const renderJobs = pgTable("render_jobs", {
   problem: jsonb("problem"), // problem.json given to the pipeline
   script: jsonb("script"),
   progress: jsonb("progress"), // the pipeline's progress.json
+  batchId: text("batch_id"), // set when the job was started by a lesson batch run
   finalKey: text("final_key"),
   runKey: text("run_key"), // tarball of the pipeline's cached stages, for resume/regenerate on any worker
   heartbeatAt: ts("heartbeat_at"),
   startedAt: ts("started_at"),
   finishedAt: ts("finished_at"),
   createdAt: created(), updatedAt: updated(),
-}, (t) => [primaryKey({ columns: [t.userId, t.videoId] }), index("render_jobs_state_idx").on(t.state)]);
+}, (t) => [primaryKey({ columns: [t.userId, t.videoId] }), index("render_jobs_state_idx").on(t.state), index("render_jobs_batch_idx").on(t.batchId)]);
 
 export const videoCosts = pgTable("video_costs", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
@@ -154,3 +156,49 @@ export const tutorChats = pgTable("tutor_chats", {
   chat: jsonb("chat").notNull(),
   createdAt: created(),
 }, (t) => [uniqueIndex("tutor_chats_user_video_at").on(t.userId, t.videoId, t.at)]);
+
+/* ---------- Lessons (teacher-built: syllabus chapter + concept intros + worksheet problems) ---------- */
+
+/** `settings`: {length, style, narrator} used for every batch run. `budget`: optional USD cap across all items. */
+export const lessons = pgTable("lessons", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: owner(),
+  title: text("title").notNull(),
+  board: text("board").notNull(),
+  grade: integer("grade").notNull(),
+  subject: text("subject").notNull(),
+  chapterId: text("chapter_id").notNull(),
+  chapterRef: text("chapter_ref").notNull(),
+  settings: jsonb("settings").notNull(),
+  budget: doublePrecision("budget"),
+  shareToken: text("share_token").unique(),
+  createdAt: created(), updatedAt: updated(),
+}, (t) => [index("lessons_user_idx").on(t.userId)]);
+
+/**
+ * One row per lesson entry. kind=concept carries conceptId; kind=problem carries the problem text.
+ * The visual is the render job (videoUserId, videoId): usually the teacher's own, or another user's finished job on a cache hit.
+ */
+export const lessonItems = pgTable("lesson_items", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  lessonId: uuid("lesson_id").notNull().references(() => lessons.id, { onDelete: "cascade" }),
+  userId: owner(),
+  pos: integer("pos").notNull().default(0),
+  kind: text("kind").notNull(), // concept | problem
+  conceptId: text("concept_id"),
+  text: text("text").notNull(),
+  answer: text("answer"),
+  solution: text("solution"),
+  cacheKey: text("cache_key").notNull(),
+  videoUserId: uuid("video_user_id"),
+  videoId: text("video_id"),
+  createdAt: created(), updatedAt: updated(),
+}, (t) => [index("lesson_items_lesson_idx").on(t.lessonId, t.pos)]);
+
+/** Cross-user reuse: one finished video per cache key (concept+board+language or normalized problem text + settings). */
+export const videoCache = pgTable("video_cache", {
+  cacheKey: text("cache_key").primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  videoId: text("video_id").notNull(),
+  createdAt: created(),
+});

@@ -19,6 +19,8 @@ import { env } from "../lib/server/env";
 import { cancelChannel, enqueue, newRedis, publishProgress, QUEUE, redis, WORKER_HEARTBEAT, type JobData } from "../lib/server/queue";
 import * as storage from "../lib/server/storage";
 import { generateScript, type Script } from "../lib/server/script";
+import { batchSolve } from "../lib/server/batchSolve";
+import { inArray } from "drizzle-orm";
 import { solutionText } from "../lib/server/solver";
 import { presetById } from "../lib/presets";
 import type { JobRequest, JobVoice } from "../lib/server/jobs";
@@ -27,7 +29,7 @@ const run = promisify(execFile);
 const REPO = path.resolve(import.meta.dirname, "../../..");
 const WORKER_DIR = process.env.WORKER_DIR ?? path.join(REPO, "services", "worker");
 const WORK_DIR = process.env.WORK_DIR ?? path.join(os.tmpdir(), "notesover-runs");
-const CONCURRENCY = Math.max(1, Number(process.env.WORKER_CONCURRENCY ?? 1));
+const CONCURRENCY = Math.max(1, Number(process.env.WORKER_CONCURRENCY ?? 3));
 const SYNC_MS = 2_000;
 
 const log = (msg: string, extra: Record<string, unknown> = {}) => console.log(JSON.stringify({ at: new Date().toISOString(), svc: "worker", msg, ...extra }));
@@ -66,7 +68,7 @@ async function plan(d: JobData, signal: AbortSignal) {
   try {
     script = await generateScript(req.problem, req.answer, req.length, req.style, presetById(req.narrator)?.language ?? "en", (u) => {
       void db().insert(schema.videoCosts).values({ userId: d.userId, videoId: d.videoId, at: Date.now() / 1000, stage: "script", kind: "llm", model: u.model, cost: u.cost, genId: u.genId ?? null, meta: { tokens_in: u.tokensIn, tokens_out: u.tokensOut, src: "worker" } }).catch(() => {});
-    }, req.instructions, req.review, req.solution, signal);
+    }, req.instructions, req.review, req.solution, signal, req.presolved);
   } catch (e) {
     if (signal.aborted) return;
     message = e instanceof Error ? e.message : String(e);
@@ -82,6 +84,49 @@ async function plan(d: JobData, signal: AbortSignal) {
     await patch(d, { script, ...(problem ? { problem } : {}), state: "rendering", stage: "voicing", sub: "Starting the renderer", heartbeatAt: null, progress: null });
     await enqueue({ ...d, kind: "render" });
   }, true);
+}
+
+/* ---------------- batch-solve (lesson batch runs) ---------------- */
+
+/**
+ * Solve a lesson batch's problems together, attach each confirmed solution to its job as `presolved`, then
+ * enqueue every member's plan job. Members whose attempt changed (paused/deleted/restarted) are skipped.
+ * The batch's LLM cost is split evenly across its members' cost ledgers.
+ */
+async function solveBatch(d: JobData, signal: AbortSignal) {
+  const members = d.videos ?? [];
+  if (!members.length) return;
+  const rows = await db().select().from(schema.renderJobs)
+    .where(and(eq(schema.renderJobs.userId, d.userId), inArray(schema.renderJobs.videoId, members.map((m) => m.videoId))));
+  const live = rows.filter((r) => r.state === "planning" && members.some((m) => m.videoId === r.videoId && m.attempt === r.attempt));
+  if (!live.length) return;
+  for (const r of live) await patch({ ...d, videoId: r.videoId, attempt: r.attempt }, { heartbeatAt: new Date(), sub: `Solving the batch (${live.length} problems)` });
+  // Keep members' heartbeats fresh while the (long) batch calls run, or the UI reports them as interrupted.
+  const beat = setInterval(() => { for (const r of live) void patch({ ...d, videoId: r.videoId, attempt: r.attempt }, { heartbeatAt: new Date() }).catch(() => {}); }, 30_000);
+  const usages: { model: string; cost: number | null; genId?: string; tokensIn?: number; tokensOut?: number }[] = [];
+  let solved = new Map<string, import("../lib/server/solver").Solution>();
+  try {
+    solved = await batchSolve(live.map((r) => { const q = r.request as JobRequest; return { id: r.videoId, problem: q.problem, answer: q.answer, solution: q.solution }; }), (u) => usages.push(u), signal);
+  } catch (e) {
+    if (signal.aborted) { clearInterval(beat); return; }
+    log("batch solve failed; members will solve individually", { batch: d.videoId, error: e instanceof Error ? e.message : String(e) });
+  }
+  clearInterval(beat);
+  const at = Date.now() / 1000;
+  for (const r of live) {
+    for (const u of usages) {
+      await db().insert(schema.videoCosts).values({ userId: d.userId, videoId: r.videoId, at, stage: "script", kind: "llm", model: u.model, cost: u.cost === null ? null : u.cost / live.length, meta: { tokens_in: u.tokensIn, tokens_out: u.tokensOut, src: "batch", batch: d.videoId, share: live.length } }).catch(() => {});
+    }
+    const m = { ...d, kind: "plan" as const, videoId: r.videoId, attempt: r.attempt, videos: undefined };
+    await withLock(`job:${d.userId}:${r.videoId}`, async () => {
+      const cur = await load(m);
+      if (!cur || cur.state !== "planning") return;
+      const presolved = solved.get(r.videoId);
+      await patch(m, { heartbeatAt: null, sub: presolved ? "Solved in batch, writing the script" : "Solving and verifying the problem", ...(presolved ? { request: { ...(cur.request as JobRequest), presolved } } : {}) });
+      await enqueue(m);
+    }, true);
+  }
+  log("batch solved", { batch: d.videoId, members: live.length, presolved: solved.size });
 }
 
 /* ---------------- render ---------------- */
@@ -239,16 +284,21 @@ async function main() {
     running.set(runKey(d), ac);
     log("job start", { kind: d.kind, userId: d.userId, videoId: d.videoId, attempt: job.attemptsMade + 1 });
     try {
-      if (d.kind === "plan") await plan(d, ac.signal);
+      if (d.kind === "batch-solve") await solveBatch(d, ac.signal);
+      else if (d.kind === "plan") await plan(d, ac.signal);
       else await render(d, ac.signal);
       // Interrupted by a deploy/restart, not by the user: fail this try so BullMQ retries it (resuming from the run archive).
-      if (shuttingDown && ac.signal.aborted) throw new Error("The renderer restarted. Resuming.");
+      if (shuttingDown && ac.signal.aborted) {
+        // Clear the heartbeat so the UI shows it queued rather than interrupted while BullMQ re-runs it.
+        if (d.kind !== "batch-solve") await patch(d, { heartbeatAt: null, sub: "Renderer restarted, waiting to resume" }).catch(() => {});
+        throw new Error("The renderer restarted. Resuming.");
+      }
     } finally { if (running.get(runKey(d)) === ac) running.delete(runKey(d)); }
   }, { connection: newRedis(), concurrency: CONCURRENCY, lockDuration: 120_000, stalledInterval: 60_000, maxStalledCount: 2 });
 
   worker.on("failed", async (job, err) => {
     log("job error", { videoId: job?.data.videoId, error: err.message, attemptsMade: job?.attemptsMade });
-    if (job && job.attemptsMade >= (job.opts.attempts ?? 1)) {
+    if (job && job.data.kind !== "batch-solve" && job.attemptsMade >= (job.opts.attempts ?? 1)) {
       await patch(job.data, { state: "failed", error: err.message, heartbeatAt: null }).catch(() => {});
     }
   });

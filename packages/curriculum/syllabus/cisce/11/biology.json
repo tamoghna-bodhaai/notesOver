@@ -1,0 +1,699 @@
+{
+  "board": "cisce",
+  "certificate": "ISC",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "subject": "biology",
+  "session": "2026-27",
+  "boardExamYear": 2028,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ISC Revised Syllabus, Biology Class XI (current for ISC 2027)",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/29.-ISC-Biology-XI-Revised_2025.pdf"
+  },
+  "units": [
+    {
+      "name": "Diversity of Living Organisms",
+      "marks": 9,
+      "chapters": [
+        {
+          "id": "the-living-world",
+          "name": "The Living World",
+          "topics": [
+            {
+              "name": "Biodiversity; need for classification",
+              "subtopics": [
+                "Characteristics of living organisms",
+                "Diversity and its importance"
+              ]
+            },
+            {
+              "name": "Three domains of life",
+              "subtopics": [
+                "Bacteria, Archaea, Eukarya"
+              ]
+            },
+            {
+              "name": "Taxonomy, systematics and taxonomic hierarchy",
+              "subtopics": [
+                "Taxonomic categories",
+                "Taxonomic aids: herbarium, museums, botanical gardens, keys"
+              ]
+            },
+            {
+              "name": "Species concept",
+              "subtopics": [
+                "Biological species concept"
+              ]
+            },
+            {
+              "name": "Binomial nomenclature",
+              "subtopics": [
+                "Rules and examples"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "biological-classification",
+          "name": "Biological Classification",
+          "topics": [
+            {
+              "name": "Five kingdom classification",
+              "subtopics": [
+                "Whittaker's criteria",
+                "Merits and demerits"
+              ]
+            },
+            {
+              "name": "Monera, Protista and Fungi",
+              "subtopics": [
+                "Archaebacteria and eubacteria",
+                "Protist groups",
+                "Fungal classes and examples"
+              ]
+            },
+            {
+              "name": "Lichens, viruses and viroids",
+              "subtopics": [
+                "Lichens",
+                "Viral structure and diseases",
+                "Viroids and prions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "plant-kingdom",
+          "name": "Plant Kingdom",
+          "topics": [
+            {
+              "name": "Algae",
+              "subtopics": [
+                "Classes: green, brown, red",
+                "Reproduction",
+                "Economic importance"
+              ]
+            },
+            {
+              "name": "Bryophytes",
+              "subtopics": [
+                "Liverworts and mosses",
+                "Life cycle"
+              ]
+            },
+            {
+              "name": "Pteridophytes",
+              "subtopics": [
+                "Features and life cycle",
+                "Heterospory and seed habit"
+              ]
+            },
+            {
+              "name": "Gymnosperms: general characteristics and life cycle of Pinus",
+              "subtopics": [
+                "Features",
+                "Pinus life cycle",
+                "Alternation of generations"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "animal-kingdom",
+          "name": "Animal Kingdom",
+          "topics": [
+            {
+              "name": "Basis of classification",
+              "subtopics": [
+                "Levels of organisation, symmetry, germ layers, coelom, segmentation, notochord"
+              ]
+            },
+            {
+              "name": "Non-chordate phyla",
+              "subtopics": [
+                "Porifera to Hemichordata: features and examples"
+              ]
+            },
+            {
+              "name": "Chordate classes",
+              "subtopics": [
+                "Protochordates",
+                "Pisces, Amphibia, Reptilia, Aves, Mammalia"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Structural Organisation in Animals and Plants",
+      "marks": 11,
+      "chapters": [
+        {
+          "id": "morphology-of-flowering-plants",
+          "name": "Morphology of Flowering Plants",
+          "topics": [
+            {
+              "name": "Root, stem and leaf",
+              "subtopics": [
+                "Types and modifications",
+                "Venation and phyllotaxy"
+              ]
+            },
+            {
+              "name": "Inflorescence and flower",
+              "subtopics": [
+                "Racemose and cymose",
+                "Parts of flower",
+                "Aestivation and placentation",
+                "Floral formula"
+              ]
+            },
+            {
+              "name": "Fruit and seed",
+              "subtopics": [
+                "Types of fruits",
+                "Dicot and monocot seeds"
+              ]
+            },
+            {
+              "name": "Description of family Solanaceae",
+              "subtopics": [
+                "Floral characters, diagram and formula",
+                "Economic importance"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "anatomy-of-flowering-plants",
+          "name": "Anatomy of Flowering Plants",
+          "topics": [
+            {
+              "name": "Plant tissues",
+              "subtopics": [
+                "Meristematic and permanent tissues"
+              ]
+            },
+            {
+              "name": "Tissue systems",
+              "subtopics": [
+                "Epidermal, ground and vascular systems"
+              ]
+            },
+            {
+              "name": "Anatomy of dicot and monocot root, stem and leaf",
+              "subtopics": [
+                "Transverse sections",
+                "Secondary growth (outline)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "structural-organisation-in-animals",
+          "name": "Structural Organisation in Animals",
+          "topics": [
+            {
+              "name": "Animal tissues",
+              "subtopics": [
+                "Epithelial, connective, muscular, neural"
+              ]
+            },
+            {
+              "name": "Morphology and anatomy of the frog",
+              "subtopics": [
+                "External features",
+                "Digestive, respiratory, circulatory, excretory, nervous, reproductive systems"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cell: Structure and Function",
+      "marks": 15,
+      "chapters": [
+        {
+          "id": "cell-the-unit-of-life",
+          "name": "Cell – The Unit of Life",
+          "topics": [
+            {
+              "name": "Cell theory",
+              "subtopics": [
+                "Historical development"
+              ]
+            },
+            {
+              "name": "Prokaryotic and eukaryotic cells",
+              "subtopics": [
+                "Bacterial cell structure",
+                "Differences"
+              ]
+            },
+            {
+              "name": "Cell membrane: fluid mosaic model",
+              "subtopics": [
+                "Composition",
+                "Transport across membrane"
+              ]
+            },
+            {
+              "name": "Cell organelles",
+              "subtopics": [
+                "ER, Golgi, lysosomes, vacuoles, mitochondria, plastids, ribosomes, cytoskeleton, cilia, flagella, centrosome"
+              ]
+            },
+            {
+              "name": "Nucleus and chromosomes",
+              "subtopics": [
+                "Nuclear structure",
+                "Chromosome types by centromere"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "biomolecules",
+          "name": "Biomolecules",
+          "topics": [
+            {
+              "name": "Carbohydrates, proteins, lipids and nucleic acids",
+              "subtopics": [
+                "Structure and function of each",
+                "Primary and secondary metabolites"
+              ]
+            },
+            {
+              "name": "Enzymes: properties, classification and mechanism",
+              "subtopics": [
+                "Lock-and-key and induced fit",
+                "Factors affecting activity",
+                "Inhibition",
+                "Cofactors"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cell-cycle-and-cell-division",
+          "name": "Cell Cycle and Cell Division",
+          "topics": [
+            {
+              "name": "Cell cycle",
+              "subtopics": [
+                "Interphase stages",
+                "G₀"
+              ]
+            },
+            {
+              "name": "Mitosis",
+              "subtopics": [
+                "Stages",
+                "Cytokinesis"
+              ]
+            },
+            {
+              "name": "Meiosis",
+              "subtopics": [
+                "Meiosis I sub-stages of prophase I",
+                "Meiosis II"
+              ]
+            },
+            {
+              "name": "Significance",
+              "subtopics": [
+                "Comparison of mitosis and meiosis"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Plant Physiology",
+      "marks": 17,
+      "chapters": [
+        {
+          "id": "photosynthesis-in-higher-plants",
+          "name": "Photosynthesis in Higher Plants",
+          "topics": [
+            {
+              "name": "Site of photosynthesis; pigments; absorption and action spectra",
+              "subtopics": [
+                "Chloroplast structure",
+                "Pigments"
+              ]
+            },
+            {
+              "name": "Photochemical phase: pigment systems",
+              "subtopics": [
+                "PS I and PS II",
+                "Photolysis"
+              ]
+            },
+            {
+              "name": "Cyclic and non-cyclic photophosphorylation",
+              "subtopics": [
+                "Z-scheme"
+              ]
+            },
+            {
+              "name": "Chemiosmotic hypothesis",
+              "subtopics": [
+                "ATP synthase"
+              ]
+            },
+            {
+              "name": "C3 and C4 cycles",
+              "subtopics": [
+                "Calvin cycle",
+                "Hatch–Slack pathway",
+                "Kranz anatomy",
+                "CAM (outline)"
+              ]
+            },
+            {
+              "name": "Photorespiration",
+              "subtopics": [
+                "C2 cycle"
+              ]
+            },
+            {
+              "name": "Factors affecting photosynthesis",
+              "subtopics": [
+                "Law of limiting factors"
+              ]
+            },
+            {
+              "name": "Contributions of Priestley, Sachs, Engelmann, van Niel",
+              "subtopics": [
+                "Key experiments"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "respiration-in-plants",
+          "name": "Respiration in Plants",
+          "topics": [
+            {
+              "name": "Glycolysis",
+              "subtopics": [
+                "Steps and products"
+              ]
+            },
+            {
+              "name": "Fermentation",
+              "subtopics": [
+                "Alcoholic and lactic acid"
+              ]
+            },
+            {
+              "name": "Krebs cycle",
+              "subtopics": [
+                "Link reaction",
+                "Steps and products"
+              ]
+            },
+            {
+              "name": "Electron transport system",
+              "subtopics": [
+                "Oxidative phosphorylation"
+              ]
+            },
+            {
+              "name": "ATP yield; amphibolic pathway",
+              "subtopics": [
+                "Balance sheet",
+                "Respiration of fats and proteins"
+              ]
+            },
+            {
+              "name": "Respiratory quotient",
+              "subtopics": [
+                "RQ values"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "plant-growth-and-development",
+          "name": "Plant Growth and Development",
+          "topics": [
+            {
+              "name": "Phases and rate of growth",
+              "subtopics": [
+                "Growth curves",
+                "Measurement of growth"
+              ]
+            },
+            {
+              "name": "Differentiation, dedifferentiation, redifferentiation",
+              "subtopics": [
+                "Plasticity"
+              ]
+            },
+            {
+              "name": "Plant growth regulators",
+              "subtopics": [
+                "Auxins, gibberellins, cytokinins, ethylene, ABA: functions and applications"
+              ]
+            },
+            {
+              "name": "Photoperiodism and vernalisation",
+              "subtopics": [
+                "Short-day, long-day and day-neutral plants",
+                "Phytochrome",
+                "Vernalisation",
+                "Seed dormancy"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Human Physiology",
+      "marks": 18,
+      "chapters": [
+        {
+          "id": "breathing-and-exchange-of-gases",
+          "name": "Breathing and Exchange of Gases",
+          "topics": [
+            {
+              "name": "Human respiratory system",
+              "subtopics": [
+                "Organs and structure"
+              ]
+            },
+            {
+              "name": "Mechanism of breathing",
+              "subtopics": [
+                "Inspiration and expiration",
+                "Respiratory volumes and capacities"
+              ]
+            },
+            {
+              "name": "Exchange and transport of gases",
+              "subtopics": [
+                "Partial pressures",
+                "Oxyhaemoglobin dissociation curve",
+                "CO₂ transport"
+              ]
+            },
+            {
+              "name": "Regulation of respiration",
+              "subtopics": [
+                "Respiratory centres"
+              ]
+            },
+            {
+              "name": "Respiratory disorders",
+              "subtopics": [
+                "Asthma, emphysema, occupational disorders"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "body-fluids-and-circulation",
+          "name": "Body Fluids and Circulation",
+          "topics": [
+            {
+              "name": "Blood composition; blood groups; coagulation",
+              "subtopics": [
+                "Plasma and formed elements",
+                "ABO and Rh",
+                "Clotting mechanism"
+              ]
+            },
+            {
+              "name": "Lymph",
+              "subtopics": [
+                "Lymphatic system"
+              ]
+            },
+            {
+              "name": "Human heart; cardiac cycle; ECG",
+              "subtopics": [
+                "Structure",
+                "Cardiac cycle events",
+                "ECG waves"
+              ]
+            },
+            {
+              "name": "Double circulation; regulation",
+              "subtopics": [
+                "Pulmonary and systemic",
+                "Nodal tissue",
+                "Neural regulation"
+              ]
+            },
+            {
+              "name": "Circulatory disorders",
+              "subtopics": [
+                "Hypertension, CAD, angina, heart failure"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "excretory-products-and-their-elimination",
+          "name": "Excretory Products and their Elimination",
+          "topics": [
+            {
+              "name": "Modes of excretion",
+              "subtopics": [
+                "Ammonotelism, ureotelism, uricotelism"
+              ]
+            },
+            {
+              "name": "Human excretory system; nephron",
+              "subtopics": [
+                "Kidney and nephron structure"
+              ]
+            },
+            {
+              "name": "Urine formation; counter-current mechanism",
+              "subtopics": [
+                "Filtration, reabsorption, secretion",
+                "Concentration of urine"
+              ]
+            },
+            {
+              "name": "Regulation of kidney function",
+              "subtopics": [
+                "ADH, RAAS, ANF",
+                "Micturition"
+              ]
+            },
+            {
+              "name": "Disorders; dialysis",
+              "subtopics": [
+                "Uraemia, kidney stones, glomerulonephritis",
+                "Dialysis and transplant"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "locomotion-and-movement",
+          "name": "Locomotion and Movement",
+          "topics": [
+            {
+              "name": "Types of movement",
+              "subtopics": [
+                "Amoeboid, ciliary, muscular"
+              ]
+            },
+            {
+              "name": "Skeletal muscle; sliding filament theory",
+              "subtopics": [
+                "Muscle structure",
+                "Contraction mechanism"
+              ]
+            },
+            {
+              "name": "Skeletal system and joints",
+              "subtopics": [
+                "Axial and appendicular skeleton",
+                "Types of joints"
+              ]
+            },
+            {
+              "name": "Disorders",
+              "subtopics": [
+                "Myasthenia gravis, tetany, muscular dystrophy, arthritis, osteoporosis, gout"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "neural-control-and-coordination",
+          "name": "Neural Control and Coordination",
+          "topics": [
+            {
+              "name": "Neurons",
+              "subtopics": [
+                "Structure and types"
+              ]
+            },
+            {
+              "name": "Central and peripheral nervous system",
+              "subtopics": [
+                "Brain regions and functions",
+                "Reflex arc"
+              ]
+            },
+            {
+              "name": "Nerve impulse generation and conduction",
+              "subtopics": [
+                "Resting and action potentials",
+                "Saltatory conduction"
+              ]
+            },
+            {
+              "name": "Synapse",
+              "subtopics": [
+                "Electrical and chemical synapses",
+                "Sense organs: eye and ear (structure and function)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chemical-coordination-and-integration",
+          "name": "Chemical Coordination and Integration",
+          "topics": [
+            {
+              "name": "Endocrine glands and hormones",
+              "subtopics": [
+                "Hypothalamus, pituitary, pineal, thyroid, parathyroid, thymus, adrenal, pancreas, gonads"
+              ]
+            },
+            {
+              "name": "Mechanism of hormone action; second messengers",
+              "subtopics": [
+                "Peptide and steroid hormone action",
+                "cAMP"
+              ]
+            },
+            {
+              "name": "Hormonal disorders",
+              "subtopics": [
+                "Dwarfism, acromegaly, cretinism, goitre, diabetes, Addison's disease"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

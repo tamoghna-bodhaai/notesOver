@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import katex from "katex";
-import { Fragment, useMemo, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type RefObject } from "react";
+import { ChevronRight, MoreHorizontal } from "lucide-react";
+import { problemBlocks } from "@/lib/problem-tables";
 
 type Variant = "primary" | "secondary" | "ghost" | "destructive" | "destructive-solid";
 const variants: Record<Variant, string> = {
@@ -51,8 +53,7 @@ function speakLatex(tex: string) {
     .replace(/\\([a-zA-Z]+)/g, " $1 ").replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
 }
 
-/** Renders text with inline $...$ and display $$...$$ math via KaTeX. */
-export function MathText({ text, className = "" }: { text: string; className?: string }) {
+function MathContent({ text }: { text: string }) {
   const parts = useMemo(() => {
     const out: { math: boolean; display: boolean; s: string }[] = [];
     const re = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
@@ -66,7 +67,7 @@ export function MathText({ text, className = "" }: { text: string; className?: s
     return out;
   }, [text]);
   return (
-    <span className={className}>
+    <>
       {parts.map((p, i) =>
         p.math ? (
           <span
@@ -79,7 +80,51 @@ export function MathText({ text, className = "" }: { text: string; className?: s
           <Fragment key={i}>{p.s}</Fragment>
         ),
       )}
-    </span>
+    </>
+  );
+}
+
+/** Renders question text, including pipe tables and KaTeX math. */
+export function MathText({ text, className = "", previewLines }: { text: string; className?: string; previewLines?: 2 | 3 }) {
+  const blocks = useMemo(() => problemBlocks(text), [text]);
+  if (blocks.length === 1 && "text" in blocks[0]) {
+    const clamp = previewLines === 2 ? "line-clamp-2" : previewLines === 3 ? "line-clamp-3" : "";
+    return <span className={`${className} ${clamp}`}><MathContent text={text} /></span>;
+  }
+  return (
+    <div className={className}>
+      {blocks.map((block, i) => {
+        if ("text" in block) return <MathContent key={i} text={block.text} />;
+        const [header, ...rows] = block.rows;
+        const cellClass = "whitespace-nowrap border border-subtle px-2.5 py-1";
+        return (
+          <div key={i} className="my-2 max-w-full overflow-x-auto" tabIndex={0} role="group" aria-label="Question table">
+            <table className="border-collapse">
+              <thead className="bg-raised">
+                <tr>
+                  {header.map((cell, col) => (
+                    <th key={col} scope="col" className={cellClass} style={{ textAlign: block.alignments[col] }}>
+                      <MathContent text={cell} />
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, index) => (
+                  <tr key={index}>
+                    {row.map((cell, col) => (
+                      <td key={col} className={cellClass} style={{ textAlign: block.alignments[col] }}>
+                        <MathContent text={cell} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -128,4 +173,122 @@ export function timeAgo(t: number) {
   if (s < 3600) return `${Math.floor(s / 60)} min ago`;
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
   return new Date(t).toLocaleDateString();
+}
+
+/** Sets the tab title ("Real Numbers · notesOver") so tabs, history and screen readers can tell pages apart. */
+export function usePageTitle(title: string | null | undefined) {
+  useEffect(() => {
+    if (title) document.title = `${title} · notesOver`;
+  }, [title]);
+}
+
+/** Where this page sits: "Lessons › Real Numbers". The last crumb is the current page. */
+export function Breadcrumbs({ items, className = "" }: { items: { label: string; href?: string }[]; className?: string }) {
+  return (
+    <nav aria-label="Breadcrumb" className={`t-small text-fg2 ${className}`}>
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+        {items.map((c, i) => {
+          const last = i === items.length - 1;
+          return (
+            <li key={i} className="flex items-center gap-1.5 min-w-0">
+              {c.href && !last
+                ? <Link href={c.href} className="hover:text-fg hover:underline underline-offset-4">{c.label}</Link>
+                : <span aria-current={last ? "page" : undefined} className={`truncate ${last ? "text-fg" : ""}`}>{c.label}</span>}
+              {!last && <ChevronRight size={14} className="text-fg3 shrink-0" aria-hidden />}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+/**
+ * Modal behaviour for a dialog container: moves focus in, keeps Tab inside, closes on Escape,
+ * stops the page behind from scrolling, and returns focus to whatever opened it.
+ */
+export function useDialog(ref: RefObject<HTMLElement | null>, open: boolean, onClose: () => void) {
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const el = ref.current;
+    const items = () => (el ? [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null) : []);
+    const initial = el?.querySelector<HTMLElement>("[autofocus],[data-autofocus]") ?? items()[0];
+    initial?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); close.current(); return; }
+      if (e.key !== "Tab") return;
+      const list = items();
+      if (!list.length) return;
+      const first = list[0], lastEl = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", key);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.body.style.overflow = overflow;
+      if (opener && document.contains(opener)) opener.focus();
+    };
+  }, [open, ref]);
+}
+
+export type MenuAction = { label: string; icon?: ReactNode; onSelect: () => void; disabled?: boolean; destructive?: boolean; href?: string };
+
+/**
+ * "⋯" menu for secondary actions. Arrow keys move between items, Escape or Tab closes it,
+ * and focus goes back to the button.
+ */
+export function ActionMenu({ label, actions, align = "right" }: { label: string; actions: MenuAction[]; align?: "left" | "right" }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const items = () => [...(wrap.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [])];
+  const close = (refocus = true) => { setOpen(false); if (refocus) trigger.current?.focus(); };
+  useEffect(() => {
+    if (!open) return;
+    items()[0]?.focus();
+    const down = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", down);
+    return () => document.removeEventListener("mousedown", down);
+  }, [open]);
+  const onKey = (e: React.KeyboardEvent) => {
+    const list = items();
+    const i = list.indexOf(document.activeElement as HTMLElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); list[(i + 1) % list.length]?.focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); list[(i - 1 + list.length) % list.length]?.focus(); }
+    else if (e.key === "Home") { e.preventDefault(); list[0]?.focus(); }
+    else if (e.key === "End") { e.preventDefault(); list[list.length - 1]?.focus(); }
+    else if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "Tab") setOpen(false);
+  };
+  return (
+    <div ref={wrap} className="relative" onKeyDown={open ? onKey : undefined}>
+      <button ref={trigger} type="button" aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
+        onClick={() => setOpen((o) => !o)}
+        className={`size-9 grid place-items-center rounded-[7px] text-fg2 hover:text-fg hover:bg-raised ${open ? "bg-raised text-fg" : ""}`}>
+        <MoreHorizontal size={18} aria-hidden />
+      </button>
+      {open && (
+        <div id={id} role="menu" aria-label={label}
+          className={`absolute z-30 top-full mt-1 ${align === "right" ? "right-0" : "left-0"} min-w-52 rounded-[10px] border border-subtle bg-surface elev-2 p-1 fade-up`}>
+          {actions.map((a) => {
+            const cls = `w-full flex items-center gap-2.5 h-10 px-3 rounded-[7px] t-small text-left ${a.disabled ? "text-fg3 cursor-not-allowed" : a.destructive ? "text-red hover:bg-red/10" : "text-fg hover:bg-raised"} focus-visible:bg-raised`;
+            const body = <>{a.icon && <span className="shrink-0 text-current" aria-hidden>{a.icon}</span>}{a.label}</>;
+            return a.href && !a.disabled
+              ? <Link key={a.label} role="menuitem" tabIndex={-1} href={a.href} className={cls} onClick={() => setOpen(false)}>{body}</Link>
+              : <button key={a.label} role="menuitem" tabIndex={-1} type="button" aria-disabled={a.disabled || undefined} className={cls}
+                  onClick={() => { if (a.disabled) return; close(false); a.onSelect(); }}>{body}</button>;
+          })}
+        </div>
+      )}
+    </div>
+  );
 }

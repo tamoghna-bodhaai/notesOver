@@ -1,0 +1,568 @@
+{
+  "board": "cisce",
+  "certificate": "ICSE",
+  "grade": 9,
+  "stage": "secondary",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "boardExamYear": 2028,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ICSE Regulations and Syllabuses 2027, Mathematics (Classes IX–X)",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/9.-Mathematics.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "all"
+      ],
+      "marks": 80,
+      "note": "one 80-mark paper + 20 internal assessment; no unit-wise weightage published"
+    }
+  ],
+  "units": [
+    {
+      "name": "Pure Arithmetic",
+      "chapters": [
+        {
+          "id": "rational-and-irrational-numbers",
+          "name": "Rational and Irrational Numbers",
+          "topics": [
+            {
+              "name": "Rational and irrational numbers as real numbers",
+              "subtopics": [
+                "Natural, whole, integers, rationals",
+                "Terminating and recurring decimals",
+                "Irrational numbers and real numbers"
+              ]
+            },
+            {
+              "name": "Surds and rationalisation of surds",
+              "subtopics": [
+                "Pure and mixed surds",
+                "Order of a surd",
+                "Laws of surds",
+                "Conjugate surds"
+              ]
+            },
+            {
+              "name": "Simplifying by rationalising the denominator",
+              "subtopics": [
+                "Rationalising factor",
+                "Expressions with a ± √b denominators"
+              ]
+            },
+            {
+              "name": "Representing rational and irrational numbers on the number line",
+              "subtopics": [
+                "Locating √2, √3 by construction",
+                "Rationals between two rationals"
+              ]
+            },
+            {
+              "name": "Proofs of irrationality",
+              "subtopics": [
+                "Proof that √2, √3, √5 are irrational",
+                "Sums and products of rational and irrational numbers"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Commercial Mathematics",
+      "chapters": [
+        {
+          "id": "compound-interest",
+          "name": "Compound Interest",
+          "topics": [
+            {
+              "name": "Compound interest as repeated simple interest on a growing principal",
+              "subtopics": [
+                "Year-by-year calculation without formula"
+              ]
+            },
+            {
+              "name": "Using the formula A = P(1 + r/100)ⁿ; CI = A − P",
+              "subtopics": [
+                "Finding A, P, r or n",
+                "Different rates for successive years"
+              ]
+            },
+            {
+              "name": "Interest compounded half-yearly",
+              "subtopics": [
+                "Adjusting rate and period"
+              ]
+            },
+            {
+              "name": "Difference between CI and SI",
+              "subtopics": [
+                "Formula for two and three years"
+              ]
+            },
+            {
+              "name": "Rate of growth and depreciation",
+              "subtopics": [
+                "Population growth",
+                "Depreciation of machines and vehicles"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Algebra",
+      "chapters": [
+        {
+          "id": "expansions",
+          "name": "Expansions",
+          "topics": [
+            {
+              "name": "(a ± b)², (a ± b)³",
+              "subtopics": [
+                "Special products",
+                "Using a + b and ab to find a² + b², a³ + b³",
+                "x ± 1/x forms"
+              ]
+            },
+            {
+              "name": "(x ± a)(x ± b)",
+              "subtopics": [
+                "Product of binomials with a common term"
+              ]
+            },
+            {
+              "name": "(a ± b ± c)²",
+              "subtopics": [
+                "Expansion and applications"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "factorisation",
+          "name": "Factorisation",
+          "topics": [
+            {
+              "name": "a² − b²",
+              "subtopics": [
+                "Difference of squares",
+                "Common factor first",
+                "Grouping"
+              ]
+            },
+            {
+              "name": "a³ ± b³",
+              "subtopics": [
+                "Sum and difference of cubes"
+              ]
+            },
+            {
+              "name": "ax² + bx + c by splitting the middle term",
+              "subtopics": [
+                "Splitting when a = 1 and a ≠ 1",
+                "Expressions reducible to quadratic form"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "simultaneous-linear-equations",
+          "name": "Simultaneous Linear Equations",
+          "topics": [
+            {
+              "name": "Elimination method",
+              "subtopics": [
+                "Equalising coefficients"
+              ]
+            },
+            {
+              "name": "Substitution method",
+              "subtopics": [
+                "Solving for one variable"
+              ]
+            },
+            {
+              "name": "Cross-multiplication method",
+              "subtopics": [
+                "Formula and pattern"
+              ]
+            },
+            {
+              "name": "Framing equations from word problems",
+              "subtopics": [
+                "Numbers, ages, fractions, digits, money, speed problems",
+                "Equations reducible to linear form"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "indices-and-exponents",
+          "name": "Indices and Exponents",
+          "topics": [
+            {
+              "name": "Positive, fractional, negative and zero indices",
+              "subtopics": [
+                "Meaning of a⁰, a⁻ⁿ, a^(p/q)"
+              ]
+            },
+            {
+              "name": "Laws of exponents and simplification",
+              "subtopics": [
+                "Product, quotient and power laws",
+                "Solving exponential equations"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "logarithms",
+          "name": "Logarithms",
+          "topics": [
+            {
+              "name": "Logarithmic and exponential forms",
+              "subtopics": [
+                "aˣ = N ⇔ logₐ N = x",
+                "Common logarithms"
+              ]
+            },
+            {
+              "name": "Laws of logarithms",
+              "subtopics": [
+                "Product, quotient and power laws",
+                "log 1 = 0, logₐ a = 1",
+                "Change of base (simple)"
+              ]
+            },
+            {
+              "name": "Expanding expressions with laws of logarithms",
+              "subtopics": [
+                "Expanding and combining",
+                "Solving logarithmic equations"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geometry",
+      "chapters": [
+        {
+          "id": "triangles",
+          "name": "Triangles",
+          "topics": [
+            {
+              "name": "Congruence: SSS, SAS, AAS, RHS",
+              "subtopics": [
+                "Congruent figures",
+                "Criteria and proofs",
+                "CPCTC"
+              ]
+            },
+            {
+              "name": "Angles opposite equal sides are equal, and converse",
+              "subtopics": [
+                "Isosceles triangle theorem"
+              ]
+            },
+            {
+              "name": "Greater side opposite greater angle, and converse",
+              "subtopics": [
+                "Inequality theorems"
+              ]
+            },
+            {
+              "name": "Triangle inequality",
+              "subtopics": [
+                "Sum of two sides greater than the third"
+              ]
+            },
+            {
+              "name": "Perpendicular is the shortest distance from a point to a line",
+              "subtopics": [
+                "Proof"
+              ]
+            },
+            {
+              "name": "Mid-point theorem and its converse",
+              "subtopics": [
+                "Proof and applications"
+              ]
+            },
+            {
+              "name": "Equal intercept theorem",
+              "subtopics": [
+                "Statement and applications"
+              ]
+            },
+            {
+              "name": "Pythagoras theorem (area-based proof) and its converse",
+              "subtopics": [
+                "Proof using areas",
+                "Converse",
+                "Applications"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rectilinear-figures",
+          "name": "Rectilinear Figures",
+          "topics": [
+            {
+              "name": "Properties of parallelograms",
+              "subtopics": [
+                "Polygon angle sums",
+                "Opposite sides and angles equal",
+                "Diagonals bisect each other"
+              ]
+            },
+            {
+              "name": "Rhombus, rectangle and square as special parallelograms",
+              "subtopics": [
+                "Diagonal properties",
+                "Trapezium and kite"
+              ]
+            },
+            {
+              "name": "Construction of quadrilaterals and regular hexagon",
+              "subtopics": [
+                "Using given sides, angles and diagonals",
+                "Regular hexagon construction"
+              ]
+            },
+            {
+              "name": "Area theorems: parallelograms and triangles on the same base and between the same parallels",
+              "subtopics": [
+                "Parallelograms on the same base",
+                "Triangles on the same base",
+                "Triangle half of parallelogram",
+                "Median divides triangle into equal areas"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "circle",
+          "name": "Circle",
+          "topics": [
+            {
+              "name": "Perpendicular from centre bisects a chord",
+              "subtopics": [
+                "Theorem and converse",
+                "Calculating chord lengths"
+              ]
+            },
+            {
+              "name": "Equal chords are equidistant from the centre",
+              "subtopics": [
+                "Theorem and converse"
+              ]
+            },
+            {
+              "name": "Unique circle through three non-collinear points",
+              "subtopics": [
+                "Circumcircle construction"
+              ]
+            },
+            {
+              "name": "Equal arcs subtend equal angles at the centre",
+              "subtopics": [
+                "Theorem and converse"
+              ]
+            },
+            {
+              "name": "Equal chords cut off equal arcs",
+              "subtopics": [
+                "Theorem and converse"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Statistics",
+      "chapters": [
+        {
+          "id": "statistics",
+          "name": "Statistics",
+          "topics": [
+            {
+              "name": "Raw, arrayed and grouped data",
+              "subtopics": [
+                "Primary and secondary data"
+              ]
+            },
+            {
+              "name": "Tabulation with tally marks",
+              "subtopics": [
+                "Frequency distribution tables"
+              ]
+            },
+            {
+              "name": "Discrete and continuous variables",
+              "subtopics": [
+                "Examples"
+              ]
+            },
+            {
+              "name": "Mean and median of ungrouped data",
+              "subtopics": [
+                "Arithmetic mean",
+                "Median for odd and even observations"
+              ]
+            },
+            {
+              "name": "Class intervals, boundaries, limits, frequency tables",
+              "subtopics": [
+                "Class mark and size",
+                "Inclusive and exclusive forms"
+              ]
+            },
+            {
+              "name": "Converting discontinuous to continuous intervals",
+              "subtopics": [
+                "Adjustment factor"
+              ]
+            },
+            {
+              "name": "Frequency polygon",
+              "subtopics": [
+                "Histogram",
+                "Frequency polygon with and without histogram"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mensuration",
+      "chapters": [
+        {
+          "id": "mensuration",
+          "name": "Mensuration",
+          "topics": [
+            {
+              "name": "Area and perimeter of triangles (including Heron's formula) and quadrilaterals",
+              "subtopics": [
+                "Right, isosceles, equilateral triangles",
+                "Heron's formula",
+                "Rectangles, squares, parallelograms, rhombus, trapezium"
+              ]
+            },
+            {
+              "name": "Area and circumference of a circle; inner and outer areas",
+              "subtopics": [
+                "Circular paths and rings",
+                "Distance by revolving wheels"
+              ]
+            },
+            {
+              "name": "Surface area and volume of cube and cuboid",
+              "subtopics": [
+                "Total and lateral surface area",
+                "Volume",
+                "Open boxes and tanks"
+              ]
+            },
+            {
+              "name": "Volume as area of cross-section × height",
+              "subtopics": [
+                "Prisms and solids of uniform cross-section",
+                "Flow of water problems"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trigonometry",
+      "chapters": [
+        {
+          "id": "trigonometry",
+          "name": "Trigonometry",
+          "topics": [
+            {
+              "name": "Trigonometric ratios and reciprocals",
+              "subtopics": [
+                "sin, cos, tan, cosec, sec, cot",
+                "Finding ratios from one ratio"
+              ]
+            },
+            {
+              "name": "Ratios of standard angles 0°, 30°, 45°, 60°, 90°",
+              "subtopics": [
+                "Derivation and table",
+                "Evaluating expressions",
+                "Solving simple trigonometric equations"
+              ]
+            },
+            {
+              "name": "Simple 2-D problems with one right triangle",
+              "subtopics": [
+                "Finding sides and angles"
+              ]
+            },
+            {
+              "name": "Ratios of complementary angles",
+              "subtopics": [
+                "sin(90° − θ) = cos θ etc."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coordinate Geometry",
+      "chapters": [
+        {
+          "id": "coordinate-geometry",
+          "name": "Coordinate Geometry",
+          "topics": [
+            {
+              "name": "Dependent and independent variables",
+              "subtopics": [
+                "Relations between variables"
+              ]
+            },
+            {
+              "name": "Ordered pairs and plotting points",
+              "subtopics": [
+                "Cartesian plane and quadrants",
+                "Graph of a linear equation"
+              ]
+            },
+            {
+              "name": "Solving simultaneous linear equations graphically",
+              "subtopics": [
+                "Intersecting, parallel and coincident lines",
+                "Inclination and slope (simple)"
+              ]
+            },
+            {
+              "name": "Distance formula",
+              "subtopics": [
+                "Derivation",
+                "Collinearity",
+                "Types of triangles and quadrilaterals"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,869 @@
+{
+  "board": "cbse",
+  "grade": 9,
+  "stage": "secondary",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official PDF text; subtopics follow the matching NCERT chapter sections"
+  },
+  "source": {
+    "title": "CBSE Secondary Curriculum Part 1, Mathematics Class IX (2026-27)",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1IX_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Number System",
+      "marks": 7,
+      "periods": 12,
+      "chapters": [
+        {
+          "id": "number-system",
+          "name": "Number System",
+          "topics": [
+            {
+              "name": "Introduction to rational numbers",
+              "subtopics": [
+                "Natural numbers, whole numbers and integers",
+                "Rational numbers as p/q, q ≠ 0",
+                "Equivalent rational numbers and lowest terms"
+              ]
+            },
+            {
+              "name": "Representation of rational numbers on the number line",
+              "subtopics": [
+                "Locating fractions by dividing unit lengths",
+                "Negative rationals on the number line",
+                "Comparing rational numbers"
+              ]
+            },
+            {
+              "name": "Density of rational numbers and its proof",
+              "subtopics": [
+                "Between any two rationals lies another rational",
+                "Infinitely many rationals between two rationals"
+              ]
+            },
+            {
+              "name": "Finding rational numbers between any two rational numbers",
+              "subtopics": [
+                "Mean (average) method",
+                "Equivalent-fraction method"
+              ]
+            },
+            {
+              "name": "Decimal representation of rational numbers",
+              "subtopics": [
+                "Terminating decimals",
+                "Non-terminating recurring decimals",
+                "Converting recurring decimals to p/q form"
+              ]
+            },
+            {
+              "name": "Introduction to irrational numbers",
+              "subtopics": [
+                "Non-terminating non-recurring decimals",
+                "Real numbers as rationals together with irrationals",
+                "Locating √2, √3 on the number line",
+                "Operations on real numbers",
+                "Rationalising the denominator",
+                "Laws of exponents for real numbers"
+              ]
+            },
+            {
+              "name": "Proof of irrationality of √2 and √3",
+              "subtopics": [
+                "Proof by contradiction",
+                "Role of prime factorisation in the proof"
+              ]
+            },
+            {
+              "name": "The square root spiral",
+              "subtopics": [
+                "Constructing the spiral with right triangles",
+                "Locating √n on the number line"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Algebra",
+      "marks": 20,
+      "periods": 66,
+      "chapters": [
+        {
+          "id": "introduction-to-polynomials",
+          "name": "Introduction to Polynomials",
+          "topics": [
+            {
+              "name": "Algebraic expressions",
+              "subtopics": [
+                "Variables, constants, terms and coefficients",
+                "Like and unlike terms"
+              ]
+            },
+            {
+              "name": "Definition of a polynomial",
+              "subtopics": [
+                "Polynomials in one variable",
+                "Monomials, binomials, trinomials",
+                "Expressions that are not polynomials"
+              ]
+            },
+            {
+              "name": "Degree of a polynomial",
+              "subtopics": [
+                "Constant, linear, quadratic and cubic polynomials",
+                "Zero polynomial",
+                "Value and zeroes of a polynomial"
+              ]
+            },
+            {
+              "name": "Linear polynomials and applications",
+              "subtopics": [
+                "Linear polynomials as rules of change",
+                "Real-life linear relationships (fares, wages, conversion)"
+              ]
+            },
+            {
+              "name": "Exploring linear patterns",
+              "subtopics": [
+                "Tables of values",
+                "Constant difference in linear patterns"
+              ]
+            },
+            {
+              "name": "Modelling linear growth and linear decay",
+              "subtopics": [
+                "Increasing and decreasing linear models",
+                "Interpreting the starting value and rate"
+              ]
+            },
+            {
+              "name": "Visualising linear relationships",
+              "subtopics": [
+                "Plotting points and drawing lines",
+                "Reading values from graphs"
+              ]
+            },
+            {
+              "name": "Slope and y-intercept of a line y = ax + b",
+              "subtopics": [
+                "Meaning of a as slope",
+                "Meaning of b as y-intercept",
+                "Effect of changing a and b on the graph"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sequences-and-progressions",
+          "name": "Sequences and Progressions",
+          "topics": [
+            {
+              "name": "Introduction to sequences",
+              "subtopics": [
+                "Patterns in numbers and shapes",
+                "Terms of a sequence",
+                "Finite and infinite sequences"
+              ]
+            },
+            {
+              "name": "Explicit (general) rule of a sequence",
+              "subtopics": [
+                "Writing the nth term",
+                "Finding terms from the rule"
+              ]
+            },
+            {
+              "name": "Recursive rule of a sequence",
+              "subtopics": [
+                "Defining a term from the previous term",
+                "Fibonacci-type sequences (Virahanka numbers)"
+              ]
+            },
+            {
+              "name": "Arithmetic progressions: nth term, visualising an AP, practical contexts",
+              "subtopics": [
+                "Common difference",
+                "nth term a + (n − 1)d",
+                "Dot and block pictures of an AP",
+                "APs in savings, fares and seating"
+              ]
+            },
+            {
+              "name": "Sum of the first n natural numbers",
+              "subtopics": [
+                "Gauss's pairing method",
+                "Triangular numbers",
+                "Formula n(n + 1)/2"
+              ]
+            },
+            {
+              "name": "Geometric progressions: nth term, visualising a GP, practical contexts",
+              "subtopics": [
+                "Common ratio",
+                "nth term arⁿ⁻¹",
+                "Doubling, halving and compound growth"
+              ]
+            },
+            {
+              "name": "Applications of GP in fractals",
+              "subtopics": [
+                "Sierpinski triangle",
+                "Koch snowflake",
+                "Self-similarity"
+              ]
+            },
+            {
+              "name": "Tower of Hanoi puzzle",
+              "subtopics": [
+                "Recursive solution",
+                "Minimum moves 2ⁿ − 1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "exploring-algebraic-identities",
+          "name": "Exploring Algebraic Identities",
+          "topics": [
+            {
+              "name": "Revisiting algebraic identities",
+              "subtopics": [
+                "(a + b)², (a − b)², (a + b)(a − b)",
+                "(x + a)(x + b)"
+              ]
+            },
+            {
+              "name": "Visualising identities using geometrical models",
+              "subtopics": [
+                "Area models for square identities",
+                "Volume models for cube identities"
+              ]
+            },
+            {
+              "name": "Factorisation of algebraic expressions using identities",
+              "subtopics": [
+                "Common factors",
+                "Grouping",
+                "Difference of squares"
+              ]
+            },
+            {
+              "name": "More identities and their applications",
+              "subtopics": [
+                "(a + b + c)²",
+                "(a ± b)³",
+                "a³ + b³ + c³ − 3abc",
+                "Quick calculation using identities"
+              ]
+            },
+            {
+              "name": "Visualising factorisation of quadratic expressions with and without algebra tiles",
+              "subtopics": [
+                "Algebra tiles for x² + bx + c",
+                "Splitting the middle term"
+              ]
+            },
+            {
+              "name": "Finding new identities",
+              "subtopics": [
+                "Verifying identities by substitution",
+                "Generalising patterns into identities"
+              ]
+            },
+            {
+              "name": "Simplifying rational expressions",
+              "subtopics": [
+                "Cancelling common factors",
+                "Restrictions on the variable"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "linear-equations-in-two-variables",
+          "name": "Linear Equations in Two Variables",
+          "topics": [
+            {
+              "name": "Linear equations in two variables through practical examples",
+              "subtopics": [
+                "Form ax + by + c = 0",
+                "Writing equations from situations"
+              ]
+            },
+            {
+              "name": "Solution of a linear equation in two variables: graphical representation",
+              "subtopics": [
+                "Infinitely many solutions",
+                "Every solution lies on the line"
+              ]
+            },
+            {
+              "name": "Slope-intercept form of a linear equation",
+              "subtopics": [
+                "Rewriting as y = mx + c",
+                "Lines parallel to the axes"
+              ]
+            },
+            {
+              "name": "Graphs of linear equations when x and y take only certain values",
+              "subtopics": [
+                "Discrete situations (whole-number quantities)",
+                "Plotting only valid points"
+              ]
+            },
+            {
+              "name": "Pair of linear equations in two variables",
+              "subtopics": [
+                "Forming a pair from a situation",
+                "Meaning of a common solution"
+              ]
+            },
+            {
+              "name": "Graphical method of solving a pair of linear equations",
+              "subtopics": [
+                "Intersecting lines",
+                "Parallel lines",
+                "Coincident lines"
+              ]
+            },
+            {
+              "name": "Nature of solutions: consistency and inconsistency",
+              "subtopics": [
+                "Unique, no and infinitely many solutions",
+                "Comparing ratios of coefficients"
+              ]
+            },
+            {
+              "name": "Algebraic methods: substitution and elimination",
+              "subtopics": [
+                "Substitution method",
+                "Elimination method",
+                "Word problems"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coordinate Geometry",
+      "marks": 4,
+      "periods": 6,
+      "chapters": [
+        {
+          "id": "coordinate-geometry",
+          "name": "Coordinate Geometry",
+          "topics": [
+            {
+              "name": "Brief history of coordinate geometry",
+              "subtopics": [
+                "Descartes and the idea of locating points",
+                "Indian contributions to positional notation"
+              ]
+            },
+            {
+              "name": "The 2-D Cartesian coordinate system",
+              "subtopics": [
+                "Axes, origin and quadrants",
+                "Abscissa and ordinate",
+                "Plotting points",
+                "Signs of coordinates in each quadrant"
+              ]
+            },
+            {
+              "name": "Distance between two points",
+              "subtopics": [
+                "Points on the same horizontal or vertical line",
+                "Distance formula from Pythagoras' theorem",
+                "Collinearity and shapes from distances"
+              ]
+            },
+            {
+              "name": "Midpoint of a line segment",
+              "subtopics": [
+                "Midpoint formula",
+                "Finding an endpoint from the midpoint"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geometry",
+      "marks": 25,
+      "periods": 69,
+      "chapters": [
+        {
+          "id": "euclids-geometry",
+          "name": "Introduction to Euclid's Geometry: Axioms and Postulates",
+          "topics": [
+            {
+              "name": "History of geometry",
+              "subtopics": [
+                "Geometry in Egypt, Babylon, India and Greece",
+                "Sulbasutras and altar construction"
+              ]
+            },
+            {
+              "name": "Constructing a square with a given side (Baudhayana's Sulbasutras)",
+              "subtopics": [
+                "Rope-and-peg construction",
+                "Checking right angles"
+              ]
+            },
+            {
+              "name": "Euclid's definitions",
+              "subtopics": [
+                "Point, line, surface",
+                "Undefined terms"
+              ]
+            },
+            {
+              "name": "Axioms of measurement and rules for geometric objects",
+              "subtopics": [
+                "Euclid's axioms (common notions)",
+                "Things equal to the same thing are equal",
+                "The whole is greater than the part"
+              ]
+            },
+            {
+              "name": "Euclid's five postulates",
+              "subtopics": [
+                "Postulates 1–4",
+                "Fifth postulate and its equivalent forms (Playfair's axiom)"
+              ]
+            },
+            {
+              "name": "Parallel lines",
+              "subtopics": [
+                "Definition of parallel lines",
+                "Non-Euclidean geometries (brief)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lines-and-angles",
+          "name": "Lines and Angles",
+          "topics": [
+            {
+              "name": "Rays and angles",
+              "subtopics": [
+                "Line, line segment and ray",
+                "Collinear points",
+                "Arms and vertex"
+              ]
+            },
+            {
+              "name": "Measures and types of angles",
+              "subtopics": [
+                "Acute, right, obtuse, straight and reflex angles",
+                "Complementary and supplementary angles",
+                "Adjacent angles"
+              ]
+            },
+            {
+              "name": "Intersecting lines and angles; linear pair theorem",
+              "subtopics": [
+                "Linear pair axiom",
+                "Converse of the linear pair axiom"
+              ]
+            },
+            {
+              "name": "Vertically opposite angles",
+              "subtopics": [
+                "Theorem and proof"
+              ]
+            },
+            {
+              "name": "Pairs of angles: corresponding, alternate, interior",
+              "subtopics": [
+                "Transversal",
+                "Corresponding, alternate interior and co-interior angles"
+              ]
+            },
+            {
+              "name": "Theorems on parallel lines and transversals",
+              "subtopics": [
+                "Corresponding angles axiom and its converse",
+                "Alternate and co-interior angle theorems",
+                "Lines parallel to the same line",
+                "Angle sum property of a triangle",
+                "Exterior angle theorem"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "triangles-congruence",
+          "name": "Triangles – Congruence Theorems",
+          "topics": [
+            {
+              "name": "Rigidity of triangles and practical applications",
+              "subtopics": [
+                "Why triangles are rigid",
+                "Trusses, bridges and frames"
+              ]
+            },
+            {
+              "name": "Congruence of triangles: SAS, SSS, ASA, AAS, RHS",
+              "subtopics": [
+                "Congruent figures and correspondence",
+                "SAS axiom",
+                "ASA and AAS",
+                "SSS",
+                "RHS",
+                "CPCT"
+              ]
+            },
+            {
+              "name": "Why SSA is not a congruence condition",
+              "subtopics": [
+                "Ambiguous case counter-example"
+              ]
+            },
+            {
+              "name": "Properties of isosceles triangles",
+              "subtopics": [
+                "Angles opposite equal sides are equal",
+                "Sides opposite equal angles are equal"
+              ]
+            },
+            {
+              "name": "Propositions and their converses",
+              "subtopics": [
+                "Statements, converses and counter-examples"
+              ]
+            },
+            {
+              "name": "Problems on applications of triangle theorems",
+              "subtopics": [
+                "Inequalities in a triangle",
+                "Proof-writing practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quadrilaterals",
+          "name": "4-gons (Quadrilaterals)",
+          "topics": [
+            {
+              "name": "Properties of parallelograms",
+              "subtopics": [
+                "Types of quadrilaterals",
+                "Angle sum of a quadrilateral",
+                "Opposite sides and angles equal",
+                "Diagonals bisect each other"
+              ]
+            },
+            {
+              "name": "Theorems on parallelograms and their proofs",
+              "subtopics": [
+                "Diagonal divides a parallelogram into congruent triangles",
+                "Converses: conditions for a parallelogram",
+                "Rhombus, rectangle and square diagonals"
+              ]
+            },
+            {
+              "name": "Midpoint theorem and its converse",
+              "subtopics": [
+                "Statement and proof",
+                "Applications"
+              ]
+            },
+            {
+              "name": "Concurrency of medians (2:1 ratio)",
+              "subtopics": [
+                "Centroid",
+                "Division of medians in 2:1"
+              ]
+            },
+            {
+              "name": "Central symmetry of parallelograms",
+              "subtopics": [
+                "Point symmetry about the diagonal intersection"
+              ]
+            },
+            {
+              "name": "Tiling the plane with any quadrilateral",
+              "subtopics": [
+                "Rotating copies about edge midpoints",
+                "Angle sum at a vertex"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "circles",
+          "name": "Circles",
+          "topics": [
+            {
+              "name": "Definitions: centre, radius, diameter, chord, arc, segment, sector",
+              "subtopics": [
+                "Interior and exterior",
+                "Major and minor arcs",
+                "Major and minor segments"
+              ]
+            },
+            {
+              "name": "Unique circle through three non-collinear points; circumcircle",
+              "subtopics": [
+                "Perpendicular bisectors meet at the circumcentre"
+              ]
+            },
+            {
+              "name": "Chords and the angles they subtend at the centre",
+              "subtopics": [
+                "Equal chords subtend equal angles",
+                "Converse"
+              ]
+            },
+            {
+              "name": "Perpendicular from centre bisects a chord",
+              "subtopics": [
+                "Theorem and converse"
+              ]
+            },
+            {
+              "name": "Distance of chords from the centre",
+              "subtopics": [
+                "Equal chords are equidistant from the centre",
+                "Converse"
+              ]
+            },
+            {
+              "name": "Angle subtended by an arc at the centre is double the angle at the circumference",
+              "subtopics": [
+                "Proof by cases"
+              ]
+            },
+            {
+              "name": "Angles in the same segment; angle in a semicircle",
+              "subtopics": [
+                "Angles in the same segment are equal",
+                "Angle in a semicircle is a right angle"
+              ]
+            },
+            {
+              "name": "Concyclic points and cyclic quadrilaterals",
+              "subtopics": [
+                "Opposite angles of a cyclic quadrilateral are supplementary",
+                "Converse"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mensuration",
+      "marks": 14,
+      "periods": 27,
+      "chapters": [
+        {
+          "id": "area-and-perimeter",
+          "name": "Area and Perimeter",
+          "topics": [
+            {
+              "name": "Perimeter of shapes",
+              "subtopics": [
+                "Polygons and composite figures"
+              ]
+            },
+            {
+              "name": "Circumference of a circle; π and its irrationality",
+              "subtopics": [
+                "Ratio of circumference to diameter",
+                "Aryabhata's approximation of π"
+              ]
+            },
+            {
+              "name": "Length of an arc",
+              "subtopics": [
+                "Arc length as a fraction of circumference"
+              ]
+            },
+            {
+              "name": "Area of rectangles, parallelograms and triangles",
+              "subtopics": [
+                "Base × height",
+                "Triangles on the same base and between the same parallels"
+              ]
+            },
+            {
+              "name": "Heron's formula",
+              "subtopics": [
+                "Semi-perimeter",
+                "Area of scalene triangles",
+                "Area of quadrilaterals by splitting into triangles"
+              ]
+            },
+            {
+              "name": "Squaring a rectangle (Baudhayana's Sulbasutras)",
+              "subtopics": [
+                "Construction steps",
+                "Area preserved"
+              ]
+            },
+            {
+              "name": "Area of a circle: derivation",
+              "subtopics": [
+                "Cutting into sectors and rearranging",
+                "πr²"
+              ]
+            },
+            {
+              "name": "Area of a sector and segment",
+              "subtopics": [
+                "Sector as a fraction of the circle",
+                "Segment = sector − triangle"
+              ]
+            },
+            {
+              "name": "Brahmagupta's formula for a cyclic quadrilateral",
+              "subtopics": [
+                "Statement",
+                "Heron's formula as a special case"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "surface-area-and-volume",
+          "name": "Surface Area and Volume",
+          "topics": [
+            {
+              "name": "Surface area and volume of cuboid and cube",
+              "subtopics": [
+                "Lateral and total surface area",
+                "Volume formulas"
+              ]
+            },
+            {
+              "name": "Surface area and volume of a right circular cylinder",
+              "subtopics": [
+                "Curved surface area 2πrh",
+                "Total surface area",
+                "Volume πr²h"
+              ]
+            },
+            {
+              "name": "Surface area and volume of a right circular cone",
+              "subtopics": [
+                "Slant height",
+                "Curved surface area πrl",
+                "Volume ⅓πr²h"
+              ]
+            },
+            {
+              "name": "Surface area and volume of a pyramid",
+              "subtopics": [
+                "Square pyramid",
+                "Slant height and lateral faces",
+                "Volume ⅓ × base × height"
+              ]
+            },
+            {
+              "name": "Surface area and volume of a sphere and hemisphere",
+              "subtopics": [
+                "Surface area 4πr²",
+                "Volume ⁴⁄₃πr³",
+                "Hemisphere: curved and total surface area"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Statistics and Probability",
+      "marks": 10,
+      "periods": 24,
+      "chapters": [
+        {
+          "id": "statistics",
+          "name": "Statistics",
+          "topics": [
+            {
+              "name": "Graphical representation of data; stacked and 100% stacked bar graphs",
+              "subtopics": [
+                "Collection and organisation of data",
+                "Frequency tables",
+                "Bar graphs and histograms",
+                "Stacked and 100% stacked bar graphs",
+                "Choosing and interpreting graphs"
+              ]
+            },
+            {
+              "name": "Measures of central tendency: mean, median, mode",
+              "subtopics": [
+                "Mean of ungrouped data",
+                "Median for odd and even n",
+                "Mode",
+                "Choosing a suitable average"
+              ]
+            },
+            {
+              "name": "Weighted average",
+              "subtopics": [
+                "Weights and weighted mean",
+                "Applications in grades and prices"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "introduction-to-probability",
+          "name": "Introduction to Probability",
+          "topics": [
+            {
+              "name": "Concept of probability and randomness",
+              "subtopics": [
+                "Chance in daily life",
+                "Random experiments and outcomes"
+              ]
+            },
+            {
+              "name": "The probability scale",
+              "subtopics": [
+                "Impossible, unlikely, even, likely, certain",
+                "Values between 0 and 1"
+              ]
+            },
+            {
+              "name": "Empirical probability from data and experiments",
+              "subtopics": [
+                "Relative frequency",
+                "Coin, dice and spinner experiments",
+                "Effect of increasing trials"
+              ]
+            },
+            {
+              "name": "Theoretical probability: sample space and events",
+              "subtopics": [
+                "Equally likely outcomes",
+                "Sample space",
+                "Events and complements"
+              ]
+            },
+            {
+              "name": "Tree diagrams and tables",
+              "subtopics": [
+                "Listing outcomes of two-step experiments"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

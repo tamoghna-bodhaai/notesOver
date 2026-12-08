@@ -7,7 +7,7 @@ import type { SendOpts, Video } from "@/lib/types";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.heic,.docx,.txt,.md,application/pdf,image/*,text/plain";
 const MAX = 15 * 1024 * 1024;
-const LANG_ORDER = ["hinglish", "hindi", "en-IN"] as const;
+const LANG_ORDER = ["hinglish", "hindi", "bengali", "en-IN"] as const;
 
 export const DEPTHS: { v: Video["length"]; label: string; hint: string }[] = [
   { v: "short", label: "Quick", hint: "Up to ~2 min, just the key idea" },
@@ -26,28 +26,41 @@ function kindIcon(name: string) {
   return FileText;
 }
 
-/** Small popover anchored above/below a pill trigger. Closes on outside click and Escape. */
-function Menu({ trigger, label, children, align = "left" }: { trigger: ReactNode; label: string; children: (close: () => void) => ReactNode; align?: "left" | "right" }) {
+/** Small popover anchored above/below a pill trigger. Arrow keys move through options; Escape, Tab or an outside click closes it. */
+function Menu({ trigger, label, children, align = "left", placement = "up" }: { trigger: ReactNode; label: string; children: (close: () => void) => ReactNode; align?: "left" | "right"; placement?: "up" | "down" }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const options = () => [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])];
+  const close = () => { setOpen(false); btn.current?.focus(); };
   useEffect(() => {
     if (!open) return;
+    const list = options();
+    (list.find((el) => el.getAttribute("aria-checked") === "true") ?? list[0])?.focus();
     const down = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("mousedown", down);
-    document.addEventListener("keydown", key);
-    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
+    return () => document.removeEventListener("mousedown", down);
   }, [open]);
+  const onKey = (e: React.KeyboardEvent) => {
+    const list = options();
+    const i = list.indexOf(document.activeElement as HTMLElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); list[(i + 1) % list.length]?.focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); list[(i - 1 + list.length) % list.length]?.focus(); }
+    else if (e.key === "Home") { e.preventDefault(); list[0]?.focus(); }
+    else if (e.key === "End") { e.preventDefault(); list[list.length - 1]?.focus(); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === "Tab") setOpen(false);
+  };
   return (
-    <div ref={ref} className="relative">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}
-        className={`h-9 pl-3 pr-2.5 rounded-full border t-small font-medium flex items-center gap-1.5 transition-colors ${open ? "border-blue/60 bg-blue/10 text-fg" : "border-subtle bg-canvas/40 text-fg2 hover:text-fg hover:border-fg3"}`}>
+    <div ref={ref} className="relative min-w-0" onKeyDown={open ? onKey : undefined}>
+      <button ref={btn} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen((o) => !o)}
+        className={`h-9 max-w-full pl-3 pr-2.5 rounded-full border t-small font-medium flex items-center gap-1.5 transition-colors ${open ? "border-blue/60 bg-blue/10 text-fg" : "border-subtle bg-canvas/40 text-fg2 hover:text-fg hover:border-fg3"}`}>
         {trigger}
-        <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={14} className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
-        <div role="menu" className={`absolute z-50 bottom-full mb-2 ${align === "right" ? "right-0" : "left-0"} w-72 max-h-[60vh] overflow-y-auto rounded-[10px] border border-subtle bg-surface shadow-2xl shadow-black/40 p-1.5 fade-up`}>
-          {children(() => setOpen(false))}
+        <div role="menu" aria-label={label} className={`absolute z-50 ${placement === "up" ? "bottom-full mb-2" : "top-full mt-2"} ${align === "right" ? "right-0" : "left-0"} w-72 max-w-[calc(100vw-2rem)] max-h-[60vh] overflow-y-auto rounded-[10px] border border-subtle bg-surface shadow-2xl shadow-black/40 p-1.5 fade-up`}>
+          {children(close)}
         </div>
       )}
     </div>
@@ -56,7 +69,7 @@ function Menu({ trigger, label, children, align = "left" }: { trigger: ReactNode
 
 function Item({ selected, onClick, title, hint }: { selected: boolean; onClick: () => void; title: ReactNode; hint?: ReactNode }) {
   return (
-    <button type="button" role="menuitemradio" aria-checked={selected} onClick={onClick}
+    <button type="button" role="menuitemradio" aria-checked={selected} onClick={onClick} tabIndex={-1}
       className={`w-full text-left flex items-start gap-2.5 rounded-[8px] px-2.5 py-2 transition-colors ${selected ? "bg-raised" : "hover:bg-raised"}`}>
       <span className="size-4 mt-0.5 shrink-0 text-blue">{selected && <Check size={16} />}</span>
       <span className="min-w-0">
@@ -67,7 +80,51 @@ function Item({ selected, onClick, title, hint }: { selected: boolean; onClick: 
   );
 }
 
-const Section = ({ children }: { children: ReactNode }) => <p className="px-2.5 pt-2 pb-1 t-caption text-fg3">{children}</p>;
+const Section = ({ children }: { children: ReactNode }) => <p role="presentation" className="px-2.5 pt-2 pb-1 t-caption text-fg2">{children}</p>;
+
+/** Narrator + depth/style pickers, shared by the chat composer and the lesson page. */
+export function VideoOptions({ narrator: n, length: len, style: sty, onChange, placement = "up" }: {
+  narrator: string; length: Video["length"]; style: Video["style"];
+  onChange: (o: Partial<{ narrator: string; length: Video["length"]; style: Video["style"] }>) => void;
+  placement?: "up" | "down";
+}) {
+  const cloneReady = useStore((s) => s.voice.status === "ready");
+  const preset = presetById(n);
+  const depth = DEPTHS.find((d) => d.v === len) ?? DEPTHS[1];
+  return (
+    <>
+          <Menu placement={placement} label="Narrator" trigger={<><Mic2 size={15} className="text-purple shrink-0" aria-hidden /><span className="max-w-[9rem] truncate">{preset ? `${preset.label} · ${preset.languageLabel === "English (Indian)" ? "English" : preset.languageLabel}` : "My voice"}</span></>}>
+            {(close) => (
+              <>
+                <Section>Your voice</Section>
+                <Item selected={n === "clone"} onClick={() => { onChange({ narrator: "clone" }); close(); }} title="My voice" hint={cloneReady ? "Your cloned narrator" : "Not set up yet: you'll get a preview only"} />
+                {LANG_ORDER.map((lang) => {
+                  const group = PRESETS.filter((p) => p.language === lang);
+                  return (
+                    <div key={lang}>
+                      <Section>{group[0].languageLabel}</Section>
+                      {group.map((p) => <Item key={p.id} selected={n === p.id} onClick={() => { onChange({ narrator: p.id }); close(); }} title={<>{p.label} <span className="text-fg3 font-normal">· {p.gender}</span></>} hint={p.blurb} />)}
+                    </div>
+                  );
+                })}
+              </>
+            )}
+          </Menu>
+
+          <Menu placement={placement} label="Depth and style" trigger={<><Gauge size={15} className="text-teal shrink-0" aria-hidden /><span>{depth.label}</span><span className="hidden sm:inline text-fg3 font-normal">· {sty === "rigorous" ? "Rigorous" : "Intuitive"}</span></>}>
+            {(close) => (
+              <>
+                <Section>Depth</Section>
+                {DEPTHS.map((d) => <Item key={d.v} selected={len === d.v} onClick={() => { onChange({ length: d.v }); close(); }} title={d.label} hint={d.hint} />)}
+                <Section>Style</Section>
+                {STYLES.map((s) => <Item key={s.v} selected={sty === s.v} onClick={() => { onChange({ style: s.v }); close(); }} title={s.label} hint={s.hint} />)}
+              </>
+            )}
+          </Menu>
+
+    </>
+  );
+}
 
 export function Composer({ onSend, busy = false, autoFocus = false, placeholder, seed }: {
   onSend: (text: string, files: File[], opts: SendOpts) => void;
@@ -96,8 +153,6 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
   const n = narrator ?? defNarr;
   const len = length ?? settings.length ?? "medium";
   const sty = style ?? settings.style ?? "intuitive";
-  const preset = presetById(n);
-  const depth = DEPTHS.find((d) => d.v === len)!;
 
   useEffect(() => { if (seed) { setText(seed.text); ta.current?.focus(); } }, [seed]);
   useEffect(() => {
@@ -167,45 +222,21 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
           className="block w-full resize-none bg-transparent px-5 pt-4 pb-2 text-[16px] leading-6 placeholder:text-fg3 focus:outline-none focus-visible:outline-none"
         />
 
-        <div className="flex items-center gap-2 px-3 pb-3 pt-1">
-          <Menu label="Voice" trigger={<><Mic2 size={15} className="text-purple" /><span className="max-w-[9rem] truncate">{preset ? `${preset.label} · ${preset.languageLabel === "English (Indian)" ? "English" : preset.languageLabel}` : "My voice"}</span></>}>
-            {(close) => (
-              <>
-                <Section>Your voice</Section>
-                <Item selected={n === "clone"} onClick={() => { setNarrator("clone"); close(); }} title="My voice" hint={cloneReady ? "Your cloned narrator" : "Not set up yet: you'll get a preview only"} />
-                {LANG_ORDER.map((lang) => {
-                  const group = PRESETS.filter((p) => p.language === lang);
-                  return (
-                    <div key={lang}>
-                      <Section>{group[0].languageLabel}</Section>
-                      {group.map((p) => <Item key={p.id} selected={n === p.id} onClick={() => { setNarrator(p.id); close(); }} title={<>{p.label} <span className="text-fg3 font-normal">· {p.gender}</span></>} hint={p.blurb} />)}
-                    </div>
-                  );
-                })}
-              </>
-            )}
-          </Menu>
-
-          <Menu label="Depth and style" trigger={<><Gauge size={15} className="text-teal" /><span>{depth.label}</span><span className="hidden sm:inline text-fg3 font-normal">· {sty === "rigorous" ? "Rigorous" : "Intuitive"}</span></>}>
-            {(close) => (
-              <>
-                <Section>Depth</Section>
-                {DEPTHS.map((d) => <Item key={d.v} selected={len === d.v} onClick={() => { setLength(d.v); close(); }} title={d.label} hint={d.hint} />)}
-                <Section>Style</Section>
-                {STYLES.map((s) => <Item key={s.v} selected={sty === s.v} onClick={() => { setStyle(s.v); close(); }} title={s.label} hint={s.hint} />)}
-              </>
-            )}
-          </Menu>
-
-          <div className="flex-1" />
+        {/* Wraps on narrow phones so Attach and Send never fall off-screen. */}
+        <div className="flex flex-wrap items-center gap-2 px-3 pb-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <VideoOptions narrator={n} length={len} style={sty} onChange={(o) => { if (o.narrator) setNarrator(o.narrator); if (o.length) setLength(o.length); if (o.style) setStyle(o.style); }} />
+          </div>
+          <div className="ml-auto flex items-center gap-1 shrink-0">
           <input ref={fileRef} type="file" multiple accept={ACCEPT} className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
           <input ref={camRef} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
           <button type="button" onClick={() => camRef.current?.click()} aria-label="Take a photo" className="md:hidden size-10 grid place-items-center rounded-full text-fg2 hover:text-fg hover:bg-raised"><Camera size={19} strokeWidth={1.75} /></button>
           <button type="button" onClick={() => fileRef.current?.click()} aria-label="Attach files" title="Attach PDF, image, DOCX or text" className="size-10 grid place-items-center rounded-full text-fg2 hover:text-fg hover:bg-raised"><Paperclip size={19} strokeWidth={1.75} /></button>
-          <button type="button" onClick={send} disabled={!canSend} aria-label="Send"
+          <button type="button" onClick={send} disabled={!canSend} aria-label={busy ? "Working on your last request" : "Send"}
             className="size-10 grid place-items-center rounded-full bg-blue text-on-accent transition-[filter,transform,opacity] hover:brightness-110 active:scale-95 disabled:opacity-30">
-            {busy ? <Loader2 size={18} className="animate-spin" /> : <ArrowUp size={19} strokeWidth={2.25} />}
+            {busy ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <ArrowUp size={19} strokeWidth={2.25} aria-hidden />}
           </button>
+          </div>
         </div>
       </div>
       {error && <p role="alert" className="mt-2 px-2 t-small text-red">{error}</p>}

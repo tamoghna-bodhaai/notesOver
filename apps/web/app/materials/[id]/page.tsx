@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ArrowLeft, RotateCcw, Trash2, X, Sparkles } from "lucide-react";
-import { Button, ButtonLink, Card, Chip, EmptyState, MathText, PageHeader, SineArt } from "@/components/ui";
+import { RotateCcw, Trash2, X, Sparkles } from "lucide-react";
+import { Breadcrumbs, Button, ButtonLink, Card, Chip, EmptyState, MathText, PageHeader, SineArt, useDialog, usePageTitle } from "@/components/ui";
 import { canRender, createVideo, deleteMaterial, linkVideoToChat, requestNotifications, retryMaterial, useHydrated, useStore, videosForMaterial } from "@/lib/store";
 import type { Problem, Video } from "@/lib/types";
 import { ProblemReview } from "@/components/ProblemReview";
@@ -23,13 +23,14 @@ export default function MaterialDetail() {
   const [retryError, setRetryError] = useState<string | null>(null);
   const keptVideos = useStore((s) => videosForMaterial(s, id).length);
   const started = useRef(false);
+  usePageTitle(material?.name);
 
   if (!hydrated) return null;
   if (!material) return <EmptyState title="We couldn't find that material." cta={<Link className="text-blue" href="/library">Back to library</Link>} />;
 
   return (
     <>
-      <Link href="/library" className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} />Library</Link>
+      <Breadcrumbs className="mb-3" items={[{ label: "Library", href: "/library" }, { label: material.name }]} />
       <PageHeader
         title={material.name}
         subtitle={material.status === "extracting" ? "Reading your notes…" : material.status === "failed" ? "We couldn't read this one." : `${problems.length} problem${problems.length === 1 ? "" : "s"} found. Pick one to explain.`}
@@ -61,7 +62,7 @@ export default function MaterialDetail() {
               setRetrying(true); setRetryError(null);
               try { await retryMaterial(id); } catch (e) { setRetryError(e instanceof Error ? e.message : String(e)); } finally { setRetrying(false); }
             }}><RotateCcw size={18} />Try again</Button>
-            <ButtonLink href="/app" variant="secondary">Upload something else</ButtonLink>
+            <ButtonLink href="/explain" variant="secondary">Upload something else</ButtonLink>
           </div>
           <p role="alert" className="t-small text-red min-h-5">{retryError}</p>
         </div>} />
@@ -69,7 +70,7 @@ export default function MaterialDetail() {
         <div className="grid gap-3 lg:grid-cols-2">
           {problems.map((p, i) => (
             <Card key={p.id} className="p-4 md:p-5 flex flex-col gap-3 fade-up" style={{ animationDelay: `${i * 40}ms` }}>
-              <div className="flex items-center gap-2 t-caption text-fg3">Problem {i + 1}</div>
+              <h2 className="t-caption text-fg2">Problem {i + 1}</h2>
               <div className="flex flex-wrap gap-1.5">{p.tags.map((t) => <Chip key={t} label={t} />)}</div>
               <ProblemReview problem={p}>
                 <Button onClick={() => setPicked(p)}><Sparkles size={18} />Explain this</Button>
@@ -97,8 +98,8 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
       <legend className="t-small font-medium mb-2">{label}</legend>
       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
         {options.map((o) => (
-          <label key={o.v} className={`cursor-pointer rounded-[8px] border p-3 transition-colors ${value === o.v ? "border-blue bg-blue/10" : "border-subtle bg-raised hover:border-fg3"}`}>
-            <input type="radio" className="sr-only" checked={value === o.v} onChange={() => onChange(o.v)} />
+          <label key={o.v} className={`cursor-pointer rounded-[8px] border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue ${value === o.v ? "border-blue bg-blue/10" : "border-subtle bg-raised hover:border-fg3"}`}>
+            <input type="radio" name={`opt-${label}`} className="sr-only" checked={value === o.v} onChange={() => onChange(o.v)} />
             <span className="block font-medium t-small">{o.label}</span>
             <span className="block t-caption text-fg2 mt-0.5">{o.hint}</span>
           </label>
@@ -115,20 +116,22 @@ function OptionsSheet({ problem, onClose, onGo }: { problem: Problem; onClose: (
   const cloneReady = useStore((s) => s.voice.status === "ready");
   const [narrator, setNarrator] = useState(defaultNarrator === "clone" && !cloneReady ? "hinglish-f" : defaultNarrator);
   const [going, setGoing] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, true, onClose);
   return (
-    <div className="fixed inset-0 z-40 flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-      <button className="absolute inset-0 bg-black/60" aria-label="Close" onClick={onClose} />
-      <div className="relative w-full md:max-w-lg bg-surface border border-subtle rounded-t-[20px] md:rounded-[20px] p-5 md:p-6 pb-safe fade-up">
+    <div ref={ref} className="fixed inset-0 z-40 flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <button className="absolute inset-0 bg-black/60" aria-label="Close" tabIndex={-1} onClick={onClose} />
+      <div className="relative w-full md:max-w-lg max-h-[92dvh] overflow-y-auto bg-surface border border-subtle rounded-t-[20px] md:rounded-[20px] p-5 md:p-6 pb-safe fade-up">
         <div className="flex items-start justify-between gap-4 mb-4">
           <h2 id="sheet-title" className="t-h2">How should we explain it?</h2>
-          <button onClick={onClose} className="size-11 -m-2 grid place-items-center text-fg2 hover:text-fg" aria-label="Close"><X size={20} /></button>
+          <button onClick={onClose} className="size-11 -m-2 grid place-items-center text-fg2 hover:text-fg" aria-label="Close"><X size={20} aria-hidden /></button>
         </div>
-        <div className="rounded-[8px] bg-raised p-3 mb-5 t-small"><MathText text={problem.text} className="line-clamp-3" /></div>
+        <div className="rounded-[8px] bg-raised p-3 mb-5 t-small"><MathText text={problem.text} previewLines={3} /></div>
         <div className="flex flex-col gap-5">
-          <Segmented label="Length" value={length} onChange={setLength} options={[
-            { v: "short", label: "Short", hint: "~2 min" },
-            { v: "medium", label: "Medium", hint: "~4 min" },
-            { v: "deep", label: "Deep", hint: "~7 min" },
+          <Segmented label="Depth" value={length} onChange={setLength} options={[
+            { v: "short", label: "Quick", hint: "~2 min" },
+            { v: "medium", label: "Standard", hint: "~4 min" },
+            { v: "deep", label: "Deep dive", hint: "~7 min" },
           ]} />
           <Segmented label="Style" value={style} onChange={setStyle} options={[
             { v: "intuitive", label: "Intuitive", hint: "Pictures first" },

@@ -1,19 +1,40 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { Library, Mic, Settings, PanelLeftClose, PanelLeftOpen, Sigma, SquarePen, MessageSquare, Trash2, Menu, X, Loader2, Pause } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useDialog } from "@/components/ui";
+import { BookOpen, GraduationCap, House, Library, Mic, Settings, PanelLeftClose, PanelLeftOpen, Sigma, SquarePen, MessageSquare, Trash2, Menu, X, Loader2, Pause, Plus } from "lucide-react";
 import { deleteThread, scripts, startSync, useHydrated, useStore } from "@/lib/store";
 
-const NAV = [
+type NavLink = { href: string; label: string; icon: typeof House };
+
+/** Teaching comes first: home, lessons, the syllabus to build from, and the library of everything made. */
+const MAIN_LINKS: NavLink[] = [
+  { href: "/app", label: "Home", icon: House },
+  { href: "/lessons", label: "Lessons", icon: GraduationCap },
+  { href: "/topics", label: "Syllabus", icon: BookOpen },
   { href: "/library", label: "Library", icon: Library },
-  { href: "/voice", label: "Voice", icon: Mic },
+];
+
+const PREFERENCE_LINKS: NavLink[] = [
+  { href: "/voice", label: "Voice & narrators", icon: Mic },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
+/** Which sidebar entry owns the current page. Lesson pages belong to Lessons; materials and videos to the Library. */
 function isActive(path: string, href: string) {
-  return href === "/library" ? path.startsWith("/library") || path.startsWith("/materials") || path.startsWith("/videos") : path.startsWith(href);
+  switch (href) {
+    case "/app": return path === "/app";
+    case "/lessons/new": return path === "/lessons/new";
+    case "/lessons": return path === "/lessons" || (path.startsWith("/lessons/") && path !== "/lessons/new");
+    case "/library": return path.startsWith("/library") || path.startsWith("/materials") || path.startsWith("/videos");
+    case "/explain": return path === "/explain";
+    default: return path.startsWith(href);
+  }
 }
+
+/** Old sidebar titles were cut from raw LaTeX ("If f(x)= begin cases x+…"); drop the environment names. */
+const chatTitle = (t: string) => scripts(t).replace(/\\?\b(?:begin|end)\s*\{?(?:cases|aligned|align\*?|array|matrix|[pbv]matrix)\}?/g, " ").replace(/\s+/g, " ").trim() || "Quick explanation";
 
 function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed: boolean; onNavigate?: () => void }) {
   const threads = useStore((s) => s.threads);
@@ -28,69 +49,84 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
     return null;
   };
   const hydrated = useHydrated();
+  const renderLink = ({ href, label, icon: Icon }: NavLink) => {
+    const active = isActive(path, href);
+    return (
+      <Link key={href} href={href} onClick={onNavigate} title={collapsed ? label : undefined}
+        aria-label={collapsed ? label : undefined} aria-current={active ? "page" : undefined}
+        className={`relative flex items-center gap-3 h-10 md:h-9 rounded-[7px] transition-colors ${collapsed ? "justify-center" : "px-3"} ${active ? "bg-raised text-fg font-medium before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-blue" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
+        <Icon size={18} strokeWidth={1.75} className="shrink-0" aria-hidden />
+        {!collapsed && <span className="t-small font-medium">{label}</span>}
+      </Link>
+    );
+  };
+  const groupLabel = "px-3 mb-1 t-caption text-fg3";
+  const createActive = isActive(path, "/lessons/new");
+  const newExplain = isActive(path, "/explain");
   return (
     <>
-      <div className="px-3">
-        <Link href="/app" onClick={onNavigate} title={collapsed ? "New chat" : undefined}
-          className={`flex items-center gap-3 h-9 px-3 rounded-[7px] border border-subtle bg-surface elev-1 hover:bg-raised transition-colors ${path === "/app" ? "text-fg" : "text-fg2 hover:text-fg"}`}>
-          <SquarePen size={18} strokeWidth={1.75} className="text-fg2 shrink-0" />
-          {!collapsed && <span className="t-small font-medium">New chat</span>}
+      <div className={`shrink-0 px-3 mb-3 ${collapsed ? "flex justify-center" : ""}`}>
+        <Link href="/lessons/new" onClick={onNavigate} aria-current={createActive ? "page" : undefined} aria-label={collapsed ? "Create lesson" : undefined} title={collapsed ? "Create lesson" : undefined}
+          className={`flex items-center justify-center gap-2 h-10 rounded-[8px] bg-blue text-on-accent font-medium t-small elev-1 hover:brightness-110 ${collapsed ? "w-10" : "w-full"} ${createActive ? "ring-2 ring-offset-2 ring-offset-canvas ring-blue/40" : ""}`}>
+          <Plus size={18} strokeWidth={2} aria-hidden />{!collapsed && "Create lesson"}
         </Link>
       </div>
-      <div className="flex-1 min-h-0 overflow-y-auto px-3 mt-5">
-        {!collapsed && hydrated && threads.length > 0 && (
-          <>
-            <p className="px-3 mb-1.5 t-caption text-fg3">Recent</p>
-            <ul className="flex flex-col gap-0.5">
-              {threads.slice(0, 30).map((t) => {
-                const active = path === `/chat/${t.id}`;
-                const act = activity(t);
-                const asking = confirmId === t.id;
-                return (
-                  <li key={t.id} className="group relative">
-                    <Link href={`/chat/${t.id}`} onClick={onNavigate} aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-2.5 h-9 pl-3 pr-8 rounded-[8px] t-small transition-colors ${active ? "bg-raised text-fg font-medium" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
-                      {act === "running" ? <Loader2 size={15} strokeWidth={2} className="shrink-0 text-blue animate-spin" aria-hidden />
-                        : act === "paused" ? <Pause size={14} fill="currentColor" className="shrink-0 text-fg3" aria-hidden />
-                        : <MessageSquare size={15} strokeWidth={1.75} className="shrink-0 opacity-70" />}
-                      <span className={`truncate ${active ? "font-medium" : ""} ${act === "running" ? "shimmer-text" : ""}`}>{scripts(t.title)}</span>
-                      {act && <span className="sr-only">{act === "running" ? " (video generating)" : " (video paused)"}</span>}
-                    </Link>
-                    {asking ? (
-                      <div role="alertdialog" aria-label={`Delete chat ${t.title}?`} className="absolute inset-0 flex items-center gap-1 pl-3 pr-1 rounded-[8px] bg-raised t-small"
-                        title="Videos and uploads from this chat stay in your Library.">
-                        <span className="flex-1 truncate text-fg2">Delete chat?</span>
-                        <button autoFocus onClick={() => setConfirmId(null)} className="h-7 px-2 rounded-[6px] text-fg2 hover:text-fg">Cancel</button>
-                        <button onClick={() => {
-                          setConfirmId(null);
-                          deleteThread(t.id);
-                          if (active) router.replace("/app");
-                        }} className="h-7 px-2 rounded-[6px] text-red font-medium hover:bg-red/10">Delete</button>
-                      </div>
-                    ) : (
-                      <button onClick={() => setConfirmId(t.id)} aria-label={`Delete chat ${t.title}`}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 size-7 grid place-items-center rounded-[6px] text-fg3 hover:text-red opacity-0 group-hover:opacity-100 focus:opacity-100">
-                        <Trash2 size={14} />
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </>
+      <nav className="shrink-0 px-3 flex flex-col gap-0.5" aria-label="Main">
+        {MAIN_LINKS.map(renderLink)}
+      </nav>
+      <section className="flex flex-1 min-h-0 flex-col mt-3 pt-3 border-t border-subtle" aria-labelledby={collapsed ? undefined : "quick-heading"} aria-label={collapsed ? "Quick explanations" : undefined}>
+        <div className={`shrink-0 px-3 flex items-center ${collapsed ? "justify-center" : "justify-between"}`}>
+          {!collapsed && <h2 id="quick-heading" className="px-3 t-caption text-fg3" title="One-off videos for a single question, outside a lesson">Quick explanations</h2>}
+          <Link href="/explain" onClick={onNavigate} aria-current={newExplain ? "page" : undefined} aria-label="New quick explanation" title="New quick explanation"
+            className={`size-9 md:size-8 grid place-items-center rounded-[7px] transition-colors ${newExplain ? "bg-raised text-fg" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
+            <SquarePen size={16} strokeWidth={1.75} aria-hidden />
+          </Link>
+        </div>
+        {!collapsed && hydrated && threads.length === 0 && (
+          <p className="px-6 mt-1 t-caption text-fg3 font-normal">Explain one question without building a lesson.</p>
         )}
-      </div>
-      <nav className="px-3 pt-3 border-t border-subtle flex flex-col gap-0.5" aria-label="Main">
-        {NAV.map(({ href, label, icon: Icon }) => {
-          const active = isActive(path, href);
-          return (
-            <Link key={href} href={href} onClick={onNavigate} title={collapsed ? label : undefined} aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 h-9 px-3 rounded-[7px] transition-colors duration-[120ms] ${active ? "bg-raised text-fg font-medium" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
-              <Icon size={19} strokeWidth={1.75} className={active ? "text-fg" : ""} />
-              {!collapsed && <span className="t-small font-medium">{label}</span>}
-            </Link>
-          );
-        })}
+        {!collapsed && hydrated && threads.length > 0 && (
+          <ul className="flex flex-col gap-0.5 min-h-0 overflow-y-auto px-3 mt-1">
+            {threads.slice(0, 30).map((t) => {
+              const active = path === `/chat/${t.id}`;
+              const act = activity(t);
+              const asking = confirmId === t.id;
+              const title = chatTitle(t.title);
+              return (
+                <li key={t.id} className="group relative">
+                  <Link href={`/chat/${t.id}`} onClick={onNavigate} aria-current={active ? "page" : undefined} title={title}
+                    className={`flex items-center gap-2.5 h-10 md:h-9 pl-3 pr-9 rounded-[8px] t-small transition-colors ${active ? "bg-raised text-fg font-medium" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
+                    {act === "running" ? <Loader2 size={15} strokeWidth={2} className="shrink-0 text-blue animate-spin" aria-hidden />
+                      : act === "paused" ? <Pause size={14} fill="currentColor" className="shrink-0 text-fg3" aria-hidden />
+                      : <MessageSquare size={15} strokeWidth={1.75} className="shrink-0 opacity-70" aria-hidden />}
+                    <span className={`truncate ${act === "running" ? "shimmer-text" : ""}`}>{title}</span>
+                    {act && <span className="sr-only">{act === "running" ? " (video generating)" : " (video paused)"}</span>}
+                  </Link>
+                  {asking ? (
+                    <div role="alertdialog" aria-label={`Delete "${title}"?`} className="absolute inset-0 flex items-center gap-1 pl-3 pr-1 rounded-[8px] bg-raised t-small"
+                      title="Videos and uploads from this chat stay in your Library.">
+                      <span className="flex-1 truncate text-fg2">Delete?</span>
+                      <button autoFocus onClick={() => setConfirmId(null)} className="h-8 px-2 rounded-[6px] text-fg2 hover:text-fg">Cancel</button>
+                      <button onClick={() => {
+                        setConfirmId(null);
+                        deleteThread(t.id);
+                        if (active) router.replace("/explain");
+                      }} className="h-8 px-2 rounded-[6px] text-red font-medium hover:bg-red/10">Delete</button>
+                    </div>
+                  ) : (
+                    <button onClick={() => setConfirmId(t.id)} aria-label={`Delete "${title}"`}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 size-8 grid place-items-center rounded-[6px] text-fg3 hover:text-red opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100">
+                      <Trash2 size={14} aria-hidden />
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+      <nav className="shrink-0 px-3 pt-3 mt-2 border-t border-subtle flex flex-col gap-0.5" aria-label="Preferences">
+        {PREFERENCE_LINKS.map(renderLink)}
       </nav>
       <AccountChip collapsed={collapsed} />
     </>
@@ -121,7 +157,7 @@ function AccountChip({ collapsed }: { collapsed: boolean }) {
 }
 
 const Logo = ({ collapsed = false }: { collapsed?: boolean }) => (
-  <Link href="/app" className="flex items-center gap-2">
+  <Link href="/app" className="flex items-center gap-2" aria-label="notesOver home">
     <span className="grid place-items-center size-7 rounded-[7px] bg-fg text-canvas"><Sigma size={16} strokeWidth={2} /></span>
     {!collapsed && <span className="font-semibold text-[15px] tracking-[-0.02em]">notesOver</span>}
   </Link>
@@ -143,19 +179,32 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => { startSync(); }, []);
   useEffect(() => {
     // Shared video links open straight away; anything else returns to where it was headed after onboarding.
-    if (hydrated && !onboarded && path !== "/onboarding" && path !== "/" && !path.startsWith("/videos/")) {
-      const next = path + window.location.search;
+    const next = path === "/app" && window.location.hash === "#explain"
+      ? "/explain"
+      : path + window.location.search + window.location.hash;
+    if (hydrated && !onboarded && path !== "/onboarding" && path !== "/" && !path.startsWith("/videos/") && !path.startsWith("/l/")) {
       router.replace(next === "/app" ? "/onboarding" : `/onboarding?next=${encodeURIComponent(next)}`);
+    } else if (hydrated && path === "/app" && next === "/explain") {
+      router.replace(next);
     }
   }, [hydrated, onboarded, path, router]);
   useEffect(() => { setDrawer(false); }, [path]);
 
   // Focused screens hide chrome entirely (UI §7: onboarding, voice recording).
   if (path === "/") return <>{children}</>;
+  // Shared lesson links are for students: no app chrome, no onboarding.
+  if (path.startsWith("/l/")) return <main className="min-h-dvh">{children}</main>;
   if (path === "/onboarding") return <main className="min-h-dvh">{children}</main>;
+  // Classroom mode is projected: no sidebar, just the lesson.
+  if (/^\/lessons\/[^/]+\/present$/.test(path)) return <main id="main" className="min-h-dvh bg-canvas">{children}</main>;
+
+  // On phones the header's quick action follows what the teacher is doing.
+  const inQuick = path === "/explain" || path.startsWith("/chat/");
+  const quick = inQuick ? { href: "/explain", label: "New quick explanation", Icon: SquarePen } : { href: "/lessons/new", label: "Create lesson", Icon: Plus };
 
   return (
     <div className="min-h-dvh md:flex">
+      <a href="#main" className="skip-link">Skip to content</a>
       {/* Desktop sidebar */}
       <aside className={`hidden md:flex flex-col sticky top-0 h-dvh border-r border-subtle bg-canvas pb-3 transition-[width] duration-[200ms] ease-smooth ${collapsed ? "w-[72px]" : "w-64"}`}>
         <div className={`flex items-center h-16 px-5 ${collapsed ? "justify-center px-0" : "justify-between"}`}>
@@ -172,26 +221,33 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Mobile top bar + drawer */}
       <header className="md:hidden sticky top-0 z-30 h-14 flex items-center justify-between px-2 bg-surface/90 backdrop-blur border-b border-subtle">
-        <button onClick={() => setDrawer(true)} aria-label="Open menu" className="size-11 grid place-items-center text-fg2"><Menu size={22} strokeWidth={1.75} /></button>
+        <button onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer} className="size-11 grid place-items-center text-fg2"><Menu size={22} strokeWidth={1.75} /></button>
         <Logo />
-        <Link href="/app" aria-label="New chat" className="size-11 grid place-items-center text-blue"><SquarePen size={20} strokeWidth={1.75} /></Link>
+        <Link href={quick.href} aria-label={quick.label} title={quick.label} className="size-11 grid place-items-center text-blue"><quick.Icon size={22} strokeWidth={1.75} aria-hidden /></Link>
       </header>
-      {drawer && (
-        <div className="md:hidden fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Menu">
-          <button className="absolute inset-0 bg-fg/30" aria-label="Close menu" onClick={() => setDrawer(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[82%] max-w-80 bg-canvas border-r border-subtle flex flex-col pb-safe pb-4 slide-in">
-            <div className="flex items-center justify-between h-14 px-4">
-              <Logo />
-              <button onClick={() => setDrawer(false)} aria-label="Close menu" className="size-11 grid place-items-center text-fg2"><X size={20} /></button>
-            </div>
-            <SidebarBody path={path} collapsed={false} onNavigate={() => setDrawer(false)} />
-          </aside>
-        </div>
-      )}
+      {drawer && <Drawer path={path} onClose={() => setDrawer(false)} />}
 
-      <main className="flex-1 min-w-0">
+      <main id="main" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
         <div className="mx-auto w-full max-w-[1200px] px-4 md:px-8 py-6 md:py-10">{children}</div>
       </main>
+    </div>
+  );
+}
+
+/** Phone navigation: a modal drawer (focus stays inside, Escape closes, focus returns to the menu button). */
+function Drawer({ path, onClose }: { path: string; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, true, onClose);
+  return (
+    <div ref={ref} className="md:hidden fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Menu">
+      <button className="absolute inset-0 bg-fg/30" aria-label="Close menu" tabIndex={-1} onClick={onClose} />
+      <div className="absolute inset-y-0 left-0 w-[82%] max-w-80 bg-canvas border-r border-subtle flex flex-col pb-safe pb-4 slide-in">
+        <div className="flex items-center justify-between h-14 px-4">
+          <Logo />
+          <button onClick={onClose} aria-label="Close menu" data-autofocus className="size-11 grid place-items-center text-fg2"><X size={20} aria-hidden /></button>
+        </div>
+        <SidebarBody path={path} collapsed={false} onNavigate={onClose} />
+      </div>
     </div>
   );
 }

@@ -127,7 +127,7 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
 
         {m.status === "done" && shown.length > 0 && (
           <div className="flex flex-col gap-2">
-            {shown.map((p) => <div key={p.id} className="min-w-0 overflow-x-auto rounded-[10px] bg-surface border border-subtle px-4 py-3"><MathText text={p.text} className="line-clamp-3 t-small leading-6" /></div>)}
+            {shown.map((p) => <div key={p.id} className="min-w-0 overflow-x-auto rounded-[10px] bg-surface border border-subtle px-4 py-3"><MathText text={p.text} className="t-small leading-6" previewLines={3} /></div>)}
           </div>
         )}
 

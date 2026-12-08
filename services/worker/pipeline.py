@@ -201,7 +201,7 @@ Full problem (for context):
 ---
 This scene: {goal}
 Visual plan: {visuals}
-Narration spoken during this scene (may be Hindi or Hinglish; on-screen text and labels must still be in English/math) ({dur:.1f} seconds total):
+Narration spoken during this scene (may be Hindi, Hinglish or Bengali; on-screen text and labels must still be in English/math) ({dur:.1f} seconds total):
 "{narration}"
 
 Rules:
@@ -337,16 +337,19 @@ def key_points(scene: dict) -> list[str]:
 
 # ---------- intro card: the extracted problem, shown for the first seconds ----------
 INTRO_SECONDS = 2.0
+IntroBlock = str | tuple[list[list[str]], list[str]]
 
 
 def intro_part(problem_text: str, run: Path, q: str) -> Path:
     """A silent card at the start of the video: the problem in a white box, so viewers know what is being solved."""
-    out = run / "parts" / "intro.mp4"
+    blocks = intro_blocks(problem_text)
+    # Older cached intros for this input may contain literal Markdown pipes.
+    out = run / "parts" / ("intro-table.mp4" if any(isinstance(block, tuple) for block in blocks) else "intro.mp4")
     if media_info(out, {"video", "audio"}, INTRO_SECONDS, PROFILES[q]): return out
     code_file = run / "scenes" / "intro.py"; code_file.parent.mkdir(exist_ok=True)
     vid, err = None, None
-    bodies = [b for b in (intro_latex(problem_text), intro_plain(problem_text)) if b]  # LaTeX first, plain text if it won't compile
-    for body in bodies:
+    bodies = [intro_body(blocks, latex=latex) for latex in (True, False)]
+    for body in filter(None, bodies):
         code_file.write_text(textwrap.dedent(f"""\
             from manim_kit import *
             class Intro(Scene):
@@ -387,7 +390,69 @@ UNSAFE_TEX = re.compile(r"\\(input|include|openin|openout|read|readline|write|im
                         r"lstinputlisting|verbatiminput|jobname|endinput)(?![a-zA-Z])")
 
 
-def intro_latex(text: str) -> str | None:
+def table_row(line: str) -> list[str]:
+    line = line.strip()
+    cells = [""]
+    for token in re.split(r"(\$\$.*?\$\$|\$[^$]+\$|\\\||\|)", line):
+        if token == "|":
+            cells.append("")
+        else:
+            cells[-1] += "|" if token == r"\|" else token
+    if len(cells) == 1:
+        return []
+    return [cell.strip() for cell in cells[int(not cells[0]):len(cells) - int(not cells[-1])]]
+
+
+def intro_blocks(text: str) -> list[IntroBlock]:
+    """Keep prose and pipe tables in their original order."""
+    lines = text.splitlines()
+    blocks = []
+    start = i = 0
+    while i + 1 < len(lines):
+        header, rule = table_row(lines[i]), table_row(lines[i + 1])
+        if not header or len(header) != len(rule) or not all(re.fullmatch(r":?-+:?", cell) for cell in rule):
+            i += 1
+            continue
+        if prose := "\n".join(lines[start:i]).strip():
+            blocks.append(prose)
+        rows = [header]
+        i += 2
+        while i < len(lines) and (row := table_row(lines[i])) and len(row) <= len(header):
+            rows.append(row + [""] * (len(header) - len(row)))
+            i += 1
+        blocks.append((rows, rule))
+        start = i
+    if prose := "\n".join(lines[start:]).strip():
+        blocks.append(prose)
+    return blocks
+
+
+def intro_body(blocks: list[IntroBlock], *, latex: bool) -> str | None:
+    objects = []
+    for block in blocks:
+        if isinstance(block, str):
+            obj = intro_latex(block) if latex else intro_plain(block)
+            if obj is None:
+                return None
+            objects.append(obj)
+            continue
+        rows, rule = block
+        if latex and any(UNSAFE_TEX.search(cell) for row in rows for cell in row):
+            return None
+        cells = [[intro_latex(cell, cell=True) if latex and cell else intro_plain(cell, cell=True)
+                  for cell in row] for row in rows]
+        entries = "[" + ", ".join("[" + ", ".join(row) + "]" for row in cells) + "]"
+        align = "".join("c" if cell.startswith(":") and cell.endswith(":") else
+                        "r" if cell.endswith(":") else "l" for cell in rule)
+        objects.append(f"MobjectTable({entries}, include_outer_lines=True, h_buff=0.35, v_buff=0.22, "
+                       f"line_config=dict(stroke_width=1.5), "
+                       f"arrange_in_grid_config=dict(col_alignments={align!r}))")
+    if len(objects) > 1:
+        return f"VGroup({', '.join(objects)}).arrange(DOWN, aligned_edge=LEFT, buff=0.22)"
+    return objects[0] if objects else intro_plain("")
+
+
+def intro_latex(text: str, *, cell: bool = False) -> str | None:
     """Tex body that lets LaTeX wrap the paragraph; $...$ and $$...$$ math are kept, specials outside math are escaped."""
     if UNSAFE_TEX.search(text):
         return None
@@ -404,14 +469,18 @@ def intro_latex(text: str) -> str | None:
         if size + len(piece) > 900:  # cut only between pieces, never inside math
             pieces.append(r" \ldots"); break
         pieces.append(piece); size += len(piece)
-    tex = r"\parbox{12cm}{\raggedright " + "".join(pieces) + "}"
+    tex = "".join(pieces)
+    if not cell:
+        tex = r"\parbox{12cm}{\raggedright " + tex + "}"
     return f"Tex({tex!r}, font_size=30)"
 
 
-def intro_plain(text: str) -> str:
+def intro_plain(text: str, *, cell: bool = False) -> str:
     t = re.sub(r"\\(to|rightarrow)\b", "→", text)
     t = re.sub(r"\\(ln|sin|cos|tan|log)\b", r"\1", t)
     t = re.sub(r"\\[a-zA-Z]+", "", t).replace("$", "").replace("{", "").replace("}", "")
+    if cell:
+        return f"Text({t!r}, font_size=28)" if t else "VMobject()"
     lines = []
     for para in t.strip().splitlines():
         lines += textwrap.wrap(para, 60) or [""]

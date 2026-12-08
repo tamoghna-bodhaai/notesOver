@@ -1,0 +1,447 @@
+{
+  "board": "cisce",
+  "certificate": "ICSE",
+  "grade": 9,
+  "stage": "secondary",
+  "subject": "biology",
+  "session": "2026-27",
+  "boardExamYear": 2028,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ICSE Regulations and Syllabuses 2027, Biology (Science Paper 3, Classes IX–X)",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/12.-Biology.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "all"
+      ],
+      "marks": 80,
+      "note": "one 2-hour 80-mark paper + 20 practical internal assessment"
+    }
+  ],
+  "units": [
+    {
+      "name": "Basic Biology",
+      "chapters": [
+        {
+          "id": "cell-the-unit-of-life",
+          "name": "Cell: The Unit of Life",
+          "topics": [
+            {
+              "name": "Cell as the unit of life; protoplasm",
+              "subtopics": [
+                "Discovery of cell; cell theory",
+                "Unicellular and multicellular organisms",
+                "Protoplasm: cytoplasm and nucleoplasm",
+                "Prokaryotic and eukaryotic cells"
+              ]
+            },
+            {
+              "name": "Structure of plant and animal cells",
+              "subtopics": [
+                "Cell wall and plasma membrane",
+                "Nucleus and nucleolus"
+              ]
+            },
+            {
+              "name": "Cell organelles and their functions",
+              "subtopics": [
+                "Endoplasmic reticulum",
+                "Golgi bodies",
+                "Mitochondria",
+                "Plastids",
+                "Ribosomes",
+                "Lysosomes",
+                "Centrosome",
+                "Vacuoles"
+              ]
+            },
+            {
+              "name": "Differences between plant and animal cells",
+              "subtopics": [
+                "Comparison table"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tissues",
+          "name": "Tissues",
+          "topics": [
+            {
+              "name": "Types of plant tissues",
+              "subtopics": [
+                "Meristematic tissues: apical, lateral, intercalary",
+                "Simple permanent tissues: parenchyma, collenchyma, sclerenchyma",
+                "Complex tissues: xylem and phloem"
+              ]
+            },
+            {
+              "name": "Types of animal tissues",
+              "subtopics": [
+                "Epithelial tissue types",
+                "Connective tissue: blood, bone, cartilage, tendon, ligament",
+                "Muscular tissue: striated, unstriated, cardiac",
+                "Nervous tissue"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flowering Plants",
+      "chapters": [
+        {
+          "id": "flower",
+          "name": "Flower",
+          "topics": [
+            {
+              "name": "Structure of a bisexual flower",
+              "subtopics": [
+                "Pedicel and thalamus",
+                "Calyx, corolla, androecium, gynoecium",
+                "Complete and incomplete flowers"
+              ]
+            },
+            {
+              "name": "Functions of floral parts",
+              "subtopics": [
+                "Essential and accessory whorls",
+                "Stamen and carpel structure"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pollination",
+          "name": "Pollination",
+          "topics": [
+            {
+              "name": "Self- and cross-pollination",
+              "subtopics": [
+                "Advantages and disadvantages of each",
+                "Contrivances for self- and cross-pollination"
+              ]
+            },
+            {
+              "name": "Agents of pollination and floral adaptations",
+              "subtopics": [
+                "Insect, wind, water and animal pollination",
+                "Adaptive features of flowers"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fertilisation",
+          "name": "Fertilisation",
+          "topics": [
+            {
+              "name": "Fertilisation in flowering plants",
+              "subtopics": [
+                "Germination of pollen and pollen tube",
+                "Double fertilisation"
+              ]
+            },
+            {
+              "name": "Development of seed and fruit",
+              "subtopics": [
+                "Changes after fertilisation",
+                "Ovule to seed, ovary to fruit",
+                "Seed and fruit dispersal (brief)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Plant Physiology",
+      "chapters": [
+        {
+          "id": "seeds-structure-and-germination",
+          "name": "Seeds: Structure and Germination",
+          "topics": [
+            {
+              "name": "Structure of dicot (bean) and monocot (maize) seeds",
+              "subtopics": [
+                "Seed coat, cotyledons, embryo",
+                "Endospermic and non-endospermic seeds"
+              ]
+            },
+            {
+              "name": "Epigeal and hypogeal germination",
+              "subtopics": [
+                "Bean and maize examples",
+                "Viviparous germination"
+              ]
+            },
+            {
+              "name": "Conditions for germination",
+              "subtopics": [
+                "Water, oxygen, temperature",
+                "Experiments"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "respiration-in-plants",
+          "name": "Respiration in Plants",
+          "topics": [
+            {
+              "name": "Outline of aerobic and anaerobic respiration",
+              "subtopics": [
+                "Equations",
+                "Glycolysis and Krebs cycle (outline)",
+                "Respiration vs combustion",
+                "Respiration vs photosynthesis"
+              ]
+            },
+            {
+              "name": "Experiments on respiration",
+              "subtopics": [
+                "CO₂ evolution",
+                "Heat production",
+                "Anaerobic respiration in germinating seeds"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Diversity in Living Organisms",
+      "chapters": [
+        {
+          "id": "five-kingdom-classification",
+          "name": "Five Kingdom Classification",
+          "topics": [
+            {
+              "name": "Outline of the five kingdoms",
+              "subtopics": [
+                "Monera, Protista, Fungi, Plantae, Animalia",
+                "Key features and examples"
+              ]
+            },
+            {
+              "name": "Basis of classification",
+              "subtopics": [
+                "Need for classification",
+                "Binomial nomenclature",
+                "Taxonomic hierarchy",
+                "Major groups of plants and animals (outline)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "economic-importance-of-bacteria-and-fungi",
+          "name": "Economic Importance of Bacteria and Fungi",
+          "topics": [
+            {
+              "name": "Structure of bacteria",
+              "subtopics": [
+                "Shapes of bacteria",
+                "Generalised bacterial cell",
+                "Reproduction"
+              ]
+            },
+            {
+              "name": "Useful and harmful bacteria",
+              "subtopics": [
+                "Nitrogen fixation, dairy, antibiotics, decomposition",
+                "Diseases and food spoilage"
+              ]
+            },
+            {
+              "name": "Structure of fungi",
+              "subtopics": [
+                "Yeast and Rhizopus",
+                "Hyphae and mycelium"
+              ]
+            },
+            {
+              "name": "Economic importance of fungi",
+              "subtopics": [
+                "Food, medicine, baking, brewing",
+                "Diseases and spoilage"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Human Anatomy and Physiology",
+      "chapters": [
+        {
+          "id": "nutrition",
+          "name": "Nutrition",
+          "topics": [
+            {
+              "name": "Classes of food and balanced diet",
+              "subtopics": [
+                "Carbohydrates, proteins, fats, vitamins, minerals, water, roughage",
+                "Deficiency diseases",
+                "Malnutrition"
+              ]
+            },
+            {
+              "name": "Structure of a tooth and types of teeth",
+              "subtopics": [
+                "Incisors, canines, premolars, molars",
+                "Dental formula",
+                "Dental care"
+              ]
+            },
+            {
+              "name": "Digestive system and digestion",
+              "subtopics": [
+                "Alimentary canal",
+                "Digestive glands",
+                "Enzymes and their action"
+              ]
+            },
+            {
+              "name": "Absorption and assimilation",
+              "subtopics": [
+                "Villi",
+                "Egestion"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "movement-and-locomotion",
+          "name": "Movement and Locomotion",
+          "topics": [
+            {
+              "name": "Human skeleton: axial and appendicular",
+              "subtopics": [
+                "Functions of skeleton",
+                "Skull, vertebral column, ribs, sternum",
+                "Girdles and limbs"
+              ]
+            },
+            {
+              "name": "Joints and their types",
+              "subtopics": [
+                "Immovable, slightly movable, freely movable",
+                "Ball and socket, hinge, pivot, gliding",
+                "Muscles and movement"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "skin",
+          "name": "Skin",
+          "topics": [
+            {
+              "name": "Structure of skin",
+              "subtopics": [
+                "Epidermis and dermis",
+                "Glands, hair, receptors"
+              ]
+            },
+            {
+              "name": "Functions of skin; temperature regulation",
+              "subtopics": [
+                "Protection, excretion, sensation, vitamin D",
+                "Vasodilation and vasoconstriction",
+                "Sweating and shivering"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "respiratory-system",
+          "name": "Respiratory System",
+          "topics": [
+            {
+              "name": "Organs of the respiratory system",
+              "subtopics": [
+                "Nose, pharynx, larynx, trachea, bronchi, lungs"
+              ]
+            },
+            {
+              "name": "Mechanism of breathing",
+              "subtopics": [
+                "Inspiration and expiration",
+                "Role of diaphragm and ribs"
+              ]
+            },
+            {
+              "name": "Gaseous exchange",
+              "subtopics": [
+                "In alveoli and tissues",
+                "Transport of gases"
+              ]
+            },
+            {
+              "name": "Respiratory volumes",
+              "subtopics": [
+                "Tidal, vital capacity, residual volume",
+                "Effect of high altitude",
+                "Asphyxiation"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health and Hygiene",
+      "chapters": [
+        {
+          "id": "health-and-hygiene",
+          "name": "Health and Hygiene",
+          "topics": [
+            {
+              "name": "Maintaining good health; personal hygiene",
+              "subtopics": [
+                "Health and hygiene",
+                "Community hygiene"
+              ]
+            },
+            {
+              "name": "Communicable and non-communicable diseases",
+              "subtopics": [
+                "Modes of transmission"
+              ]
+            },
+            {
+              "name": "Bacterial, viral, protozoan and worm diseases",
+              "subtopics": [
+                "Tuberculosis, cholera, typhoid, diphtheria, tetanus",
+                "Common cold, chickenpox, polio, AIDS, rabies",
+                "Malaria, amoebiasis",
+                "Roundworm, tapeworm"
+              ]
+            },
+            {
+              "name": "Active and passive immunity; vaccination",
+              "subtopics": [
+                "Antibodies",
+                "Vaccines and immunisation schedule"
+              ]
+            },
+            {
+              "name": "Health organisations: Red Cross, WHO",
+              "subtopics": [
+                "Roles and functions"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

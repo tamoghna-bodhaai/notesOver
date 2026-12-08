@@ -1,0 +1,50 @@
+export type BoardId = "cbse" | "cisce" | "wbbse" | "wbchse";
+export type StageId = "foundational" | "preparatory" | "middle" | "secondary" | "higher-secondary";
+export type Subject = "mathematics" | "science" | "physics" | "chemistry" | "biology";
+export type Discipline = "mathematics" | "physics" | "chemistry" | "biology" | "earth-science";
+export type Renderer = "manim" | "manim+rdkit" | "3d" | "svg-motion";
+
+export type Chapter = {
+  id: string;
+  name: string;
+  /** Set on combined-science chapters (e.g. CBSE 9–10 Science) to say which discipline they belong to. */
+  discipline?: Discipline;
+  /** "formative": in the syllabus but not assessed in the board exam. */
+  assessment?: "formative";
+  periods?: number;
+  /** CBSE entries are objects with subtopics; other boards may still use plain strings. */
+  topics: TopicEntry[];
+};
+export type Topic = { name: string; subtopics?: string[] };
+export type TopicEntry = string | Topic;
+export type Unit = { name: string; marks?: number; periods?: number; section?: string; chapters: Chapter[] };
+export type Syllabus = {
+  board: BoardId;
+  certificate?: "ICSE" | "ISC";
+  grade: number;
+  stage: StageId;
+  subject: Subject;
+  session: string;
+  boardExamYear?: number;
+  status: "complete" | "wip";
+  review: { state: "pending" | "reviewed"; method: string };
+  source: { title: string; url: string };
+  notes?: string;
+  markGroups?: { units: string[]; marks: number; note?: string }[];
+  units: Unit[];
+};
+
+export type Concept = {
+  id: string;
+  name: string;
+  subject: Discipline;
+  firstGrade: number;
+  visual: string;
+  renderer: Renderer;
+  prerequisites: string[];
+  /** Chapter refs: "<board>/<grade 2-digit>/<subject>#<chapterId>". */
+  appearsIn: string[];
+  note?: string;
+};
+
+export type ChapterRef = `${BoardId}/${string}/${Subject}#${string}`;

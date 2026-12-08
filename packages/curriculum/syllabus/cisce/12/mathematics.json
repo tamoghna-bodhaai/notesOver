@@ -1,0 +1,612 @@
+{
+  "board": "cisce",
+  "certificate": "ISC",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "boardExamYear": 2027,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ISC Revised Syllabus 2026, Mathematics Class XII (current for ISC 2027)",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/Mathematics-XII-Revised.pdf"
+  },
+  "notes": "Section A is compulsory; candidates choose Section B (pure) or Section C (applied).",
+  "units": [
+    {
+      "name": "Relations and Functions",
+      "section": "A",
+      "marks": 10,
+      "chapters": [
+        {
+          "id": "relations-and-functions",
+          "name": "Relations and Functions",
+          "topics": [
+            {
+              "name": "Reflexive, symmetric, transitive and equivalence relations",
+              "subtopics": [
+                "Testing each property",
+                "Equivalence classes"
+              ]
+            },
+            {
+              "name": "One-one and onto functions; inverse of a function",
+              "subtopics": [
+                "Bijective functions",
+                "Finding inverses"
+              ]
+            },
+            {
+              "name": "Composition of functions",
+              "subtopics": [
+                "fog and gof",
+                "Invertibility through composition"
+              ]
+            },
+            {
+              "name": "Binary operations",
+              "subtopics": [
+                "Commutative and associative",
+                "Identity and inverse elements"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "inverse-trigonometric-functions",
+          "name": "Inverse Trigonometric Functions",
+          "topics": [
+            {
+              "name": "Domain, range and principal values",
+              "subtopics": [
+                "Principal value branches"
+              ]
+            },
+            {
+              "name": "Graphs of inverse trigonometric functions",
+              "subtopics": [
+                "Reflection in y = x"
+              ]
+            },
+            {
+              "name": "Properties and identities of inverse trigonometric functions",
+              "subtopics": [
+                "sin⁻¹x + cos⁻¹x = π/2",
+                "tan⁻¹x ± tan⁻¹y",
+                "2tan⁻¹x forms",
+                "Solving equations"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Algebra",
+      "section": "A",
+      "marks": 10,
+      "chapters": [
+        {
+          "id": "matrices",
+          "name": "Matrices",
+          "topics": [
+            {
+              "name": "Types of matrices",
+              "subtopics": [
+                "Row, column, square, diagonal, scalar, identity, zero"
+              ]
+            },
+            {
+              "name": "Operations on matrices",
+              "subtopics": [
+                "Addition, scalar and matrix multiplication",
+                "Properties"
+              ]
+            },
+            {
+              "name": "Transpose; symmetric and skew-symmetric matrices",
+              "subtopics": [
+                "Properties",
+                "Decomposition of a square matrix"
+              ]
+            },
+            {
+              "name": "Invertible matrices",
+              "subtopics": [
+                "Inverse by elementary operations (where prescribed)",
+                "Uniqueness"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "determinants",
+          "name": "Determinants",
+          "topics": [
+            {
+              "name": "Determinants up to order 3; properties",
+              "subtopics": [
+                "Expansion",
+                "Properties and simplification"
+              ]
+            },
+            {
+              "name": "Minors, cofactors, adjoint and inverse",
+              "subtopics": [
+                "adj A",
+                "A⁻¹ = adj A/|A|",
+                "Properties of adjoint"
+              ]
+            },
+            {
+              "name": "Area of a triangle",
+              "subtopics": [
+                "Determinant formula",
+                "Collinearity"
+              ]
+            },
+            {
+              "name": "Consistency and solution of linear systems by matrix method",
+              "subtopics": [
+                "Consistent and inconsistent systems",
+                "Cramer's rule",
+                "Matrix method"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Calculus",
+      "section": "A",
+      "marks": 32,
+      "chapters": [
+        {
+          "id": "continuity-and-differentiability",
+          "name": "Continuity and Differentiability",
+          "topics": [
+            {
+              "name": "Continuity and differentiability",
+              "subtopics": [
+                "Continuity at a point",
+                "Differentiability and its relation to continuity"
+              ]
+            },
+            {
+              "name": "Chain rule; implicit and parametric differentiation",
+              "subtopics": [
+                "Composite functions",
+                "Implicit functions",
+                "Parametric forms"
+              ]
+            },
+            {
+              "name": "Derivatives of inverse trigonometric, exponential and logarithmic functions",
+              "subtopics": [
+                "Standard results",
+                "Substitution techniques"
+              ]
+            },
+            {
+              "name": "Logarithmic differentiation",
+              "subtopics": [
+                "Functions of the form u^v"
+              ]
+            },
+            {
+              "name": "Second-order derivatives",
+              "subtopics": [
+                "Notation",
+                "Verifying differential equations",
+                "Rolle's and mean value theorems (statement and verification)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "applications-of-derivatives",
+          "name": "Applications of Derivatives",
+          "topics": [
+            {
+              "name": "Rate of change",
+              "subtopics": [
+                "Related rates"
+              ]
+            },
+            {
+              "name": "Increasing and decreasing functions",
+              "subtopics": [
+                "Intervals of monotonicity"
+              ]
+            },
+            {
+              "name": "Tangents and normals",
+              "subtopics": [
+                "Equations",
+                "Angle between curves",
+                "Approximations using differentials"
+              ]
+            },
+            {
+              "name": "Maxima and minima; first and second derivative tests",
+              "subtopics": [
+                "Local and absolute extrema",
+                "Optimisation word problems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "integrals",
+          "name": "Integrals",
+          "topics": [
+            {
+              "name": "Indefinite integrals; substitution, partial fractions, by parts",
+              "subtopics": [
+                "Standard integrals",
+                "Substitution methods",
+                "Partial fraction decomposition",
+                "Integration by parts",
+                "Integrals of eˣ[f + f′]"
+              ]
+            },
+            {
+              "name": "Standard integral forms",
+              "subtopics": [
+                "∫dx/(x² ± a²) family",
+                "∫√(a² ± x²) dx family",
+                "Linear/quadratic forms"
+              ]
+            },
+            {
+              "name": "Definite integrals and the fundamental theorem of calculus",
+              "subtopics": [
+                "Definite integral as limit of a sum",
+                "Evaluation"
+              ]
+            },
+            {
+              "name": "Properties of definite integrals",
+              "subtopics": [
+                "Standard properties",
+                "Even and odd functions",
+                "Periodic functions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "differential-equations",
+          "name": "Differential Equations",
+          "topics": [
+            {
+              "name": "Order and degree; general and particular solutions",
+              "subtopics": [
+                "Definitions"
+              ]
+            },
+            {
+              "name": "Formation of differential equations",
+              "subtopics": [
+                "Eliminating arbitrary constants"
+              ]
+            },
+            {
+              "name": "Variables separable",
+              "subtopics": [
+                "Solving and applying initial conditions"
+              ]
+            },
+            {
+              "name": "Homogeneous equations",
+              "subtopics": [
+                "y = vx substitution"
+              ]
+            },
+            {
+              "name": "Linear first-order equations",
+              "subtopics": [
+                "Integrating factor"
+              ]
+            },
+            {
+              "name": "Applications of differential equations",
+              "subtopics": [
+                "Growth and decay",
+                "Newton's law of cooling",
+                "Coordinate geometry problems"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Probability",
+      "section": "A",
+      "marks": 13,
+      "chapters": [
+        {
+          "id": "probability",
+          "name": "Probability",
+          "topics": [
+            {
+              "name": "Conditional probability",
+              "subtopics": [
+                "Definition and properties"
+              ]
+            },
+            {
+              "name": "Multiplication theorem; independent events",
+              "subtopics": [
+                "Theorem",
+                "Testing independence"
+              ]
+            },
+            {
+              "name": "Total probability theorem",
+              "subtopics": [
+                "Partition of sample space"
+              ]
+            },
+            {
+              "name": "Bayes' theorem",
+              "subtopics": [
+                "Statement and applications"
+              ]
+            },
+            {
+              "name": "Random variables and probability distributions; mean of a random variable",
+              "subtopics": [
+                "Discrete random variables",
+                "Probability distribution tables",
+                "Mean and variance",
+                "Binomial distribution"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vectors",
+      "section": "B",
+      "marks": 5,
+      "chapters": [
+        {
+          "id": "vectors",
+          "name": "Vectors",
+          "topics": [
+            {
+              "name": "Types of vectors; components; position vectors",
+              "subtopics": [
+                "Unit, zero, collinear, coplanar vectors",
+                "Direction cosines"
+              ]
+            },
+            {
+              "name": "Section formula",
+              "subtopics": [
+                "Internal and external division"
+              ]
+            },
+            {
+              "name": "Scalar product and its applications",
+              "subtopics": [
+                "Angle between vectors",
+                "Projection",
+                "Work done"
+              ]
+            },
+            {
+              "name": "Vector product; area of triangle and parallelogram",
+              "subtopics": [
+                "Properties",
+                "Areas"
+              ]
+            },
+            {
+              "name": "Scalar triple product",
+              "subtopics": [
+                "Volume of parallelepiped",
+                "Coplanarity condition"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Three-dimensional Geometry",
+      "section": "B",
+      "marks": 6,
+      "chapters": [
+        {
+          "id": "three-dimensional-geometry",
+          "name": "Three-dimensional Geometry",
+          "topics": [
+            {
+              "name": "Direction cosines and direction ratios",
+              "subtopics": [
+                "Relations",
+                "DRs of a line through two points"
+              ]
+            },
+            {
+              "name": "Cartesian and vector equations of a line",
+              "subtopics": [
+                "Through a point and parallel to a vector",
+                "Through two points"
+              ]
+            },
+            {
+              "name": "Angle between lines; parallel and perpendicular lines",
+              "subtopics": [
+                "Conditions"
+              ]
+            },
+            {
+              "name": "Shortest distance between skew lines",
+              "subtopics": [
+                "Vector and Cartesian formulas",
+                "Parallel lines"
+              ]
+            },
+            {
+              "name": "Equation of a plane in various forms",
+              "subtopics": [
+                "Normal form",
+                "Intercept form",
+                "Through three points",
+                "Through intersection of two planes"
+              ]
+            },
+            {
+              "name": "Angle between planes; distance of a point from a plane",
+              "subtopics": [
+                "Angle between line and plane",
+                "Coplanarity of two lines"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Application of Integrals",
+      "section": "B",
+      "marks": 4,
+      "chapters": [
+        {
+          "id": "application-of-integrals",
+          "name": "Application of Integrals",
+          "topics": [
+            {
+              "name": "Area bounded by curves and coordinate axes",
+              "subtopics": [
+                "Lines, circles, parabolas, ellipses"
+              ]
+            },
+            {
+              "name": "Area between two curves",
+              "subtopics": [
+                "Finding intersection points",
+                "Setting up integrals"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Application of Calculus",
+      "section": "C",
+      "marks": 5,
+      "chapters": [
+        {
+          "id": "application-of-calculus",
+          "name": "Application of Calculus",
+          "topics": [
+            {
+              "name": "Cost, revenue and profit functions",
+              "subtopics": [
+                "Total, fixed and variable cost",
+                "Demand function"
+              ]
+            },
+            {
+              "name": "Average and marginal cost and revenue",
+              "subtopics": [
+                "Marginal analysis",
+                "Elasticity of demand"
+              ]
+            },
+            {
+              "name": "Break-even point",
+              "subtopics": [
+                "Revenue = cost"
+              ]
+            },
+            {
+              "name": "Maximising profit and minimising cost",
+              "subtopics": [
+                "Using derivatives"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Linear Regression",
+      "section": "C",
+      "marks": 6,
+      "chapters": [
+        {
+          "id": "linear-regression",
+          "name": "Linear Regression",
+          "topics": [
+            {
+              "name": "Lines of regression of y on x and x on y",
+              "subtopics": [
+                "Method of least squares",
+                "Equations of regression lines"
+              ]
+            },
+            {
+              "name": "Regression coefficients and their properties",
+              "subtopics": [
+                "byx and bxy",
+                "r² = byx·bxy",
+                "Intersection at means"
+              ]
+            },
+            {
+              "name": "Estimation using regression lines",
+              "subtopics": [
+                "Predicting values"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Linear Programming",
+      "section": "C",
+      "marks": 4,
+      "chapters": [
+        {
+          "id": "linear-programming",
+          "name": "Linear Programming",
+          "topics": [
+            {
+              "name": "Formulation of LPP",
+              "subtopics": [
+                "Decision variables, constraints, objective"
+              ]
+            },
+            {
+              "name": "Graphical method of solution",
+              "subtopics": [
+                "Corner point method"
+              ]
+            },
+            {
+              "name": "Feasible region and optimal solutions",
+              "subtopics": [
+                "Bounded and unbounded regions",
+                "Diet, manufacturing, transportation problems"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,9 +2,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   AudioLines,
+  BookOpen,
   Check,
   FileText,
-  MessageSquare,
   Mic,
   Play,
   Sigma,
@@ -15,25 +15,25 @@ import type { Metadata } from "next";
 import "./welcome.css";
 
 export const metadata: Metadata = {
-  title: "notesOver — Turn your notes into video lessons",
+  title: { absolute: "notesOver — Video lessons for your class" },
   description: "Upload a worksheet or PDF, watch a step-by-step video lesson, and ask a live voice tutor about the steps you want to understand.",
 };
 
 const STEPS = [
   {
-    icon: Upload,
-    title: "Add your material",
-    description: "Upload a worksheet photo or PDF, or type the question you’re working on.",
+    icon: BookOpen,
+    title: "Pick a chapter",
+    description: "Choose your board, class and chapter (CBSE or ICSE / ISC), then tick the topics you’re teaching.",
   },
   {
-    icon: MessageSquare,
-    title: "Tell us what to explain",
-    description: "Pick a question and say how much detail you need. Ask for every algebra step if that helps.",
+    icon: Upload,
+    title: "Add worksheet problems",
+    description: "Upload a worksheet photo, PDF or book exercise. Every problem gets an animated, step-by-step solution video.",
   },
   {
     icon: Play,
-    title: "Watch and ask",
-    description: "Follow the animated solution, then ask the voice tutor about any step you want to revisit.",
+    title: "Teach with it",
+    description: "Present the videos in class one at a time, or send students a link to rewatch at home.",
   },
 ];
 
@@ -66,18 +66,17 @@ export default function Landing() {
         <section className="wl-hero">
           <div className="wl-wrap wl-hero-inner">
             <div className="wl-hero-copy">
-              <h1>Turn notes into <span>video lessons.</span></h1>
+              <h1>Build video lessons <span>for your class.</span></h1>
               <p>
-                Upload a worksheet, PDF, or question. Watch it worked out step by step, then ask a live voice tutor
-                about anything that doesn’t click.
+                Start with a syllabus topic, then add worked examples from your worksheets or textbook.
               </p>
               <div className="wl-actions">
-                <Link href="/app" className="wl-btn">
-                  Create a lesson <ArrowRight size={17} aria-hidden="true" />
+                <Link href="/lessons/new" className="wl-btn">
+                  Create lesson <ArrowRight size={17} aria-hidden="true" />
                 </Link>
-                <a href="#demo" className="wl-btn wl-btn-outline">
-                  <Play size={16} aria-hidden="true" /> See a sample
-                </a>
+                <Link href="/topics" className="wl-btn wl-btn-outline">
+                  <BookOpen size={16} aria-hidden="true" /> Browse syllabus
+                </Link>
               </div>
             </div>
 
@@ -115,7 +114,7 @@ export default function Landing() {
 
         <section className="wl-wrap wl-how" id="how">
           <p className="wl-label">How it works</p>
-          <h2>From a question to a lesson</h2>
+          <h2>From a syllabus chapter to a ready lesson</h2>
           <ol className="wl-steps" role="list">
             {STEPS.map(({ icon: Icon, title, description }) => (
               <li key={title}>
@@ -131,15 +130,15 @@ export default function Landing() {
           <div className="wl-wrap wl-tutor-inner">
             <div>
               <p className="wl-label">Live voice tutor</p>
-              <h2>Stuck on a step?<br />Ask out loud.</h2>
+              <h2>Students stuck on a step?<br />They can ask out loud.</h2>
               <p className="wl-section-copy">
-                The tutor can see the equation or graph you’re looking at, so you can ask a follow-up as you watch.
+                While a video plays, the tutor can see the equation or graph on screen, so a student can pause and ask about that exact step.
               </p>
               <ul className="wl-checks" role="list">
                 <li><Check size={17} aria-hidden="true" /> Interrupt the tutor mid-answer to ask a follow-up.</li>
                 <li><Check size={17} aria-hidden="true" /> Switch between English, Hindi and Hinglish.</li>
               </ul>
-              <Link href="/app" className="wl-text-link">Try the tutor <ArrowRight size={17} aria-hidden="true" /></Link>
+              <a href="#demo" className="wl-text-link">Watch the sample lesson <ArrowRight size={17} aria-hidden="true" /></a>
             </div>
 
             <div className="wl-conversation">
@@ -171,7 +170,7 @@ export default function Landing() {
           <div>
             <p className="wl-label">Lesson narration</p>
             <h2 id="voices-title">Learn in your language.</h2>
-            <p className="wl-section-copy">Choose a narrator in Hindi, Hinglish or Indian English.</p>
+            <p className="wl-section-copy">Choose a narrator in Hindi, Hinglish, Bengali or Indian English.</p>
           </div>
           <div className="wl-voice-card">
             <span className="wl-icon"><AudioLines size={21} aria-hidden="true" /></span>
@@ -184,9 +183,9 @@ export default function Landing() {
 
         <section className="wl-wrap wl-end">
           <div className="wl-end-inner">
-            <h2>What are you stuck on?</h2>
-            <p>Bring one question and work through it step by step.</p>
-            <Link href="/app" className="wl-btn">Create a lesson <ArrowRight size={17} aria-hidden="true" /></Link>
+            <h2>Ready for your next class?</h2>
+            <p>Pick a chapter and have its videos ready before the bell.</p>
+            <Link href="/lessons/new" className="wl-btn">Create lesson <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
         </section>
       </main>

@@ -1,0 +1,734 @@
+{
+  "board": "cbse",
+  "grade": 9,
+  "stage": "secondary",
+  "subject": "science",
+  "session": "2026-27",
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official PDF text; subtopics follow the matching NCERT chapter sections"
+  },
+  "source": {
+    "title": "CBSE Secondary Curriculum Part 1, Science (086) Class IX (2026-27)",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/ScienceSt_SecP1_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "World of Living",
+      "marks": 27,
+      "chapters": [
+        {
+          "id": "cell",
+          "name": "Cell",
+          "discipline": "biology",
+          "periods": 12,
+          "topics": [
+            {
+              "name": "Discovery of the cell",
+              "subtopics": [
+                "Robert Hooke and cork cells",
+                "Leeuwenhoek and living cells",
+                "Cell theory (Schleiden, Schwann, Virchow)"
+              ]
+            },
+            {
+              "name": "Plant and animal cells",
+              "subtopics": [
+                "Common features",
+                "Differences: cell wall, plastids, vacuoles, centrioles",
+                "Observing onion peel and cheek cells"
+              ]
+            },
+            {
+              "name": "Prokaryotic and eukaryotic cells",
+              "subtopics": [
+                "Nucleoid vs true nucleus",
+                "Membrane-bound organelles",
+                "Unicellular and multicellular organisms"
+              ]
+            },
+            {
+              "name": "Cell as the structural and functional unit of life",
+              "subtopics": [
+                "Shape and size of cells",
+                "Division of labour"
+              ]
+            },
+            {
+              "name": "Structure and function of organelles: nucleus, mitochondria, chloroplast, endoplasmic reticulum, vacuoles, plasma membrane, cell wall",
+              "subtopics": [
+                "Plasma membrane as selectively permeable",
+                "Cell wall and plasmolysis",
+                "Nucleus, chromosomes and DNA",
+                "Endoplasmic reticulum (rough and smooth)",
+                "Golgi apparatus",
+                "Lysosomes as suicide bags",
+                "Mitochondria as powerhouse",
+                "Plastids: chloroplasts, chromoplasts, leucoplasts",
+                "Vacuoles"
+              ]
+            },
+            {
+              "name": "Permeability of cell membranes; osmosis",
+              "subtopics": [
+                "Diffusion",
+                "Osmosis in hypotonic, isotonic and hypertonic solutions",
+                "Endocytosis"
+              ]
+            },
+            {
+              "name": "Cell division and cancer",
+              "subtopics": [
+                "Mitosis for growth and repair",
+                "Meiosis for gametes",
+                "Uncontrolled division and cancer"
+              ]
+            },
+            {
+              "name": "Recent advances in cell biology",
+              "subtopics": [
+                "Stem cells",
+                "Microscopy advances"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tissues",
+          "name": "Tissues",
+          "discipline": "biology",
+          "periods": 13,
+          "topics": [
+            {
+              "name": "Levels of organisation in living organisms",
+              "subtopics": [
+                "Cell → tissue → organ → organ system → organism",
+                "Why plants and animals have different tissues"
+              ]
+            },
+            {
+              "name": "Meristematic tissues: types and functions",
+              "subtopics": [
+                "Apical, intercalary and lateral meristems",
+                "Features of meristematic cells"
+              ]
+            },
+            {
+              "name": "Permanent plant tissues: parenchyma, collenchyma, sclerenchyma, xylem, phloem",
+              "subtopics": [
+                "Simple permanent tissues",
+                "Epidermis and stomata",
+                "Cork",
+                "Complex tissues: xylem (tracheids, vessels, xylem parenchyma, fibres)",
+                "Phloem (sieve tubes, companion cells, phloem parenchyma, fibres)"
+              ]
+            },
+            {
+              "name": "Animal tissues: epithelial, connective, muscular, nervous",
+              "subtopics": [
+                "Squamous, cuboidal, columnar, ciliated epithelium",
+                "Blood, bone, cartilage, ligament, tendon, areolar and adipose tissue",
+                "Striated, smooth and cardiac muscle",
+                "Neuron structure"
+              ]
+            },
+            {
+              "name": "Elementary idea of the musculoskeletal system; joints",
+              "subtopics": [
+                "Bones and muscles working together",
+                "Types of joints: ball and socket, hinge, pivot, gliding"
+              ]
+            },
+            {
+              "name": "Care of the musculoskeletal system: injuries, posture, nutrition, exercise",
+              "subtopics": [
+                "Sprains and fractures",
+                "Good posture",
+                "Calcium and vitamin D",
+                "Exercise"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reproduction",
+          "name": "Reproduction",
+          "discipline": "biology",
+          "periods": 13,
+          "topics": [
+            {
+              "name": "Sexual and asexual reproduction",
+              "subtopics": [
+                "Need for reproduction",
+                "Single parent vs two parents",
+                "Variation"
+              ]
+            },
+            {
+              "name": "Types of asexual reproduction with examples",
+              "subtopics": [
+                "Fission",
+                "Budding",
+                "Fragmentation and regeneration",
+                "Spore formation",
+                "Vegetative propagation"
+              ]
+            },
+            {
+              "name": "Sexual reproduction in flowering plants: flower parts, pollination, fertilisation, seed dispersal",
+              "subtopics": [
+                "Sepals, petals, stamens, carpels",
+                "Self- and cross-pollination",
+                "Fertilisation and seed formation",
+                "Germination",
+                "Seed and fruit dispersal"
+              ]
+            },
+            {
+              "name": "Human male and female reproductive systems",
+              "subtopics": [
+                "Testes, sperm duct, penis",
+                "Ovaries, oviducts, uterus",
+                "Puberty changes"
+              ]
+            },
+            {
+              "name": "Gametes, fertilisation, pregnancy and embryo development",
+              "subtopics": [
+                "Sperm and egg",
+                "Zygote",
+                "Implantation and placenta"
+              ]
+            },
+            {
+              "name": "Menstrual cycle",
+              "subtopics": [
+                "Phases of the cycle",
+                "Hormonal control (elementary)",
+                "Menstrual hygiene"
+              ]
+            },
+            {
+              "name": "Reproductive health, hygiene and birth control methods",
+              "subtopics": [
+                "Barrier, hormonal and surgical methods",
+                "Sexually transmitted infections",
+                "Prenatal sex determination is illegal"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "diversity-of-living-organisms",
+          "name": "Diversity",
+          "discipline": "biology",
+          "periods": 12,
+          "topics": [
+            {
+              "name": "Importance of classification",
+              "subtopics": [
+                "Basis of classification",
+                "Hierarchy of classification groups",
+                "Classification and evolution"
+              ]
+            },
+            {
+              "name": "Five kingdoms and their key features",
+              "subtopics": [
+                "Monera, Protista, Fungi, Plantae, Animalia (Whittaker)"
+              ]
+            },
+            {
+              "name": "Major divisions of plants and animals",
+              "subtopics": [
+                "Thallophyta, Bryophyta, Pteridophyta, Gymnosperms, Angiosperms",
+                "Porifera to Chordata (main features)",
+                "Vertebrate classes"
+              ]
+            },
+            {
+              "name": "Binomial nomenclature",
+              "subtopics": [
+                "Genus and species",
+                "Rules of writing scientific names"
+              ]
+            },
+            {
+              "name": "Acellular entities: viruses",
+              "subtopics": [
+                "Structure of a virus",
+                "Why viruses are not placed in a kingdom"
+              ]
+            },
+            {
+              "name": "Three domains of life",
+              "subtopics": [
+                "Bacteria, Archaea, Eukarya"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Matter – Its Nature and Behaviour",
+      "marks": 25,
+      "chapters": [
+        {
+          "id": "mixtures-and-separation",
+          "name": "Exploring Mixtures and their Separation",
+          "discipline": "chemistry",
+          "periods": 12,
+          "topics": [
+            {
+              "name": "Homogeneous and heterogeneous mixtures",
+              "subtopics": [
+                "Pure substances: elements and compounds",
+                "Mixtures and their properties"
+              ]
+            },
+            {
+              "name": "Solutions, suspensions and colloids",
+              "subtopics": [
+                "Solute and solvent",
+                "Tyndall effect",
+                "Dispersed phase and medium",
+                "Types of colloids with examples"
+              ]
+            },
+            {
+              "name": "Concentration of solutions: mass/mass, mass/volume, volume/volume percentage",
+              "subtopics": [
+                "Calculations of concentration",
+                "Dilute, concentrated and saturated solutions"
+              ]
+            },
+            {
+              "name": "Solubility and solubility curves",
+              "subtopics": [
+                "Effect of temperature",
+                "Reading solubility curves"
+              ]
+            },
+            {
+              "name": "Separation techniques: crystallisation, distillation, paper chromatography, sublimation, centrifugation, coagulation",
+              "subtopics": [
+                "Evaporation",
+                "Centrifugation",
+                "Separating funnel",
+                "Sublimation",
+                "Paper chromatography",
+                "Simple and fractional distillation",
+                "Crystallisation",
+                "Separation of gases from air",
+                "Water purification"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "structure-of-an-atom",
+          "name": "Structure of an Atom",
+          "discipline": "chemistry",
+          "periods": 14,
+          "topics": [
+            {
+              "name": "Subatomic particles: electrons, protons, neutrons",
+              "subtopics": [
+                "Cathode rays and the electron",
+                "Canal rays and the proton",
+                "Discovery of the neutron"
+              ]
+            },
+            {
+              "name": "Thomson's model",
+              "subtopics": [
+                "Plum-pudding model and its limitations"
+              ]
+            },
+            {
+              "name": "Rutherford's model",
+              "subtopics": [
+                "Alpha-particle scattering experiment",
+                "Nuclear model",
+                "Drawbacks"
+              ]
+            },
+            {
+              "name": "Bohr's model",
+              "subtopics": [
+                "Discrete orbits (shells) K, L, M, N",
+                "Stability of orbits"
+              ]
+            },
+            {
+              "name": "Distribution of electrons in shells (first 18 elements)",
+              "subtopics": [
+                "Bohr–Bury rules",
+                "2n² rule",
+                "Electronic configuration diagrams"
+              ]
+            },
+            {
+              "name": "Symbols of elements",
+              "subtopics": [
+                "Origin of symbols",
+                "IUPAC rules"
+              ]
+            },
+            {
+              "name": "Valency",
+              "subtopics": [
+                "Valence electrons",
+                "Octet rule"
+              ]
+            },
+            {
+              "name": "Atomic number and mass number",
+              "subtopics": [
+                "Notation ᴬ_Z X",
+                "Number of protons, neutrons and electrons"
+              ]
+            },
+            {
+              "name": "Isotopes and isobars",
+              "subtopics": [
+                "Isotopes of hydrogen, carbon, chlorine",
+                "Average atomic mass",
+                "Applications of isotopes",
+                "Isobars"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "atoms-and-molecules",
+          "name": "Atoms and Molecules",
+          "discipline": "chemistry",
+          "periods": 14,
+          "topics": [
+            {
+              "name": "Law of conservation of mass",
+              "subtopics": [
+                "Statement",
+                "Experimental verification"
+              ]
+            },
+            {
+              "name": "Law of constant proportions",
+              "subtopics": [
+                "Statement and examples"
+              ]
+            },
+            {
+              "name": "Dalton's atomic theory",
+              "subtopics": [
+                "Postulates",
+                "Explaining the laws of chemical combination"
+              ]
+            },
+            {
+              "name": "Molecules of elements and covalent compounds",
+              "subtopics": [
+                "Atomicity",
+                "Molecules of compounds"
+              ]
+            },
+            {
+              "name": "Ions and ionic compounds",
+              "subtopics": [
+                "Cations, anions and polyatomic ions"
+              ]
+            },
+            {
+              "name": "Writing chemical formulae",
+              "subtopics": [
+                "Criss-cross method using valencies",
+                "Formulae of simple compounds"
+              ]
+            },
+            {
+              "name": "Molecular mass and formula unit mass",
+              "subtopics": [
+                "Atomic mass unit",
+                "Calculating molecular mass",
+                "Formula unit mass",
+                "Mole concept (introduction)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Motion, Force, Work and Sound",
+      "marks": 23,
+      "chapters": [
+        {
+          "id": "motion",
+          "name": "Motion",
+          "discipline": "physics",
+          "periods": 13,
+          "topics": [
+            {
+              "name": "Displacement, velocity and acceleration",
+              "subtopics": [
+                "Distance and displacement",
+                "Uniform and non-uniform motion",
+                "Speed and velocity",
+                "Average speed and average velocity",
+                "Acceleration and retardation"
+              ]
+            },
+            {
+              "name": "Graphical representation of motion in a straight line (constant velocity, constant acceleration)",
+              "subtopics": [
+                "Distance–time graphs",
+                "Velocity–time graphs",
+                "Area under a v–t graph as displacement"
+              ]
+            },
+            {
+              "name": "Kinematic equations by the graphical method",
+              "subtopics": [
+                "v = u + at",
+                "s = ut + ½at²",
+                "v² = u² + 2as"
+              ]
+            },
+            {
+              "name": "Elementary idea of uniform circular motion",
+              "subtopics": [
+                "Changing direction means acceleration",
+                "Speed on a circular path v = 2πr/t"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "force-and-laws-of-motion",
+          "name": "Force and Laws of Motion",
+          "discipline": "physics",
+          "periods": 13,
+          "topics": [
+            {
+              "name": "Balanced and unbalanced forces",
+              "subtopics": [
+                "Effects of force",
+                "Net force"
+              ]
+            },
+            {
+              "name": "Force of friction",
+              "subtopics": [
+                "Static and kinetic friction (elementary)",
+                "Increasing and reducing friction"
+              ]
+            },
+            {
+              "name": "Newton's first law of motion",
+              "subtopics": [
+                "Inertia and mass",
+                "Everyday examples"
+              ]
+            },
+            {
+              "name": "Newton's second law of motion",
+              "subtopics": [
+                "Momentum",
+                "F = ma",
+                "SI unit of force",
+                "Impulse (elementary)"
+              ]
+            },
+            {
+              "name": "Newton's third law of motion",
+              "subtopics": [
+                "Action and reaction pairs",
+                "Recoil of a gun",
+                "Conservation of momentum"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "work-energy-simple-machines",
+          "name": "Work, Energy and Simple Machines",
+          "discipline": "physics",
+          "periods": 13,
+          "topics": [
+            {
+              "name": "Work done by a constant force",
+              "subtopics": [
+                "Work = F × s",
+                "Positive, negative and zero work"
+              ]
+            },
+            {
+              "name": "Work-energy theorem",
+              "subtopics": [
+                "Work done changes kinetic energy"
+              ]
+            },
+            {
+              "name": "Kinetic and potential energy and their interconversion",
+              "subtopics": [
+                "KE = ½mv²",
+                "PE = mgh",
+                "Free fall energy changes"
+              ]
+            },
+            {
+              "name": "Conservation of energy",
+              "subtopics": [
+                "Law of conservation of energy",
+                "Forms of energy and transformations"
+              ]
+            },
+            {
+              "name": "Power",
+              "subtopics": [
+                "Rate of doing work",
+                "Watt and kilowatt-hour",
+                "Commercial unit of energy"
+              ]
+            },
+            {
+              "name": "Simple machines and mechanical advantage: pulley, inclined plane, lever",
+              "subtopics": [
+                "Classes of levers",
+                "Fixed and movable pulleys",
+                "Inclined plane",
+                "Mechanical advantage and efficiency"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sound",
+          "name": "Sound",
+          "discipline": "physics",
+          "periods": 11,
+          "topics": [
+            {
+              "name": "Production of sound",
+              "subtopics": [
+                "Vibrating objects"
+              ]
+            },
+            {
+              "name": "Propagation of sound as a longitudinal wave",
+              "subtopics": [
+                "Need for a medium",
+                "Compressions and rarefactions",
+                "Longitudinal vs transverse waves"
+              ]
+            },
+            {
+              "name": "Graphical representation of a sound wave",
+              "subtopics": [
+                "Density/pressure variation graphs"
+              ]
+            },
+            {
+              "name": "Characteristics: wavelength, frequency, time period, amplitude, intensity, speed",
+              "subtopics": [
+                "v = fλ",
+                "Relation T = 1/f"
+              ]
+            },
+            {
+              "name": "Pitch and loudness",
+              "subtopics": [
+                "Pitch depends on frequency",
+                "Loudness depends on amplitude",
+                "Quality (timbre)"
+              ]
+            },
+            {
+              "name": "Sound in different media",
+              "subtopics": [
+                "Speed of sound in solids, liquids and gases",
+                "Effect of temperature",
+                "Sonic boom"
+              ]
+            },
+            {
+              "name": "Reflection of sound: echo, reverberation, echolocation",
+              "subtopics": [
+                "Laws of reflection of sound",
+                "Minimum distance for an echo",
+                "Uses: megaphone, stethoscope, concert halls",
+                "Range of hearing; infrasound and ultrasound",
+                "Applications of ultrasound; SONAR",
+                "Echolocation in bats and dolphins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Earth as a System",
+      "marks": 5,
+      "chapters": [
+        {
+          "id": "earth-as-a-system",
+          "name": "Earth as a System: Energy, Matter & Life",
+          "discipline": "earth-science",
+          "periods": 12,
+          "topics": [
+            {
+              "name": "Earth's interconnected spheres",
+              "subtopics": [
+                "Lithosphere, hydrosphere, atmosphere, biosphere",
+                "Interactions between spheres"
+              ]
+            },
+            {
+              "name": "Solar radiation and the electromagnetic spectrum; speed of light",
+              "subtopics": [
+                "Sun as Earth's energy source",
+                "Visible, infrared and ultraviolet",
+                "Speed of light"
+              ]
+            },
+            {
+              "name": "Differential heating of the Earth's surface",
+              "subtopics": [
+                "Land vs water heating",
+                "Effect of latitude"
+              ]
+            },
+            {
+              "name": "Winds, land and sea breezes",
+              "subtopics": [
+                "Air pressure differences cause winds",
+                "Land and sea breezes",
+                "Monsoons (elementary)"
+              ]
+            },
+            {
+              "name": "Biogeochemical cycles: water, carbon, nitrogen, oxygen",
+              "subtopics": [
+                "Water cycle",
+                "Carbon cycle",
+                "Nitrogen cycle",
+                "Oxygen cycle"
+              ]
+            },
+            {
+              "name": "Human impact on the Earth system",
+              "subtopics": [
+                "Air, water and soil pollution",
+                "Greenhouse effect and global warming",
+                "Ozone layer"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

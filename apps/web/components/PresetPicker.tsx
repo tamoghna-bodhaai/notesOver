@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Play, Pause, Loader2, Check } from "lucide-react";
 import { PRESETS, type VoicePreset } from "@/lib/presets";
 
-const LANG_ORDER = ["hinglish", "hindi", "en-IN"] as const;
+const LANG_ORDER = ["hinglish", "hindi", "bengali", "en-IN"] as const;
 
 /** Grid of preset narrators with an on-demand sample (generated once on the server, then cached). */
 export function PresetPicker({ value, onChange }: { value?: string; onChange: (id: string) => void }) {

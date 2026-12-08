@@ -26,7 +26,7 @@ export async function buildInstruction(userId: string, id: string, sceneIdx: num
   if (!script) throw new Error("This video has no script yet.");
   const preset = presetById(req?.narrator);
   const scene = script.scenes[sceneIdx] ?? script.scenes[0];
-  const lang = preset?.language === "hindi" ? "Hindi" : preset?.language === "en-IN" ? "Indian English" : "natural Hinglish";
+  const lang = preset?.language === "hindi" ? "Hindi" : preset?.language === "bengali" ? "Bengali" : preset?.language === "en-IN" ? "Indian English" : "natural Hinglish";
   const solution = script.solution ? solutionText(script.solution) : problem?.solution;
   const earlier = script.scenes.filter((s) => s.idx < scene.idx).map((s) => `[Scene ${s.idx + 1}: ${s.title}]\n${s.narration}`).join("\n\n");
   const at = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
@@ -48,7 +48,7 @@ Rules:
 - When the learner says they understand, wants to continue, or says thanks/okay, say one short closing line and call resume_video.
 - For an unrelated question, redirect in one sentence and offer to continue the video.
 - Your voice must match how you sounded in the video. Voice and delivery: ${preset?.instructions ?? "warm, patient teacher."}
-- Default to ${lang}, but mirror the learner's language (English, Hindi, or Hinglish). If unsure, say so rather than guessing.
+- Default to ${lang}, but mirror the learner's language (English, Hindi, Hinglish, or Bengali). If unsure, say so rather than guessing.
 
 Background (reference only, do not recite):
 Problem: ${problem?.text ?? "(unavailable)"}${problem?.answer ? `\nFinal answer: ${problem.answer}` : ""}

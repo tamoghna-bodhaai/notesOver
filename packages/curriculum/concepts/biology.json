@@ -1,0 +1,2103 @@
+{
+ "subject": "biology",
+ "count": 138,
+ "concepts": [
+  {
+   "id": "cell-discovery-theory",
+   "name": "Discovery of the cell and cell theory",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "microscopy",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/science#cell",
+    "cisce/09/biology#cell-the-unit-of-life",
+    "cbse/11/biology#cell-the-unit-of-life",
+    "cisce/11/biology#cell-the-unit-of-life"
+   ]
+  },
+  {
+   "id": "prokaryote-eukaryote",
+   "name": "Prokaryotic vs eukaryotic cells",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "microscopy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cell-discovery-theory"
+   ],
+   "appearsIn": [
+    "cbse/09/science#cell",
+    "cbse/11/biology#cell-the-unit-of-life",
+    "cisce/11/biology#cell-the-unit-of-life"
+   ]
+  },
+  {
+   "id": "plant-vs-animal-cell",
+   "name": "Plant and animal cells",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "microscopy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cell-discovery-theory"
+   ],
+   "appearsIn": [
+    "cbse/09/science#cell",
+    "cisce/09/biology#cell-the-unit-of-life",
+    "cbse/11/biology#cell-the-unit-of-life"
+   ]
+  },
+  {
+   "id": "cell-membrane-fluid-mosaic",
+   "name": "Cell membrane: fluid mosaic model and permeability",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "plant-vs-animal-cell"
+   ],
+   "appearsIn": [
+    "cbse/09/science#cell",
+    "cbse/11/biology#cell-the-unit-of-life",
+    "cisce/11/biology#cell-the-unit-of-life"
+   ]
+  },
+  {
+   "id": "cell-organelles",
+   "name": "Cell organelles and their functions",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "plant-vs-animal-cell"
+   ],
+   "appearsIn": [
+    "cbse/09/science#cell",
+    "cisce/09/biology#cell-the-unit-of-life",
+    "cbse/11/biology#cell-the-unit-of-life",
+    "cisce/11/biology#cell-the-unit-of-life"
+   ]
+  },
+  {
+   "id": "diffusion-osmosis",
+   "name": "Diffusion, osmosis and imbibition",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "cell-membrane-fluid-mosaic"
+   ],
+   "appearsIn": [
+    "cbse/09/science#cell",
+    "cisce/10/biology#absorption-by-roots"
+   ]
+  },
+  {
+   "id": "cell-cycle",
+   "name": "Cell cycle",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cell-organelles"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#cell-cycle-and-cell-division",
+    "cbse/11/biology#cell-cycle-and-cell-division",
+    "cisce/11/biology#cell-cycle-and-cell-division",
+    "cbse/09/science#cell"
+   ]
+  },
+  {
+   "id": "mitosis",
+   "name": "Mitosis",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cell-cycle",
+    "chromosome-structure"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#cell-cycle-and-cell-division",
+    "cbse/11/biology#cell-cycle-and-cell-division",
+    "cisce/11/biology#cell-cycle-and-cell-division"
+   ]
+  },
+  {
+   "id": "meiosis",
+   "name": "Meiosis and its significance",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "mitosis"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#cell-cycle-and-cell-division",
+    "cbse/11/biology#cell-cycle-and-cell-division",
+    "cisce/11/biology#cell-cycle-and-cell-division"
+   ]
+  },
+  {
+   "id": "chromosome-structure",
+   "name": "Chromosomes, genes and DNA",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cell-organelles"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#structure-of-chromosome"
+   ]
+  },
+  {
+   "id": "biomolecules-bio",
+   "name": "Biomolecules: carbohydrates, proteins, lipids, nucleic acids",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/11/biology#biomolecules",
+    "cisce/11/biology#biomolecules"
+   ]
+  },
+  {
+   "id": "enzymes",
+   "name": "Enzymes: properties and mechanism",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "biomolecules-bio"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#biomolecules",
+    "cisce/11/biology#biomolecules"
+   ]
+  },
+  {
+   "id": "plant-tissues",
+   "name": "Plant tissues: meristematic and permanent",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "microscopy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cell-organelles"
+   ],
+   "appearsIn": [
+    "cbse/09/science#tissues",
+    "cisce/09/biology#tissues",
+    "cbse/11/biology#anatomy-of-flowering-plants",
+    "cisce/11/biology#anatomy-of-flowering-plants"
+   ]
+  },
+  {
+   "id": "animal-tissues",
+   "name": "Animal tissues: epithelial, connective, muscular, nervous",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "microscopy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cell-organelles"
+   ],
+   "appearsIn": [
+    "cbse/09/science#tissues",
+    "cisce/09/biology#tissues",
+    "cisce/11/biology#structural-organisation-in-animals"
+   ]
+  },
+  {
+   "id": "levels-of-organisation",
+   "name": "Levels of organisation in living organisms",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "classification",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/science#tissues"
+   ]
+  },
+  {
+   "id": "plant-anatomy-dicot-monocot",
+   "name": "Anatomy of dicot and monocot root, stem and leaf",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "plant-tissues"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#anatomy-of-flowering-plants",
+    "cisce/11/biology#anatomy-of-flowering-plants"
+   ]
+  },
+  {
+   "id": "plant-morphology",
+   "name": "Morphology of root, stem, leaf, inflorescence, flower, fruit and seed",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/11/biology#morphology-of-flowering-plants",
+    "cisce/11/biology#morphology-of-flowering-plants"
+   ]
+  },
+  {
+   "id": "frog-anatomy",
+   "name": "Morphology and anatomy of the frog",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "animal-tissues"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#structural-organisation-in-animals",
+    "cisce/11/biology#structural-organisation-in-animals"
+   ]
+  },
+  {
+   "id": "need-for-classification",
+   "name": "Need for classification; taxonomy and hierarchy",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "classification",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/science#diversity-of-living-organisms",
+    "cbse/11/biology#the-living-world",
+    "cisce/11/biology#the-living-world"
+   ]
+  },
+  {
+   "id": "binomial-nomenclature",
+   "name": "Binomial nomenclature and species concept",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "classification",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "need-for-classification"
+   ],
+   "appearsIn": [
+    "cbse/09/science#diversity-of-living-organisms",
+    "cbse/11/biology#the-living-world",
+    "cisce/11/biology#the-living-world"
+   ]
+  },
+  {
+   "id": "three-domains",
+   "name": "Three domains of life",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "classification",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "need-for-classification"
+   ],
+   "appearsIn": [
+    "cbse/09/science#diversity-of-living-organisms",
+    "cbse/11/biology#the-living-world",
+    "cisce/11/biology#the-living-world"
+   ]
+  },
+  {
+   "id": "five-kingdoms",
+   "name": "Five kingdom classification",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "classification",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "need-for-classification"
+   ],
+   "appearsIn": [
+    "cbse/09/science#diversity-of-living-organisms",
+    "cisce/09/biology#five-kingdom-classification",
+    "cbse/11/biology#biological-classification",
+    "cisce/11/biology#biological-classification"
+   ]
+  },
+  {
+   "id": "monera-protista-fungi",
+   "name": "Monera, Protista and Fungi; lichens",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "microscopy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "five-kingdoms"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#biological-classification",
+    "cisce/11/biology#biological-classification",
+    "cisce/09/biology#economic-importance-of-bacteria-and-fungi"
+   ]
+  },
+  {
+   "id": "viruses-viroids",
+   "name": "Viruses and viroids",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "five-kingdoms"
+   ],
+   "appearsIn": [
+    "cbse/09/science#diversity-of-living-organisms",
+    "cbse/11/biology#biological-classification",
+    "cisce/11/biology#biological-classification"
+   ]
+  },
+  {
+   "id": "bacteria-fungi-economic",
+   "name": "Economic importance of bacteria and fungi",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "monera-protista-fungi"
+   ],
+   "appearsIn": [
+    "cisce/09/biology#economic-importance-of-bacteria-and-fungi"
+   ]
+  },
+  {
+   "id": "plant-kingdom-groups",
+   "name": "Plant groups: algae to angiosperms",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "classification",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "five-kingdoms"
+   ],
+   "appearsIn": [
+    "cbse/09/science#diversity-of-living-organisms",
+    "cbse/11/biology#plant-kingdom",
+    "cisce/11/biology#plant-kingdom"
+   ]
+  },
+  {
+   "id": "animal-kingdom-groups",
+   "name": "Animal classification: non-chordates and chordates",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "classification",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "five-kingdoms"
+   ],
+   "appearsIn": [
+    "cbse/09/science#diversity-of-living-organisms",
+    "cbse/11/biology#animal-kingdom",
+    "cisce/11/biology#animal-kingdom"
+   ]
+  },
+  {
+   "id": "photosynthesis-overview",
+   "name": "Photosynthesis: overview and factors",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cell-organelles"
+   ],
+   "appearsIn": [
+    "cbse/10/science#life-processes",
+    "cisce/10/biology#photosynthesis",
+    "cbse/11/biology#photosynthesis-in-higher-plants",
+    "cisce/11/biology#photosynthesis-in-higher-plants"
+   ]
+  },
+  {
+   "id": "light-reactions",
+   "name": "Light reactions; photophosphorylation; chemiosmosis",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "photosynthesis-overview"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#photosynthesis-in-higher-plants",
+    "cisce/11/biology#photosynthesis-in-higher-plants"
+   ]
+  },
+  {
+   "id": "calvin-c3-c4",
+   "name": "Calvin cycle, C3 and C4 pathways; photorespiration",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "light-reactions"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#photosynthesis-in-higher-plants",
+    "cisce/11/biology#photosynthesis-in-higher-plants"
+   ]
+  },
+  {
+   "id": "cellular-respiration-overview",
+   "name": "Aerobic and anaerobic respiration",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cell-organelles"
+   ],
+   "appearsIn": [
+    "cisce/09/biology#respiration-in-plants",
+    "cbse/10/science#life-processes",
+    "cbse/11/biology#respiration-in-plants",
+    "cisce/11/biology#respiration-in-plants"
+   ]
+  },
+  {
+   "id": "glycolysis-krebs-ets",
+   "name": "Glycolysis, Krebs cycle and electron transport",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cellular-respiration-overview",
+    "enzymes"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#respiration-in-plants",
+    "cisce/11/biology#respiration-in-plants"
+   ]
+  },
+  {
+   "id": "water-absorption-ascent",
+   "name": "Water absorption and ascent of sap",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "diffusion-osmosis"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#absorption-by-roots",
+    "cbse/10/science#life-processes"
+   ]
+  },
+  {
+   "id": "transpiration",
+   "name": "Transpiration",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "water-absorption-ascent"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#transpiration",
+    "cbse/10/science#life-processes"
+   ]
+  },
+  {
+   "id": "plant-hormones-tropisms",
+   "name": "Plant hormones and tropic movements",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/10/science#control-and-coordination",
+    "cisce/10/biology#chemical-coordination-in-plants",
+    "cbse/11/biology#plant-growth-and-development",
+    "cisce/11/biology#plant-growth-and-development"
+   ]
+  },
+  {
+   "id": "plant-growth-phases",
+   "name": "Plant growth phases, differentiation and photoperiodism",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "plant-hormones-tropisms"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#plant-growth-and-development",
+    "cisce/11/biology#plant-growth-and-development"
+   ]
+  },
+  {
+   "id": "seed-structure-germination",
+   "name": "Seed structure and germination",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/biology#seeds-structure-and-germination",
+    "cbse/11/biology#plant-growth-and-development"
+   ]
+  },
+  {
+   "id": "nutrition-balanced-diet",
+   "name": "Classes of food and balanced diet",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/biology#nutrition"
+   ]
+  },
+  {
+   "id": "digestive-system",
+   "name": "Human digestive system and digestion",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "nutrition-balanced-diet",
+    "enzymes-intro"
+   ],
+   "appearsIn": [
+    "cisce/09/biology#nutrition",
+    "cbse/10/science#life-processes",
+    "cbse/11/biology#digestion-and-absorption"
+   ]
+  },
+  {
+   "id": "enzymes-intro",
+   "name": "Digestive enzymes (introductory)",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/biology#nutrition",
+    "cbse/10/science#life-processes"
+   ]
+  },
+  {
+   "id": "respiratory-system",
+   "name": "Human respiratory system and breathing",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/biology#respiratory-system",
+    "cbse/10/science#life-processes",
+    "cbse/11/biology#breathing-and-exchange-of-gases",
+    "cisce/11/biology#breathing-and-exchange-of-gases"
+   ]
+  },
+  {
+   "id": "gas-exchange-transport",
+   "name": "Exchange and transport of gases",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "respiratory-system"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#breathing-and-exchange-of-gases",
+    "cisce/11/biology#breathing-and-exchange-of-gases",
+    "cbse/10/science#life-processes"
+   ]
+  },
+  {
+   "id": "blood-lymph",
+   "name": "Blood, blood groups, coagulation and lymph",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "microscopy",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/biology#circulatory-system",
+    "cbse/11/biology#body-fluids-and-circulation",
+    "cisce/11/biology#body-fluids-and-circulation"
+   ]
+  },
+  {
+   "id": "heart-structure-cardiac-cycle",
+   "name": "Heart structure, cardiac cycle and ECG",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "blood-lymph"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#circulatory-system",
+    "cbse/10/science#life-processes",
+    "cbse/11/biology#body-fluids-and-circulation",
+    "cisce/11/biology#body-fluids-and-circulation"
+   ]
+  },
+  {
+   "id": "double-circulation",
+   "name": "Double circulation and blood vessels",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "heart-structure-cardiac-cycle"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#circulatory-system",
+    "cbse/10/science#life-processes",
+    "cbse/11/biology#body-fluids-and-circulation",
+    "cisce/11/biology#body-fluids-and-circulation"
+   ]
+  },
+  {
+   "id": "kidney-nephron",
+   "name": "Kidney and nephron; urine formation",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "double-circulation"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#excretory-system",
+    "cbse/10/science#life-processes",
+    "cbse/11/biology#excretory-products-and-their-elimination",
+    "cisce/11/biology#excretory-products-and-their-elimination"
+   ]
+  },
+  {
+   "id": "osmoregulation-counter-current",
+   "name": "Osmoregulation, counter-current mechanism and hormonal regulation",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "kidney-nephron"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#excretory-products-and-their-elimination",
+    "cisce/11/biology#excretory-products-and-their-elimination"
+   ]
+  },
+  {
+   "id": "skeleton-joints",
+   "name": "Skeleton and joints",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/biology#movement-and-locomotion",
+    "cbse/09/science#tissues",
+    "cbse/11/biology#locomotion-and-movement",
+    "cisce/11/biology#locomotion-and-movement"
+   ]
+  },
+  {
+   "id": "muscle-contraction",
+   "name": "Sliding filament theory of muscle contraction",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "animal-tissues"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#locomotion-and-movement",
+    "cisce/11/biology#locomotion-and-movement"
+   ]
+  },
+  {
+   "id": "skin",
+   "name": "Skin and temperature regulation",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/biology#skin"
+   ]
+  },
+  {
+   "id": "neuron-impulse",
+   "name": "Neuron, nerve impulse and synapse",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "animal-tissues"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#nervous-system",
+    "cbse/10/science#control-and-coordination",
+    "cbse/11/biology#neural-control-and-coordination",
+    "cisce/11/biology#neural-control-and-coordination"
+   ]
+  },
+  {
+   "id": "nervous-system-brain",
+   "name": "Central and peripheral nervous system; brain",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "neuron-impulse"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#nervous-system",
+    "cbse/10/science#control-and-coordination",
+    "cbse/11/biology#neural-control-and-coordination",
+    "cisce/11/biology#neural-control-and-coordination"
+   ]
+  },
+  {
+   "id": "reflex-action",
+   "name": "Reflex action and reflex arc",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "neuron-impulse"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#nervous-system",
+    "cbse/10/science#control-and-coordination"
+   ]
+  },
+  {
+   "id": "eye-ear",
+   "name": "Structure of eye and ear",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "nervous-system-brain"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#nervous-system"
+   ]
+  },
+  {
+   "id": "endocrine-glands",
+   "name": "Endocrine glands, hormones and feedback",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/biology#endocrine-system",
+    "cbse/10/science#control-and-coordination",
+    "cbse/11/biology#chemical-coordination-and-integration",
+    "cisce/11/biology#chemical-coordination-and-integration"
+   ]
+  },
+  {
+   "id": "hormone-mechanism",
+   "name": "Mechanism of hormone action; second messengers",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "endocrine-glands"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#chemical-coordination-and-integration",
+    "cisce/11/biology#chemical-coordination-and-integration"
+   ]
+  },
+  {
+   "id": "asexual-reproduction",
+   "name": "Modes of asexual reproduction",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cell-cycle"
+   ],
+   "appearsIn": [
+    "cbse/09/science#reproduction",
+    "cbse/10/science#how-do-organisms-reproduce"
+   ]
+  },
+  {
+   "id": "flower-structure",
+   "name": "Structure of a flower",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/science#reproduction",
+    "cisce/09/biology#flower",
+    "cbse/12/biology#sexual-reproduction-in-flowering-plants",
+    "cisce/12/biology#sexual-reproduction-in-flowering-plants"
+   ]
+  },
+  {
+   "id": "pollination",
+   "name": "Pollination and outbreeding devices",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "flower-structure"
+   ],
+   "appearsIn": [
+    "cbse/09/science#reproduction",
+    "cisce/09/biology#pollination",
+    "cbse/12/biology#sexual-reproduction-in-flowering-plants",
+    "cisce/12/biology#sexual-reproduction-in-flowering-plants"
+   ]
+  },
+  {
+   "id": "double-fertilisation",
+   "name": "Fertilisation and double fertilisation in plants",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "pollination"
+   ],
+   "appearsIn": [
+    "cisce/09/biology#fertilisation",
+    "cbse/09/science#reproduction",
+    "cbse/12/biology#sexual-reproduction-in-flowering-plants",
+    "cisce/12/biology#sexual-reproduction-in-flowering-plants"
+   ]
+  },
+  {
+   "id": "gametophyte-development",
+   "name": "Development of male and female gametophytes",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "double-fertilisation"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#sexual-reproduction-in-flowering-plants",
+    "cisce/12/biology#sexual-reproduction-in-flowering-plants"
+   ]
+  },
+  {
+   "id": "seed-fruit-dispersal",
+   "name": "Seed and fruit formation; dispersal; apomixis",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "double-fertilisation"
+   ],
+   "appearsIn": [
+    "cbse/09/science#reproduction",
+    "cisce/09/biology#fertilisation",
+    "cbse/12/biology#sexual-reproduction-in-flowering-plants",
+    "cisce/12/biology#sexual-reproduction-in-flowering-plants"
+   ]
+  },
+  {
+   "id": "human-reproductive-systems",
+   "name": "Human male and female reproductive systems",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/science#reproduction",
+    "cbse/10/science#how-do-organisms-reproduce",
+    "cisce/10/biology#reproductive-system",
+    "cbse/12/biology#human-reproduction",
+    "cisce/12/biology#human-reproduction"
+   ]
+  },
+  {
+   "id": "gametogenesis",
+   "name": "Spermatogenesis and oogenesis",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "meiosis",
+    "human-reproductive-systems"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#human-reproduction",
+    "cisce/12/biology#human-reproduction"
+   ]
+  },
+  {
+   "id": "menstrual-cycle",
+   "name": "Menstrual cycle",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "human-reproductive-systems"
+   ],
+   "appearsIn": [
+    "cbse/09/science#reproduction",
+    "cisce/10/biology#reproductive-system",
+    "cbse/12/biology#human-reproduction",
+    "cisce/12/biology#human-reproduction"
+   ]
+  },
+  {
+   "id": "fertilisation-embryo",
+   "name": "Fertilisation, implantation, embryo and placenta",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "human-reproductive-systems"
+   ],
+   "appearsIn": [
+    "cbse/09/science#reproduction",
+    "cisce/10/biology#reproductive-system",
+    "cbse/12/biology#human-reproduction",
+    "cisce/12/biology#human-reproduction"
+   ]
+  },
+  {
+   "id": "reproductive-health",
+   "name": "Reproductive health, contraception, STDs and ART",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "human-reproductive-systems"
+   ],
+   "appearsIn": [
+    "cbse/09/science#reproduction",
+    "cbse/10/science#how-do-organisms-reproduce",
+    "cbse/12/biology#reproductive-health",
+    "cisce/12/biology#reproductive-health"
+   ]
+  },
+  {
+   "id": "mendel-monohybrid",
+   "name": "Mendel's monohybrid cross and law of segregation",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "pedigree",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/10/science#heredity",
+    "cisce/10/biology#genetics",
+    "cbse/12/biology#principles-of-inheritance-and-variation",
+    "cisce/12/biology#principles-of-inheritance-and-variation"
+   ]
+  },
+  {
+   "id": "mendel-dihybrid",
+   "name": "Dihybrid cross and independent assortment",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "pedigree",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "mendel-monohybrid"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#genetics",
+    "cbse/12/biology#principles-of-inheritance-and-variation",
+    "cisce/12/biology#principles-of-inheritance-and-variation",
+    "cbse/10/science#heredity"
+   ]
+  },
+  {
+   "id": "non-mendelian",
+   "name": "Incomplete dominance, co-dominance, multiple alleles",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "pedigree",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "mendel-monohybrid"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#principles-of-inheritance-and-variation",
+    "cisce/12/biology#principles-of-inheritance-and-variation"
+   ]
+  },
+  {
+   "id": "sex-determination",
+   "name": "Sex determination",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "pedigree",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "chromosome-structure"
+   ],
+   "appearsIn": [
+    "cbse/10/science#heredity",
+    "cisce/10/biology#genetics",
+    "cbse/12/biology#principles-of-inheritance-and-variation",
+    "cisce/12/biology#principles-of-inheritance-and-variation"
+   ]
+  },
+  {
+   "id": "sex-linked-inheritance",
+   "name": "Sex-linked inheritance: haemophilia, colour blindness",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "pedigree",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "sex-determination"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#genetics",
+    "cbse/12/biology#principles-of-inheritance-and-variation",
+    "cisce/12/biology#principles-of-inheritance-and-variation"
+   ]
+  },
+  {
+   "id": "linkage-crossing-over",
+   "name": "Linkage and crossing over",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "meiosis",
+    "mendel-dihybrid"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#principles-of-inheritance-and-variation",
+    "cisce/12/biology#principles-of-inheritance-and-variation"
+   ]
+  },
+  {
+   "id": "genetic-disorders",
+   "name": "Mendelian and chromosomal disorders",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "pedigree",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "sex-linked-inheritance"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#principles-of-inheritance-and-variation",
+    "cisce/12/biology#principles-of-inheritance-and-variation"
+   ]
+  },
+  {
+   "id": "dna-genetic-material",
+   "name": "DNA as the genetic material: key experiments",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "chromosome-structure"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#molecular-basis-of-inheritance",
+    "cisce/12/biology#molecular-basis-of-inheritance"
+   ]
+  },
+  {
+   "id": "dna-structure",
+   "name": "DNA and RNA structure; packaging",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "dna-genetic-material"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#molecular-basis-of-inheritance",
+    "cisce/12/biology#molecular-basis-of-inheritance"
+   ]
+  },
+  {
+   "id": "dna-replication",
+   "name": "DNA replication",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "dna-structure"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#molecular-basis-of-inheritance",
+    "cisce/12/biology#molecular-basis-of-inheritance"
+   ]
+  },
+  {
+   "id": "transcription-translation",
+   "name": "Central dogma: transcription, genetic code, translation",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "dna-replication"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#molecular-basis-of-inheritance",
+    "cisce/12/biology#molecular-basis-of-inheritance"
+   ]
+  },
+  {
+   "id": "lac-operon",
+   "name": "Gene regulation: lac operon",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "transcription-translation"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#molecular-basis-of-inheritance",
+    "cisce/12/biology#molecular-basis-of-inheritance"
+   ]
+  },
+  {
+   "id": "genome-fingerprinting",
+   "name": "Human Genome Project and DNA fingerprinting",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "dna-structure"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#molecular-basis-of-inheritance",
+    "cisce/12/biology#molecular-basis-of-inheritance"
+   ]
+  },
+  {
+   "id": "origin-of-life",
+   "name": "Origin of life; Miller-Urey experiment",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "timeline",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/biology#human-evolution",
+    "cbse/12/biology#evolution",
+    "cisce/12/biology#evolution"
+   ]
+  },
+  {
+   "id": "evidences-of-evolution",
+   "name": "Evidences of evolution",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "timeline",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "origin-of-life"
+   ],
+   "appearsIn": [
+    "cbse/10/science#evolution",
+    "cisce/10/biology#human-evolution",
+    "cbse/12/biology#evolution",
+    "cisce/12/biology#evolution"
+   ]
+  },
+  {
+   "id": "natural-selection",
+   "name": "Darwin, natural selection and speciation",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "evidences-of-evolution"
+   ],
+   "appearsIn": [
+    "cbse/10/science#evolution",
+    "cisce/10/biology#human-evolution",
+    "cbse/12/biology#evolution",
+    "cisce/12/biology#evolution"
+   ]
+  },
+  {
+   "id": "hardy-weinberg-drift",
+   "name": "Hardy-Weinberg principle, gene flow and genetic drift",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "natural-selection",
+    "mendel-monohybrid"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#evolution",
+    "cisce/12/biology#evolution"
+   ]
+  },
+  {
+   "id": "human-evolution",
+   "name": "Human evolution",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "timeline",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "natural-selection"
+   ],
+   "appearsIn": [
+    "cbse/10/science#evolution",
+    "cisce/10/biology#human-evolution",
+    "cbse/12/biology#evolution",
+    "cisce/12/biology#evolution"
+   ]
+  },
+  {
+   "id": "communicable-diseases",
+   "name": "Pathogens and common diseases",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/biology#health-and-hygiene",
+    "cbse/12/biology#human-health-and-disease",
+    "cisce/12/biology#human-health-and-disease"
+   ]
+  },
+  {
+   "id": "immunity-vaccines",
+   "name": "Immunity and vaccines",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "communicable-diseases"
+   ],
+   "appearsIn": [
+    "cisce/09/biology#health-and-hygiene",
+    "cbse/12/biology#human-health-and-disease",
+    "cisce/12/biology#human-health-and-disease"
+   ]
+  },
+  {
+   "id": "cancer-hiv-drugs",
+   "name": "Cancer, HIV/AIDS and drug abuse",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "immunity-vaccines"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#human-health-and-disease",
+    "cisce/12/biology#human-health-and-disease",
+    "cbse/09/science#cell"
+   ]
+  },
+  {
+   "id": "microbes-welfare",
+   "name": "Microbes in food, industry, sewage, biogas and agriculture",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "monera-protista-fungi"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#microbes-in-human-welfare",
+    "cisce/12/biology#microbes-in-human-welfare"
+   ]
+  },
+  {
+   "id": "recombinant-dna",
+   "name": "Recombinant DNA technology: enzymes, vectors, PCR",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "dna-structure"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#biotechnology-principles-and-processes",
+    "cisce/12/biology#biotechnology-principles-and-processes"
+   ]
+  },
+  {
+   "id": "biotech-applications",
+   "name": "Biotechnology applications: insulin, Bt crops, gene therapy",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "recombinant-dna"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#biotechnology-and-its-applications",
+    "cisce/12/biology#biotechnology-and-its-applications"
+   ]
+  },
+  {
+   "id": "population-attributes-interactions",
+   "name": "Population attributes, growth and interactions",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/biology#population",
+    "cbse/12/biology#organisms-and-populations",
+    "cisce/12/biology#organisms-and-populations"
+   ]
+  },
+  {
+   "id": "ecosystem-structure",
+   "name": "Ecosystem components and productivity",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/10/science#our-environment",
+    "cbse/12/biology#ecosystem",
+    "cisce/12/biology#ecosystem"
+   ]
+  },
+  {
+   "id": "food-chains-energy-flow",
+   "name": "Food chains, energy flow and ecological pyramids",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "ecosystem-structure"
+   ],
+   "appearsIn": [
+    "cbse/10/science#our-environment",
+    "cbse/12/biology#ecosystem",
+    "cisce/12/biology#ecosystem"
+   ]
+  },
+  {
+   "id": "biogeochemical-cycles",
+   "name": "Biogeochemical cycles: water, carbon, nitrogen, oxygen",
+   "subject": "earth-science",
+   "firstGrade": 9,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/science#earth-as-a-system",
+    "cbse/12/biology#ecosystem"
+   ]
+  },
+  {
+   "id": "biodiversity-conservation",
+   "name": "Biodiversity, hotspots and conservation",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "map",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/12/biology#biodiversity-and-its-conservation",
+    "cisce/12/biology#biodiversity-and-its-conservation"
+   ]
+  },
+  {
+   "id": "pollution-waste",
+   "name": "Pollution, waste, ozone depletion; biodegradable vs non-biodegradable",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/10/science#our-environment",
+    "cisce/10/biology#population",
+    "cbse/12/biology#environmental-issues"
+   ]
+  },
+  {
+   "id": "algae-bryophytes",
+   "name": "Algae and bryophytes: features and life cycles",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "plant-kingdom-groups"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#plant-kingdom",
+    "cisce/11/biology#plant-kingdom"
+   ]
+  },
+  {
+   "id": "pteridophytes-gymnosperms",
+   "name": "Pteridophytes and gymnosperms; life cycle of Pinus",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "plant-kingdom-groups"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#plant-kingdom",
+    "cisce/11/biology#plant-kingdom"
+   ]
+  },
+  {
+   "id": "alternation-of-generations",
+   "name": "Alternation of generations in plants",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "plant-kingdom-groups"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#plant-kingdom"
+   ]
+  },
+  {
+   "id": "animal-classification-basis",
+   "name": "Basis of animal classification: symmetry, germ layers, coelom",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "classification",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "animal-kingdom-groups"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#animal-kingdom",
+    "cisce/11/biology#animal-kingdom"
+   ]
+  },
+  {
+   "id": "root-stem-modifications",
+   "name": "Modifications of root and stem",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "plant-morphology"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#morphology-of-flowering-plants",
+    "cisce/11/biology#morphology-of-flowering-plants"
+   ]
+  },
+  {
+   "id": "leaf-venation-phyllotaxy",
+   "name": "Leaf: venation, phyllotaxy and compound leaves",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "plant-morphology"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#morphology-of-flowering-plants"
+   ]
+  },
+  {
+   "id": "inflorescence-types",
+   "name": "Racemose and cymose inflorescence",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "plant-morphology"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#morphology-of-flowering-plants",
+    "cisce/11/biology#morphology-of-flowering-plants"
+   ]
+  },
+  {
+   "id": "floral-formula-solanaceae",
+   "name": "Floral formula and diagram: family Solanaceae",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "flower-structure"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#morphology-of-flowering-plants",
+    "cisce/11/biology#morphology-of-flowering-plants"
+   ]
+  },
+  {
+   "id": "protein-structure-levels",
+   "name": "Levels of protein structure",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "biomolecules-bio"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#biomolecules",
+    "cisce/11/biology#biomolecules"
+   ]
+  },
+  {
+   "id": "photophosphorylation-chemiosmosis",
+   "name": "Photophosphorylation and the chemiosmotic hypothesis",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "light-reactions"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#photosynthesis-in-higher-plants",
+    "cisce/11/biology#photosynthesis-in-higher-plants"
+   ]
+  },
+  {
+   "id": "fermentation",
+   "name": "Fermentation: alcoholic and lactic acid",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "cellular-respiration-overview"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#respiration-in-plants",
+    "cisce/11/biology#respiration-in-plants"
+   ]
+  },
+  {
+   "id": "respiratory-quotient-amphibolic",
+   "name": "ATP balance sheet, amphibolic pathway and RQ",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "glycolysis-krebs-ets"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#respiration-in-plants",
+    "cisce/11/biology#respiration-in-plants"
+   ]
+  },
+  {
+   "id": "breathing-mechanism",
+   "name": "Mechanism of breathing: diaphragm and ribs",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "respiratory-system"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#breathing-and-exchange-of-gases",
+    "cisce/11/biology#breathing-and-exchange-of-gases",
+    "cisce/09/biology#respiratory-system"
+   ]
+  },
+  {
+   "id": "respiratory-volumes",
+   "name": "Respiratory volumes and capacities",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "breathing-mechanism"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#breathing-and-exchange-of-gases",
+    "cisce/09/biology#respiratory-system"
+   ]
+  },
+  {
+   "id": "ecg-cardiac-output",
+   "name": "ECG and cardiac output",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "heart-structure-cardiac-cycle"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#body-fluids-and-circulation",
+    "cisce/11/biology#body-fluids-and-circulation"
+   ]
+  },
+  {
+   "id": "blood-groups-clotting",
+   "name": "Blood groups and blood clotting",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "blood-lymph"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#body-fluids-and-circulation",
+    "cisce/10/biology#circulatory-system"
+   ]
+  },
+  {
+   "id": "nitrogenous-wastes",
+   "name": "Ammonotelism, ureotelism and uricotelism",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "classification",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "kidney-nephron"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#excretory-products-and-their-elimination",
+    "cisce/11/biology#excretory-products-and-their-elimination"
+   ]
+  },
+  {
+   "id": "kidney-regulation-raas",
+   "name": "Hormonal regulation of the kidney: ADH, RAAS, ANF",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "kidney-nephron"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#excretory-products-and-their-elimination",
+    "cisce/11/biology#excretory-products-and-their-elimination"
+   ]
+  },
+  {
+   "id": "urine-formation",
+   "name": "Urine formation: filtration, reabsorption, secretion",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "kidney-nephron"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#excretory-system",
+    "cbse/10/science#life-processes"
+   ]
+  },
+  {
+   "id": "musculoskeletal-disorders",
+   "name": "Disorders of muscles and bones",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "skeleton-joints"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#locomotion-and-movement",
+    "cisce/11/biology#locomotion-and-movement"
+   ]
+  },
+  {
+   "id": "digestion-of-nutrients",
+   "name": "Digestion of carbohydrates, proteins and fats",
+   "subject": "biology",
+   "firstGrade": 11,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "digestive-system"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#digestion-and-absorption"
+   ]
+  },
+  {
+   "id": "absorption-villi",
+   "name": "Absorption in the villi and assimilation",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "anatomy",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "digestive-system"
+   ],
+   "appearsIn": [
+    "cbse/11/biology#digestion-and-absorption",
+    "cisce/09/biology#nutrition"
+   ]
+  },
+  {
+   "id": "contraception-methods",
+   "name": "Contraceptive methods and how they work",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "reproductive-health"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#reproductive-health",
+    "cisce/12/biology#reproductive-health"
+   ]
+  },
+  {
+   "id": "assisted-reproduction",
+   "name": "Infertility and assisted reproductive technologies",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "fertilisation-embryo"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#reproductive-health",
+    "cisce/12/biology#reproductive-health"
+   ]
+  },
+  {
+   "id": "sewage-treatment",
+   "name": "Sewage treatment: primary and secondary",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "microbes-welfare"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#microbes-in-human-welfare",
+    "cisce/12/biology#microbes-in-human-welfare"
+   ]
+  },
+  {
+   "id": "biogas-plant",
+   "name": "Biogas production by methanogens",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "microbes-welfare"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#microbes-in-human-welfare",
+    "cisce/12/biology#microbes-in-human-welfare"
+   ]
+  },
+  {
+   "id": "biocontrol-biofertilisers",
+   "name": "Biocontrol agents and biofertilisers",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "microbes-welfare"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#microbes-in-human-welfare"
+   ]
+  },
+  {
+   "id": "restriction-enzymes-vectors",
+   "name": "Restriction enzymes, sticky ends and cloning vectors",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "recombinant-dna"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#biotechnology-principles-and-processes",
+    "cisce/12/biology#biotechnology-principles-and-processes"
+   ]
+  },
+  {
+   "id": "pcr-gel-electrophoresis",
+   "name": "PCR and gel electrophoresis",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "dna-replication"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#biotechnology-principles-and-processes"
+   ]
+  },
+  {
+   "id": "bt-crops-rnai",
+   "name": "Bt crops and RNA interference",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "recombinant-dna"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#biotechnology-and-its-applications",
+    "cisce/12/biology#biotechnology-and-its-applications"
+   ]
+  },
+  {
+   "id": "recombinant-insulin",
+   "name": "Making human insulin with recombinant DNA",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "recombinant-dna"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#biotechnology-and-its-applications"
+   ]
+  },
+  {
+   "id": "population-growth-models",
+   "name": "Exponential and logistic population growth",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "population-attributes-interactions"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#organisms-and-populations",
+    "cisce/12/biology#organisms-and-populations"
+   ]
+  },
+  {
+   "id": "species-area-relationship",
+   "name": "Biodiversity patterns: latitude and species–area curve",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "biodiversity-conservation"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#biodiversity-and-its-conservation",
+    "cisce/12/biology#biodiversity-and-its-conservation"
+   ]
+  },
+  {
+   "id": "air-pollution-control",
+   "name": "Air pollution control: precipitators, scrubbers, converters",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "pollution-waste"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#environmental-issues"
+   ]
+  },
+  {
+   "id": "eutrophication-biomagnification",
+   "name": "Eutrophication and biomagnification",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "food-chains-energy-flow"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#environmental-issues",
+    "cbse/10/science#our-environment"
+   ]
+  },
+  {
+   "id": "global-warming-ozone-bio",
+   "name": "Greenhouse effect, global warming and the ozone hole",
+   "subject": "biology",
+   "firstGrade": 12,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "pollution-waste"
+   ],
+   "appearsIn": [
+    "cbse/12/biology#environmental-issues"
+   ]
+  },
+  {
+   "id": "epigeal-hypogeal",
+   "name": "Epigeal and hypogeal germination",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "seed-structure-germination"
+   ],
+   "appearsIn": [
+    "cisce/09/biology#seeds-structure-and-germination"
+   ]
+  },
+  {
+   "id": "disease-types-transmission",
+   "name": "Types of diseases and how they spread",
+   "subject": "biology",
+   "firstGrade": 9,
+   "visual": "map",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "communicable-diseases"
+   ],
+   "appearsIn": [
+    "cisce/09/biology#health-and-hygiene"
+   ]
+  },
+  {
+   "id": "transpiration-factors",
+   "name": "Factors affecting transpiration; potometer",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "transpiration"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#transpiration"
+   ]
+  },
+  {
+   "id": "photosynthesis-experiments",
+   "name": "Classic experiments on photosynthesis",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "photosynthesis-overview"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#photosynthesis"
+   ]
+  },
+  {
+   "id": "hormonal-disorders-feedback",
+   "name": "Hormonal disorders and feedback control",
+   "subject": "biology",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "endocrine-glands"
+   ],
+   "appearsIn": [
+    "cisce/10/biology#endocrine-system",
+    "cbse/11/biology#chemical-coordination-and-integration"
+   ]
+  }
+ ]
+}

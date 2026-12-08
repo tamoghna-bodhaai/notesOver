@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export function proxy(req: NextRequest) {
   // Session mode: cheap early 401 for API calls without a session (route handlers still verify it).
-  if (process.env.AUTH_MODE === "session" && !PUBLIC.has(req.nextUrl.pathname)
+  if (process.env.AUTH_MODE === "session" && !PUBLIC.has(req.nextUrl.pathname) && !req.nextUrl.pathname.startsWith("/api/share/")
       && !req.cookies.get("nb_session") && !req.headers.get("authorization")) {
     return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
   }
@@ -25,7 +25,7 @@ export function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
-/** API paths reachable without a session (health checks; future login/signup routes go here). */
+/** API paths reachable without a session (health checks; future login/signup routes go here). /api/share/* (student lesson links) is public too. */
 const PUBLIC = new Set(["/api/health"]);
 
 function forbidden() {

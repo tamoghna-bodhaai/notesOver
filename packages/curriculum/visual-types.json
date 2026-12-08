@@ -1,0 +1,134 @@
+{
+  "renderers": {
+    "manim": "Manim (existing pipeline)",
+    "manim+rdkit": "Manim with RDKit-generated structures",
+    "3d": "three.js / 3Dmol.js rendered headless",
+    "svg-motion": "Curated SVG asset library animated with Remotion or Motion Canvas"
+  },
+  "types": {
+    "graph": {
+      "renderer": "manim",
+      "description": "Function or data plotted on axes, with moving points, slopes and areas"
+    },
+    "geometry": {
+      "renderer": "manim",
+      "description": "Constructions, proofs and shapes in 2-D"
+    },
+    "derivation": {
+      "renderer": "manim",
+      "description": "Step-by-step equation morphing (TransformMatchingTex)"
+    },
+    "vector": {
+      "renderer": "manim",
+      "description": "Arrows: addition, resolution, products, force diagrams"
+    },
+    "motion": {
+      "renderer": "manim",
+      "description": "Simulated motion of bodies over time"
+    },
+    "field": {
+      "renderer": "manim",
+      "description": "Field lines, vector fields, potentials"
+    },
+    "wave": {
+      "renderer": "manim",
+      "description": "Oscillations, waves, superposition, phasors"
+    },
+    "ray-optics": {
+      "renderer": "manim",
+      "description": "Ray diagrams through mirrors, lenses and prisms"
+    },
+    "circuit": {
+      "renderer": "manim",
+      "description": "Circuit diagrams with animated current flow"
+    },
+    "number-line": {
+      "renderer": "manim",
+      "description": "Number line, intervals, magnitudes"
+    },
+    "matrix": {
+      "renderer": "manim",
+      "description": "Matrices and linear transformations"
+    },
+    "probability": {
+      "renderer": "manim",
+      "description": "Trees, sample spaces, Venn diagrams, distributions"
+    },
+    "chart": {
+      "renderer": "manim",
+      "description": "Bar charts, tables and comparisons"
+    },
+    "counting": {
+      "renderer": "manim",
+      "description": "Arrangements, selections, combinatorial pictures"
+    },
+    "particles": {
+      "renderer": "manim",
+      "description": "Particle or atom-level model (dots, electrons, molecules in motion)"
+    },
+    "energy-diagram": {
+      "renderer": "manim",
+      "description": "Energy levels, bar charts of energy, PV and enthalpy diagrams"
+    },
+    "reaction": {
+      "renderer": "manim",
+      "description": "Balanced equations with atoms rearranging"
+    },
+    "periodic-table": {
+      "renderer": "manim",
+      "description": "Periodic table with highlighted trends"
+    },
+    "orbital": {
+      "renderer": "3d",
+      "description": "3-D atomic and molecular orbitals"
+    },
+    "molecule-3d": {
+      "renderer": "3d",
+      "description": "3-D molecular structures (ball-and-stick, VSEPR shapes)"
+    },
+    "solid-3d": {
+      "renderer": "3d",
+      "description": "3-D solids: nets, volumes, rotation"
+    },
+    "structure-2d": {
+      "renderer": "manim+rdkit",
+      "description": "2-D chemical structures (skeletal formulae, mechanisms)"
+    },
+    "apparatus": {
+      "renderer": "svg-motion",
+      "description": "Labelled lab apparatus or machine with animated parts"
+    },
+    "process": {
+      "renderer": "svg-motion",
+      "description": "Step-by-step biological, industrial or physical process with labelled stages"
+    },
+    "anatomy": {
+      "renderer": "svg-motion",
+      "description": "Labelled anatomical diagram with highlights and flows"
+    },
+    "cycle": {
+      "renderer": "svg-motion",
+      "description": "Cyclic process (water, carbon, cell or menstrual cycles)"
+    },
+    "classification": {
+      "renderer": "svg-motion",
+      "description": "Hierarchical classification trees and kingdom charts"
+    },
+    "microscopy": {
+      "renderer": "svg-motion",
+      "description": "Cell and tissue level micrographs as illustrations"
+    },
+    "pedigree": {
+      "renderer": "svg-motion",
+      "description": "Genetic crosses, Punnett squares and pedigrees"
+    },
+    "map": {
+      "renderer": "svg-motion",
+      "description": "Geographic and biogeographic maps"
+    },
+    "timeline": {
+      "renderer": "svg-motion",
+      "description": "Historical or evolutionary timelines"
+    }
+  }
+}

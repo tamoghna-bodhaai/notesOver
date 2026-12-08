@@ -1,0 +1,717 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "subject": "chemistry",
+  "session": "2026-27",
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official PDF text; subtopics follow the matching NCERT chapter sections"
+  },
+  "source": {
+    "title": "CBSE Senior Secondary Curriculum Part 2, Chemistry Class XI (2026-27)",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Chemistry_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Some Basic Concepts of Chemistry",
+      "marks": 7,
+      "chapters": [
+        {
+          "id": "some-basic-concepts-of-chemistry",
+          "name": "Some Basic Concepts of Chemistry",
+          "topics": [
+            {
+              "name": "Importance of chemistry; nature and properties of matter",
+              "subtopics": [
+                "Development of chemistry in India",
+                "States of matter",
+                "Elements, compounds and mixtures"
+              ]
+            },
+            {
+              "name": "Measurement and uncertainty; significant figures",
+              "subtopics": [
+                "SI units",
+                "Mass, volume, density, temperature",
+                "Scientific notation",
+                "Precision and accuracy",
+                "Dimensional analysis"
+              ]
+            },
+            {
+              "name": "Laws of chemical combination",
+              "subtopics": [
+                "Conservation of mass",
+                "Definite proportions",
+                "Multiple proportions",
+                "Gay Lussac's law of gaseous volumes",
+                "Avogadro's law"
+              ]
+            },
+            {
+              "name": "Dalton's atomic theory",
+              "subtopics": [
+                "Postulates"
+              ]
+            },
+            {
+              "name": "Atomic and molecular masses",
+              "subtopics": [
+                "Atomic mass unit",
+                "Average atomic mass",
+                "Molecular mass",
+                "Formula mass"
+              ]
+            },
+            {
+              "name": "Mole concept and molar mass",
+              "subtopics": [
+                "Avogadro constant",
+                "Molar mass",
+                "Converting mass, moles and particles"
+              ]
+            },
+            {
+              "name": "Percentage composition; empirical and molecular formula",
+              "subtopics": [
+                "Mass percentage of elements",
+                "Determining empirical and molecular formulae"
+              ]
+            },
+            {
+              "name": "Stoichiometry and stoichiometric calculations; limiting reagent",
+              "subtopics": [
+                "Balanced equations and mole ratios",
+                "Limiting reagent",
+                "Reactions in solutions: mass percent, mole fraction, molarity, molality"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Structure of Atom",
+      "marks": 9,
+      "chapters": [
+        {
+          "id": "structure-of-atom",
+          "name": "Structure of Atom",
+          "topics": [
+            {
+              "name": "Discovery of subatomic particles",
+              "subtopics": [
+                "Cathode-ray tube and the electron",
+                "Charge-to-mass ratio",
+                "Millikan's oil drop",
+                "Protons and neutrons"
+              ]
+            },
+            {
+              "name": "Thomson and Rutherford atomic models",
+              "subtopics": [
+                "Thomson model",
+                "α-particle scattering",
+                "Atomic number, mass number, isotopes, isobars",
+                "Drawbacks of Rutherford's model"
+              ]
+            },
+            {
+              "name": "Developments leading to Bohr's model: wave nature of EM radiation, Planck's quantum theory, photoelectric effect, atomic spectra",
+              "subtopics": [
+                "Wavelength, frequency, wavenumber",
+                "Electromagnetic spectrum",
+                "Black-body radiation and quantisation E = hν",
+                "Photoelectric effect",
+                "Emission and absorption spectra",
+                "Line spectrum of hydrogen; Rydberg formula"
+              ]
+            },
+            {
+              "name": "Bohr's model for the hydrogen atom",
+              "subtopics": [
+                "Postulates",
+                "Energy and radius of orbits",
+                "Explaining the hydrogen spectrum",
+                "Limitations"
+              ]
+            },
+            {
+              "name": "Dual behaviour of matter; Heisenberg's uncertainty principle",
+              "subtopics": [
+                "de Broglie relation λ = h/mv",
+                "Uncertainty principle and its significance"
+              ]
+            },
+            {
+              "name": "Quantum mechanical model; quantum numbers; orbitals and their shapes",
+              "subtopics": [
+                "Schrödinger equation (qualitative)",
+                "Orbitals and probability density",
+                "Principal, azimuthal, magnetic and spin quantum numbers",
+                "Shapes of s, p and d orbitals",
+                "Nodes",
+                "Energies of orbitals"
+              ]
+            },
+            {
+              "name": "Aufbau principle, Pauli exclusion principle, Hund's rule; electronic configuration",
+              "subtopics": [
+                "(n + l) rule",
+                "Filling of orbitals",
+                "Electronic configuration of atoms",
+                "Stability of half-filled and completely filled subshells"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Classification of Elements and Periodicity in Properties",
+      "marks": 6,
+      "chapters": [
+        {
+          "id": "classification-of-elements-and-periodicity-in-properties",
+          "name": "Classification of Elements and Periodicity in Properties",
+          "topics": [
+            {
+              "name": "Need for classification; genesis of the periodic table",
+              "subtopics": [
+                "Döbereiner, Newlands, Mendeleev",
+                "Mendeleev's periodic law and predictions"
+              ]
+            },
+            {
+              "name": "Modern periodic law and present form of the periodic table",
+              "subtopics": [
+                "Long form periodic table",
+                "Groups and periods"
+              ]
+            },
+            {
+              "name": "Nomenclature of elements with Z > 100",
+              "subtopics": [
+                "IUPAC systematic names and symbols"
+              ]
+            },
+            {
+              "name": "Electronic configuration and the periodic table; s, p, d, f blocks",
+              "subtopics": [
+                "Configurations in periods and groups",
+                "Characteristics of s, p, d and f blocks",
+                "Metals, non-metals, metalloids"
+              ]
+            },
+            {
+              "name": "Periodic trends: atomic and ionic radii, ionisation enthalpy, electron gain enthalpy, electronegativity, valency",
+              "subtopics": [
+                "Atomic and ionic radius",
+                "Isoelectronic species",
+                "Ionisation enthalpy",
+                "Electron gain enthalpy",
+                "Electronegativity",
+                "Valence and oxidation state",
+                "Anomalous properties of second-period elements",
+                "Chemical reactivity trends"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chemical Bonding and Molecular Structure",
+      "marks": 7,
+      "chapters": [
+        {
+          "id": "chemical-bonding-and-molecular-structure",
+          "name": "Chemical Bonding and Molecular Structure",
+          "topics": [
+            {
+              "name": "Kossel-Lewis approach; octet rule",
+              "subtopics": [
+                "Lewis symbols and structures",
+                "Formal charge",
+                "Limitations of the octet rule"
+              ]
+            },
+            {
+              "name": "Ionic bond",
+              "subtopics": [
+                "Formation of ionic bonds",
+                "Lattice enthalpy"
+              ]
+            },
+            {
+              "name": "Bond parameters: length, angle, enthalpy, order, resonance, polarity",
+              "subtopics": [
+                "Bond length, angle, enthalpy, order",
+                "Resonance structures",
+                "Dipole moment",
+                "Covalent character of ionic bonds (Fajans' rules)"
+              ]
+            },
+            {
+              "name": "VSEPR theory and molecular shapes",
+              "subtopics": [
+                "Electron pair repulsions",
+                "Shapes with and without lone pairs"
+              ]
+            },
+            {
+              "name": "Valence bond theory",
+              "subtopics": [
+                "Orbital overlap",
+                "σ and π bonds",
+                "Strength of bonds"
+              ]
+            },
+            {
+              "name": "Hybridisation (sp, sp², sp³, sp³d, sp³d²)",
+              "subtopics": [
+                "Hybridisation in BeCl₂, BCl₃, CH₄, NH₃, H₂O, C₂H₄, C₂H₂, PCl₅, SF₆"
+              ]
+            },
+            {
+              "name": "Molecular orbital theory; homonuclear diatomic molecules",
+              "subtopics": [
+                "LCAO",
+                "Bonding and antibonding orbitals",
+                "Energy-level diagrams",
+                "Bond order and magnetic behaviour of H₂ to Ne₂"
+              ]
+            },
+            {
+              "name": "Hydrogen bonding",
+              "subtopics": [
+                "Intermolecular and intramolecular hydrogen bonds",
+                "Effects on properties"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chemical Thermodynamics",
+      "marks": 9,
+      "chapters": [
+        {
+          "id": "thermodynamics",
+          "name": "Chemical Thermodynamics",
+          "topics": [
+            {
+              "name": "System, surroundings and thermodynamic terms",
+              "subtopics": [
+                "Open, closed and isolated systems",
+                "State functions",
+                "Extensive and intensive properties"
+              ]
+            },
+            {
+              "name": "First law; internal energy, work and heat",
+              "subtopics": [
+                "Work and heat as modes of energy transfer",
+                "ΔU = q + w",
+                "Pressure-volume work",
+                "Isothermal and free expansion of an ideal gas"
+              ]
+            },
+            {
+              "name": "Measurement of ΔU and ΔH: calorimetry",
+              "subtopics": [
+                "Enthalpy H = U + pV",
+                "ΔH = ΔU + ΔngRT",
+                "Heat capacity",
+                "Bomb calorimeter and coffee-cup calorimeter"
+              ]
+            },
+            {
+              "name": "Enthalpy of reaction; Hess's law",
+              "subtopics": [
+                "Standard enthalpy of reaction",
+                "Thermochemical equations",
+                "Hess's law of constant heat summation"
+              ]
+            },
+            {
+              "name": "Enthalpies of different types of reactions",
+              "subtopics": [
+                "Formation, combustion, atomisation, bond dissociation, solution, phase transitions, lattice enthalpy (Born–Haber), dilution"
+              ]
+            },
+            {
+              "name": "Spontaneity; entropy",
+              "subtopics": [
+                "Spontaneous processes",
+                "Entropy as disorder",
+                "Second law",
+                "Third law (brief)"
+              ]
+            },
+            {
+              "name": "Gibbs energy change and equilibrium",
+              "subtopics": [
+                "ΔG = ΔH − TΔS",
+                "Criteria for spontaneity",
+                "ΔG° = −RT ln K"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Equilibrium",
+      "marks": 7,
+      "chapters": [
+        {
+          "id": "equilibrium",
+          "name": "Equilibrium",
+          "topics": [
+            {
+              "name": "Equilibrium in physical processes",
+              "subtopics": [
+                "Solid–liquid, liquid–vapour, solid–vapour equilibria",
+                "Dissolution of solids and gases (Henry's law)"
+              ]
+            },
+            {
+              "name": "Dynamic equilibrium in chemical processes",
+              "subtopics": [
+                "Concept of dynamic equilibrium"
+              ]
+            },
+            {
+              "name": "Law of chemical equilibrium; Kc and Kp",
+              "subtopics": [
+                "Law of mass action",
+                "Equilibrium constant",
+                "Relation Kp = Kc(RT)^Δn"
+              ]
+            },
+            {
+              "name": "Homogeneous and heterogeneous equilibria",
+              "subtopics": [
+                "Examples and expressions"
+              ]
+            },
+            {
+              "name": "Relationship between K, Q and ΔG",
+              "subtopics": [
+                "Predicting direction of reaction",
+                "Calculating equilibrium concentrations"
+              ]
+            },
+            {
+              "name": "Le Chatelier's principle: factors affecting equilibrium",
+              "subtopics": [
+                "Effect of concentration, pressure, inert gas, temperature and catalyst"
+              ]
+            },
+            {
+              "name": "Ionic equilibrium; acids, bases and salts",
+              "subtopics": [
+                "Arrhenius, Brønsted–Lowry and Lewis concepts",
+                "Conjugate acid–base pairs"
+              ]
+            },
+            {
+              "name": "Ionisation of acids and bases; pH",
+              "subtopics": [
+                "Ionisation constant of water",
+                "pH scale",
+                "Ka and Kb",
+                "Common ion effect",
+                "Hydrolysis of salts and pH of their solutions"
+              ]
+            },
+            {
+              "name": "Buffer solutions",
+              "subtopics": [
+                "Acidic and basic buffers",
+                "Uses"
+              ]
+            },
+            {
+              "name": "Solubility product of sparingly soluble salts",
+              "subtopics": [
+                "Ksp and solubility",
+                "Common ion effect on solubility"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Redox Reactions",
+      "marks": 4,
+      "chapters": [
+        {
+          "id": "redox-reactions",
+          "name": "Redox Reactions",
+          "topics": [
+            {
+              "name": "Classical idea of oxidation and reduction",
+              "subtopics": [
+                "Addition/removal of oxygen and hydrogen"
+              ]
+            },
+            {
+              "name": "Redox as electron transfer",
+              "subtopics": [
+                "Oxidising and reducing agents",
+                "Competitive electron transfer reactions"
+              ]
+            },
+            {
+              "name": "Oxidation number",
+              "subtopics": [
+                "Rules for assigning",
+                "Types of redox reactions: combination, decomposition, displacement, disproportionation"
+              ]
+            },
+            {
+              "name": "Balancing redox reactions",
+              "subtopics": [
+                "Oxidation-number method",
+                "Half-reaction (ion-electron) method",
+                "Redox titrations"
+              ]
+            },
+            {
+              "name": "Redox reactions and electrode processes",
+              "subtopics": [
+                "Electrochemical cells (introduction)",
+                "Standard electrode potential (introduction)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Organic Chemistry – Some Basic Principles and Techniques",
+      "marks": 11,
+      "chapters": [
+        {
+          "id": "organic-chemistry-basic-principles",
+          "name": "Organic Chemistry – Some Basic Principles and Techniques",
+          "topics": [
+            {
+              "name": "Tetravalence of carbon and shapes of organic compounds",
+              "subtopics": [
+                "Hybridisation and bond shapes",
+                "σ and π bonds in organic molecules"
+              ]
+            },
+            {
+              "name": "Structural representations of organic compounds",
+              "subtopics": [
+                "Complete, condensed and bond-line formulae",
+                "3-D representation (wedge–dash)"
+              ]
+            },
+            {
+              "name": "Classification and IUPAC nomenclature",
+              "subtopics": [
+                "Acyclic, alicyclic and aromatic",
+                "Functional groups",
+                "Homologous series",
+                "IUPAC naming of compounds with functional groups and substituted benzene"
+              ]
+            },
+            {
+              "name": "Isomerism",
+              "subtopics": [
+                "Chain, position, functional, metamerism",
+                "Stereoisomerism (introduction)"
+              ]
+            },
+            {
+              "name": "Reaction mechanism fundamentals: bond fission, electrophiles and nucleophiles, inductive, resonance and hyperconjugation effects, reactive intermediates",
+              "subtopics": [
+                "Homolytic and heterolytic fission",
+                "Carbocations, carbanions, free radicals",
+                "Electrophiles and nucleophiles",
+                "Inductive effect",
+                "Resonance and mesomeric effect",
+                "Electromeric effect",
+                "Hyperconjugation",
+                "Types of organic reactions"
+              ]
+            },
+            {
+              "name": "Methods of purification",
+              "subtopics": [
+                "Sublimation, crystallisation, distillation (simple, fractional, steam, reduced pressure)",
+                "Differential extraction",
+                "Chromatography"
+              ]
+            },
+            {
+              "name": "Qualitative analysis",
+              "subtopics": [
+                "Detection of carbon and hydrogen",
+                "Lassaigne's test for N, S, halogens",
+                "Detection of phosphorus"
+              ]
+            },
+            {
+              "name": "Quantitative analysis",
+              "subtopics": [
+                "Estimation of C, H (Liebig)",
+                "Nitrogen (Dumas, Kjeldahl)",
+                "Halogens (Carius)",
+                "Sulphur, phosphorus, oxygen"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hydrocarbons",
+      "marks": 10,
+      "chapters": [
+        {
+          "id": "hydrocarbons",
+          "name": "Hydrocarbons",
+          "topics": [
+            {
+              "name": "Classification of hydrocarbons",
+              "subtopics": [
+                "Aliphatic and aromatic",
+                "Saturated and unsaturated"
+              ]
+            },
+            {
+              "name": "Alkanes: preparation, properties, conformations",
+              "subtopics": [
+                "Nomenclature and isomerism",
+                "Preparation from unsaturated hydrocarbons, alkyl halides and carboxylic acids",
+                "Physical properties",
+                "Halogenation (free-radical mechanism), combustion, controlled oxidation, isomerisation, aromatisation, pyrolysis",
+                "Conformations of ethane: Newman and sawhorse projections"
+              ]
+            },
+            {
+              "name": "Alkenes: structure, isomerism, preparation, properties, Markovnikov addition",
+              "subtopics": [
+                "Structure of the double bond",
+                "Geometrical isomerism",
+                "Preparation from alkynes, alkyl halides, vicinal dihalides and alcohols",
+                "Addition of H₂, halogens, HX, water",
+                "Markovnikov and peroxide (anti-Markovnikov) effect",
+                "Ozonolysis, oxidation, polymerisation"
+              ]
+            },
+            {
+              "name": "Alkynes: preparation and properties",
+              "subtopics": [
+                "Structure of the triple bond",
+                "Preparation from calcium carbide and vicinal dihalides",
+                "Acidic character",
+                "Addition reactions",
+                "Cyclic polymerisation"
+              ]
+            },
+            {
+              "name": "Aromatic hydrocarbons: benzene, aromaticity, electrophilic substitution",
+              "subtopics": [
+                "Structure and resonance of benzene",
+                "Hückel rule",
+                "Preparation of benzene",
+                "Nitration, sulphonation, halogenation, Friedel–Crafts alkylation and acylation",
+                "Mechanism of electrophilic substitution",
+                "Directive influence of substituents"
+              ]
+            },
+            {
+              "name": "Carcinogenicity and toxicity",
+              "subtopics": [
+                "Polynuclear hydrocarbons as carcinogens"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Formative-only topics",
+      "chapters": [
+        {
+          "id": "s-and-p-block-elements",
+          "name": "s- and p-Block Elements",
+          "assessment": "formative",
+          "topics": [
+            {
+              "name": "Electronic configuration, atomic and ionic radii",
+              "subtopics": [
+                "Group 1 and 2 configurations",
+                "Group 13 to 18 configurations",
+                "Trends in size"
+              ]
+            },
+            {
+              "name": "Ionisation and hydration enthalpy",
+              "subtopics": [
+                "Trends down groups",
+                "Hydration and reducing nature"
+              ]
+            },
+            {
+              "name": "Trends in physical and chemical properties across periods and down groups",
+              "subtopics": [
+                "Reactivity with air, water, hydrogen, halogens",
+                "Inert pair effect",
+                "Oxidation states"
+              ]
+            },
+            {
+              "name": "Anomalous behaviour of the first element of each group",
+              "subtopics": [
+                "Lithium, beryllium, boron, carbon",
+                "Diagonal relationship"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "the-gaseous-state",
+          "name": "The Gaseous State",
+          "assessment": "formative",
+          "topics": [
+            {
+              "name": "Gas laws (qualitative)",
+              "subtopics": [
+                "Boyle's, Charles', Gay Lussac's and Avogadro's laws",
+                "Intermolecular forces"
+              ]
+            },
+            {
+              "name": "Ideal gas equation",
+              "subtopics": [
+                "pV = nRT",
+                "Gas constant",
+                "Dalton's law of partial pressures"
+              ]
+            },
+            {
+              "name": "Deviations from ideal behaviour",
+              "subtopics": [
+                "Compressibility factor",
+                "van der Waals equation (qualitative)",
+                "Liquefaction of gases"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,585 @@
+{
+  "board": "cisce",
+  "certificate": "ISC",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "subject": "biology",
+  "session": "2026-27",
+  "boardExamYear": 2027,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ISC Revised Syllabus, Biology Class XII (current for ISC 2027)",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/Biology-XII-Revised.pdf"
+  },
+  "units": [
+    {
+      "name": "Reproduction",
+      "marks": 16,
+      "chapters": [
+        {
+          "id": "sexual-reproduction-in-flowering-plants",
+          "name": "Sexual Reproduction in Flowering Plants",
+          "topics": [
+            {
+              "name": "Flower structure",
+              "subtopics": [
+                "Stamen and pistil"
+              ]
+            },
+            {
+              "name": "Microsporogenesis and megasporogenesis",
+              "subtopics": [
+                "Anther structure and pollen",
+                "Ovule and embryo sac"
+              ]
+            },
+            {
+              "name": "Pollination and outbreeding devices",
+              "subtopics": [
+                "Types and agents",
+                "Self-incompatibility, dichogamy, unisexuality"
+              ]
+            },
+            {
+              "name": "Pollen-pistil interaction",
+              "subtopics": [
+                "Compatibility",
+                "Artificial hybridisation"
+              ]
+            },
+            {
+              "name": "Double fertilisation",
+              "subtopics": [
+                "Syngamy and triple fusion"
+              ]
+            },
+            {
+              "name": "Post-fertilisation events: endosperm, embryo, seed, fruit",
+              "subtopics": [
+                "Endosperm and embryo development",
+                "Seed and fruit formation"
+              ]
+            },
+            {
+              "name": "Apomixis, parthenocarpy, polyembryony",
+              "subtopics": [
+                "Significance"
+              ]
+            },
+            {
+              "name": "Seed dispersal",
+              "subtopics": [
+                "Agents and adaptations"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "human-reproduction",
+          "name": "Human Reproduction",
+          "topics": [
+            {
+              "name": "Male and female reproductive systems",
+              "subtopics": [
+                "Organs and accessory glands"
+              ]
+            },
+            {
+              "name": "Gametogenesis",
+              "subtopics": [
+                "Spermatogenesis and oogenesis",
+                "Hormonal control"
+              ]
+            },
+            {
+              "name": "Menstrual cycle",
+              "subtopics": [
+                "Phases and hormones"
+              ]
+            },
+            {
+              "name": "Fertilisation and implantation",
+              "subtopics": [
+                "Cleavage, blastocyst"
+              ]
+            },
+            {
+              "name": "Pregnancy, placenta, parturition, lactation",
+              "subtopics": [
+                "Placental hormones",
+                "Embryonic development",
+                "Birth and lactation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reproductive-health",
+          "name": "Reproductive Health",
+          "topics": [
+            {
+              "name": "STDs",
+              "subtopics": [
+                "Common STDs and prevention"
+              ]
+            },
+            {
+              "name": "Contraception and MTP",
+              "subtopics": [
+                "Methods",
+                "MTP and its regulation",
+                "Amniocentesis"
+              ]
+            },
+            {
+              "name": "Infertility and ART",
+              "subtopics": [
+                "IVF, ZIFT, GIFT, ICSI, AI"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Genetics and Evolution",
+      "marks": 15,
+      "chapters": [
+        {
+          "id": "principles-of-inheritance-and-variation",
+          "name": "Principles of Inheritance and Variation",
+          "topics": [
+            {
+              "name": "Mendelian inheritance",
+              "subtopics": [
+                "Monohybrid and dihybrid crosses",
+                "Test cross",
+                "Mendel's laws"
+              ]
+            },
+            {
+              "name": "Deviations: incomplete dominance, co-dominance, multiple alleles, pleiotropy",
+              "subtopics": [
+                "Examples",
+                "ABO blood groups"
+              ]
+            },
+            {
+              "name": "Polygenic inheritance",
+              "subtopics": [
+                "Skin colour"
+              ]
+            },
+            {
+              "name": "Chromosome theory; linkage and crossing over",
+              "subtopics": [
+                "Morgan's experiments",
+                "Recombination frequency"
+              ]
+            },
+            {
+              "name": "Sex determination",
+              "subtopics": [
+                "Humans, birds, insects"
+              ]
+            },
+            {
+              "name": "Sex-linked inheritance",
+              "subtopics": [
+                "Haemophilia, colour blindness",
+                "Pedigree analysis"
+              ]
+            },
+            {
+              "name": "Mendelian and chromosomal disorders",
+              "subtopics": [
+                "Sickle-cell anaemia, thalassemia, PKU",
+                "Down's, Turner's, Klinefelter's syndromes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "molecular-basis-of-inheritance",
+          "name": "Molecular Basis of Inheritance",
+          "topics": [
+            {
+              "name": "DNA as genetic material: Griffith, Avery, Hershey-Chase",
+              "subtopics": [
+                "Experiments and conclusions"
+              ]
+            },
+            {
+              "name": "Structure of DNA and RNA; Chargaff's rules",
+              "subtopics": [
+                "Double helix",
+                "DNA packaging"
+              ]
+            },
+            {
+              "name": "DNA replication: Meselson-Stahl",
+              "subtopics": [
+                "Semi-conservative replication",
+                "Enzymes"
+              ]
+            },
+            {
+              "name": "Transcription",
+              "subtopics": [
+                "Prokaryotic and eukaryotic transcription",
+                "RNA processing"
+              ]
+            },
+            {
+              "name": "Genetic code",
+              "subtopics": [
+                "Features of the code",
+                "Mutations"
+              ]
+            },
+            {
+              "name": "Translation",
+              "subtopics": [
+                "tRNA, ribosome",
+                "Steps"
+              ]
+            },
+            {
+              "name": "Lac operon",
+              "subtopics": [
+                "Regulation of gene expression"
+              ]
+            },
+            {
+              "name": "Human Genome Project",
+              "subtopics": [
+                "Goals and findings"
+              ]
+            },
+            {
+              "name": "DNA fingerprinting",
+              "subtopics": [
+                "Technique and applications"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "evolution",
+          "name": "Evolution",
+          "topics": [
+            {
+              "name": "Origin of life: Oparin, Miller-Urey",
+              "subtopics": [
+                "Chemical evolution"
+              ]
+            },
+            {
+              "name": "Evidences of evolution",
+              "subtopics": [
+                "Fossils, comparative anatomy, embryology, molecular evidence"
+              ]
+            },
+            {
+              "name": "Darwinism and mutation theory",
+              "subtopics": [
+                "Natural selection",
+                "de Vries"
+              ]
+            },
+            {
+              "name": "Modern synthetic theory",
+              "subtopics": [
+                "Variation, selection, isolation"
+              ]
+            },
+            {
+              "name": "Hardy-Weinberg principle",
+              "subtopics": [
+                "Equation and factors affecting equilibrium"
+              ]
+            },
+            {
+              "name": "Natural selection, gene flow, genetic drift",
+              "subtopics": [
+                "Types of selection",
+                "Founder effect"
+              ]
+            },
+            {
+              "name": "Adaptive radiation",
+              "subtopics": [
+                "Darwin's finches",
+                "Marsupials"
+              ]
+            },
+            {
+              "name": "Human evolution",
+              "subtopics": [
+                "Stages and features"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Biology and Human Welfare",
+      "marks": 14,
+      "chapters": [
+        {
+          "id": "human-health-and-disease",
+          "name": "Human Health and Disease",
+          "topics": [
+            {
+              "name": "Common human diseases and pathogens",
+              "subtopics": [
+                "Malaria, typhoid, pneumonia, common cold, amoebiasis, ascariasis, filariasis, ringworm, dengue, chikungunya"
+              ]
+            },
+            {
+              "name": "Immunity: innate and acquired; vaccines",
+              "subtopics": [
+                "Antibodies",
+                "Active and passive immunity",
+                "Allergy and autoimmunity",
+                "Lymphoid organs"
+              ]
+            },
+            {
+              "name": "Cancer",
+              "subtopics": [
+                "Causes, detection, treatment"
+              ]
+            },
+            {
+              "name": "HIV and AIDS",
+              "subtopics": [
+                "Life cycle of HIV",
+                "Prevention"
+              ]
+            },
+            {
+              "name": "Drug and alcohol abuse",
+              "subtopics": [
+                "Effects and prevention"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "microbes-in-human-welfare",
+          "name": "Microbes in Human Welfare",
+          "topics": [
+            {
+              "name": "Microbes in food and industry",
+              "subtopics": [
+                "Dairy, bakery, beverages",
+                "Enzymes, acids, bioactive molecules"
+              ]
+            },
+            {
+              "name": "Sewage treatment",
+              "subtopics": [
+                "Primary and secondary treatment",
+                "BOD"
+              ]
+            },
+            {
+              "name": "Biogas",
+              "subtopics": [
+                "Methanogens",
+                "Biogas plant"
+              ]
+            },
+            {
+              "name": "Biocontrol and biofertilisers",
+              "subtopics": [
+                "Bt, Trichoderma, baculoviruses",
+                "Rhizobium, cyanobacteria, mycorrhiza"
+              ]
+            },
+            {
+              "name": "Antibiotics",
+              "subtopics": [
+                "Penicillin",
+                "Resistance"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Biotechnology and its Applications",
+      "marks": 10,
+      "chapters": [
+        {
+          "id": "biotechnology-principles-and-processes",
+          "name": "Biotechnology – Principles and Processes",
+          "topics": [
+            {
+              "name": "Restriction enzymes and vectors",
+              "subtopics": [
+                "Restriction endonucleases",
+                "Plasmids and features of vectors"
+              ]
+            },
+            {
+              "name": "Recombinant DNA technology",
+              "subtopics": [
+                "Steps",
+                "Transformation and selection"
+              ]
+            },
+            {
+              "name": "PCR and gel electrophoresis",
+              "subtopics": [
+                "Steps of PCR",
+                "Separation of DNA"
+              ]
+            },
+            {
+              "name": "Bioreactors",
+              "subtopics": [
+                "Stirred tank",
+                "Downstream processing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "biotechnology-and-its-applications",
+          "name": "Biotechnology and its Applications",
+          "topics": [
+            {
+              "name": "Applications in agriculture: Bt crops, RNAi",
+              "subtopics": [
+                "Bt cotton",
+                "RNAi for pest resistance",
+                "GM crops"
+              ]
+            },
+            {
+              "name": "Applications in medicine: insulin, gene therapy",
+              "subtopics": [
+                "Recombinant insulin",
+                "ADA gene therapy",
+                "Molecular diagnosis"
+              ]
+            },
+            {
+              "name": "Transgenic animals",
+              "subtopics": [
+                "Uses"
+              ]
+            },
+            {
+              "name": "Biosafety and biopiracy",
+              "subtopics": [
+                "Ethical issues",
+                "Patents"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ecology and Environment",
+      "marks": 15,
+      "chapters": [
+        {
+          "id": "organisms-and-populations",
+          "name": "Organisms and Populations",
+          "topics": [
+            {
+              "name": "Population attributes",
+              "subtopics": [
+                "Density, natality, mortality, age pyramids"
+              ]
+            },
+            {
+              "name": "Population growth",
+              "subtopics": [
+                "Exponential and logistic models"
+              ]
+            },
+            {
+              "name": "Population interactions",
+              "subtopics": [
+                "Mutualism, competition, predation, parasitism, commensalism, amensalism"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ecosystem",
+          "name": "Ecosystem",
+          "topics": [
+            {
+              "name": "Structure and function",
+              "subtopics": [
+                "Components",
+                "Stratification"
+              ]
+            },
+            {
+              "name": "Productivity and decomposition",
+              "subtopics": [
+                "GPP, NPP",
+                "Steps of decomposition"
+              ]
+            },
+            {
+              "name": "Energy flow",
+              "subtopics": [
+                "Food chains and webs",
+                "Trophic levels"
+              ]
+            },
+            {
+              "name": "Ecological pyramids",
+              "subtopics": [
+                "Number, biomass, energy",
+                "Ecological succession (outline)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "biodiversity-and-its-conservation",
+          "name": "Biodiversity and its Conservation",
+          "topics": [
+            {
+              "name": "Patterns and importance of biodiversity",
+              "subtopics": [
+                "Levels of biodiversity",
+                "Latitudinal gradient",
+                "Species–area relationship"
+              ]
+            },
+            {
+              "name": "Loss of biodiversity",
+              "subtopics": [
+                "Causes: evil quartet"
+              ]
+            },
+            {
+              "name": "Conservation: in-situ and ex-situ; hotspots",
+              "subtopics": [
+                "Protected areas",
+                "Hotspots",
+                "Seed banks, zoos, cryopreservation"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -18,6 +18,7 @@
     "@aws-sdk/client-s3": "^3.1182.0",
     "@aws-sdk/s3-request-presigner": "^3.1182.0",
     "@google/genai": "^3.6.1",
+    "@notesover/curriculum": "*",
     "@notesover/ui": "*",
     "bullmq": "^6.7.10",
     "drizzle-orm": "^0.45.4",

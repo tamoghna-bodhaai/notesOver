@@ -1,0 +1,604 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official PDF text; subtopics follow the matching NCERT chapter sections"
+  },
+  "source": {
+    "title": "CBSE Senior Secondary Curriculum Part 2, Mathematics Class XI (2026-27)",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Maths_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Sets and Functions",
+      "marks": 23,
+      "chapters": [
+        {
+          "id": "sets",
+          "name": "Sets",
+          "topics": [
+            {
+              "name": "Sets and their representations",
+              "subtopics": [
+                "Well-defined collections",
+                "Roster and set-builder form",
+                "Standard sets N, Z, Q, R"
+              ]
+            },
+            {
+              "name": "Empty, finite, infinite and equal sets",
+              "subtopics": [
+                "Null set",
+                "Cardinality of a finite set",
+                "Equal and equivalent sets"
+              ]
+            },
+            {
+              "name": "Subsets; intervals as subsets of real numbers",
+              "subtopics": [
+                "Proper subsets",
+                "Open, closed and half-open intervals",
+                "Power set"
+              ]
+            },
+            {
+              "name": "Universal set",
+              "subtopics": [
+                "Choosing a universal set"
+              ]
+            },
+            {
+              "name": "Venn diagrams",
+              "subtopics": [
+                "Representing sets and operations"
+              ]
+            },
+            {
+              "name": "Union, intersection and difference of sets",
+              "subtopics": [
+                "Properties of union and intersection",
+                "Disjoint sets",
+                "Difference of sets"
+              ]
+            },
+            {
+              "name": "Complement of a set and its properties",
+              "subtopics": [
+                "De Morgan's laws",
+                "Laws of complement"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "relations-and-functions",
+          "name": "Relations and Functions",
+          "topics": [
+            {
+              "name": "Ordered pairs and Cartesian product of sets",
+              "subtopics": [
+                "Equality of ordered pairs",
+                "A × B"
+              ]
+            },
+            {
+              "name": "Number of elements in a Cartesian product; R × R × R",
+              "subtopics": [
+                "n(A × B) = n(A)·n(B)",
+                "Ordered triplets"
+              ]
+            },
+            {
+              "name": "Relations: domain, co-domain and range; arrow diagrams",
+              "subtopics": [
+                "Relation as a subset of A × B",
+                "Number of relations"
+              ]
+            },
+            {
+              "name": "Function as a special relation",
+              "subtopics": [
+                "Domain, co-domain, range",
+                "Pictorial representation",
+                "Vertical line test"
+              ]
+            },
+            {
+              "name": "Real-valued functions: constant, identity, polynomial, rational, modulus, signum, exponential, logarithmic, greatest integer, with graphs",
+              "subtopics": [
+                "Graph of each function",
+                "Domain and range of each function"
+              ]
+            },
+            {
+              "name": "Sum, difference, product and quotient of functions",
+              "subtopics": [
+                "Algebra of real functions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "trigonometric-functions",
+          "name": "Trigonometric Functions",
+          "topics": [
+            {
+              "name": "Positive and negative angles; radians and degrees",
+              "subtopics": [
+                "Measuring angles",
+                "Conversion between radians and degrees",
+                "Arc length l = rθ"
+              ]
+            },
+            {
+              "name": "Trigonometric functions via the unit circle",
+              "subtopics": [
+                "Definitions for any angle",
+                "Values at quadrantal angles"
+              ]
+            },
+            {
+              "name": "sin²x + cos²x = 1",
+              "subtopics": [
+                "Derived identities with sec, tan, cosec, cot"
+              ]
+            },
+            {
+              "name": "Signs, domain and range of trigonometric functions and their graphs",
+              "subtopics": [
+                "Signs in quadrants",
+                "Periodicity",
+                "Graphs of sin, cos, tan",
+                "Allied angles (π/2 ± x, π ± x, 2π − x)"
+              ]
+            },
+            {
+              "name": "sin(x ± y), cos(x ± y), tan(x ± y), cot(x ± y)",
+              "subtopics": [
+                "Proofs using the unit circle",
+                "Applications"
+              ]
+            },
+            {
+              "name": "Sum-to-product identities",
+              "subtopics": [
+                "sin x ± sin y",
+                "cos x ± cos y",
+                "Product-to-sum"
+              ]
+            },
+            {
+              "name": "Multiple-angle identities: sin 2x, cos 2x, tan 2x, sin 3x, cos 3x, tan 3x",
+              "subtopics": [
+                "Double-angle forms",
+                "Triple-angle forms",
+                "Half-angle applications"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Algebra",
+      "marks": 25,
+      "chapters": [
+        {
+          "id": "complex-numbers-and-quadratic-equations",
+          "name": "Complex Numbers and Quadratic Equations",
+          "topics": [
+            {
+              "name": "Need for complex numbers; i = √−1",
+              "subtopics": [
+                "Solving x² + 1 = 0",
+                "Real and imaginary parts",
+                "Powers of i"
+              ]
+            },
+            {
+              "name": "Algebraic properties of complex numbers",
+              "subtopics": [
+                "Addition, subtraction, multiplication, division",
+                "Equality",
+                "Conjugate and modulus",
+                "Multiplicative inverse",
+                "Square root of a negative real number"
+              ]
+            },
+            {
+              "name": "Argand plane",
+              "subtopics": [
+                "Representation of complex numbers",
+                "Conjugate as reflection",
+                "Modulus as distance"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "linear-inequalities",
+          "name": "Linear Inequalities",
+          "topics": [
+            {
+              "name": "Linear inequalities in one variable",
+              "subtopics": [
+                "Strict and slack inequalities",
+                "Rules for transforming inequalities"
+              ]
+            },
+            {
+              "name": "Algebraic solutions and representation on the number line",
+              "subtopics": [
+                "Solving one-variable inequalities",
+                "Number-line representation",
+                "Word problems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "permutations-and-combinations",
+          "name": "Permutations and Combinations",
+          "topics": [
+            {
+              "name": "Fundamental principle of counting",
+              "subtopics": [
+                "Multiplication and addition principles"
+              ]
+            },
+            {
+              "name": "Factorial notation",
+              "subtopics": [
+                "n! and its properties"
+              ]
+            },
+            {
+              "name": "Permutations: derivation of nPr",
+              "subtopics": [
+                "Arrangements of distinct objects",
+                "Permutations with repetition allowed",
+                "Permutations when objects are not all distinct"
+              ]
+            },
+            {
+              "name": "Combinations: derivation of nCr and connection with nPr",
+              "subtopics": [
+                "Selections",
+                "nPr = nCr · r!",
+                "nCr = nC(n−r)",
+                "nCr + nC(r−1) = (n+1)Cr"
+              ]
+            },
+            {
+              "name": "Simple applications",
+              "subtopics": [
+                "Committees, words, digits and seating problems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "binomial-theorem",
+          "name": "Binomial Theorem",
+          "topics": [
+            {
+              "name": "Historical perspective",
+              "subtopics": [
+                "Pingala's Meru Prastara",
+                "Pascal's triangle"
+              ]
+            },
+            {
+              "name": "Binomial theorem for positive integral indices: statement and proof",
+              "subtopics": [
+                "Expansion of (a + b)ⁿ",
+                "Proof by induction or combinatorics",
+                "Special cases (1 + x)ⁿ, (a − b)ⁿ"
+              ]
+            },
+            {
+              "name": "Pascal's triangle",
+              "subtopics": [
+                "Building rows",
+                "Link to nCr"
+              ]
+            },
+            {
+              "name": "Simple applications",
+              "subtopics": [
+                "Approximations",
+                "Comparing large numbers",
+                "Divisibility results"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sequences-and-series",
+          "name": "Sequences and Series",
+          "topics": [
+            {
+              "name": "Sequences and series",
+              "subtopics": [
+                "Finite and infinite sequences",
+                "General term",
+                "Series notation"
+              ]
+            },
+            {
+              "name": "Arithmetic mean",
+              "subtopics": [
+                "Inserting arithmetic means"
+              ]
+            },
+            {
+              "name": "Geometric progression: general term and sum of n terms",
+              "subtopics": [
+                "Common ratio",
+                "aₙ = arⁿ⁻¹",
+                "Sₙ = a(rⁿ − 1)/(r − 1)"
+              ]
+            },
+            {
+              "name": "Infinite GP and its sum",
+              "subtopics": [
+                "Convergence for |r| < 1",
+                "S∞ = a/(1 − r)"
+              ]
+            },
+            {
+              "name": "Geometric mean; relation between AM and GM",
+              "subtopics": [
+                "Inserting geometric means",
+                "AM ≥ GM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coordinate Geometry",
+      "marks": 12,
+      "chapters": [
+        {
+          "id": "straight-lines",
+          "name": "Straight Lines",
+          "topics": [
+            {
+              "name": "Recall of 2-D coordinate geometry",
+              "subtopics": [
+                "Distance, section and area formulae"
+              ]
+            },
+            {
+              "name": "Slope of a line; angle between two lines",
+              "subtopics": [
+                "Slope from inclination and two points",
+                "Parallel and perpendicular lines",
+                "Angle between two lines",
+                "Collinearity using slopes"
+              ]
+            },
+            {
+              "name": "Forms of the equation of a line: parallel to axes, point-slope, slope-intercept, two-point, intercept",
+              "subtopics": [
+                "Horizontal and vertical lines",
+                "Point-slope form",
+                "Two-point form",
+                "Slope-intercept form",
+                "Intercept form",
+                "General equation of a line"
+              ]
+            },
+            {
+              "name": "Distance of a point from a line",
+              "subtopics": [
+                "Formula |Ax₁ + By₁ + C|/√(A² + B²)",
+                "Distance between parallel lines"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "conic-sections",
+          "name": "Conic Sections",
+          "topics": [
+            {
+              "name": "Sections of a cone; degenerate conics",
+              "subtopics": [
+                "Circle, ellipse, parabola, hyperbola as cone sections",
+                "Point, line and pair of lines"
+              ]
+            },
+            {
+              "name": "Standard equation of a circle",
+              "subtopics": [
+                "Centre–radius form",
+                "General form",
+                "Finding centre and radius"
+              ]
+            },
+            {
+              "name": "Parabola: standard equation and properties",
+              "subtopics": [
+                "Focus, directrix, axis, vertex",
+                "Four standard forms",
+                "Latus rectum"
+              ]
+            },
+            {
+              "name": "Ellipse: standard equation and properties",
+              "subtopics": [
+                "Foci, major and minor axes, centre, vertices",
+                "Relation c² = a² − b²",
+                "Eccentricity",
+                "Latus rectum"
+              ]
+            },
+            {
+              "name": "Hyperbola: standard equation and properties",
+              "subtopics": [
+                "Foci, transverse and conjugate axes",
+                "c² = a² + b²",
+                "Eccentricity",
+                "Latus rectum"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "introduction-to-three-dimensional-geometry",
+          "name": "Introduction to Three-dimensional Geometry",
+          "topics": [
+            {
+              "name": "Coordinate axes and planes in 3-D",
+              "subtopics": [
+                "Three mutually perpendicular axes",
+                "Octants"
+              ]
+            },
+            {
+              "name": "Coordinates of a point in space",
+              "subtopics": [
+                "Plotting points",
+                "Signs in octants"
+              ]
+            },
+            {
+              "name": "Distance between two points",
+              "subtopics": [
+                "Distance formula in 3-D"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Calculus",
+      "marks": 8,
+      "chapters": [
+        {
+          "id": "limits-and-derivatives",
+          "name": "Limits and Derivatives",
+          "topics": [
+            {
+              "name": "Derivative as rate of change (distance function) and geometrically",
+              "subtopics": [
+                "Instantaneous speed",
+                "Rate of change"
+              ]
+            },
+            {
+              "name": "Intuitive idea of a limit",
+              "subtopics": [
+                "Left- and right-hand limits",
+                "Existence of a limit",
+                "Algebra of limits"
+              ]
+            },
+            {
+              "name": "Limits of polynomial, rational, trigonometric, exponential and logarithmic functions",
+              "subtopics": [
+                "Limits by substitution and factorisation",
+                "lim (xⁿ − aⁿ)/(x − a)",
+                "lim sin x/x = 1",
+                "Standard exponential and logarithmic limits"
+              ]
+            },
+            {
+              "name": "Derivative as slope of the tangent",
+              "subtopics": [
+                "First-principles definition",
+                "Derivative at a point"
+              ]
+            },
+            {
+              "name": "Derivatives of sum, difference, product and quotient",
+              "subtopics": [
+                "Algebra of derivatives",
+                "Product and quotient rules"
+              ]
+            },
+            {
+              "name": "Derivatives of polynomial and trigonometric functions",
+              "subtopics": [
+                "d/dx xⁿ",
+                "d/dx sin x, cos x, tan x"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Statistics and Probability",
+      "marks": 12,
+      "chapters": [
+        {
+          "id": "statistics",
+          "name": "Statistics",
+          "topics": [
+            {
+              "name": "Range",
+              "subtopics": [
+                "Measures of dispersion"
+              ]
+            },
+            {
+              "name": "Mean deviation",
+              "subtopics": [
+                "Mean deviation about mean and median for ungrouped data",
+                "For discrete and continuous frequency distributions"
+              ]
+            },
+            {
+              "name": "Variance and standard deviation of ungrouped and grouped data",
+              "subtopics": [
+                "Variance and standard deviation",
+                "Shortcut method",
+                "Coefficient of variation (comparison of distributions)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "probability",
+          "name": "Probability",
+          "topics": [
+            {
+              "name": "Events: 'not', 'and', 'or'; exhaustive and mutually exclusive events",
+              "subtopics": [
+                "Random experiments and sample spaces",
+                "Types of events",
+                "Algebra of events"
+              ]
+            },
+            {
+              "name": "Axiomatic (set-theoretic) probability",
+              "subtopics": [
+                "Axioms of probability",
+                "Probability of equally likely outcomes",
+                "Connection with classical probability"
+              ]
+            },
+            {
+              "name": "Probability of 'not', 'and' and 'or' events",
+              "subtopics": [
+                "P(not E) = 1 − P(E)",
+                "Addition rule P(A ∪ B)",
+                "Mutually exclusive events"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

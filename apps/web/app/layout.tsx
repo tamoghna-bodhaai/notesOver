@@ -7,10 +7,10 @@ const body = Geist({ subsets: ["latin"], variable: "--font-body" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
-  title: "notesOver",
-  description: "Your notes, explained in your own voice.",
+  title: { default: "notesOver", template: "%s · notesOver" },
+  description: "Build video lessons for your class from the syllabus and your own worksheets.",
 };
-export const viewport: Viewport = { themeColor: "#F5F6F8", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#fafafa" }, { media: "(prefers-color-scheme: dark)", color: "#0f1115" }], width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

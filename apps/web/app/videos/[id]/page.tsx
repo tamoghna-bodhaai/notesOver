@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Share2, Download, Bell, Check, Loader2, Wrench, AlertTriangle, RotateCcw, Pause, Play } from "lucide-react";
-import { Button, ButtonLink, Card, EmptyState, MathText } from "@/components/ui";
+import { Button, ButtonLink, Card, EmptyState, MathText, usePageTitle } from "@/components/ui";
+import { lengthLabel, safePath, styleLabel } from "@/lib/labels";
 import { StoryboardReview } from "@/components/StoryboardReview";
 import { SceneThumb } from "@/components/SceneThumb";
 import { Stepper } from "@/components/Stepper";
@@ -23,6 +24,10 @@ export default function VideoPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  // Lesson pages link here with ?from=/lessons/<id> so Back returns to the lesson.
+  const [from, setFrom] = useState<string | null>(null);
+  useEffect(() => { setFrom(safePath(new URLSearchParams(window.location.search).get("from"))); }, []);
+  usePageTitle(raw?.title);
 
   useEffect(() => {
     if (raw?.status === "done" || raw?.status === "failed" || raw?.status === "paused") return;
@@ -36,8 +41,9 @@ export default function VideoPage() {
   if (!hydrated) return null;
   if (!video) return <EmptyState title="We couldn't find that video." cta={<ButtonLink href="/library">Back to library</ButtonLink>} />;
 
-  // Back to the chat that made it, else its material (not the synthetic "restored" one), else the Library.
-  const back = threadId ? `/chat/${threadId}` : problem && problem.materialId !== "restored" ? `/materials/${problem.materialId}` : "/library";
+  // Back to where the teacher came from (a lesson), else the chat that made it, else its material (not the synthetic "restored" one), else the Library.
+  const back = from ?? (threadId ? `/chat/${threadId}` : problem && problem.materialId !== "restored" ? `/materials/${problem.materialId}` : "/library");
+  const backLabel = back.startsWith("/lessons/") ? "Back to lesson" : back.startsWith("/chat/") ? "Back to explanation" : back.startsWith("/materials/") ? "Back to material" : "Back to library";
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true); setActionError(null);
@@ -47,7 +53,7 @@ export default function VideoPage() {
   if (video.status === "failed") {
     return (
       <div className="max-w-2xl mx-auto">
-        <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} />Back</Link>
+        <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} aria-hidden />{backLabel}</Link>
         <div className="flex flex-col items-center text-center gap-4 py-10">
           <span className="grid place-items-center size-14 rounded-full bg-red/15 text-red"><AlertTriangle size={28} strokeWidth={1.75} /></span>
           <h1 className="t-h1">This video hit a problem</h1>
@@ -67,7 +73,7 @@ export default function VideoPage() {
 
   if (video.status === "running" && video.stage === "review") {
     return <div className="max-w-3xl mx-auto">
-      <Link href={back} className="inline-flex items-center gap-1 t-small text-fg2 mb-4"><ArrowLeft size={16} />Back</Link>
+      <Link href={back} className="inline-flex items-center gap-1 t-small text-fg2 mb-4"><ArrowLeft size={16} aria-hidden />{backLabel}</Link>
       {problem && <div className="mb-4"><MathText text={problem.text} /></div>}
       <StoryboardReview key={video.id} video={video} />
     </div>;
@@ -78,9 +84,9 @@ export default function VideoPage() {
     const paused = video.status === "paused";
     return (
       <div className="max-w-5xl mx-auto">
-        <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} />Back</Link>
+        <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} aria-hidden />{backLabel}</Link>
         <h1 className="t-h1">{video.title}</h1>
-        {problem && <p className="text-fg2 mt-1 line-clamp-2"><MathText text={problem.text} /></p>}
+        {problem && <div className="text-fg2 mt-1"><MathText text={problem.text} previewLines={2} /></div>}
         <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6 md:gap-10 mt-8">
           <div>
             <Stepper video={video} />
@@ -99,8 +105,8 @@ export default function VideoPage() {
             )}
             {!paused && <Card className="mt-4 p-4 flex items-center gap-3">
               <Bell size={20} strokeWidth={1.75} className="text-fg2 shrink-0" />
-              <p className="t-small text-fg2 flex-1">You can leave this page. Keep the app open in a tab to receive enabled browser notifications.</p>
-              <ButtonLink href="/app" variant="ghost">Leave</ButtonLink>
+              <p className="t-small text-fg2 flex-1">You can leave this page; the video keeps rendering. Keep notesOver open in a tab to get a notification when it&apos;s ready.</p>
+              <ButtonLink href={back} variant="ghost">{backLabel}</ButtonLink>
             </Card>}
           </div>
           <div>
@@ -145,14 +151,14 @@ export default function VideoPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} />Back</Link>
+      <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} aria-hidden />{backLabel}</Link>
       <Player video={video} onRegenerate={(i, instructions) => regenerateScene(video.id, i, instructions)} />
       {actionError && <p role="alert" className="t-small text-red mt-2">{actionError}</p>}
       {video.notice && <p role="status" className="t-small text-yellow mt-2">{video.notice}</p>}
       <div className="flex flex-col sm:flex-row sm:items-start gap-4 mt-6">
         <div className="flex-1 min-w-0">
           <h1 className="t-h1">{video.title}</h1>
-          <p className="t-small text-fg2 mt-1 capitalize">{video.length} · {video.style} · {video.scenes.length} scenes{presetById(video.narrator) ? ` · narrated by ${presetById(video.narrator)!.label} (${presetById(video.narrator)!.languageLabel})` : ""}{video.cost?.calls ? ` · ${fmtUSD(video.cost.total)}${video.cost.pending ? "+" : ""}` : ""}</p>
+          <p className="t-small text-fg2 mt-1">{lengthLabel(video.length)} · {styleLabel(video.style)} · {video.scenes.length} scenes{presetById(video.narrator) ? ` · narrated by ${presetById(video.narrator)!.label} (${presetById(video.narrator)!.languageLabel})` : ""}{video.cost?.calls ? ` · ${fmtUSD(video.cost.total)}${video.cost.pending ? "+" : ""}` : ""}</p>
         </div>
         <div className="flex gap-2">
           {video.url && <Button variant="secondary" disabled={busy} onClick={share}><Share2 size={18} />{busy ? "Preparing…" : "Share MP4"}</Button>}

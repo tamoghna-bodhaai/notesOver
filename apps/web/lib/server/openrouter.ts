@@ -20,7 +20,8 @@ export function hasKey() { return Boolean(process.env.OPENROUTER_API_KEY); }
 
 /** Calls a model and parses a JSON object from its reply. Retries once if the reply isn't valid JSON (truncation, stray quote). */
 export type Usage = { model: string; cost: number; genId?: string; tokensIn?: number; tokensOut?: number };
-type Opts = { maxTokens?: number; signal?: AbortSignal; onUsage?: (u: Usage) => void };
+/** timeoutMs bounds each request even when a cancel signal is passed (a hung request would otherwise stall the job forever). */
+type Opts = { maxTokens?: number; signal?: AbortSignal; onUsage?: (u: Usage) => void; timeoutMs?: number };
 
 export async function chatJSON<T>(model: string, messages: Msg[], opts: Opts = {}): Promise<T> {
   try { return await chatJSONOnce<T>(model, messages, opts); }
@@ -36,7 +37,7 @@ async function chatJSONOnce<T>(model: string, messages: Msg[], opts: Opts): Prom
   if (!key) throw new OpenRouterError("OPENROUTER_API_KEY is not set", 503);
   const res = await fetch(`${BASE}/chat/completions`, {
     method: "POST",
-    signal: opts.signal ?? AbortSignal.timeout(90_000),
+    signal: opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(opts.timeoutMs ?? 240_000)]) : AbortSignal.timeout(opts.timeoutMs ?? 90_000),
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "notesOver" },
     body: JSON.stringify({ model, messages, response_format: { type: "json_object" }, max_tokens: opts.maxTokens ?? 4000, temperature: 0.4, usage: { include: true } }),
   });

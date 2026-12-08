@@ -1,0 +1,818 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "subject": "physics",
+  "session": "2026-27",
+  "boardExamYear": 2027,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official PDF text; subtopics follow the matching NCERT chapter sections"
+  },
+  "source": {
+    "title": "CBSE Senior Secondary Curriculum Part 2, Physics Class XII (2026-27)",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Physics_SecP2_2026-27.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "Electrostatics",
+        "Current Electricity"
+      ],
+      "marks": 16
+    },
+    {
+      "units": [
+        "Magnetic Effects of Current and Magnetism",
+        "Electromagnetic Induction and Alternating Currents"
+      ],
+      "marks": 17
+    },
+    {
+      "units": [
+        "Electromagnetic Waves",
+        "Optics"
+      ],
+      "marks": 18
+    },
+    {
+      "units": [
+        "Dual Nature of Radiation and Matter",
+        "Atoms and Nuclei"
+      ],
+      "marks": 12
+    },
+    {
+      "units": [
+        "Electronic Devices"
+      ],
+      "marks": 7
+    }
+  ],
+  "units": [
+    {
+      "name": "Electrostatics",
+      "chapters": [
+        {
+          "id": "electric-charges-and-fields",
+          "name": "Electric Charges and Fields",
+          "topics": [
+            {
+              "name": "Electric charge and its conservation",
+              "subtopics": [
+                "Two kinds of charge",
+                "Charging by friction, conduction and induction",
+                "Conductors and insulators",
+                "Quantisation, additivity and conservation of charge"
+              ]
+            },
+            {
+              "name": "Coulomb's law; forces between multiple charges; superposition",
+              "subtopics": [
+                "Coulomb's law in vector form",
+                "Permittivity of free space and medium",
+                "Superposition principle"
+              ]
+            },
+            {
+              "name": "Continuous charge distribution",
+              "subtopics": [
+                "Linear, surface and volume charge density"
+              ]
+            },
+            {
+              "name": "Electric field of a point charge; field lines",
+              "subtopics": [
+                "Electric field intensity",
+                "Field due to a system of charges",
+                "Properties of field lines"
+              ]
+            },
+            {
+              "name": "Electric dipole; field of a dipole; torque on a dipole in a uniform field",
+              "subtopics": [
+                "Dipole moment",
+                "Field on axial and equatorial lines",
+                "Torque τ = p × E",
+                "Physical significance of dipoles"
+              ]
+            },
+            {
+              "name": "Electric flux and Gauss's theorem",
+              "subtopics": [
+                "Area vector and flux",
+                "Statement of Gauss's law"
+              ]
+            },
+            {
+              "name": "Gauss's law applications: infinite wire, infinite plane sheet, thin spherical shell",
+              "subtopics": [
+                "Field of an infinitely long straight wire",
+                "Field of a uniformly charged infinite plane sheet",
+                "Field inside and outside a thin spherical shell"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "electrostatic-potential-and-capacitance",
+          "name": "Electrostatic Potential and Capacitance",
+          "topics": [
+            {
+              "name": "Electric potential and potential difference",
+              "subtopics": [
+                "Work done in moving a charge",
+                "Volt",
+                "Relation between field and potential E = −dV/dr"
+              ]
+            },
+            {
+              "name": "Potential due to a point charge, a dipole and a system of charges",
+              "subtopics": [
+                "V = kq/r",
+                "Dipole potential on axial and equatorial points",
+                "Superposition of potentials"
+              ]
+            },
+            {
+              "name": "Equipotential surfaces",
+              "subtopics": [
+                "Properties",
+                "Equipotentials for point charge, dipole and uniform field"
+              ]
+            },
+            {
+              "name": "Potential energy of a system of charges and of a dipole in a field",
+              "subtopics": [
+                "Two- and three-charge systems",
+                "PE of a charge in an external field",
+                "PE of a dipole −p·E"
+              ]
+            },
+            {
+              "name": "Conductors, insulators; free and bound charges",
+              "subtopics": [
+                "Electrostatics of conductors: field inside zero, charge on surface",
+                "Electrostatic shielding"
+              ]
+            },
+            {
+              "name": "Dielectrics and polarisation",
+              "subtopics": [
+                "Polar and non-polar molecules",
+                "Polarisation and dielectric constant"
+              ]
+            },
+            {
+              "name": "Capacitors and capacitance; series and parallel combinations",
+              "subtopics": [
+                "Capacitance C = Q/V",
+                "Equivalent capacitance in series and parallel"
+              ]
+            },
+            {
+              "name": "Parallel-plate capacitor with and without dielectric",
+              "subtopics": [
+                "C = ε₀A/d",
+                "Effect of a dielectric slab",
+                "Effect of a conducting slab"
+              ]
+            },
+            {
+              "name": "Energy stored in a capacitor",
+              "subtopics": [
+                "U = ½CV²",
+                "Energy density",
+                "Charge sharing and energy loss"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Current Electricity",
+      "chapters": [
+        {
+          "id": "current-electricity",
+          "name": "Current Electricity",
+          "topics": [
+            {
+              "name": "Electric current; flow of charges in a metallic conductor",
+              "subtopics": [
+                "Current and current density",
+                "Electric currents in conductors"
+              ]
+            },
+            {
+              "name": "Drift velocity and mobility",
+              "subtopics": [
+                "Relation I = neAv_d",
+                "Relaxation time",
+                "Mobility"
+              ]
+            },
+            {
+              "name": "Ohm's law; linear and non-linear V-I characteristics",
+              "subtopics": [
+                "Derivation of Ohm's law from drift",
+                "Ohmic and non-ohmic devices",
+                "Limitations of Ohm's law"
+              ]
+            },
+            {
+              "name": "Electrical energy and power",
+              "subtopics": [
+                "P = VI = I²R",
+                "Power loss in transmission"
+              ]
+            },
+            {
+              "name": "Resistivity and conductivity; temperature dependence of resistance",
+              "subtopics": [
+                "Resistivity of materials",
+                "Temperature coefficient of resistance",
+                "Behaviour of metals, alloys and semiconductors"
+              ]
+            },
+            {
+              "name": "Internal resistance, emf and terminal potential difference",
+              "subtopics": [
+                "V = E − Ir",
+                "Charging and discharging of a cell"
+              ]
+            },
+            {
+              "name": "Cells in series and parallel",
+              "subtopics": [
+                "Equivalent emf and internal resistance"
+              ]
+            },
+            {
+              "name": "Kirchhoff's rules",
+              "subtopics": [
+                "Junction rule",
+                "Loop rule",
+                "Solving circuits"
+              ]
+            },
+            {
+              "name": "Wheatstone bridge",
+              "subtopics": [
+                "Balance condition",
+                "Meter bridge (application)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Magnetic Effects of Current and Magnetism",
+      "chapters": [
+        {
+          "id": "moving-charges-and-magnetism",
+          "name": "Moving Charges and Magnetism",
+          "topics": [
+            {
+              "name": "Magnetic field; Oersted's experiment",
+              "subtopics": [
+                "Concept of magnetic field",
+                "Tesla and gauss"
+              ]
+            },
+            {
+              "name": "Biot-Savart law; field on the axis of a circular loop",
+              "subtopics": [
+                "Vector form",
+                "Field at the centre and on the axis of a loop"
+              ]
+            },
+            {
+              "name": "Ampère's circuital law; infinite straight wire; solenoid (qualitative)",
+              "subtopics": [
+                "Statement",
+                "Field of a long straight wire",
+                "Field inside a long solenoid",
+                "Toroid (qualitative)"
+              ]
+            },
+            {
+              "name": "Force on a moving charge in magnetic and electric fields (Lorentz force)",
+              "subtopics": [
+                "F = q(E + v × B)",
+                "Motion of a charge in a uniform magnetic field: circular and helical paths",
+                "Velocity selector (qualitative)"
+              ]
+            },
+            {
+              "name": "Force on a current-carrying conductor",
+              "subtopics": [
+                "F = I(L × B)"
+              ]
+            },
+            {
+              "name": "Force between parallel currents; definition of the ampere",
+              "subtopics": [
+                "Attraction and repulsion",
+                "SI definition of ampere"
+              ]
+            },
+            {
+              "name": "Torque on a current loop; loop as a magnetic dipole",
+              "subtopics": [
+                "τ = m × B",
+                "Magnetic dipole moment of a revolving electron"
+              ]
+            },
+            {
+              "name": "Moving coil galvanometer; conversion to ammeter and voltmeter",
+              "subtopics": [
+                "Construction and working",
+                "Current and voltage sensitivity",
+                "Shunt for ammeter",
+                "Series resistance for voltmeter"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "magnetism-and-matter",
+          "name": "Magnetism and Matter",
+          "topics": [
+            {
+              "name": "Bar magnet as an equivalent solenoid",
+              "subtopics": [
+                "Magnetic poles and dipole moment",
+                "Field lines of a bar magnet and solenoid"
+              ]
+            },
+            {
+              "name": "Field of a magnetic dipole on axial and equatorial lines (qualitative)",
+              "subtopics": [
+                "Comparison with electric dipole"
+              ]
+            },
+            {
+              "name": "Torque on a magnetic dipole in a uniform field",
+              "subtopics": [
+                "Oscillations of a magnetic needle",
+                "Potential energy of a magnetic dipole"
+              ]
+            },
+            {
+              "name": "Magnetic field lines",
+              "subtopics": [
+                "Properties",
+                "Gauss's law for magnetism"
+              ]
+            },
+            {
+              "name": "Para-, dia- and ferromagnetic substances",
+              "subtopics": [
+                "Examples and properties",
+                "Domains in ferromagnets",
+                "Curie's law"
+              ]
+            },
+            {
+              "name": "Magnetisation and effect of temperature",
+              "subtopics": [
+                "Magnetisation, intensity, susceptibility and permeability",
+                "Curie temperature",
+                "Hysteresis (qualitative); permanent magnets and electromagnets"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electromagnetic Induction and Alternating Currents",
+      "chapters": [
+        {
+          "id": "electromagnetic-induction",
+          "name": "Electromagnetic Induction",
+          "topics": [
+            {
+              "name": "Faraday's laws; induced emf and current",
+              "subtopics": [
+                "Experiments of Faraday and Henry",
+                "Magnetic flux",
+                "e = −dΦ/dt",
+                "Motional emf Blv",
+                "Eddy currents"
+              ]
+            },
+            {
+              "name": "Lenz's law",
+              "subtopics": [
+                "Direction of induced current",
+                "Conservation of energy"
+              ]
+            },
+            {
+              "name": "Self-induction",
+              "subtopics": [
+                "Self-inductance of a solenoid",
+                "Energy stored in an inductor"
+              ]
+            },
+            {
+              "name": "Mutual induction",
+              "subtopics": [
+                "Mutual inductance of two coaxial solenoids",
+                "Applications"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alternating-current",
+          "name": "Alternating Current",
+          "topics": [
+            {
+              "name": "Peak and RMS values",
+              "subtopics": [
+                "AC voltage and current",
+                "RMS value derivation"
+              ]
+            },
+            {
+              "name": "Reactance and impedance",
+              "subtopics": [
+                "AC through a resistor",
+                "AC through an inductor; inductive reactance",
+                "AC through a capacitor; capacitive reactance"
+              ]
+            },
+            {
+              "name": "Series LCR circuit with phasors",
+              "subtopics": [
+                "Phasor diagram",
+                "Impedance Z = √(R² + (X_L − X_C)²)",
+                "Phase angle"
+              ]
+            },
+            {
+              "name": "Resonance",
+              "subtopics": [
+                "Resonant frequency",
+                "Sharpness and quality factor"
+              ]
+            },
+            {
+              "name": "Power in AC circuits; power factor; wattless current",
+              "subtopics": [
+                "Average power P = V_rms I_rms cos φ",
+                "Wattless current"
+              ]
+            },
+            {
+              "name": "AC generator",
+              "subtopics": [
+                "Principle, construction and working"
+              ]
+            },
+            {
+              "name": "Transformer",
+              "subtopics": [
+                "Principle and working",
+                "Step-up and step-down",
+                "Energy losses"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electromagnetic Waves",
+      "chapters": [
+        {
+          "id": "electromagnetic-waves",
+          "name": "Electromagnetic Waves",
+          "topics": [
+            {
+              "name": "Displacement current",
+              "subtopics": [
+                "Inconsistency in Ampère's law",
+                "Maxwell's correction"
+              ]
+            },
+            {
+              "name": "Electromagnetic waves and their transverse nature",
+              "subtopics": [
+                "Sources of EM waves",
+                "Oscillating E and B fields",
+                "Speed c = 1/√(μ₀ε₀)",
+                "Energy and momentum (qualitative)"
+              ]
+            },
+            {
+              "name": "Electromagnetic spectrum and uses of each band",
+              "subtopics": [
+                "Radio, microwaves, infrared, visible, ultraviolet, X-rays, gamma rays"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Optics",
+      "chapters": [
+        {
+          "id": "ray-optics",
+          "name": "Ray Optics and Optical Instruments",
+          "topics": [
+            {
+              "name": "Reflection; spherical mirrors; mirror formula",
+              "subtopics": [
+                "Sign convention",
+                "Focal length and radius of curvature",
+                "Mirror equation",
+                "Magnification"
+              ]
+            },
+            {
+              "name": "Refraction; total internal reflection; optical fibres",
+              "subtopics": [
+                "Snell's law",
+                "Apparent depth",
+                "Critical angle",
+                "Mirage, diamond, optical fibres"
+              ]
+            },
+            {
+              "name": "Refraction at spherical surfaces",
+              "subtopics": [
+                "n₂/v − n₁/u = (n₂ − n₁)/R"
+              ]
+            },
+            {
+              "name": "Thin lens formula and lens maker's formula",
+              "subtopics": [
+                "Derivation of lens maker's formula",
+                "Thin lens formula"
+              ]
+            },
+            {
+              "name": "Magnification and power; lenses in contact",
+              "subtopics": [
+                "Linear magnification",
+                "Power in dioptres",
+                "Combination of thin lenses"
+              ]
+            },
+            {
+              "name": "Refraction through a prism",
+              "subtopics": [
+                "Angle of deviation",
+                "Minimum deviation",
+                "Refractive index from minimum deviation"
+              ]
+            },
+            {
+              "name": "Microscopes and their magnifying power",
+              "subtopics": [
+                "Simple microscope",
+                "Compound microscope"
+              ]
+            },
+            {
+              "name": "Astronomical telescopes (refracting and reflecting)",
+              "subtopics": [
+                "Magnifying power",
+                "Cassegrain reflecting telescope"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wave-optics",
+          "name": "Wave Optics",
+          "topics": [
+            {
+              "name": "Wavefronts and Huygens' principle",
+              "subtopics": [
+                "Spherical and plane wavefronts",
+                "Secondary wavelets"
+              ]
+            },
+            {
+              "name": "Laws of reflection and refraction from Huygens' principle",
+              "subtopics": [
+                "Proof of laws using wavefronts",
+                "Refraction at a rarer medium"
+              ]
+            },
+            {
+              "name": "Coherent sources and interference",
+              "subtopics": [
+                "Coherent and incoherent addition of waves",
+                "Conditions for sustained interference"
+              ]
+            },
+            {
+              "name": "Young's double-slit experiment; fringe width",
+              "subtopics": [
+                "Path difference",
+                "Expression for fringe width β = λD/d",
+                "Intensity distribution"
+              ]
+            },
+            {
+              "name": "Single-slit diffraction; width of central maximum",
+              "subtopics": [
+                "Diffraction pattern",
+                "Width of central maximum",
+                "Comparison with interference"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dual Nature of Radiation and Matter",
+      "chapters": [
+        {
+          "id": "dual-nature",
+          "name": "Dual Nature of Radiation and Matter",
+          "topics": [
+            {
+              "name": "Photoelectric effect; Hertz and Lenard's observations",
+              "subtopics": [
+                "Electron emission",
+                "Work function"
+              ]
+            },
+            {
+              "name": "Einstein's photoelectric equation; particle nature of light",
+              "subtopics": [
+                "K_max = hν − φ₀",
+                "Photon properties"
+              ]
+            },
+            {
+              "name": "Experimental study of the photoelectric effect",
+              "subtopics": [
+                "Effect of intensity",
+                "Effect of potential: stopping potential",
+                "Effect of frequency: threshold frequency",
+                "Failure of wave theory"
+              ]
+            },
+            {
+              "name": "Matter waves; de Broglie relation",
+              "subtopics": [
+                "λ = h/p",
+                "Wavelength of an electron accelerated through V"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Atoms and Nuclei",
+      "chapters": [
+        {
+          "id": "atoms",
+          "name": "Atoms",
+          "topics": [
+            {
+              "name": "Alpha-particle scattering experiment",
+              "subtopics": [
+                "Geiger–Marsden experiment",
+                "Distance of closest approach and impact parameter"
+              ]
+            },
+            {
+              "name": "Rutherford's model of the atom",
+              "subtopics": [
+                "Nuclear model",
+                "Limitations: stability and spectra"
+              ]
+            },
+            {
+              "name": "Bohr model of hydrogen: radius, velocity and energy of the nth orbit",
+              "subtopics": [
+                "Bohr's postulates",
+                "rₙ, vₙ and Eₙ",
+                "Energy level diagram",
+                "Ionisation energy"
+              ]
+            },
+            {
+              "name": "Hydrogen line spectra",
+              "subtopics": [
+                "Lyman, Balmer, Paschen series",
+                "de Broglie explanation of Bohr's second postulate"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nuclei",
+          "name": "Nuclei",
+          "topics": [
+            {
+              "name": "Composition and size of the nucleus",
+              "subtopics": [
+                "Atomic masses and isotopes",
+                "R = R₀A^(1/3)",
+                "Nuclear density"
+              ]
+            },
+            {
+              "name": "Nuclear force",
+              "subtopics": [
+                "Short range and charge independence",
+                "Potential energy vs separation"
+              ]
+            },
+            {
+              "name": "Mass-energy relation and mass defect",
+              "subtopics": [
+                "E = mc²",
+                "Mass defect"
+              ]
+            },
+            {
+              "name": "Binding energy per nucleon versus mass number",
+              "subtopics": [
+                "Binding energy curve",
+                "Stability of nuclei"
+              ]
+            },
+            {
+              "name": "Nuclear fission",
+              "subtopics": [
+                "Energy released in fission",
+                "Chain reaction (qualitative)"
+              ]
+            },
+            {
+              "name": "Nuclear fusion",
+              "subtopics": [
+                "Energy generation in stars"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electronic Devices",
+      "chapters": [
+        {
+          "id": "semiconductor-electronics",
+          "name": "Semiconductor Electronics: Materials, Devices and Simple Circuits",
+          "topics": [
+            {
+              "name": "Energy bands in conductors, semiconductors and insulators",
+              "subtopics": [
+                "Valence and conduction bands",
+                "Band gap"
+              ]
+            },
+            {
+              "name": "Intrinsic and extrinsic (p-type, n-type) semiconductors",
+              "subtopics": [
+                "Electrons and holes",
+                "Doping with pentavalent and trivalent impurities",
+                "Majority and minority carriers"
+              ]
+            },
+            {
+              "name": "p-n junction",
+              "subtopics": [
+                "Formation; diffusion and drift",
+                "Depletion layer and barrier potential"
+              ]
+            },
+            {
+              "name": "Diode I-V characteristics in forward and reverse bias",
+              "subtopics": [
+                "Forward bias",
+                "Reverse bias and breakdown",
+                "Dynamic resistance"
+              ]
+            },
+            {
+              "name": "Diode as a rectifier",
+              "subtopics": [
+                "Half-wave rectifier",
+                "Full-wave rectifier",
+                "Filter (qualitative)"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

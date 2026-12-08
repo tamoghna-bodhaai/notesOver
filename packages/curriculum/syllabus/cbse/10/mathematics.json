@@ -1,0 +1,461 @@
+{
+  "board": "cbse",
+  "grade": 10,
+  "stage": "secondary",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "boardExamYear": 2027,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official PDF text; subtopics follow the matching NCERT chapter sections"
+  },
+  "source": {
+    "title": "CBSE Secondary Curriculum Part 1, Mathematics Class X (2026-27)",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Maths_SecP1X_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Number Systems",
+      "marks": 6,
+      "chapters": [
+        {
+          "id": "real-numbers",
+          "name": "Real Numbers",
+          "topics": [
+            {
+              "name": "Fundamental Theorem of Arithmetic",
+              "subtopics": [
+                "Statement with examples",
+                "Prime factorisation",
+                "HCF and LCM by prime factorisation",
+                "HCF × LCM = product of two numbers"
+              ]
+            },
+            {
+              "name": "Proofs of irrationality of √2, √3, √5",
+              "subtopics": [
+                "Theorem: if p divides a², then p divides a",
+                "Proof by contradiction",
+                "Irrationality of expressions like 3 + 2√5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Algebra",
+      "marks": 20,
+      "chapters": [
+        {
+          "id": "polynomials",
+          "name": "Polynomials",
+          "topics": [
+            {
+              "name": "Zeros of a polynomial (graphical meaning)",
+              "subtopics": [
+                "Degree and types of polynomials",
+                "Zeros as x-intercepts of y = p(x)",
+                "Number of zeros of linear, quadratic and cubic polynomials from graphs"
+              ]
+            },
+            {
+              "name": "Relationship between zeros and coefficients of quadratic polynomials",
+              "subtopics": [
+                "Sum of zeros = −b/a",
+                "Product of zeros = c/a",
+                "Forming a quadratic from given zeros",
+                "Verifying the relationship"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pair-of-linear-equations",
+          "name": "Pair of Linear Equations in Two Variables",
+          "topics": [
+            {
+              "name": "Graphical method of solution; consistency and inconsistency",
+              "subtopics": [
+                "Pair of linear equations",
+                "Intersecting, coincident and parallel lines",
+                "Consistent and inconsistent pairs"
+              ]
+            },
+            {
+              "name": "Algebraic conditions for number of solutions",
+              "subtopics": [
+                "Ratios a₁/a₂, b₁/b₂, c₁/c₂",
+                "Unique, infinitely many and no solutions"
+              ]
+            },
+            {
+              "name": "Solution by substitution and elimination",
+              "subtopics": [
+                "Substitution method",
+                "Elimination method"
+              ]
+            },
+            {
+              "name": "Simple situational problems",
+              "subtopics": [
+                "Age, money, number, fraction, speed and geometry problems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quadratic-equations",
+          "name": "Quadratic Equations",
+          "topics": [
+            {
+              "name": "Standard form ax² + bx + c = 0",
+              "subtopics": [
+                "Identifying quadratic equations",
+                "Forming equations from situations"
+              ]
+            },
+            {
+              "name": "Solution by factorisation",
+              "subtopics": [
+                "Splitting the middle term",
+                "Roots of a quadratic equation"
+              ]
+            },
+            {
+              "name": "Quadratic formula",
+              "subtopics": [
+                "Completing the square (idea)",
+                "x = (−b ± √(b² − 4ac))/2a"
+              ]
+            },
+            {
+              "name": "Discriminant and nature of roots",
+              "subtopics": [
+                "Two distinct, two equal and no real roots",
+                "Finding k for equal roots"
+              ]
+            },
+            {
+              "name": "Situational problems on quadratic equations",
+              "subtopics": [
+                "Area, speed, age and number problems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "arithmetic-progressions",
+          "name": "Arithmetic Progressions",
+          "topics": [
+            {
+              "name": "Motivation for arithmetic progressions",
+              "subtopics": [
+                "Patterns in daily life",
+                "First term and common difference",
+                "Finite and infinite APs"
+              ]
+            },
+            {
+              "name": "Derivation of the nth term",
+              "subtopics": [
+                "aₙ = a + (n − 1)d",
+                "nth term from the end",
+                "Checking if a number is a term"
+              ]
+            },
+            {
+              "name": "Sum of the first n terms and applications",
+              "subtopics": [
+                "Sₙ = n/2[2a + (n − 1)d]",
+                "Sₙ = n/2(a + l)",
+                "Finding n, a or d from sums",
+                "Real-life problems"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coordinate Geometry",
+      "marks": 6,
+      "chapters": [
+        {
+          "id": "coordinate-geometry",
+          "name": "Coordinate Geometry",
+          "topics": [
+            {
+              "name": "Review of coordinate geometry",
+              "subtopics": [
+                "Cartesian plane",
+                "Plotting points"
+              ]
+            },
+            {
+              "name": "Distance formula",
+              "subtopics": [
+                "Derivation from Pythagoras' theorem",
+                "Collinearity",
+                "Identifying triangles and quadrilaterals"
+              ]
+            },
+            {
+              "name": "Section formula (internal division)",
+              "subtopics": [
+                "Internal division in ratio m : n",
+                "Midpoint formula",
+                "Trisection points",
+                "Finding the ratio of division"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geometry",
+      "marks": 15,
+      "chapters": [
+        {
+          "id": "triangles",
+          "name": "Triangles",
+          "topics": [
+            {
+              "name": "Similar figures: definitions, examples, counter-examples",
+              "subtopics": [
+                "Congruent vs similar figures",
+                "Similar polygons: equal angles and proportional sides"
+              ]
+            },
+            {
+              "name": "Basic Proportionality Theorem (proof) and its converse",
+              "subtopics": [
+                "Thales theorem and proof",
+                "Converse (statement)",
+                "Applications"
+              ]
+            },
+            {
+              "name": "AAA similarity criterion",
+              "subtopics": [
+                "Statement",
+                "AA corollary"
+              ]
+            },
+            {
+              "name": "SSS similarity criterion",
+              "subtopics": [
+                "Statement and use"
+              ]
+            },
+            {
+              "name": "SAS similarity criterion",
+              "subtopics": [
+                "Statement and use",
+                "Problems on similar triangles"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "circles",
+          "name": "Circles",
+          "topics": [
+            {
+              "name": "Tangent to a circle at the point of contact",
+              "subtopics": [
+                "Non-intersecting line, secant and tangent",
+                "Number of tangents from a point inside, on and outside a circle"
+              ]
+            },
+            {
+              "name": "Tangent is perpendicular to the radius at the point of contact (proof)",
+              "subtopics": [
+                "Theorem and proof",
+                "Applications"
+              ]
+            },
+            {
+              "name": "Tangents from an external point are equal (proof)",
+              "subtopics": [
+                "Theorem and proof",
+                "Quadrilateral circumscribing a circle",
+                "Problems"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trigonometry",
+      "marks": 12,
+      "chapters": [
+        {
+          "id": "introduction-to-trigonometry",
+          "name": "Introduction to Trigonometry",
+          "topics": [
+            {
+              "name": "Trigonometric ratios of an acute angle of a right triangle",
+              "subtopics": [
+                "Opposite, adjacent and hypotenuse",
+                "sin, cos, tan, cosec, sec, cot",
+                "Finding all ratios from one"
+              ]
+            },
+            {
+              "name": "Ratios at 0° and 90°",
+              "subtopics": [
+                "Defined and undefined values"
+              ]
+            },
+            {
+              "name": "Values at 30°, 45° and 60°",
+              "subtopics": [
+                "Derivation from geometry",
+                "Evaluating expressions"
+              ]
+            },
+            {
+              "name": "Relationships between the ratios",
+              "subtopics": [
+                "Reciprocal relations",
+                "tan = sin/cos"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "trigonometric-identities",
+          "name": "Trigonometric Identities",
+          "topics": [
+            {
+              "name": "Proof and applications of sin²A + cos²A = 1",
+              "subtopics": [
+                "Proof using Pythagoras' theorem",
+                "1 + tan²A = sec²A",
+                "1 + cot²A = cosec²A"
+              ]
+            },
+            {
+              "name": "Simple identities",
+              "subtopics": [
+                "Expressing ratios in terms of one another",
+                "Proving identities"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "heights-and-distances",
+          "name": "Heights and Distances",
+          "topics": [
+            {
+              "name": "Angle of elevation and angle of depression",
+              "subtopics": [
+                "Line of sight",
+                "Horizontal level",
+                "Drawing the figure"
+              ]
+            },
+            {
+              "name": "Simple problems on heights and distances (at most two right triangles; 30°, 45°, 60°)",
+              "subtopics": [
+                "Height of towers and buildings",
+                "Width of rivers",
+                "Problems with two observation points"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mensuration",
+      "marks": 10,
+      "chapters": [
+        {
+          "id": "areas-related-to-circles",
+          "name": "Areas Related to Circles",
+          "topics": [
+            {
+              "name": "Area of sectors and segments (central angles 60°, 90°, 120°)",
+              "subtopics": [
+                "Area of a sector (θ/360)πr²",
+                "Length of an arc",
+                "Area of a minor and major segment"
+              ]
+            },
+            {
+              "name": "Problems on area and circumference",
+              "subtopics": [
+                "Combinations of plane figures",
+                "Shaded-region problems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "surface-areas-and-volumes",
+          "name": "Surface Areas and Volumes",
+          "topics": [
+            {
+              "name": "Surface area and volume of combinations of two solids (cubes, cuboids, spheres, hemispheres, cylinders, cones)",
+              "subtopics": [
+                "Surface area of combined solids",
+                "Volume of combined solids",
+                "Real-life objects (capsules, tents, toys)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Statistics and Probability",
+      "marks": 11,
+      "chapters": [
+        {
+          "id": "statistics",
+          "name": "Statistics",
+          "topics": [
+            {
+              "name": "Mean, median and mode of grouped data",
+              "subtopics": [
+                "Mean: direct, assumed mean and step-deviation methods",
+                "Mode of grouped data",
+                "Cumulative frequency",
+                "Median of grouped data",
+                "Empirical relation between mean, median and mode"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "probability",
+          "name": "Probability",
+          "topics": [
+            {
+              "name": "Classical definition of probability",
+              "subtopics": [
+                "Theoretical probability",
+                "Equally likely outcomes",
+                "Sure and impossible events",
+                "P(E) + P(not E) = 1"
+              ]
+            },
+            {
+              "name": "Simple problems on probability of an event",
+              "subtopics": [
+                "Coins, dice, cards and balls",
+                "Elementary events"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

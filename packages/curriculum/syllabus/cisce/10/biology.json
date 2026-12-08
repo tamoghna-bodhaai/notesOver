@@ -1,0 +1,529 @@
+{
+  "board": "cisce",
+  "certificate": "ICSE",
+  "grade": 10,
+  "stage": "secondary",
+  "subject": "biology",
+  "session": "2026-27",
+  "boardExamYear": 2027,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ICSE Regulations and Syllabuses 2027, Biology (Science Paper 3, Classes IX–X)",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/12.-Biology.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "all"
+      ],
+      "marks": 80,
+      "note": "one 2-hour 80-mark paper + 20 practical internal assessment"
+    }
+  ],
+  "units": [
+    {
+      "name": "Basic Biology",
+      "chapters": [
+        {
+          "id": "cell-cycle-and-cell-division",
+          "name": "Cell Cycle and Cell Division",
+          "topics": [
+            {
+              "name": "Cell cycle phases",
+              "subtopics": [
+                "Interphase and M-phase",
+                "G₁, S, G₂"
+              ]
+            },
+            {
+              "name": "Mitosis",
+              "subtopics": [
+                "Prophase, metaphase, anaphase, telophase",
+                "Cytokinesis in plants and animals",
+                "Significance"
+              ]
+            },
+            {
+              "name": "Meiosis",
+              "subtopics": [
+                "Meiosis I and II (outline)",
+                "Crossing over",
+                "Significance"
+              ]
+            },
+            {
+              "name": "Comparison of mitosis and meiosis",
+              "subtopics": [
+                "Comparison table"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "structure-of-chromosome",
+          "name": "Structure of Chromosome",
+          "topics": [
+            {
+              "name": "Chromosome structure",
+              "subtopics": [
+                "Chromatid, centromere",
+                "Chromatin",
+                "Autosomes and sex chromosomes",
+                "Haploid and diploid"
+              ]
+            },
+            {
+              "name": "Genes, DNA and alleles",
+              "subtopics": [
+                "DNA structure (outline)",
+                "Gene as a unit of heredity",
+                "Alleles, dominant and recessive"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "genetics",
+          "name": "Genetics",
+          "topics": [
+            {
+              "name": "Mendel's monohybrid and dihybrid crosses",
+              "subtopics": [
+                "Terms: genotype, phenotype, homozygous, heterozygous",
+                "Monohybrid cross 3:1",
+                "Dihybrid cross 9:3:3:1",
+                "Punnett squares"
+              ]
+            },
+            {
+              "name": "Mendel's laws of inheritance",
+              "subtopics": [
+                "Law of dominance, segregation, independent assortment"
+              ]
+            },
+            {
+              "name": "Sex determination in humans",
+              "subtopics": [
+                "XX and XY",
+                "Role of father"
+              ]
+            },
+            {
+              "name": "Sex-linked inheritance: haemophilia, colour blindness",
+              "subtopics": [
+                "Carrier females",
+                "Crosses"
+              ]
+            },
+            {
+              "name": "Mutations",
+              "subtopics": [
+                "Gene and chromosomal mutations",
+                "Variation"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Plant Physiology",
+      "chapters": [
+        {
+          "id": "absorption-by-roots",
+          "name": "Absorption by Roots",
+          "topics": [
+            {
+              "name": "Imbibition",
+              "subtopics": [
+                "Swelling of seeds"
+              ]
+            },
+            {
+              "name": "Diffusion",
+              "subtopics": [
+                "Definition and examples"
+              ]
+            },
+            {
+              "name": "Osmosis",
+              "subtopics": [
+                "Endosmosis and exosmosis",
+                "Hypotonic, isotonic, hypertonic solutions",
+                "Turgidity and flaccidity",
+                "Plasmolysis and deplasmolysis",
+                "Active transport"
+              ]
+            },
+            {
+              "name": "Root pressure and ascent of sap",
+              "subtopics": [
+                "Root hairs and absorption",
+                "Path of water",
+                "Root pressure",
+                "Transpiration pull and capillarity"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "transpiration",
+          "name": "Transpiration",
+          "topics": [
+            {
+              "name": "Process and significance of transpiration",
+              "subtopics": [
+                "Stomatal, cuticular, lenticular",
+                "Mechanism of stomatal opening",
+                "Advantages"
+              ]
+            },
+            {
+              "name": "Factors affecting transpiration",
+              "subtopics": [
+                "Light, temperature, humidity, wind",
+                "Experiments: cobalt chloride, potometer, bell jar"
+              ]
+            },
+            {
+              "name": "Guttation and bleeding",
+              "subtopics": [
+                "Hydathodes",
+                "Comparison with transpiration",
+                "Adaptations to reduce transpiration"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "photosynthesis",
+          "name": "Photosynthesis",
+          "topics": [
+            {
+              "name": "Process of photosynthesis",
+              "subtopics": [
+                "Equation",
+                "Chloroplast structure",
+                "Role of chlorophyll",
+                "Significance"
+              ]
+            },
+            {
+              "name": "Light and dark reactions",
+              "subtopics": [
+                "Photolysis and ATP formation",
+                "Carbon fixation (Calvin cycle outline)"
+              ]
+            },
+            {
+              "name": "Factors affecting photosynthesis",
+              "subtopics": [
+                "Light, CO₂, temperature, water",
+                "Carbon cycle"
+              ]
+            },
+            {
+              "name": "Adaptations of leaves; experiments on photosynthesis",
+              "subtopics": [
+                "Leaf adaptations",
+                "Destarching",
+                "Need for light, CO₂, chlorophyll",
+                "Oxygen evolution"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chemical-coordination-in-plants",
+          "name": "Chemical Coordination in Plants",
+          "topics": [
+            {
+              "name": "Plant growth regulators: auxins, gibberellins, cytokinins, ethylene, abscisic acid",
+              "subtopics": [
+                "Promoters and inhibitors",
+                "Functions and applications of each"
+              ]
+            },
+            {
+              "name": "Tropisms",
+              "subtopics": [
+                "Phototropism, geotropism, hydrotropism, thigmotropism, chemotropism",
+                "Experiments"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Human Anatomy and Physiology",
+      "chapters": [
+        {
+          "id": "circulatory-system",
+          "name": "Circulatory System",
+          "topics": [
+            {
+              "name": "Blood and lymph",
+              "subtopics": [
+                "Plasma, RBC, WBC, platelets",
+                "Functions of blood",
+                "Clotting",
+                "Lymph and tissue fluid"
+              ]
+            },
+            {
+              "name": "Structure of the heart",
+              "subtopics": [
+                "Chambers, valves, major vessels",
+                "Pericardium"
+              ]
+            },
+            {
+              "name": "Cardiac cycle and double circulation",
+              "subtopics": [
+                "Heartbeat and heart sounds",
+                "Pulmonary and systemic circulation",
+                "Pacemaker",
+                "Hepatic portal system"
+              ]
+            },
+            {
+              "name": "Blood vessels",
+              "subtopics": [
+                "Arteries, veins, capillaries",
+                "Pulse and blood pressure"
+              ]
+            },
+            {
+              "name": "Blood groups",
+              "subtopics": [
+                "ABO system",
+                "Rh factor",
+                "Blood transfusion"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "excretory-system",
+          "name": "Excretory System",
+          "topics": [
+            {
+              "name": "Organs of excretion",
+              "subtopics": [
+                "Excretion vs egestion",
+                "Lungs, skin, liver, kidneys"
+              ]
+            },
+            {
+              "name": "Structure of the kidney and nephron",
+              "subtopics": [
+                "Cortex, medulla, pelvis",
+                "Parts of a nephron",
+                "Urinary system"
+              ]
+            },
+            {
+              "name": "Urine formation",
+              "subtopics": [
+                "Ultrafiltration, selective reabsorption, tubular secretion",
+                "Osmoregulation",
+                "Composition of urine"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nervous-system",
+          "name": "Nervous System",
+          "topics": [
+            {
+              "name": "Neuron structure",
+              "subtopics": [
+                "Cell body, dendrites, axon, myelin",
+                "Nerve impulse and synapse"
+              ]
+            },
+            {
+              "name": "Central and peripheral nervous system",
+              "subtopics": [
+                "Cranial and spinal nerves",
+                "Autonomic nervous system"
+              ]
+            },
+            {
+              "name": "Brain and spinal cord",
+              "subtopics": [
+                "Cerebrum, cerebellum, medulla",
+                "Meninges and CSF",
+                "Functions"
+              ]
+            },
+            {
+              "name": "Reflex action",
+              "subtopics": [
+                "Reflex arc",
+                "Natural and conditioned reflexes"
+              ]
+            },
+            {
+              "name": "Structure of the eye and defects of vision",
+              "subtopics": [
+                "Parts of the eye",
+                "Accommodation and adaptation",
+                "Binocular vision",
+                "Myopia, hypermetropia, astigmatism, presbyopia, cataract"
+              ]
+            },
+            {
+              "name": "Structure of the ear; hearing and balance",
+              "subtopics": [
+                "Outer, middle, inner ear",
+                "Mechanism of hearing",
+                "Balance"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "endocrine-system",
+          "name": "Endocrine System",
+          "topics": [
+            {
+              "name": "Endocrine glands and their hormones",
+              "subtopics": [
+                "Endocrine vs exocrine",
+                "Pituitary, thyroid, adrenal, pancreas (islets), gonads"
+              ]
+            },
+            {
+              "name": "Hormonal disorders",
+              "subtopics": [
+                "Dwarfism, gigantism, goitre, cretinism, myxoedema, diabetes mellitus and insipidus"
+              ]
+            },
+            {
+              "name": "Feedback mechanism",
+              "subtopics": [
+                "Hormonal regulation",
+                "Pituitary as master gland"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reproductive-system",
+          "name": "Reproductive System",
+          "topics": [
+            {
+              "name": "Human male and female reproductive systems",
+              "subtopics": [
+                "Testes, ducts, glands",
+                "Ovaries, oviducts, uterus",
+                "Sperm and ovum structure"
+              ]
+            },
+            {
+              "name": "Menstrual cycle",
+              "subtopics": [
+                "Phases",
+                "Menopause"
+              ]
+            },
+            {
+              "name": "Fertilisation, implantation and development",
+              "subtopics": [
+                "Zygote and embryo",
+                "Twins",
+                "Gestation and birth"
+              ]
+            },
+            {
+              "name": "Placenta",
+              "subtopics": [
+                "Structure and functions",
+                "Umbilical cord",
+                "Amnion"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Population",
+      "chapters": [
+        {
+          "id": "population",
+          "name": "Population",
+          "topics": [
+            {
+              "name": "Population growth and its control",
+              "subtopics": [
+                "Causes of population explosion",
+                "Family planning methods",
+                "Demography"
+              ]
+            },
+            {
+              "name": "Pollution: types, sources and effects",
+              "subtopics": [
+                "Air, water, soil, noise, radiation pollution",
+                "Control measures"
+              ]
+            },
+            {
+              "name": "Biodegradable and non-biodegradable wastes",
+              "subtopics": [
+                "Waste management",
+                "Three Rs"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Human Evolution",
+      "chapters": [
+        {
+          "id": "human-evolution",
+          "name": "Human Evolution",
+          "topics": [
+            {
+              "name": "Origin of life",
+              "subtopics": [
+                "Chemical evolution (Oparin–Haldane, Miller–Urey)"
+              ]
+            },
+            {
+              "name": "Theories of evolution: Lamarck, Darwin",
+              "subtopics": [
+                "Inheritance of acquired characters",
+                "Natural selection",
+                "Criticism of each"
+              ]
+            },
+            {
+              "name": "Evidences of evolution",
+              "subtopics": [
+                "Fossils, homologous and analogous organs, vestigial organs",
+                "Embryology"
+              ]
+            },
+            {
+              "name": "Stages of human evolution",
+              "subtopics": [
+                "Dryopithecus, Ramapithecus, Australopithecus, Homo habilis, Homo erectus, Neanderthal, Homo sapiens"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

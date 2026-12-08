@@ -9,9 +9,9 @@
   --border-subtle: #e6e6e9;
   --text-primary: #18181b;
   --text-secondary: #52525b;
-  --text-muted: #8b8b94;
+  --text-muted: #6b6b75; /* ≥4.5:1 on canvas, surface and raised (WCAG AA) */
   --accent-blue: #2b4acb;
-  --accent-yellow: #a77a00;
+  --accent-yellow: #8a6500;
   --accent-teal: #12805f;
   --accent-red: #d0362a;
   --accent-purple: #52525b;
@@ -31,7 +31,7 @@
   --border-subtle: #2b3039;
   --text-primary: #eceef2;
   --text-secondary: #a0a7b3;
-  --text-muted: #6d7480;
+  --text-muted: #8a919d; /* ≥4.5:1 on canvas, surface and raised (WCAG AA) */
   --accent-blue: #7d93ff;
   --accent-yellow: #ffd54f;
   --accent-teal: #5cd0b3;
@@ -75,6 +75,11 @@ body { font-family: var(--font-sans); font-size: 14.5px; line-height: 22px; -web
 ::selection { background: color-mix(in srgb, var(--accent-blue) 18%, transparent); }
 
 :focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; border-radius: 6px; }
+/* Skip link: hidden until a keyboard user tabs to it. */
+.skip-link { position: absolute; left: 12px; top: -48px; z-index: 100; padding: 8px 14px; border-radius: 7px; background: var(--accent-blue); color: var(--on-accent); font-weight: 500; }
+.skip-link:focus { top: 12px; }
+html { scroll-padding-top: 72px; }
+@media (min-width: 768px) { html { scroll-padding-top: 16px; } }
 
 .t-display { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 36px; letter-spacing: -0.02em; }
 @media (min-width: 768px) { .t-display { font-size: 32px; line-height: 40px; } }

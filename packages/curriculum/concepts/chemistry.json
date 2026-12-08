@@ -1,0 +1,2263 @@
+{
+ "subject": "chemistry",
+ "count": 150,
+ "concepts": [
+  {
+   "id": "mixtures-homo-hetero",
+   "name": "Homogeneous and heterogeneous mixtures",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/science#mixtures-and-separation"
+   ]
+  },
+  {
+   "id": "solution-suspension-colloid",
+   "name": "Solutions, suspensions and colloids",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "mixtures-homo-hetero"
+   ],
+   "appearsIn": [
+    "cbse/09/science#mixtures-and-separation",
+    "cbse/12/chemistry#surface-chemistry"
+   ]
+  },
+  {
+   "id": "concentration-percent",
+   "name": "Concentration of solutions (percentage terms)",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "mixtures-homo-hetero"
+   ],
+   "appearsIn": [
+    "cbse/09/science#mixtures-and-separation",
+    "cbse/12/chemistry#solutions",
+    "cisce/12/chemistry#solutions",
+    "cisce/11/chemistry#some-basic-concepts-of-chemistry"
+   ]
+  },
+  {
+   "id": "solubility-curves",
+   "name": "Solubility and the effect of temperature",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "mixtures-homo-hetero"
+   ],
+   "appearsIn": [
+    "cbse/09/science#mixtures-and-separation",
+    "cisce/09/chemistry#water"
+   ]
+  },
+  {
+   "id": "separation-techniques",
+   "name": "Separation techniques: distillation, chromatography, centrifugation, sublimation, crystallisation",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "mixtures-homo-hetero"
+   ],
+   "appearsIn": [
+    "cbse/09/science#mixtures-and-separation"
+   ]
+  },
+  {
+   "id": "dalton-laws-of-combination",
+   "name": "Laws of chemical combination and Dalton's atomic theory",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/science#atoms-and-molecules",
+    "cbse/11/chemistry#some-basic-concepts-of-chemistry",
+    "cisce/11/chemistry#some-basic-concepts-of-chemistry"
+   ]
+  },
+  {
+   "id": "subatomic-particles",
+   "name": "Subatomic particles: discovery of electron, proton, neutron",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/science#structure-of-an-atom",
+    "cisce/09/chemistry#atomic-structure-and-chemical-bonding",
+    "cbse/11/chemistry#structure-of-atom",
+    "cisce/11/chemistry#structure-of-atom"
+   ]
+  },
+  {
+   "id": "atomic-models",
+   "name": "Thomson, Rutherford and Bohr models",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "subatomic-particles"
+   ],
+   "appearsIn": [
+    "cbse/09/science#structure-of-an-atom",
+    "cbse/11/chemistry#structure-of-atom",
+    "cisce/11/chemistry#structure-of-atom"
+   ]
+  },
+  {
+   "id": "electron-shells",
+   "name": "Electron distribution in shells (2n²) and valency",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "atomic-models"
+   ],
+   "appearsIn": [
+    "cbse/09/science#structure-of-an-atom",
+    "cisce/09/chemistry#atomic-structure-and-chemical-bonding"
+   ]
+  },
+  {
+   "id": "atomic-mass-number-isotopes",
+   "name": "Atomic number, mass number, isotopes and isobars",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "subatomic-particles"
+   ],
+   "appearsIn": [
+    "cbse/09/science#structure-of-an-atom",
+    "cisce/09/chemistry#atomic-structure-and-chemical-bonding"
+   ]
+  },
+  {
+   "id": "symbols-formulae-valency",
+   "name": "Symbols, radicals, valency and writing formulae",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "electron-shells"
+   ],
+   "appearsIn": [
+    "cbse/09/science#atoms-and-molecules",
+    "cisce/09/chemistry#the-language-of-chemistry"
+   ]
+  },
+  {
+   "id": "molecular-mass",
+   "name": "Molecular mass, formula unit mass and percentage composition",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "symbols-formulae-valency"
+   ],
+   "appearsIn": [
+    "cbse/09/science#atoms-and-molecules",
+    "cisce/09/chemistry#the-language-of-chemistry",
+    "cbse/11/chemistry#some-basic-concepts-of-chemistry",
+    "cisce/11/chemistry#some-basic-concepts-of-chemistry"
+   ]
+  },
+  {
+   "id": "mole-concept",
+   "name": "Mole concept and molar mass",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "molecular-mass"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#mole-concept-and-stoichiometry",
+    "cbse/11/chemistry#some-basic-concepts-of-chemistry",
+    "cisce/11/chemistry#some-basic-concepts-of-chemistry"
+   ]
+  },
+  {
+   "id": "avogadro-gay-lussac",
+   "name": "Gay-Lussac's law, Avogadro's law and vapour density",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "mole-concept"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#mole-concept-and-stoichiometry"
+   ]
+  },
+  {
+   "id": "empirical-molecular-formula",
+   "name": "Empirical and molecular formulae",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "mole-concept"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#mole-concept-and-stoichiometry",
+    "cbse/11/chemistry#some-basic-concepts-of-chemistry",
+    "cisce/11/chemistry#some-basic-concepts-of-chemistry"
+   ]
+  },
+  {
+   "id": "stoichiometry-limiting-reagent",
+   "name": "Stoichiometry and limiting reagent",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "mole-concept",
+    "balancing-equations"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#mole-concept-and-stoichiometry",
+    "cbse/11/chemistry#some-basic-concepts-of-chemistry",
+    "cisce/11/chemistry#some-basic-concepts-of-chemistry"
+   ]
+  },
+  {
+   "id": "spectra-quantum",
+   "name": "EM radiation, Planck's quantum and atomic spectra",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "atomic-models"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#structure-of-atom",
+    "cisce/11/chemistry#structure-of-atom"
+   ]
+  },
+  {
+   "id": "dual-nature-uncertainty",
+   "name": "de Broglie relation and Heisenberg's uncertainty principle",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "spectra-quantum"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#structure-of-atom",
+    "cisce/11/chemistry#structure-of-atom"
+   ]
+  },
+  {
+   "id": "quantum-numbers-orbitals",
+   "name": "Quantum numbers and shapes of orbitals",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "orbital",
+   "renderer": "3d",
+   "prerequisites": [
+    "dual-nature-uncertainty"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#structure-of-atom",
+    "cisce/11/chemistry#structure-of-atom"
+   ]
+  },
+  {
+   "id": "electronic-configuration",
+   "name": "Aufbau, Pauli and Hund's rules; electronic configuration",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "quantum-numbers-orbitals"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#structure-of-atom",
+    "cisce/11/chemistry#structure-of-atom"
+   ]
+  },
+  {
+   "id": "history-of-periodic-table",
+   "name": "Döbereiner, Newlands and Mendeleev",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "periodic-table",
+   "renderer": "manim",
+   "prerequisites": [
+    "atomic-mass-number-isotopes"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#the-periodic-table",
+    "cbse/10/science#periodic-classification",
+    "cbse/11/chemistry#classification-of-elements-and-periodicity-in-properties"
+   ]
+  },
+  {
+   "id": "modern-periodic-table",
+   "name": "Modern periodic law; groups, periods and blocks",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "periodic-table",
+   "renderer": "manim",
+   "prerequisites": [
+    "history-of-periodic-table",
+    "electron-shells"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#the-periodic-table",
+    "cbse/10/science#periodic-classification",
+    "cbse/11/chemistry#classification-of-elements-and-periodicity-in-properties",
+    "cisce/11/chemistry#classification-of-elements-and-periodicity-in-properties"
+   ]
+  },
+  {
+   "id": "group-families",
+   "name": "Alkali metals, alkaline earths, halogens, noble gases",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "periodic-table",
+   "renderer": "manim",
+   "prerequisites": [
+    "modern-periodic-table"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#the-periodic-table",
+    "cbse/11/chemistry#s-and-p-block-elements"
+   ]
+  },
+  {
+   "id": "periodic-trends",
+   "name": "Periodic trends: atomic size, ionisation energy, electron affinity, electronegativity",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "periodic-table",
+   "renderer": "manim",
+   "prerequisites": [
+    "modern-periodic-table"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#periodic-properties-and-variations-of-properties",
+    "cbse/10/science#periodic-classification",
+    "cbse/11/chemistry#classification-of-elements-and-periodicity-in-properties",
+    "cisce/11/chemistry#classification-of-elements-and-periodicity-in-properties",
+    "cbse/11/chemistry#s-and-p-block-elements"
+   ]
+  },
+  {
+   "id": "ionic-bonding",
+   "name": "Ionic (electrovalent) bonding",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "electron-shells"
+   ],
+   "appearsIn": [
+    "cbse/09/science#atoms-and-molecules",
+    "cisce/09/chemistry#atomic-structure-and-chemical-bonding",
+    "cisce/10/chemistry#chemical-bonding",
+    "cbse/10/science#metals-and-non-metals",
+    "cbse/11/chemistry#chemical-bonding-and-molecular-structure",
+    "cisce/11/chemistry#chemical-bonding-and-molecular-structure"
+   ]
+  },
+  {
+   "id": "covalent-bonding",
+   "name": "Covalent bonding and electron-dot structures",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "electron-shells"
+   ],
+   "appearsIn": [
+    "cbse/09/science#atoms-and-molecules",
+    "cisce/09/chemistry#atomic-structure-and-chemical-bonding",
+    "cisce/10/chemistry#chemical-bonding",
+    "cbse/10/science#carbon-and-its-compounds",
+    "cbse/11/chemistry#chemical-bonding-and-molecular-structure",
+    "cisce/11/chemistry#chemical-bonding-and-molecular-structure"
+   ]
+  },
+  {
+   "id": "coordinate-bond",
+   "name": "Coordinate (dative) bond: hydronium and ammonium",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "covalent-bonding"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#chemical-bonding",
+    "cisce/11/chemistry#chemical-bonding-and-molecular-structure"
+   ]
+  },
+  {
+   "id": "bond-parameters-polarity",
+   "name": "Bond parameters, polarity and Fajans' rules",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "covalent-bonding",
+    "ionic-bonding"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#chemical-bonding-and-molecular-structure",
+    "cisce/11/chemistry#chemical-bonding-and-molecular-structure"
+   ]
+  },
+  {
+   "id": "vsepr",
+   "name": "VSEPR theory and molecular shapes",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "covalent-bonding"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#chemical-bonding-and-molecular-structure",
+    "cisce/11/chemistry#chemical-bonding-and-molecular-structure"
+   ]
+  },
+  {
+   "id": "hybridisation",
+   "name": "Valence bond theory and hybridisation",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "orbital",
+   "renderer": "3d",
+   "prerequisites": [
+    "vsepr",
+    "quantum-numbers-orbitals"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#chemical-bonding-and-molecular-structure",
+    "cisce/11/chemistry#chemical-bonding-and-molecular-structure"
+   ]
+  },
+  {
+   "id": "mo-theory",
+   "name": "Molecular orbital theory",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "hybridisation"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#chemical-bonding-and-molecular-structure",
+    "cisce/11/chemistry#chemical-bonding-and-molecular-structure"
+   ]
+  },
+  {
+   "id": "resonance-structures",
+   "name": "Resonance",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "covalent-bonding"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#chemical-bonding-and-molecular-structure",
+    "cisce/11/chemistry#chemical-bonding-and-molecular-structure"
+   ]
+  },
+  {
+   "id": "hydrogen-bonding",
+   "name": "Hydrogen bonding",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "bond-parameters-polarity"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#chemical-bonding-and-molecular-structure",
+    "cisce/11/chemistry#chemical-bonding-and-molecular-structure"
+   ]
+  },
+  {
+   "id": "balancing-equations",
+   "name": "Writing and balancing chemical equations",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "symbols-formulae-valency"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#the-language-of-chemistry",
+    "cbse/10/science#chemical-reactions-and-equations"
+   ]
+  },
+  {
+   "id": "reaction-types",
+   "name": "Combination, decomposition, displacement and double displacement",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "balancing-equations"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#chemical-changes-and-reactions",
+    "cbse/10/science#chemical-reactions-and-equations"
+   ]
+  },
+  {
+   "id": "exo-endothermic",
+   "name": "Exothermic and endothermic reactions",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "reaction-types"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#chemical-changes-and-reactions",
+    "cbse/10/science#chemical-reactions-and-equations"
+   ]
+  },
+  {
+   "id": "oxidation-reduction-basic",
+   "name": "Oxidation and reduction (oxygen/hydrogen transfer)",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "reaction-types"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#hydrogen",
+    "cbse/10/science#chemical-reactions-and-equations"
+   ]
+  },
+  {
+   "id": "redox-electron-transfer",
+   "name": "Redox as electron transfer; oxidation number",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "oxidation-reduction-basic",
+    "ionic-bonding"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#redox-reactions",
+    "cisce/11/chemistry#redox-reactions"
+   ]
+  },
+  {
+   "id": "balancing-redox",
+   "name": "Balancing redox equations",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "redox-electron-transfer"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#redox-reactions",
+    "cisce/11/chemistry#redox-reactions"
+   ]
+  },
+  {
+   "id": "water-of-crystallisation",
+   "name": "Water of crystallisation; efflorescence, deliquescence, hygroscopy",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/chemistry#water"
+   ]
+  },
+  {
+   "id": "hard-soft-water",
+   "name": "Hard and soft water; removal of hardness",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/chemistry#water"
+   ]
+  },
+  {
+   "id": "hydrogen-preparation",
+   "name": "Hydrogen: preparation and activity series",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "reaction-types"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#hydrogen"
+   ]
+  },
+  {
+   "id": "reactivity-series",
+   "name": "Reactivity series and displacement",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "reaction-types"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#hydrogen",
+    "cbse/10/science#metals-and-non-metals",
+    "cisce/10/chemistry#metallurgy"
+   ]
+  },
+  {
+   "id": "gas-laws",
+   "name": "Boyle's and Charles' laws; absolute zero",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/chemistry#study-of-gas-laws",
+    "cbse/11/chemistry#the-gaseous-state"
+   ]
+  },
+  {
+   "id": "ideal-real-gases",
+   "name": "Ideal gas equation and deviations",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "gas-laws"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#the-gaseous-state"
+   ]
+  },
+  {
+   "id": "air-pollution-chem",
+   "name": "Acid rain, greenhouse gases and ozone depletion",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/chemistry#atmospheric-pollution"
+   ]
+  },
+  {
+   "id": "acids-bases-ions",
+   "name": "Acids, bases and alkalis in terms of ions",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "ionic-bonding"
+   ],
+   "appearsIn": [
+    "cbse/10/science#acids-bases-and-salts",
+    "cisce/10/chemistry#acids-bases-and-salts"
+   ]
+  },
+  {
+   "id": "indicators-ph",
+   "name": "Indicators and the pH scale",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "number-line",
+   "renderer": "manim",
+   "prerequisites": [
+    "acids-bases-ions"
+   ],
+   "appearsIn": [
+    "cbse/10/science#acids-bases-and-salts",
+    "cisce/10/chemistry#acids-bases-and-salts"
+   ]
+  },
+  {
+   "id": "neutralisation-salts",
+   "name": "Neutralisation and types of salts",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "acids-bases-ions"
+   ],
+   "appearsIn": [
+    "cbse/10/science#acids-bases-and-salts",
+    "cisce/10/chemistry#acids-bases-and-salts"
+   ]
+  },
+  {
+   "id": "salt-preparation",
+   "name": "Preparation of salts",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "neutralisation-salts"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#acids-bases-and-salts",
+    "cbse/10/science#acids-bases-and-salts"
+   ]
+  },
+  {
+   "id": "important-compounds-everyday",
+   "name": "Everyday compounds: NaOH, bleaching powder, baking and washing soda, plaster of Paris",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "neutralisation-salts"
+   ],
+   "appearsIn": [
+    "cbse/10/science#acids-bases-and-salts"
+   ]
+  },
+  {
+   "id": "qualitative-cation-tests",
+   "name": "Identifying cations with NaOH and NH₄OH; amphoteric oxides",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "neutralisation-salts"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#analytical-chemistry"
+   ]
+  },
+  {
+   "id": "metals-nonmetals-properties",
+   "name": "Physical and chemical properties of metals and non-metals",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "reactivity-series"
+   ],
+   "appearsIn": [
+    "cbse/10/science#metals-and-non-metals"
+   ]
+  },
+  {
+   "id": "metallurgy-steps",
+   "name": "Extraction of metals: concentration, roasting, calcination, reduction, refining",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "reactivity-series"
+   ],
+   "appearsIn": [
+    "cbse/10/science#metals-and-non-metals",
+    "cisce/10/chemistry#metallurgy",
+    "cbse/12/chemistry#general-principles-and-processes-of-isolation-of-elements"
+   ]
+  },
+  {
+   "id": "aluminium-extraction",
+   "name": "Extraction of aluminium (Baeyer and Hall-Héroult)",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "metallurgy-steps",
+    "electrolysis-basics"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#metallurgy"
+   ]
+  },
+  {
+   "id": "corrosion",
+   "name": "Corrosion and its prevention",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "oxidation-reduction-basic"
+   ],
+   "appearsIn": [
+    "cbse/10/science#metals-and-non-metals",
+    "cbse/12/chemistry#electrochemistry",
+    "cisce/12/chemistry#electrochemistry"
+   ]
+  },
+  {
+   "id": "alloys",
+   "name": "Alloys and amalgams",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "metals-nonmetals-properties"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#metallurgy"
+   ]
+  },
+  {
+   "id": "electrolysis-basics",
+   "name": "Electrolytes and the mechanism of electrolysis",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "acids-bases-ions"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#electrolysis",
+    "cbse/12/chemistry#electrochemistry",
+    "cisce/12/chemistry#electrochemistry"
+   ]
+  },
+  {
+   "id": "electroplating-refining",
+   "name": "Electroplating and electrorefining",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "electrolysis-basics"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#electrolysis"
+   ]
+  },
+  {
+   "id": "faraday-laws-electrolysis",
+   "name": "Faraday's laws of electrolysis",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "electrolysis-basics",
+    "mole-concept"
+   ],
+   "appearsIn": [
+    "cisce/12/chemistry#electrochemistry"
+   ]
+  },
+  {
+   "id": "galvanic-cell",
+   "name": "Galvanic cells and electrode potentials",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "redox-electron-transfer"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#electrochemistry",
+    "cisce/12/chemistry#electrochemistry"
+   ]
+  },
+  {
+   "id": "nernst-equation",
+   "name": "Nernst equation",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "galvanic-cell"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#electrochemistry",
+    "cisce/12/chemistry#electrochemistry"
+   ]
+  },
+  {
+   "id": "conductance",
+   "name": "Conductance and molar conductivity; Kohlrausch's law",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "electrolysis-basics"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#electrochemistry",
+    "cisce/12/chemistry#electrochemistry"
+   ]
+  },
+  {
+   "id": "batteries-fuel-cells",
+   "name": "Batteries and fuel cells",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "galvanic-cell"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#electrochemistry",
+    "cisce/12/chemistry#electrochemistry"
+   ]
+  },
+  {
+   "id": "hcl-gas",
+   "name": "Hydrogen chloride and hydrochloric acid",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "acids-bases-ions"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#hydrogen-chloride"
+   ]
+  },
+  {
+   "id": "ammonia-haber",
+   "name": "Ammonia and Haber's process",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "le-chatelier"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#ammonia"
+   ]
+  },
+  {
+   "id": "nitric-acid-ostwald",
+   "name": "Nitric acid and Ostwald's process",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "ammonia-haber"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#nitric-acid"
+   ]
+  },
+  {
+   "id": "sulphuric-acid-contact",
+   "name": "Sulphuric acid and the contact process",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "le-chatelier"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#sulphuric-acid"
+   ]
+  },
+  {
+   "id": "thermo-system-first-law",
+   "name": "System, surroundings and the first law in chemistry",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "exo-endothermic"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#thermodynamics",
+    "cisce/11/chemistry#thermodynamics"
+   ]
+  },
+  {
+   "id": "enthalpy-hess",
+   "name": "Enthalpy of reaction and Hess's law",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "thermo-system-first-law"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#thermodynamics",
+    "cisce/11/chemistry#thermodynamics"
+   ]
+  },
+  {
+   "id": "entropy-gibbs",
+   "name": "Entropy, Gibbs energy and spontaneity",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "enthalpy-hess"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#thermodynamics",
+    "cisce/11/chemistry#thermodynamics"
+   ]
+  },
+  {
+   "id": "dynamic-equilibrium",
+   "name": "Dynamic equilibrium and the equilibrium constant",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "reaction-types"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#equilibrium",
+    "cisce/11/chemistry#equilibrium",
+    "cisce/10/chemistry#ammonia"
+   ]
+  },
+  {
+   "id": "le-chatelier",
+   "name": "Le Chatelier's principle",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "dynamic-equilibrium"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#equilibrium",
+    "cisce/11/chemistry#equilibrium",
+    "cisce/10/chemistry#ammonia"
+   ]
+  },
+  {
+   "id": "k-q-gibbs",
+   "name": "Relation between K, Q and ΔG",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "dynamic-equilibrium",
+    "entropy-gibbs"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#equilibrium"
+   ]
+  },
+  {
+   "id": "ionic-equilibrium-ph",
+   "name": "Ionisation of acids and bases; pH; common ion effect",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "number-line",
+   "renderer": "manim",
+   "prerequisites": [
+    "indicators-ph",
+    "dynamic-equilibrium"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#equilibrium",
+    "cisce/11/chemistry#equilibrium"
+   ]
+  },
+  {
+   "id": "buffers",
+   "name": "Buffer solutions and salt hydrolysis",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "ionic-equilibrium-ph"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#equilibrium",
+    "cisce/11/chemistry#equilibrium"
+   ]
+  },
+  {
+   "id": "solubility-product",
+   "name": "Solubility product",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "ionic-equilibrium-ph"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#equilibrium",
+    "cisce/11/chemistry#equilibrium"
+   ]
+  },
+  {
+   "id": "reaction-rate",
+   "name": "Rate of reaction and factors affecting it",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "reaction-types"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#chemical-kinetics",
+    "cisce/12/chemistry#chemical-kinetics"
+   ]
+  },
+  {
+   "id": "rate-law-order",
+   "name": "Rate law, order and molecularity",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "reaction-rate"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#chemical-kinetics",
+    "cisce/12/chemistry#chemical-kinetics"
+   ]
+  },
+  {
+   "id": "integrated-rate-half-life",
+   "name": "Integrated rate equations and half-life",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "rate-law-order"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#chemical-kinetics",
+    "cisce/12/chemistry#chemical-kinetics"
+   ]
+  },
+  {
+   "id": "arrhenius-collision",
+   "name": "Activation energy, Arrhenius equation and collision theory",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "reaction-rate"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#chemical-kinetics",
+    "cisce/12/chemistry#chemical-kinetics"
+   ]
+  },
+  {
+   "id": "henry-raoult",
+   "name": "Henry's law, Raoult's law; ideal and non-ideal solutions",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "concentration-percent"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#solutions",
+    "cisce/12/chemistry#solutions"
+   ]
+  },
+  {
+   "id": "colligative-properties",
+   "name": "Colligative properties and van't Hoff factor",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "henry-raoult"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#solutions",
+    "cisce/12/chemistry#solutions"
+   ]
+  },
+  {
+   "id": "adsorption-colloids",
+   "name": "Adsorption, colloids and emulsions",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "solution-suspension-colloid"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#surface-chemistry"
+   ]
+  },
+  {
+   "id": "d-block-properties",
+   "name": "Transition elements: configuration and properties",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "periodic-table",
+   "renderer": "manim",
+   "prerequisites": [
+    "electronic-configuration"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#d-and-f-block-elements",
+    "cisce/12/chemistry#d-and-f-block-elements"
+   ]
+  },
+  {
+   "id": "kmno4-k2cr2o7",
+   "name": "Potassium permanganate and dichromate",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "d-block-properties",
+    "redox-electron-transfer"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#d-and-f-block-elements",
+    "cisce/12/chemistry#d-and-f-block-elements"
+   ]
+  },
+  {
+   "id": "lanthanoids-actinoids",
+   "name": "Lanthanoids, actinoids and lanthanoid contraction",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "periodic-table",
+   "renderer": "manim",
+   "prerequisites": [
+    "d-block-properties"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#d-and-f-block-elements",
+    "cisce/12/chemistry#d-and-f-block-elements"
+   ]
+  },
+  {
+   "id": "werner-nomenclature",
+   "name": "Coordination compounds: Werner's theory and nomenclature",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "coordinate-bond"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#coordination-compounds",
+    "cisce/12/chemistry#coordination-compounds"
+   ]
+  },
+  {
+   "id": "coordination-isomerism",
+   "name": "Isomerism in coordination compounds",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "werner-nomenclature"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#coordination-compounds",
+    "cisce/12/chemistry#coordination-compounds"
+   ]
+  },
+  {
+   "id": "crystal-field-theory",
+   "name": "VBT and crystal field theory",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "werner-nomenclature",
+    "hybridisation"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#coordination-compounds",
+    "cisce/12/chemistry#coordination-compounds"
+   ]
+  },
+  {
+   "id": "carbon-catenation",
+   "name": "Tetravalency and catenation of carbon",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "covalent-bonding"
+   ],
+   "appearsIn": [
+    "cbse/10/science#carbon-and-its-compounds",
+    "cisce/10/chemistry#organic-chemistry",
+    "cbse/11/chemistry#organic-chemistry-basic-principles",
+    "cisce/11/chemistry#organic-chemistry-basic-principles"
+   ]
+  },
+  {
+   "id": "homologous-series-functional-groups",
+   "name": "Homologous series and functional groups",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "carbon-catenation"
+   ],
+   "appearsIn": [
+    "cbse/10/science#carbon-and-its-compounds",
+    "cisce/10/chemistry#organic-chemistry",
+    "cbse/11/chemistry#organic-chemistry-basic-principles",
+    "cisce/11/chemistry#organic-chemistry-basic-principles"
+   ]
+  },
+  {
+   "id": "iupac-nomenclature",
+   "name": "IUPAC nomenclature of organic compounds",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "homologous-series-functional-groups"
+   ],
+   "appearsIn": [
+    "cbse/10/science#carbon-and-its-compounds",
+    "cisce/10/chemistry#organic-chemistry",
+    "cbse/11/chemistry#organic-chemistry-basic-principles",
+    "cisce/11/chemistry#organic-chemistry-basic-principles"
+   ]
+  },
+  {
+   "id": "isomerism-organic",
+   "name": "Structural and stereoisomerism",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "iupac-nomenclature"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#organic-chemistry",
+    "cbse/11/chemistry#organic-chemistry-basic-principles",
+    "cisce/11/chemistry#organic-chemistry-basic-principles"
+   ]
+  },
+  {
+   "id": "electronic-effects",
+   "name": "Inductive, resonance and hyperconjugation effects",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "resonance-structures"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#organic-chemistry-basic-principles",
+    "cisce/11/chemistry#organic-chemistry-basic-principles"
+   ]
+  },
+  {
+   "id": "reaction-intermediates",
+   "name": "Bond fission, electrophiles, nucleophiles and intermediates",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "electronic-effects"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#organic-chemistry-basic-principles",
+    "cisce/11/chemistry#organic-chemistry-basic-principles"
+   ]
+  },
+  {
+   "id": "organic-purification-analysis",
+   "name": "Purification and analysis of organic compounds",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "separation-techniques"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#organic-chemistry-basic-principles",
+    "cisce/11/chemistry#organic-chemistry-basic-principles"
+   ]
+  },
+  {
+   "id": "carbon-compound-reactions",
+   "name": "Combustion, oxidation, addition and substitution",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "homologous-series-functional-groups"
+   ],
+   "appearsIn": [
+    "cbse/10/science#carbon-and-its-compounds",
+    "cisce/10/chemistry#organic-chemistry"
+   ]
+  },
+  {
+   "id": "ethanol-ethanoic-acid",
+   "name": "Ethanol and ethanoic acid",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "carbon-compound-reactions"
+   ],
+   "appearsIn": [
+    "cbse/10/science#carbon-and-its-compounds",
+    "cisce/10/chemistry#organic-chemistry"
+   ]
+  },
+  {
+   "id": "soaps-detergents",
+   "name": "Soaps, detergents and micelles",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "ethanol-ethanoic-acid"
+   ],
+   "appearsIn": [
+    "cbse/10/science#carbon-and-its-compounds"
+   ]
+  },
+  {
+   "id": "alkanes-conformations",
+   "name": "Alkanes and conformations",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "isomerism-organic"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#hydrocarbons",
+    "cisce/11/chemistry#hydrocarbons",
+    "cisce/10/chemistry#organic-chemistry"
+   ]
+  },
+  {
+   "id": "alkenes-alkynes",
+   "name": "Alkenes and alkynes; Markovnikov addition",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "alkanes-conformations"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#hydrocarbons",
+    "cisce/11/chemistry#hydrocarbons",
+    "cisce/10/chemistry#organic-chemistry"
+   ]
+  },
+  {
+   "id": "benzene-aromaticity",
+   "name": "Benzene, aromaticity and electrophilic substitution",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "orbital",
+   "renderer": "3d",
+   "prerequisites": [
+    "alkenes-alkynes",
+    "resonance-structures"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#hydrocarbons",
+    "cisce/11/chemistry#hydrocarbons"
+   ]
+  },
+  {
+   "id": "sn1-sn2",
+   "name": "Haloalkanes: SN1, SN2 and elimination",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "reaction-intermediates"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#haloalkanes-and-haloarenes",
+    "cisce/12/chemistry#haloalkanes-and-haloarenes"
+   ]
+  },
+  {
+   "id": "haloarenes",
+   "name": "Haloarenes and polyhalogen compounds",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "sn1-sn2",
+    "benzene-aromaticity"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#haloalkanes-and-haloarenes",
+    "cisce/12/chemistry#haloalkanes-and-haloarenes"
+   ]
+  },
+  {
+   "id": "alcohols-phenols",
+   "name": "Alcohols and phenols: preparation, acidity and reactions",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "sn1-sn2"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#alcohols-phenols-and-ethers",
+    "cisce/12/chemistry#alcohols-phenols-and-ethers"
+   ]
+  },
+  {
+   "id": "ethers",
+   "name": "Ethers",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "alcohols-phenols"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#alcohols-phenols-and-ethers",
+    "cisce/12/chemistry#alcohols-phenols-and-ethers"
+   ]
+  },
+  {
+   "id": "carbonyl-nucleophilic-addition",
+   "name": "Aldehydes and ketones: nucleophilic addition",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "alcohols-phenols"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#aldehydes-ketones-and-carboxylic-acids",
+    "cisce/12/chemistry#aldehydes-ketones-and-carboxylic-acids"
+   ]
+  },
+  {
+   "id": "carboxylic-acids",
+   "name": "Carboxylic acids: acidity and reactions",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "carbonyl-nucleophilic-addition"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#aldehydes-ketones-and-carboxylic-acids",
+    "cisce/12/chemistry#aldehydes-ketones-and-carboxylic-acids"
+   ]
+  },
+  {
+   "id": "amines-diazonium",
+   "name": "Amines and diazonium salts",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "carbonyl-nucleophilic-addition"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#amines",
+    "cisce/12/chemistry#amines"
+   ]
+  },
+  {
+   "id": "carbohydrates-chem",
+   "name": "Carbohydrates: glucose, fructose, disaccharides, polysaccharides",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "isomerism-organic"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#biomolecules",
+    "cisce/12/chemistry#biomolecules"
+   ]
+  },
+  {
+   "id": "proteins-amino-acids",
+   "name": "Amino acids, peptide bonds and protein structure",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "amines-diazonium"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#biomolecules",
+    "cisce/12/chemistry#biomolecules"
+   ]
+  },
+  {
+   "id": "nucleic-acids-chem",
+   "name": "Nucleic acids: DNA and RNA chemistry",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "carbohydrates-chem"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#biomolecules",
+    "cisce/12/chemistry#biomolecules"
+   ]
+  },
+  {
+   "id": "vitamins-hormones-chem",
+   "name": "Vitamins and hormones",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "proteins-amino-acids"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#biomolecules",
+    "cisce/12/chemistry#biomolecules"
+   ]
+  },
+  {
+   "id": "polymers",
+   "name": "Polymerisation; homopolymers and copolymers",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "molecule-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "alkenes-alkynes"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#polymers"
+   ]
+  },
+  {
+   "id": "chemistry-everyday-life",
+   "name": "Chemicals in medicines and food",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/12/chemistry#chemistry-in-everyday-life"
+   ]
+  },
+  {
+   "id": "valency-from-configuration",
+   "name": "Valency from electronic configuration",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "orbital",
+   "renderer": "3d",
+   "prerequisites": [
+    "electron-shells"
+   ],
+   "appearsIn": [
+    "cbse/09/science#structure-of-an-atom",
+    "cisce/09/chemistry#atomic-structure-and-chemical-bonding"
+   ]
+  },
+  {
+   "id": "calorimetry-chem",
+   "name": "Measuring ΔU and ΔH: bomb and coffee-cup calorimeters",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "thermo-system-first-law"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#thermodynamics",
+    "cisce/11/chemistry#thermodynamics"
+   ]
+  },
+  {
+   "id": "oxidation-number",
+   "name": "Assigning oxidation numbers",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "redox-electron-transfer"
+   ],
+   "appearsIn": [
+    "cbse/11/chemistry#redox-reactions",
+    "cisce/11/chemistry#redox-reactions"
+   ]
+  },
+  {
+   "id": "ideal-nonideal-solutions",
+   "name": "Ideal and non-ideal solutions; azeotropes",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "henry-raoult"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#solutions",
+    "cisce/12/chemistry#solutions"
+   ]
+  },
+  {
+   "id": "vant-hoff-factor",
+   "name": "Abnormal molar mass and the van't Hoff factor",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "colligative-properties"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#solutions",
+    "cisce/12/chemistry#solutions"
+   ]
+  },
+  {
+   "id": "lanthanoid-contraction",
+   "name": "Lanthanoid contraction and its consequences",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "periodic-table",
+   "renderer": "manim",
+   "prerequisites": [
+    "lanthanoids-actinoids"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#d-and-f-block-elements",
+    "cisce/12/chemistry#d-and-f-block-elements"
+   ]
+  },
+  {
+   "id": "vbt-complexes",
+   "name": "Valence bond theory of complexes; inner and outer orbital",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "orbital",
+   "renderer": "3d",
+   "prerequisites": [
+    "werner-nomenclature",
+    "hybridisation"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#coordination-compounds",
+    "cisce/12/chemistry#coordination-compounds"
+   ]
+  },
+  {
+   "id": "elimination-saytzeff",
+   "name": "Elimination reactions and Saytzeff's rule",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "sn1-sn2"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#haloalkanes-and-haloarenes",
+    "cisce/12/chemistry#haloalkanes-and-haloarenes"
+   ]
+  },
+  {
+   "id": "lucas-test-alcohols",
+   "name": "Distinguishing 1°, 2° and 3° alcohols: Lucas test",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "alcohols-phenols"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#alcohols-phenols-and-ethers",
+    "cisce/12/chemistry#alcohols-phenols-and-ethers"
+   ]
+  },
+  {
+   "id": "phenol-acidity",
+   "name": "Acidity of phenols and effect of substituents",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "alcohols-phenols",
+    "electronic-effects"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#alcohols-phenols-and-ethers",
+    "cisce/12/chemistry#alcohols-phenols-and-ethers"
+   ]
+  },
+  {
+   "id": "aldol-cannizzaro",
+   "name": "Aldol condensation and Cannizzaro reaction",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "carbonyl-nucleophilic-addition"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#aldehydes-ketones-and-carboxylic-acids",
+    "cisce/12/chemistry#aldehydes-ketones-and-carboxylic-acids"
+   ]
+  },
+  {
+   "id": "carbonyl-tests",
+   "name": "Tollens', Fehling's and iodoform tests",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "carbonyl-nucleophilic-addition"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#aldehydes-ketones-and-carboxylic-acids"
+   ]
+  },
+  {
+   "id": "amine-basicity",
+   "name": "Basicity of amines in gas phase and water",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "structure-2d",
+   "renderer": "manim+rdkit",
+   "prerequisites": [
+    "amines-diazonium",
+    "electronic-effects"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#amines",
+    "cisce/12/chemistry#amines"
+   ]
+  },
+  {
+   "id": "amine-preparation",
+   "name": "Preparing amines: Gabriel and Hoffmann bromamide",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "amines-diazonium"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#amines",
+    "cisce/12/chemistry#amines"
+   ]
+  },
+  {
+   "id": "hinsberg-test",
+   "name": "Hinsberg's test for 1°, 2° and 3° amines",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "amines-diazonium"
+   ],
+   "appearsIn": [
+    "cisce/12/chemistry#amines",
+    "cbse/12/chemistry#amines"
+   ]
+  },
+  {
+   "id": "coagulation-emulsions",
+   "name": "Coagulation, Hardy–Schulze rule and emulsions",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "adsorption-colloids"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#surface-chemistry"
+   ]
+  },
+  {
+   "id": "refining-metals",
+   "name": "Refining metals: electrolytic, zone and vapour-phase",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "metallurgy-steps"
+   ],
+   "appearsIn": [
+    "cbse/12/chemistry#general-principles-and-processes-of-isolation-of-elements",
+    "cisce/10/chemistry#metallurgy"
+   ]
+  },
+  {
+   "id": "percentage-composition",
+   "name": "Percentage composition of a compound",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "molecular-mass"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#the-language-of-chemistry",
+    "cbse/11/chemistry#some-basic-concepts-of-chemistry"
+   ]
+  },
+  {
+   "id": "decomposition-types",
+   "name": "Thermal, electrolytic and photochemical decomposition",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "reaction-types"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#chemical-changes-and-reactions",
+    "cbse/10/science#chemical-reactions-and-equations"
+   ]
+  },
+  {
+   "id": "hygroscopic-deliquescent",
+   "name": "Efflorescence, deliquescence and drying agents",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "water-of-crystallisation"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#water"
+   ]
+  },
+  {
+   "id": "hydrogen-industrial-bosch",
+   "name": "Industrial hydrogen: water gas and the Bosch process",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "hydrogen-preparation"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#hydrogen"
+   ]
+  },
+  {
+   "id": "boyles-law",
+   "name": "Boyle's law: pressure and volume",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "gas-laws"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#study-of-gas-laws",
+    "cbse/11/chemistry#the-gaseous-state"
+   ]
+  },
+  {
+   "id": "charles-law-kelvin",
+   "name": "Charles' law and absolute zero",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "gas-laws"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#study-of-gas-laws"
+   ]
+  },
+  {
+   "id": "ozone-depletion",
+   "name": "Ozone layer formation and depletion",
+   "subject": "chemistry",
+   "firstGrade": 9,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "air-pollution-chem"
+   ],
+   "appearsIn": [
+    "cisce/09/chemistry#atmospheric-pollution",
+    "cbse/10/science#our-environment"
+   ]
+  },
+  {
+   "id": "atomic-size-trend",
+   "name": "Atomic size across periods and down groups",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "periodic-table",
+   "renderer": "manim",
+   "prerequisites": [
+    "periodic-trends"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#periodic-properties-and-variations-of-properties",
+    "cisce/11/chemistry#classification-of-elements-and-periodicity-in-properties"
+   ]
+  },
+  {
+   "id": "ionisation-energy-trend",
+   "name": "Ionisation potential, electron affinity and electronegativity",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "periodic-table",
+   "renderer": "manim",
+   "prerequisites": [
+    "periodic-trends"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#periodic-properties-and-variations-of-properties",
+    "cbse/11/chemistry#classification-of-elements-and-periodicity-in-properties"
+   ]
+  },
+  {
+   "id": "metallic-character-trend",
+   "name": "Metallic and non-metallic character trends",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "periodic-table",
+   "renderer": "manim",
+   "prerequisites": [
+    "periodic-trends"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#periodic-properties-and-variations-of-properties"
+   ]
+  },
+  {
+   "id": "amphoteric-oxides",
+   "name": "Amphoteric metals and oxides: Al, Zn, Pb with alkalis",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "qualitative-cation-tests"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#analytical-chemistry"
+   ]
+  },
+  {
+   "id": "selective-discharge",
+   "name": "Selective discharge of ions at electrodes",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "electrolysis-basics"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#electrolysis"
+   ]
+  },
+  {
+   "id": "fountain-experiment",
+   "name": "The fountain experiment: highly soluble gases",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "hcl-gas"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#hydrogen-chloride",
+    "cisce/10/chemistry#ammonia"
+   ]
+  },
+  {
+   "id": "nitric-acid-oxidising",
+   "name": "Nitric acid as an oxidising agent",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "nitric-acid-ostwald"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#nitric-acid"
+   ]
+  },
+  {
+   "id": "sulphuric-acid-dehydrating",
+   "name": "Sulphuric acid as a dehydrating and oxidising agent",
+   "subject": "chemistry",
+   "firstGrade": 10,
+   "visual": "reaction",
+   "renderer": "manim",
+   "prerequisites": [
+    "sulphuric-acid-contact"
+   ],
+   "appearsIn": [
+    "cisce/10/chemistry#sulphuric-acid"
+   ]
+  },
+  {
+   "id": "blocks-of-periodic-table",
+   "name": "s, p, d and f blocks of the periodic table",
+   "subject": "chemistry",
+   "firstGrade": 11,
+   "visual": "periodic-table",
+   "renderer": "manim",
+   "prerequisites": [
+    "modern-periodic-table",
+    "electronic-configuration"
+   ],
+   "appearsIn": [
+    "cisce/11/chemistry#classification-of-elements-and-periodicity-in-properties",
+    "cbse/11/chemistry#classification-of-elements-and-periodicity-in-properties"
+   ]
+  },
+  {
+   "id": "catalysis",
+   "name": "Catalysts and activation energy",
+   "subject": "chemistry",
+   "firstGrade": 12,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "arrhenius-collision"
+   ],
+   "appearsIn": [
+    "cisce/12/chemistry#chemical-kinetics",
+    "cbse/12/chemistry#chemical-kinetics"
+   ]
+  }
+ ]
+}

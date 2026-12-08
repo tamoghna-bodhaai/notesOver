@@ -1,14 +1,16 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Upload, Mic, Play, Sigma } from "lucide-react";
+import { Sigma } from "lucide-react";
 import { Button } from "@/components/ui";
 import { updateSettings } from "@/lib/store";
+import { safePath } from "@/lib/labels";
 
+/** The teacher's path through the app, in the order they'll do it. */
 const PANELS = [
-  { icon: Upload, color: "var(--accent-blue)", title: "Upload your notes", body: "PDFs, photos of handwriting, worksheets. We'll find the problems inside." },
-  { icon: Mic, color: "var(--accent-purple)", title: "Lend us your voice", body: "Read a few sentences aloud. Your explainers will sound like you." },
-  { icon: Play, color: "var(--accent-yellow)", title: "Watch it explained", body: "Animated, step-by-step videos with graphs, simulations and derivations." },
+  { color: "var(--accent-blue)", title: "Start from your syllabus", body: "Pick your board, class and chapter, then tick the topics and ready-made visuals you're teaching." },
+  { color: "var(--accent-purple)", title: "Add your worksheet problems", body: "Upload a worksheet, book exercise or photo. Each problem gets its own step-by-step solution video, narrated in your voice or a Hindi, Hinglish or English narrator." },
+  { color: "var(--accent-yellow)", title: "Teach with it", body: "Present the videos in class, one at a time, or send students a link to watch at home." },
 ];
 
 function PanelArt({ i, color }: { i: number; color: string }) {
@@ -30,11 +32,10 @@ export default function Onboarding() {
   const [i, setI] = useState(0);
   const router = useRouter();
   const p = PANELS[i];
-  const finish = () => {
+  /** Back to the page the teacher was headed for; otherwise `fallback` (home, or the lesson builder from "Create your first lesson"). */
+  const finish = (fallback = "/app") => {
     updateSettings({ onboarded: true });
-    // Only same-origin paths: "/x" but not "//evil.com" or "/\\evil.com".
-    const next = new URLSearchParams(window.location.search).get("next");
-    router.replace(next && /^\/(?![/\\])/.test(next) ? next : "/app");
+    router.replace(safePath(new URLSearchParams(window.location.search).get("next")) ?? fallback);
   };
 
   return (
@@ -43,21 +44,22 @@ export default function Onboarding() {
         <Sigma className="text-fg" size={20} strokeWidth={1.75} />
         <span className="font-display font-semibold text-lg">notesOver</span>
       </div>
-      <div key={i} className="flex-1 flex flex-col items-center justify-center text-center max-w-md gap-6 fade-up">
+      <div key={i} className="flex-1 flex flex-col items-center justify-center text-center max-w-md gap-6 fade-up" aria-live="polite">
         <PanelArt i={i} color={p.color} />
-        <h1 className="t-display">{p.title}</h1>
+        <p className="t-caption text-fg2">Step {i + 1} of {PANELS.length}</p>
+        <h1 className="t-display -mt-4">{p.title}</h1>
         <p className="text-fg2">{p.body}</p>
       </div>
       <div className="w-full max-w-md flex flex-col gap-4">
-        <div className="flex justify-center gap-2" role="tablist" aria-label="Onboarding steps">
-          {PANELS.map((_, j) => (
-            <button key={j} role="tab" aria-selected={i === j} aria-label={`Step ${j + 1}`} onClick={() => setI(j)} className="p-3 -m-1">
+        <div className="flex justify-center gap-2" role="group" aria-label="Steps">
+          {PANELS.map((panel, j) => (
+            <button key={j} aria-current={i === j ? "step" : undefined} aria-label={`Step ${j + 1} of ${PANELS.length}: ${panel.title}`} onClick={() => setI(j)} className="p-3 -m-1">
               <span className={`block h-1.5 rounded-full transition-all duration-[200ms] ${i === j ? "w-6 bg-blue" : "w-1.5 bg-subtle"}`} />
             </button>
           ))}
         </div>
-        <Button onClick={() => (i < 2 ? setI(i + 1) : finish())} className="w-full">{i < 2 ? "Next" : "Get started"}</Button>
-        <Button variant="ghost" onClick={finish} className="w-full">Skip</Button>
+        <Button onClick={() => (i < PANELS.length - 1 ? setI(i + 1) : finish("/lessons/new"))} className="w-full">{i < PANELS.length - 1 ? "Next" : "Create your first lesson"}</Button>
+        <Button variant="ghost" onClick={() => finish()} className="w-full">{i < PANELS.length - 1 ? "Skip intro" : "Look around first"}</Button>
       </div>
     </div>
   );

@@ -1,0 +1,2566 @@
+{
+ "subject": "physics",
+ "count": 165,
+ "concepts": [
+  {
+   "id": "si-units",
+   "name": "SI units and systems of units",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/physics#measurements-and-experimentation",
+    "cbse/11/physics#units-and-measurements",
+    "cisce/11/physics#units-and-measurements"
+   ]
+  },
+  {
+   "id": "vernier-screw-gauge",
+   "name": "Vernier callipers and screw gauge: least count",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "si-units"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#measurements-and-experimentation"
+   ]
+  },
+  {
+   "id": "significant-figures-errors",
+   "name": "Significant figures and errors",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "number-line",
+   "renderer": "manim",
+   "prerequisites": [
+    "si-units"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#units-and-measurements",
+    "cisce/11/physics#units-and-measurements"
+   ]
+  },
+  {
+   "id": "dimensional-analysis",
+   "name": "Dimensional analysis",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "si-units"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#units-and-measurements",
+    "cisce/11/physics#units-and-measurements"
+   ]
+  },
+  {
+   "id": "distance-displacement",
+   "name": "Distance vs displacement",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/science#motion",
+    "cisce/09/physics#motion-in-one-dimension",
+    "cbse/11/physics#motion-in-a-straight-line",
+    "cisce/11/physics#motion-in-a-straight-line"
+   ]
+  },
+  {
+   "id": "speed-velocity",
+   "name": "Speed and velocity (average and instantaneous)",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "distance-displacement"
+   ],
+   "appearsIn": [
+    "cbse/09/science#motion",
+    "cisce/09/physics#motion-in-one-dimension",
+    "cbse/11/physics#motion-in-a-straight-line",
+    "cisce/11/physics#motion-in-a-straight-line"
+   ]
+  },
+  {
+   "id": "acceleration",
+   "name": "Acceleration and retardation",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "speed-velocity"
+   ],
+   "appearsIn": [
+    "cbse/09/science#motion",
+    "cisce/09/physics#motion-in-one-dimension",
+    "cbse/11/physics#motion-in-a-straight-line",
+    "cisce/11/physics#motion-in-a-straight-line"
+   ]
+  },
+  {
+   "id": "motion-graphs",
+   "name": "Position-time and velocity-time graphs; slope and area",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "acceleration"
+   ],
+   "appearsIn": [
+    "cbse/09/science#motion",
+    "cisce/09/physics#motion-in-one-dimension",
+    "cbse/11/physics#motion-in-a-straight-line",
+    "cisce/11/physics#motion-in-a-straight-line"
+   ]
+  },
+  {
+   "id": "equations-of-motion",
+   "name": "Equations of uniformly accelerated motion",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "motion-graphs"
+   ],
+   "appearsIn": [
+    "cbse/09/science#motion",
+    "cisce/09/physics#motion-in-one-dimension",
+    "cbse/11/physics#motion-in-a-straight-line",
+    "cisce/11/physics#motion-in-a-straight-line"
+   ]
+  },
+  {
+   "id": "calculus-in-kinematics",
+   "name": "Calculus description of motion (v = dx/dt, a = dv/dt)",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "equations-of-motion"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#motion-in-a-straight-line",
+    "cisce/11/physics#motion-in-a-straight-line"
+   ]
+  },
+  {
+   "id": "free-fall",
+   "name": "Free fall and acceleration due to gravity",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "equations-of-motion"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#laws-of-motion",
+    "cbse/09/science#motion"
+   ]
+  },
+  {
+   "id": "scalars-vectors",
+   "name": "Scalars and vectors",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/physics#motion-in-one-dimension",
+    "cbse/11/physics#motion-in-a-plane",
+    "cisce/11/physics#motion-in-a-plane"
+   ]
+  },
+  {
+   "id": "vector-addition",
+   "name": "Vector addition: triangle and parallelogram laws",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "scalars-vectors"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#motion-in-a-plane",
+    "cisce/11/physics#motion-in-a-plane"
+   ]
+  },
+  {
+   "id": "vector-resolution",
+   "name": "Resolution of vectors and unit vectors",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "vector-addition"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#motion-in-a-plane",
+    "cisce/11/physics#motion-in-a-plane"
+   ]
+  },
+  {
+   "id": "dot-cross-product-physics",
+   "name": "Dot and cross products in physics",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "vector-resolution"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#motion-in-a-plane",
+    "cisce/11/physics#motion-in-a-plane"
+   ]
+  },
+  {
+   "id": "projectile-motion",
+   "name": "Projectile motion",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "vector-resolution",
+    "equations-of-motion"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#motion-in-a-plane",
+    "cisce/11/physics#motion-in-a-plane"
+   ]
+  },
+  {
+   "id": "uniform-circular-motion",
+   "name": "Uniform circular motion and centripetal acceleration",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "speed-velocity"
+   ],
+   "appearsIn": [
+    "cbse/09/science#motion",
+    "cisce/10/physics#force",
+    "cbse/11/physics#motion-in-a-plane",
+    "cisce/11/physics#motion-in-a-plane"
+   ]
+  },
+  {
+   "id": "contact-noncontact-forces",
+   "name": "Contact and non-contact forces",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/physics#laws-of-motion",
+    "cbse/09/science#force-and-laws-of-motion"
+   ]
+  },
+  {
+   "id": "balanced-unbalanced-forces",
+   "name": "Balanced and unbalanced forces; net force",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "contact-noncontact-forces"
+   ],
+   "appearsIn": [
+    "cbse/09/science#force-and-laws-of-motion",
+    "cisce/11/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "newtons-first-law",
+   "name": "Newton's first law and inertia",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "balanced-unbalanced-forces"
+   ],
+   "appearsIn": [
+    "cbse/09/science#force-and-laws-of-motion",
+    "cisce/09/physics#laws-of-motion",
+    "cbse/11/physics#laws-of-motion",
+    "cisce/11/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "momentum",
+   "name": "Linear momentum",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "newtons-first-law"
+   ],
+   "appearsIn": [
+    "cbse/09/science#force-and-laws-of-motion",
+    "cisce/09/physics#laws-of-motion",
+    "cbse/11/physics#laws-of-motion",
+    "cisce/11/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "newtons-second-law",
+   "name": "Newton's second law (F = ma, F = dp/dt)",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "momentum",
+    "acceleration"
+   ],
+   "appearsIn": [
+    "cbse/09/science#force-and-laws-of-motion",
+    "cisce/09/physics#laws-of-motion",
+    "cbse/11/physics#laws-of-motion",
+    "cisce/11/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "impulse",
+   "name": "Impulse",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "newtons-second-law"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#laws-of-motion",
+    "cisce/11/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "newtons-third-law",
+   "name": "Newton's third law: action-reaction pairs",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "newtons-second-law"
+   ],
+   "appearsIn": [
+    "cbse/09/science#force-and-laws-of-motion",
+    "cisce/09/physics#laws-of-motion",
+    "cbse/11/physics#laws-of-motion",
+    "cisce/11/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "conservation-of-momentum",
+   "name": "Conservation of linear momentum",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "newtons-third-law"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#laws-of-motion",
+    "cisce/11/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "free-body-diagrams",
+   "name": "Free-body diagrams and equilibrium of concurrent forces",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "newtons-second-law",
+    "vector-resolution"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#laws-of-motion",
+    "cisce/11/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "friction",
+   "name": "Friction: static, kinetic and rolling",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "balanced-unbalanced-forces"
+   ],
+   "appearsIn": [
+    "cbse/09/science#force-and-laws-of-motion",
+    "cbse/11/physics#laws-of-motion",
+    "cisce/11/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "centripetal-force",
+   "name": "Centripetal force; banked roads",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "uniform-circular-motion",
+    "newtons-second-law"
+   ],
+   "appearsIn": [
+    "cisce/10/physics#force",
+    "cbse/11/physics#laws-of-motion",
+    "cisce/11/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "work",
+   "name": "Work done by a force (W = Fs cos θ)",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "scalars-vectors"
+   ],
+   "appearsIn": [
+    "cbse/09/science#work-energy-simple-machines",
+    "cisce/10/physics#work-energy-and-power",
+    "cbse/11/physics#work-energy-and-power",
+    "cisce/11/physics#work-power-and-energy"
+   ]
+  },
+  {
+   "id": "kinetic-energy",
+   "name": "Kinetic energy",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "work"
+   ],
+   "appearsIn": [
+    "cbse/09/science#work-energy-simple-machines",
+    "cisce/10/physics#work-energy-and-power",
+    "cbse/11/physics#work-energy-and-power",
+    "cisce/11/physics#work-power-and-energy"
+   ]
+  },
+  {
+   "id": "potential-energy",
+   "name": "Gravitational potential energy",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "work"
+   ],
+   "appearsIn": [
+    "cbse/09/science#work-energy-simple-machines",
+    "cisce/10/physics#work-energy-and-power",
+    "cbse/11/physics#work-energy-and-power",
+    "cisce/11/physics#work-power-and-energy"
+   ]
+  },
+  {
+   "id": "work-energy-theorem",
+   "name": "Work-energy theorem",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "kinetic-energy"
+   ],
+   "appearsIn": [
+    "cbse/09/science#work-energy-simple-machines",
+    "cbse/11/physics#work-energy-and-power",
+    "cisce/11/physics#work-power-and-energy"
+   ]
+  },
+  {
+   "id": "conservation-of-energy",
+   "name": "Conservation of mechanical energy",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "kinetic-energy",
+    "potential-energy"
+   ],
+   "appearsIn": [
+    "cbse/09/science#work-energy-simple-machines",
+    "cisce/10/physics#work-energy-and-power",
+    "cbse/11/physics#work-energy-and-power",
+    "cisce/11/physics#work-power-and-energy"
+   ]
+  },
+  {
+   "id": "power",
+   "name": "Power",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "work"
+   ],
+   "appearsIn": [
+    "cbse/09/science#work-energy-simple-machines",
+    "cisce/10/physics#work-energy-and-power",
+    "cbse/11/physics#work-energy-and-power",
+    "cisce/11/physics#work-power-and-energy"
+   ]
+  },
+  {
+   "id": "spring-potential-energy",
+   "name": "Spring potential energy; conservative forces",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "potential-energy"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#work-energy-and-power",
+    "cisce/11/physics#work-power-and-energy"
+   ]
+  },
+  {
+   "id": "vertical-circle",
+   "name": "Motion in a vertical circle",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "centripetal-force",
+    "conservation-of-energy"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#work-energy-and-power",
+    "cisce/11/physics#work-power-and-energy"
+   ]
+  },
+  {
+   "id": "collisions",
+   "name": "Elastic and inelastic collisions",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "conservation-of-momentum",
+    "conservation-of-energy"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#work-energy-and-power",
+    "cisce/11/physics#work-power-and-energy"
+   ]
+  },
+  {
+   "id": "simple-machines",
+   "name": "Simple machines: MA, VR and efficiency",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "work"
+   ],
+   "appearsIn": [
+    "cbse/09/science#work-energy-simple-machines",
+    "cisce/10/physics#machines"
+   ]
+  },
+  {
+   "id": "levers",
+   "name": "Levers: three classes",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "simple-machines"
+   ],
+   "appearsIn": [
+    "cbse/09/science#work-energy-simple-machines",
+    "cisce/10/physics#machines"
+   ]
+  },
+  {
+   "id": "pulleys",
+   "name": "Pulley systems",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "simple-machines"
+   ],
+   "appearsIn": [
+    "cbse/09/science#work-energy-simple-machines",
+    "cisce/10/physics#machines"
+   ]
+  },
+  {
+   "id": "moment-of-force",
+   "name": "Moment of a force (torque) and principle of moments",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/physics#force",
+    "cbse/11/physics#system-of-particles-and-rotational-motion",
+    "cisce/11/physics#system-of-particles-and-rotational-motion"
+   ]
+  },
+  {
+   "id": "centre-of-gravity",
+   "name": "Centre of gravity and centre of mass",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "geometry",
+   "renderer": "manim",
+   "prerequisites": [
+    "moment-of-force"
+   ],
+   "appearsIn": [
+    "cisce/10/physics#force",
+    "cbse/11/physics#system-of-particles-and-rotational-motion",
+    "cisce/11/physics#system-of-particles-and-rotational-motion"
+   ]
+  },
+  {
+   "id": "angular-kinematics",
+   "name": "Angular displacement, velocity and acceleration",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "uniform-circular-motion"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#system-of-particles-and-rotational-motion",
+    "cisce/11/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "moment-of-inertia",
+   "name": "Moment of inertia; parallel and perpendicular axes",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "centre-of-gravity"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#system-of-particles-and-rotational-motion",
+    "cisce/11/physics#system-of-particles-and-rotational-motion"
+   ]
+  },
+  {
+   "id": "angular-momentum",
+   "name": "Angular momentum and its conservation",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "moment-of-inertia",
+    "angular-kinematics"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#system-of-particles-and-rotational-motion",
+    "cisce/11/physics#system-of-particles-and-rotational-motion"
+   ]
+  },
+  {
+   "id": "rolling-motion",
+   "name": "Rolling motion and rotational kinetic energy",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "angular-momentum"
+   ],
+   "appearsIn": [
+    "cisce/11/physics#system-of-particles-and-rotational-motion"
+   ]
+  },
+  {
+   "id": "rigid-body-equilibrium",
+   "name": "Equilibrium of rigid bodies",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "vector",
+   "renderer": "manim",
+   "prerequisites": [
+    "moment-of-force",
+    "free-body-diagrams"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#system-of-particles-and-rotational-motion",
+    "cisce/11/physics#system-of-particles-and-rotational-motion"
+   ]
+  },
+  {
+   "id": "universal-gravitation",
+   "name": "Newton's law of universal gravitation",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "newtons-second-law"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#laws-of-motion",
+    "cbse/11/physics#gravitation",
+    "cisce/11/physics#gravitation"
+   ]
+  },
+  {
+   "id": "mass-vs-weight",
+   "name": "Mass vs weight",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "universal-gravitation"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#laws-of-motion"
+   ]
+  },
+  {
+   "id": "variation-of-g",
+   "name": "Variation of g with height and depth",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "universal-gravitation"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#gravitation",
+    "cisce/11/physics#gravitation"
+   ]
+  },
+  {
+   "id": "keplers-laws",
+   "name": "Kepler's laws of planetary motion",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "universal-gravitation"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#gravitation",
+    "cisce/11/physics#gravitation"
+   ]
+  },
+  {
+   "id": "gravitational-potential",
+   "name": "Gravitational potential energy and potential",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "universal-gravitation",
+    "potential-energy"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#gravitation",
+    "cisce/11/physics#gravitation"
+   ]
+  },
+  {
+   "id": "escape-and-orbital-velocity",
+   "name": "Escape velocity, orbital velocity and satellites",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "gravitational-potential",
+    "centripetal-force"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#gravitation",
+    "cisce/11/physics#gravitation"
+   ]
+  },
+  {
+   "id": "stress-strain",
+   "name": "Stress, strain and Hooke's law",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/11/physics#mechanical-properties-of-solids",
+    "cisce/11/physics#mechanical-properties-of-solids"
+   ]
+  },
+  {
+   "id": "elastic-moduli",
+   "name": "Young's, bulk and shear moduli",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "solid-3d",
+   "renderer": "3d",
+   "prerequisites": [
+    "stress-strain"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#mechanical-properties-of-solids",
+    "cisce/11/physics#mechanical-properties-of-solids"
+   ]
+  },
+  {
+   "id": "pressure-in-fluids",
+   "name": "Thrust, pressure and p = hρg",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/physics#fluids",
+    "cbse/11/physics#mechanical-properties-of-fluids",
+    "cisce/11/physics#mechanical-properties-of-fluids"
+   ]
+  },
+  {
+   "id": "pascals-law",
+   "name": "Pascal's law; hydraulic lift and brakes",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "pressure-in-fluids"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#fluids",
+    "cbse/11/physics#mechanical-properties-of-fluids",
+    "cisce/11/physics#mechanical-properties-of-fluids"
+   ]
+  },
+  {
+   "id": "atmospheric-pressure",
+   "name": "Atmospheric pressure and its variation with altitude",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "pressure-in-fluids"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#fluids"
+   ]
+  },
+  {
+   "id": "buoyancy-archimedes",
+   "name": "Buoyancy and Archimedes' principle",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "pressure-in-fluids"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#fluids"
+   ]
+  },
+  {
+   "id": "floatation-relative-density",
+   "name": "Floatation and relative density",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "buoyancy-archimedes"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#fluids"
+   ]
+  },
+  {
+   "id": "viscosity-stokes",
+   "name": "Viscosity, Stokes' law and terminal velocity",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "pressure-in-fluids"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#mechanical-properties-of-fluids",
+    "cisce/11/physics#mechanical-properties-of-fluids"
+   ]
+  },
+  {
+   "id": "continuity-bernoulli",
+   "name": "Equation of continuity and Bernoulli's principle",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "pressure-in-fluids",
+    "conservation-of-energy"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#mechanical-properties-of-fluids",
+    "cisce/11/physics#mechanical-properties-of-fluids"
+   ]
+  },
+  {
+   "id": "surface-tension",
+   "name": "Surface tension, capillarity, drops and bubbles",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "pressure-in-fluids"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#mechanical-properties-of-fluids",
+    "cisce/11/physics#mechanical-properties-of-fluids"
+   ]
+  },
+  {
+   "id": "heat-temperature",
+   "name": "Heat and temperature",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/physics#heat-and-energy",
+    "cbse/11/physics#thermal-properties-of-matter",
+    "cisce/11/physics#thermal-properties-of-matter",
+    "cisce/10/physics#calorimetry"
+   ]
+  },
+  {
+   "id": "anomalous-expansion-water",
+   "name": "Anomalous expansion of water",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "heat-temperature"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#heat-and-energy",
+    "cbse/11/physics#thermal-properties-of-matter"
+   ]
+  },
+  {
+   "id": "thermal-expansion",
+   "name": "Thermal expansion of solids, liquids and gases",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "heat-temperature"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#thermal-properties-of-matter",
+    "cisce/11/physics#thermal-properties-of-matter"
+   ]
+  },
+  {
+   "id": "specific-heat-calorimetry",
+   "name": "Specific heat capacity and calorimetry (method of mixtures)",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "heat-temperature"
+   ],
+   "appearsIn": [
+    "cisce/10/physics#calorimetry",
+    "cbse/11/physics#thermal-properties-of-matter",
+    "cisce/11/physics#thermal-properties-of-matter"
+   ]
+  },
+  {
+   "id": "latent-heat",
+   "name": "Change of state and latent heat; heating curve",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "specific-heat-calorimetry"
+   ],
+   "appearsIn": [
+    "cisce/10/physics#calorimetry",
+    "cbse/11/physics#thermal-properties-of-matter",
+    "cisce/11/physics#thermal-properties-of-matter"
+   ]
+  },
+  {
+   "id": "heat-transfer",
+   "name": "Conduction, convection and radiation",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "heat-temperature"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#thermal-properties-of-matter",
+    "cisce/11/physics#thermal-properties-of-matter",
+    "cbse/09/science#earth-as-a-system"
+   ]
+  },
+  {
+   "id": "blackbody-radiation",
+   "name": "Blackbody radiation; Wien's and Stefan's laws",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "heat-transfer"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#thermal-properties-of-matter",
+    "cisce/11/physics#thermal-properties-of-matter"
+   ]
+  },
+  {
+   "id": "zeroth-first-law",
+   "name": "Zeroth and first laws of thermodynamics",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "heat-temperature",
+    "work"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#thermodynamics",
+    "cisce/11/physics#thermodynamics"
+   ]
+  },
+  {
+   "id": "thermodynamic-processes",
+   "name": "Isothermal and adiabatic processes (PV diagrams)",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "zeroth-first-law",
+    "ideal-gas-equation"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#thermodynamics",
+    "cisce/11/physics#thermodynamics"
+   ]
+  },
+  {
+   "id": "second-law-carnot",
+   "name": "Second law of thermodynamics; heat engines and Carnot cycle",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "thermodynamic-processes"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#thermodynamics",
+    "cisce/11/physics#thermodynamics"
+   ]
+  },
+  {
+   "id": "ideal-gas-equation",
+   "name": "Ideal gas equation",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/11/physics#kinetic-theory",
+    "cisce/11/physics#kinetic-theory"
+   ]
+  },
+  {
+   "id": "kinetic-theory-pressure",
+   "name": "Kinetic theory: molecular origin of pressure and temperature",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "ideal-gas-equation",
+    "newtons-second-law"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#kinetic-theory",
+    "cisce/11/physics#kinetic-theory"
+   ]
+  },
+  {
+   "id": "equipartition-specific-heats",
+   "name": "Degrees of freedom, equipartition and specific heats of gases",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "kinetic-theory-pressure"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#kinetic-theory",
+    "cisce/11/physics#kinetic-theory"
+   ]
+  },
+  {
+   "id": "mean-free-path",
+   "name": "Mean free path",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "kinetic-theory-pressure"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#kinetic-theory",
+    "cisce/11/physics#kinetic-theory"
+   ]
+  },
+  {
+   "id": "energy-sources",
+   "name": "Renewable and non-renewable energy sources",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/physics#heat-and-energy"
+   ]
+  },
+  {
+   "id": "greenhouse-effect",
+   "name": "Greenhouse effect and global warming",
+   "subject": "earth-science",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "heat-transfer"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#heat-and-energy",
+    "cbse/09/science#earth-as-a-system"
+   ]
+  },
+  {
+   "id": "earth-spheres",
+   "name": "Earth as an interconnected system of spheres",
+   "subject": "earth-science",
+   "firstGrade": 9,
+   "visual": "cycle",
+   "renderer": "svg-motion",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/09/science#earth-as-a-system"
+   ]
+  },
+  {
+   "id": "differential-heating-winds",
+   "name": "Differential heating of Earth; land and sea breezes",
+   "subject": "earth-science",
+   "firstGrade": 9,
+   "visual": "process",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "heat-transfer"
+   ],
+   "appearsIn": [
+    "cbse/09/science#earth-as-a-system"
+   ]
+  },
+  {
+   "id": "periodic-motion",
+   "name": "Periodic motion: period and frequency",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/11/physics#oscillations",
+    "cisce/11/physics#oscillations",
+    "cisce/09/physics#measurements-and-experimentation"
+   ]
+  },
+  {
+   "id": "simple-pendulum",
+   "name": "Simple pendulum",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "periodic-motion"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#measurements-and-experimentation",
+    "cbse/11/physics#oscillations",
+    "cisce/11/physics#oscillations"
+   ]
+  },
+  {
+   "id": "shm",
+   "name": "Simple harmonic motion and its link to circular motion",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "periodic-motion",
+    "uniform-circular-motion"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#oscillations",
+    "cisce/11/physics#oscillations"
+   ]
+  },
+  {
+   "id": "spring-mass",
+   "name": "Spring-mass oscillator; energy in SHM",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "shm",
+    "spring-potential-energy"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#oscillations",
+    "cisce/11/physics#oscillations"
+   ]
+  },
+  {
+   "id": "forced-vibrations-resonance",
+   "name": "Natural, damped and forced vibrations; resonance",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "periodic-motion"
+   ],
+   "appearsIn": [
+    "cisce/10/physics#sound",
+    "cisce/11/physics#waves"
+   ]
+  },
+  {
+   "id": "wave-types",
+   "name": "Transverse and longitudinal waves",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "periodic-motion"
+   ],
+   "appearsIn": [
+    "cbse/09/science#sound",
+    "cisce/09/physics#sound",
+    "cbse/11/physics#waves",
+    "cisce/11/physics#waves"
+   ]
+  },
+  {
+   "id": "wave-parameters",
+   "name": "Wavelength, frequency, speed (v = fλ)",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "wave-types"
+   ],
+   "appearsIn": [
+    "cbse/09/science#sound",
+    "cisce/09/physics#sound",
+    "cbse/11/physics#waves",
+    "cisce/11/physics#waves"
+   ]
+  },
+  {
+   "id": "progressive-wave-equation",
+   "name": "Progressive wave equation",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "wave-parameters",
+    "shm"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#waves",
+    "cisce/11/physics#waves"
+   ]
+  },
+  {
+   "id": "superposition",
+   "name": "Principle of superposition",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "wave-parameters"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#waves",
+    "cisce/11/physics#waves"
+   ]
+  },
+  {
+   "id": "standing-waves",
+   "name": "Standing waves in strings and pipes; harmonics",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "superposition"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#waves",
+    "cisce/11/physics#waves"
+   ]
+  },
+  {
+   "id": "beats",
+   "name": "Beats",
+   "subject": "physics",
+   "firstGrade": 11,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "superposition"
+   ],
+   "appearsIn": [
+    "cbse/11/physics#waves",
+    "cisce/11/physics#waves"
+   ]
+  },
+  {
+   "id": "sound-propagation",
+   "name": "Sound as a longitudinal wave; speed in media",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "wave-types"
+   ],
+   "appearsIn": [
+    "cbse/09/science#sound",
+    "cisce/09/physics#sound",
+    "cbse/11/physics#waves",
+    "cisce/11/physics#waves"
+   ]
+  },
+  {
+   "id": "sound-characteristics",
+   "name": "Loudness, pitch and quality",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "sound-propagation"
+   ],
+   "appearsIn": [
+    "cbse/09/science#sound",
+    "cisce/10/physics#sound"
+   ]
+  },
+  {
+   "id": "echo-sonar",
+   "name": "Reflection of sound: echo, reverberation, SONAR",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "sound-propagation"
+   ],
+   "appearsIn": [
+    "cbse/09/science#sound",
+    "cisce/10/physics#sound"
+   ]
+  },
+  {
+   "id": "ultrasound",
+   "name": "Infrasonic, ultrasonic sound and applications",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "sound-propagation"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#sound",
+    "cbse/09/science#sound"
+   ]
+  },
+  {
+   "id": "laws-of-reflection",
+   "name": "Laws of reflection; plane mirror images",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "ray-optics",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/physics#light",
+    "cbse/12/physics#ray-optics",
+    "cisce/12/physics#ray-optics-and-optical-instruments"
+   ]
+  },
+  {
+   "id": "spherical-mirrors",
+   "name": "Spherical mirrors: image formation by ray diagrams",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "ray-optics",
+   "renderer": "manim",
+   "prerequisites": [
+    "laws-of-reflection"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#light",
+    "cbse/10/science#light-reflection-and-refraction",
+    "cbse/12/physics#ray-optics",
+    "cisce/12/physics#ray-optics-and-optical-instruments"
+   ]
+  },
+  {
+   "id": "mirror-formula",
+   "name": "Mirror formula, sign convention and magnification",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "spherical-mirrors"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#light",
+    "cbse/10/science#light-reflection-and-refraction",
+    "cbse/12/physics#ray-optics",
+    "cisce/12/physics#ray-optics-and-optical-instruments"
+   ]
+  },
+  {
+   "id": "refraction-laws",
+   "name": "Laws of refraction and refractive index",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "ray-optics",
+   "renderer": "manim",
+   "prerequisites": [
+    "laws-of-reflection"
+   ],
+   "appearsIn": [
+    "cbse/10/science#light-reflection-and-refraction",
+    "cisce/10/physics#refraction-of-light-at-plane-surfaces",
+    "cbse/12/physics#ray-optics",
+    "cisce/12/physics#ray-optics-and-optical-instruments"
+   ]
+  },
+  {
+   "id": "glass-slab-apparent-depth",
+   "name": "Refraction through a glass slab; lateral shift; apparent depth",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "ray-optics",
+   "renderer": "manim",
+   "prerequisites": [
+    "refraction-laws"
+   ],
+   "appearsIn": [
+    "cbse/10/science#light-reflection-and-refraction",
+    "cisce/10/physics#refraction-of-light-at-plane-surfaces"
+   ]
+  },
+  {
+   "id": "total-internal-reflection",
+   "name": "Total internal reflection and critical angle",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "ray-optics",
+   "renderer": "manim",
+   "prerequisites": [
+    "refraction-laws"
+   ],
+   "appearsIn": [
+    "cisce/10/physics#refraction-of-light-at-plane-surfaces",
+    "cbse/12/physics#ray-optics",
+    "cisce/12/physics#ray-optics-and-optical-instruments"
+   ]
+  },
+  {
+   "id": "lenses-image-formation",
+   "name": "Lenses: image formation by ray diagrams",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "ray-optics",
+   "renderer": "manim",
+   "prerequisites": [
+    "refraction-laws"
+   ],
+   "appearsIn": [
+    "cbse/10/science#light-reflection-and-refraction",
+    "cisce/10/physics#refraction-through-a-lens",
+    "cbse/12/physics#ray-optics",
+    "cisce/12/physics#ray-optics-and-optical-instruments"
+   ]
+  },
+  {
+   "id": "lens-formula-power",
+   "name": "Lens formula, magnification and power",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "lenses-image-formation",
+    "mirror-formula"
+   ],
+   "appearsIn": [
+    "cbse/10/science#light-reflection-and-refraction",
+    "cisce/10/physics#refraction-through-a-lens",
+    "cbse/12/physics#ray-optics",
+    "cisce/12/physics#ray-optics-and-optical-instruments"
+   ]
+  },
+  {
+   "id": "lens-makers-formula",
+   "name": "Refraction at spherical surfaces; lens maker's formula",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "derivation",
+   "renderer": "manim",
+   "prerequisites": [
+    "lens-formula-power"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#ray-optics",
+    "cisce/12/physics#ray-optics-and-optical-instruments"
+   ]
+  },
+  {
+   "id": "human-eye-defects",
+   "name": "Human eye; myopia, hypermetropia and correction",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "ray-optics",
+   "renderer": "manim",
+   "prerequisites": [
+    "lenses-image-formation"
+   ],
+   "appearsIn": [
+    "cbse/10/science#human-eye-and-colourful-world",
+    "cisce/10/biology#nervous-system"
+   ]
+  },
+  {
+   "id": "prism-dispersion",
+   "name": "Refraction through a prism; dispersion",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "ray-optics",
+   "renderer": "manim",
+   "prerequisites": [
+    "refraction-laws"
+   ],
+   "appearsIn": [
+    "cbse/10/science#human-eye-and-colourful-world",
+    "cisce/10/physics#spectrum",
+    "cisce/10/physics#refraction-of-light-at-plane-surfaces",
+    "cbse/12/physics#ray-optics",
+    "cisce/12/physics#ray-optics-and-optical-instruments"
+   ]
+  },
+  {
+   "id": "scattering-of-light",
+   "name": "Scattering of light; blue sky",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "prism-dispersion"
+   ],
+   "appearsIn": [
+    "cbse/10/science#human-eye-and-colourful-world",
+    "cisce/10/physics#spectrum"
+   ]
+  },
+  {
+   "id": "optical-instruments",
+   "name": "Microscopes and telescopes",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "ray-optics",
+   "renderer": "manim",
+   "prerequisites": [
+    "lens-formula-power"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#ray-optics",
+    "cisce/12/physics#ray-optics-and-optical-instruments",
+    "cisce/10/physics#refraction-through-a-lens"
+   ]
+  },
+  {
+   "id": "huygens-principle",
+   "name": "Wavefronts and Huygens' principle",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "refraction-laws",
+    "wave-parameters"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#wave-optics",
+    "cisce/12/physics#wave-optics"
+   ]
+  },
+  {
+   "id": "interference-ydse",
+   "name": "Interference and Young's double-slit experiment",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "huygens-principle",
+    "superposition"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#wave-optics",
+    "cisce/12/physics#wave-optics"
+   ]
+  },
+  {
+   "id": "single-slit-diffraction",
+   "name": "Single-slit diffraction",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "huygens-principle"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#wave-optics",
+    "cisce/12/physics#wave-optics"
+   ]
+  },
+  {
+   "id": "em-spectrum",
+   "name": "Electromagnetic spectrum and uses",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "wave-parameters"
+   ],
+   "appearsIn": [
+    "cbse/09/science#earth-as-a-system",
+    "cisce/10/physics#spectrum",
+    "cbse/12/physics#electromagnetic-waves",
+    "cisce/12/physics#electromagnetic-waves"
+   ]
+  },
+  {
+   "id": "em-waves",
+   "name": "Electromagnetic waves and displacement current",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "em-spectrum",
+    "faraday-lenz"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#electromagnetic-waves",
+    "cisce/12/physics#electromagnetic-waves"
+   ]
+  },
+  {
+   "id": "electric-charge",
+   "name": "Electric charge, conservation and quantisation",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/12/physics#electric-charges-and-fields",
+    "cisce/12/physics#electric-charges-and-fields"
+   ]
+  },
+  {
+   "id": "coulombs-law",
+   "name": "Coulomb's law and superposition",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "electric-charge",
+    "vector-addition"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#electric-charges-and-fields",
+    "cisce/12/physics#electric-charges-and-fields"
+   ]
+  },
+  {
+   "id": "electric-field-lines",
+   "name": "Electric field and field lines",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "coulombs-law"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#electric-charges-and-fields",
+    "cisce/12/physics#electric-charges-and-fields"
+   ]
+  },
+  {
+   "id": "electric-dipole",
+   "name": "Electric dipole: field and torque",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "electric-field-lines",
+    "moment-of-force"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#electric-charges-and-fields",
+    "cisce/12/physics#electric-charges-and-fields"
+   ]
+  },
+  {
+   "id": "gauss-law",
+   "name": "Electric flux and Gauss's law",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "electric-field-lines"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#electric-charges-and-fields",
+    "cisce/12/physics#electric-charges-and-fields"
+   ]
+  },
+  {
+   "id": "electric-potential",
+   "name": "Electric potential and equipotential surfaces",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "electric-field-lines",
+    "gravitational-potential"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#electrostatic-potential-and-capacitance",
+    "cisce/12/physics#electrostatic-potential-and-capacitance"
+   ]
+  },
+  {
+   "id": "conductors-dielectrics",
+   "name": "Conductors, dielectrics and polarisation",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "electric-field-lines"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#electrostatic-potential-and-capacitance",
+    "cisce/12/physics#electrostatic-potential-and-capacitance"
+   ]
+  },
+  {
+   "id": "capacitors",
+   "name": "Capacitance, combinations and energy stored",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "circuit",
+   "renderer": "manim",
+   "prerequisites": [
+    "electric-potential",
+    "conductors-dielectrics"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#electrostatic-potential-and-capacitance",
+    "cisce/12/physics#electrostatic-potential-and-capacitance"
+   ]
+  },
+  {
+   "id": "electric-current",
+   "name": "Electric current and potential difference",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "circuit",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/physics#electricity-and-magnetism",
+    "cbse/10/science#electricity",
+    "cisce/10/physics#current-electricity",
+    "cbse/12/physics#current-electricity",
+    "cisce/12/physics#current-electricity"
+   ]
+  },
+  {
+   "id": "ohms-law",
+   "name": "Ohm's law and V-I graphs",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "electric-current"
+   ],
+   "appearsIn": [
+    "cbse/10/science#electricity",
+    "cisce/10/physics#current-electricity",
+    "cbse/12/physics#current-electricity",
+    "cisce/12/physics#current-electricity"
+   ]
+  },
+  {
+   "id": "resistance-resistivity",
+   "name": "Resistance, resistivity and its temperature dependence",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "ohms-law"
+   ],
+   "appearsIn": [
+    "cbse/10/science#electricity",
+    "cisce/10/physics#current-electricity",
+    "cbse/12/physics#current-electricity",
+    "cisce/12/physics#current-electricity"
+   ]
+  },
+  {
+   "id": "series-parallel-resistors",
+   "name": "Resistors in series and parallel",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "circuit",
+   "renderer": "manim",
+   "prerequisites": [
+    "ohms-law"
+   ],
+   "appearsIn": [
+    "cbse/10/science#electricity",
+    "cisce/10/physics#current-electricity",
+    "cbse/12/physics#current-electricity",
+    "cisce/12/physics#current-electricity"
+   ]
+  },
+  {
+   "id": "drift-velocity",
+   "name": "Drift velocity and mobility",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "electric-current"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#current-electricity",
+    "cisce/12/physics#current-electricity"
+   ]
+  },
+  {
+   "id": "emf-internal-resistance",
+   "name": "EMF, internal resistance; cells in series and parallel",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "circuit",
+   "renderer": "manim",
+   "prerequisites": [
+    "ohms-law"
+   ],
+   "appearsIn": [
+    "cisce/10/physics#current-electricity",
+    "cbse/12/physics#current-electricity",
+    "cisce/12/physics#current-electricity"
+   ]
+  },
+  {
+   "id": "kirchhoff-wheatstone",
+   "name": "Kirchhoff's rules and Wheatstone bridge",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "circuit",
+   "renderer": "manim",
+   "prerequisites": [
+    "series-parallel-resistors",
+    "emf-internal-resistance"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#current-electricity",
+    "cisce/12/physics#current-electricity"
+   ]
+  },
+  {
+   "id": "heating-effect-power",
+   "name": "Heating effect of current; electrical power and energy (kWh)",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "circuit",
+   "renderer": "manim",
+   "prerequisites": [
+    "ohms-law",
+    "power"
+   ],
+   "appearsIn": [
+    "cbse/10/science#electricity",
+    "cisce/10/physics#electrical-power-and-household-circuits",
+    "cbse/12/physics#current-electricity",
+    "cisce/12/physics#current-electricity"
+   ]
+  },
+  {
+   "id": "household-circuits",
+   "name": "Household circuits: fuses, MCB, earthing",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "circuit",
+   "renderer": "manim",
+   "prerequisites": [
+    "heating-effect-power"
+   ],
+   "appearsIn": [
+    "cbse/10/science#magnetic-effects-of-current",
+    "cisce/10/physics#electrical-power-and-household-circuits"
+   ]
+  },
+  {
+   "id": "magnetic-field-lines",
+   "name": "Magnets and magnetic field lines",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/09/physics#electricity-and-magnetism",
+    "cbse/10/science#magnetic-effects-of-current",
+    "cbse/12/physics#magnetism-and-matter",
+    "cisce/12/physics#magnetism-and-matter"
+   ]
+  },
+  {
+   "id": "earths-magnetic-field",
+   "name": "Earth's magnetic field and neutral points",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "magnetic-field-lines"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#electricity-and-magnetism"
+   ]
+  },
+  {
+   "id": "field-of-current",
+   "name": "Magnetic field of a current: wire, loop, solenoid",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "magnetic-field-lines",
+    "electric-current"
+   ],
+   "appearsIn": [
+    "cbse/10/science#magnetic-effects-of-current",
+    "cisce/10/physics#electromagnetism",
+    "cbse/12/physics#moving-charges-and-magnetism",
+    "cisce/12/physics#moving-charges-and-magnetism"
+   ]
+  },
+  {
+   "id": "electromagnets",
+   "name": "Electromagnets",
+   "subject": "physics",
+   "firstGrade": 9,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "magnetic-field-lines",
+    "electric-current"
+   ],
+   "appearsIn": [
+    "cisce/09/physics#electricity-and-magnetism",
+    "cisce/10/physics#electromagnetism"
+   ]
+  },
+  {
+   "id": "biot-savart-ampere",
+   "name": "Biot-Savart law and Ampère's law",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "field-of-current"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#moving-charges-and-magnetism",
+    "cisce/12/physics#moving-charges-and-magnetism"
+   ]
+  },
+  {
+   "id": "force-on-conductor",
+   "name": "Force on a current-carrying conductor; Fleming's left-hand rule",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "field-of-current"
+   ],
+   "appearsIn": [
+    "cbse/10/science#magnetic-effects-of-current",
+    "cisce/10/physics#electromagnetism",
+    "cbse/12/physics#moving-charges-and-magnetism",
+    "cisce/12/physics#moving-charges-and-magnetism"
+   ]
+  },
+  {
+   "id": "lorentz-force",
+   "name": "Lorentz force; charged particle in a magnetic field",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "motion",
+   "renderer": "manim",
+   "prerequisites": [
+    "force-on-conductor",
+    "uniform-circular-motion"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#moving-charges-and-magnetism",
+    "cisce/12/physics#moving-charges-and-magnetism"
+   ]
+  },
+  {
+   "id": "dc-motor",
+   "name": "Electric motor",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "force-on-conductor"
+   ],
+   "appearsIn": [
+    "cbse/10/science#magnetic-effects-of-current",
+    "cisce/10/physics#electromagnetism"
+   ]
+  },
+  {
+   "id": "galvanometer",
+   "name": "Torque on a loop; moving coil galvanometer, ammeter and voltmeter",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "force-on-conductor",
+    "moment-of-force"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#moving-charges-and-magnetism",
+    "cisce/12/physics#moving-charges-and-magnetism"
+   ]
+  },
+  {
+   "id": "magnetic-materials",
+   "name": "Dia-, para- and ferromagnetism",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "magnetic-field-lines"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#magnetism-and-matter",
+    "cisce/12/physics#magnetism-and-matter"
+   ]
+  },
+  {
+   "id": "faraday-lenz",
+   "name": "Electromagnetic induction: Faraday's and Lenz's laws",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "field-of-current"
+   ],
+   "appearsIn": [
+    "cbse/10/science#magnetic-effects-of-current",
+    "cisce/10/physics#electromagnetism",
+    "cbse/12/physics#electromagnetic-induction",
+    "cisce/12/physics#electromagnetic-induction"
+   ]
+  },
+  {
+   "id": "self-mutual-induction",
+   "name": "Self and mutual induction; eddy currents",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "circuit",
+   "renderer": "manim",
+   "prerequisites": [
+    "faraday-lenz"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#electromagnetic-induction",
+    "cisce/12/physics#electromagnetic-induction"
+   ]
+  },
+  {
+   "id": "ac-generator",
+   "name": "AC generator; AC vs DC",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "faraday-lenz"
+   ],
+   "appearsIn": [
+    "cbse/10/science#magnetic-effects-of-current",
+    "cisce/10/physics#electromagnetism",
+    "cbse/12/physics#alternating-current",
+    "cisce/12/physics#alternating-current"
+   ]
+  },
+  {
+   "id": "ac-rms-phasors",
+   "name": "Peak and RMS values; phasors",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "ac-generator",
+    "shm"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#alternating-current",
+    "cisce/12/physics#alternating-current"
+   ]
+  },
+  {
+   "id": "lcr-resonance",
+   "name": "Series LCR circuit, impedance and resonance",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "circuit",
+   "renderer": "manim",
+   "prerequisites": [
+    "ac-rms-phasors",
+    "capacitors",
+    "self-mutual-induction"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#alternating-current",
+    "cisce/12/physics#alternating-current"
+   ]
+  },
+  {
+   "id": "ac-power-factor",
+   "name": "Power in AC circuits; power factor",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "lcr-resonance"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#alternating-current",
+    "cisce/12/physics#alternating-current"
+   ]
+  },
+  {
+   "id": "transformer",
+   "name": "Transformer",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "apparatus",
+   "renderer": "svg-motion",
+   "prerequisites": [
+    "faraday-lenz"
+   ],
+   "appearsIn": [
+    "cisce/10/physics#electromagnetism",
+    "cbse/12/physics#alternating-current",
+    "cisce/12/physics#alternating-current"
+   ]
+  },
+  {
+   "id": "photoelectric-effect",
+   "name": "Photoelectric effect and Einstein's equation",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "em-spectrum"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#dual-nature",
+    "cisce/12/physics#dual-nature-of-radiation-and-matter"
+   ]
+  },
+  {
+   "id": "de-broglie",
+   "name": "Matter waves and de Broglie wavelength",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "wave",
+   "renderer": "manim",
+   "prerequisites": [
+    "photoelectric-effect",
+    "momentum"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#dual-nature",
+    "cisce/12/physics#dual-nature-of-radiation-and-matter"
+   ]
+  },
+  {
+   "id": "rutherford-scattering",
+   "name": "Alpha-particle scattering and Rutherford's model",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "coulombs-law"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#atoms",
+    "cisce/12/physics#atoms"
+   ]
+  },
+  {
+   "id": "bohr-hydrogen",
+   "name": "Bohr model of hydrogen and line spectra",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "rutherford-scattering",
+    "centripetal-force"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#atoms",
+    "cisce/12/physics#atoms"
+   ]
+  },
+  {
+   "id": "nucleus-composition",
+   "name": "Nucleus: composition, size, nuclear force",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cisce/10/physics#radioactivity",
+    "cbse/12/physics#nuclei",
+    "cisce/12/physics#nuclei"
+   ]
+  },
+  {
+   "id": "radioactivity",
+   "name": "Radioactivity: alpha, beta and gamma decay",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "nucleus-composition"
+   ],
+   "appearsIn": [
+    "cisce/10/physics#radioactivity"
+   ]
+  },
+  {
+   "id": "mass-defect-binding-energy",
+   "name": "Mass defect and binding energy per nucleon",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "graph",
+   "renderer": "manim",
+   "prerequisites": [
+    "nucleus-composition"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#nuclei",
+    "cisce/12/physics#nuclei"
+   ]
+  },
+  {
+   "id": "fission-fusion",
+   "name": "Nuclear fission and fusion",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "nucleus-composition"
+   ],
+   "appearsIn": [
+    "cisce/10/physics#radioactivity",
+    "cbse/12/physics#nuclei",
+    "cisce/12/physics#nuclei"
+   ]
+  },
+  {
+   "id": "energy-bands",
+   "name": "Energy bands; conductors, semiconductors, insulators",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [],
+   "appearsIn": [
+    "cbse/12/physics#semiconductor-electronics",
+    "cisce/12/physics#semiconductor-electronics"
+   ]
+  },
+  {
+   "id": "doping-pn-junction",
+   "name": "Doping and the p-n junction",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "particles",
+   "renderer": "manim",
+   "prerequisites": [
+    "energy-bands"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#semiconductor-electronics",
+    "cisce/12/physics#semiconductor-electronics"
+   ]
+  },
+  {
+   "id": "diode-rectifier",
+   "name": "Diode characteristics and rectifiers",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "circuit",
+   "renderer": "manim",
+   "prerequisites": [
+    "doping-pn-junction"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#semiconductor-electronics",
+    "cisce/12/physics#semiconductor-electronics"
+   ]
+  },
+  {
+   "id": "special-diodes",
+   "name": "LED, photodiode, solar cell and Zener diode",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "circuit",
+   "renderer": "manim",
+   "prerequisites": [
+    "diode-rectifier"
+   ],
+   "appearsIn": [
+    "cisce/12/physics#semiconductor-electronics"
+   ]
+  },
+  {
+   "id": "equipotential-surfaces",
+   "name": "Equipotential surfaces",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "electric-potential"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#electrostatic-potential-and-capacitance",
+    "cisce/12/physics#electrostatic-potential-and-capacitance"
+   ]
+  },
+  {
+   "id": "electrostatic-potential-energy",
+   "name": "Potential energy of a system of charges and of a dipole",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "energy-diagram",
+   "renderer": "manim",
+   "prerequisites": [
+    "electric-potential"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#electrostatic-potential-and-capacitance",
+    "cisce/12/physics#electrostatic-potential-and-capacitance"
+   ]
+  },
+  {
+   "id": "bar-magnet-dipole",
+   "name": "Bar magnet as a magnetic dipole: field and torque",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "magnetic-field-lines"
+   ],
+   "appearsIn": [
+    "cbse/12/physics#magnetism-and-matter",
+    "cisce/12/physics#magnetism-and-matter"
+   ]
+  },
+  {
+   "id": "domestic-energy-bill",
+   "name": "Electrical energy in kWh and the electricity bill",
+   "subject": "physics",
+   "firstGrade": 10,
+   "visual": "chart",
+   "renderer": "manim",
+   "prerequisites": [
+    "heating-effect-power"
+   ],
+   "appearsIn": [
+    "cisce/10/physics#electrical-power-and-household-circuits",
+    "cbse/10/science#electricity"
+   ]
+  },
+  {
+   "id": "motional-emf-eddy",
+   "name": "Motional emf and eddy currents",
+   "subject": "physics",
+   "firstGrade": 12,
+   "visual": "field",
+   "renderer": "manim",
+   "prerequisites": [
+    "faraday-lenz"
+   ],
+   "appearsIn": [
+    "cisce/12/physics#electromagnetic-induction",
+    "cbse/12/physics#electromagnetic-induction"
+   ]
+  }
+ ]
+}

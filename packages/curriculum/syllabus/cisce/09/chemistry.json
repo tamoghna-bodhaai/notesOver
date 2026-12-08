@@ -1,0 +1,446 @@
+{
+  "board": "cisce",
+  "certificate": "ICSE",
+  "grade": 9,
+  "stage": "secondary",
+  "subject": "chemistry",
+  "session": "2026-27",
+  "boardExamYear": 2028,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ICSE Regulations and Syllabuses 2027, Chemistry (Science Paper 2, Classes IX–X)",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/11.-Chemistry.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "all"
+      ],
+      "marks": 80,
+      "note": "one 2-hour 80-mark paper + 20 practical internal assessment"
+    }
+  ],
+  "units": [
+    {
+      "name": "The Language of Chemistry",
+      "chapters": [
+        {
+          "id": "the-language-of-chemistry",
+          "name": "The Language of Chemistry",
+          "topics": [
+            {
+              "name": "Symbols of elements",
+              "subtopics": [
+                "Symbols from English and Latin names",
+                "Significance of a symbol"
+              ]
+            },
+            {
+              "name": "Valency",
+              "subtopics": [
+                "Definition",
+                "Variable valency",
+                "Valencies of common elements"
+              ]
+            },
+            {
+              "name": "Radicals and their formulae",
+              "subtopics": [
+                "Acid and basic radicals",
+                "Polyatomic radicals"
+              ]
+            },
+            {
+              "name": "Writing formulae of compounds",
+              "subtopics": [
+                "Criss-cross method",
+                "Naming compounds"
+              ]
+            },
+            {
+              "name": "Chemical equations and balancing by hit and trial",
+              "subtopics": [
+                "Information from a chemical equation",
+                "Limitations of a chemical equation",
+                "Balancing steps"
+              ]
+            },
+            {
+              "name": "Relative atomic and molecular mass",
+              "subtopics": [
+                "Atomic mass unit",
+                "Calculating molecular mass"
+              ]
+            },
+            {
+              "name": "Percentage composition of a compound",
+              "subtopics": [
+                "Percentage of each element",
+                "Water of crystallisation calculations"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chemical Changes and Reactions",
+      "chapters": [
+        {
+          "id": "chemical-changes-and-reactions",
+          "name": "Chemical Changes and Reactions",
+          "topics": [
+            {
+              "name": "Direct combination",
+              "subtopics": [
+                "Examples with metals, non-metals and compounds"
+              ]
+            },
+            {
+              "name": "Decomposition",
+              "subtopics": [
+                "Thermal decomposition",
+                "Electrolytic decomposition",
+                "Photochemical decomposition"
+              ]
+            },
+            {
+              "name": "Displacement",
+              "subtopics": [
+                "Metals displacing metals and hydrogen",
+                "Halogens displacing halogens"
+              ]
+            },
+            {
+              "name": "Double decomposition",
+              "subtopics": [
+                "Precipitation reactions",
+                "Neutralisation reactions"
+              ]
+            },
+            {
+              "name": "Exothermic and endothermic reactions",
+              "subtopics": [
+                "Energy changes",
+                "Examples",
+                "Conditions for chemical change: contact, heat, light, electricity, catalyst, pressure"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Water",
+      "chapters": [
+        {
+          "id": "water",
+          "name": "Water",
+          "topics": [
+            {
+              "name": "Water as a universal solvent; saturated solutions",
+              "subtopics": [
+                "Solute, solvent, solution",
+                "Unsaturated, saturated and supersaturated solutions"
+              ]
+            },
+            {
+              "name": "Effect of temperature on solubility",
+              "subtopics": [
+                "Solubility curves",
+                "Solubility of gases"
+              ]
+            },
+            {
+              "name": "Water of crystallisation; hydrated and anhydrous substances",
+              "subtopics": [
+                "Examples: copper sulphate, washing soda",
+                "Effect of heat"
+              ]
+            },
+            {
+              "name": "Efflorescence, deliquescence and hygroscopy",
+              "subtopics": [
+                "Definitions and examples"
+              ]
+            },
+            {
+              "name": "Drying and dehydrating agents",
+              "subtopics": [
+                "Difference",
+                "Examples: conc. H₂SO₄, quicklime, anhydrous CaCl₂"
+              ]
+            },
+            {
+              "name": "Soft and hard water; types and causes of hardness",
+              "subtopics": [
+                "Temporary and permanent hardness",
+                "Causes",
+                "Disadvantages of hard water"
+              ]
+            },
+            {
+              "name": "Removal of hardness by boiling and washing soda",
+              "subtopics": [
+                "Boiling for temporary hardness",
+                "Washing soda for both types",
+                "Soaps and detergents in hard water"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Atomic Structure and Chemical Bonding",
+      "chapters": [
+        {
+          "id": "atomic-structure-and-chemical-bonding",
+          "name": "Atomic Structure and Chemical Bonding",
+          "topics": [
+            {
+              "name": "Constituents of an atom: protons, neutrons, electrons",
+              "subtopics": [
+                "Dalton's atomic theory",
+                "Discovery of electron and proton",
+                "Thomson, Rutherford and Bohr models"
+              ]
+            },
+            {
+              "name": "Atomic number and mass number",
+              "subtopics": [
+                "Notation and calculations"
+              ]
+            },
+            {
+              "name": "Electron distribution: 2n² rule and octet rule",
+              "subtopics": [
+                "Shells and subshells (elementary)",
+                "Electronic configuration of first 20 elements",
+                "Valence electrons"
+              ]
+            },
+            {
+              "name": "Isotopes of hydrogen, carbon and chlorine",
+              "subtopics": [
+                "Protium, deuterium, tritium",
+                "Fractional atomic mass of chlorine",
+                "Isobars"
+              ]
+            },
+            {
+              "name": "Electrovalent bonding: NaCl, MgCl₂, CaO",
+              "subtopics": [
+                "Electron transfer",
+                "Electron dot structures"
+              ]
+            },
+            {
+              "name": "Covalent bonding: H₂, Cl₂, O₂, N₂, HCl, H₂O, NH₃, CCl₄, CH₄",
+              "subtopics": [
+                "Electron sharing",
+                "Single, double, triple bonds",
+                "Electron dot structures"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Periodic Table",
+      "chapters": [
+        {
+          "id": "the-periodic-table",
+          "name": "The Periodic Table",
+          "topics": [
+            {
+              "name": "Döbereiner's triads",
+              "subtopics": [
+                "Examples and limitation"
+              ]
+            },
+            {
+              "name": "Newlands' law of octaves",
+              "subtopics": [
+                "Examples and limitation"
+              ]
+            },
+            {
+              "name": "Mendeleev's periodic law",
+              "subtopics": [
+                "Merits and demerits of Mendeleev's table"
+              ]
+            },
+            {
+              "name": "Atomic number and the modern periodic law",
+              "subtopics": [
+                "Moseley's work"
+              ]
+            },
+            {
+              "name": "Modern periodic table: groups and periods",
+              "subtopics": [
+                "Long form of the table",
+                "Position of metals, non-metals, metalloids"
+              ]
+            },
+            {
+              "name": "Alkali metals, alkaline earth metals, halogens and noble gases",
+              "subtopics": [
+                "General properties of group 1, 2, 17 and 18",
+                "Trends in reactivity"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Study of the First Element – Hydrogen",
+      "chapters": [
+        {
+          "id": "hydrogen",
+          "name": "Hydrogen",
+          "topics": [
+            {
+              "name": "Position of hydrogen in the periodic table",
+              "subtopics": [
+                "Resemblance with alkali metals and halogens"
+              ]
+            },
+            {
+              "name": "Hydrogen from water: action of sodium, potassium, calcium, magnesium; steam on Al, Zn, Fe and carbon",
+              "subtopics": [
+                "Reactions with cold water, hot water and steam",
+                "Electrolysis of water"
+              ]
+            },
+            {
+              "name": "Activity series",
+              "subtopics": [
+                "Order of reactivity and displacement of hydrogen"
+              ]
+            },
+            {
+              "name": "Hydrogen from dilute acids and alkalis",
+              "subtopics": [
+                "Reaction of Zn, Fe, Mg with dilute acids",
+                "Zn and Al with alkalis"
+              ]
+            },
+            {
+              "name": "Laboratory preparation and collection of hydrogen",
+              "subtopics": [
+                "Apparatus, reaction, collection by downward displacement of water",
+                "Purification and drying",
+                "Tests"
+              ]
+            },
+            {
+              "name": "Industrial manufacture by the Bosch process",
+              "subtopics": [
+                "Water gas",
+                "Steps of the Bosch process"
+              ]
+            },
+            {
+              "name": "Oxidation and reduction",
+              "subtopics": [
+                "In terms of oxygen, hydrogen and electrons",
+                "Oxidising and reducing agents",
+                "Redox reactions"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Study of Gas Laws",
+      "chapters": [
+        {
+          "id": "study-of-gas-laws",
+          "name": "Study of Gas Laws",
+          "topics": [
+            {
+              "name": "Behaviour of gases and molecular motion",
+              "subtopics": [
+                "Kinetic theory postulates",
+                "Gas pressure"
+              ]
+            },
+            {
+              "name": "Boyle's law",
+              "subtopics": [
+                "Statement, graph and calculations"
+              ]
+            },
+            {
+              "name": "Charles' law",
+              "subtopics": [
+                "Statement, graph and calculations"
+              ]
+            },
+            {
+              "name": "Absolute zero and the Kelvin scale",
+              "subtopics": [
+                "Conversion between scales"
+              ]
+            },
+            {
+              "name": "Gas equation P₁V₁/T₁ = P₂V₂/T₂",
+              "subtopics": [
+                "Combined gas law calculations"
+              ]
+            },
+            {
+              "name": "Standard temperature and pressure",
+              "subtopics": [
+                "STP values",
+                "Converting volumes to STP"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Atmospheric Pollution",
+      "chapters": [
+        {
+          "id": "atmospheric-pollution",
+          "name": "Atmospheric Pollution",
+          "topics": [
+            {
+              "name": "Acid rain: causes and impact",
+              "subtopics": [
+                "Oxides of sulphur and nitrogen",
+                "Effects on buildings, plants, aquatic life"
+              ]
+            },
+            {
+              "name": "Global warming and greenhouse gases",
+              "subtopics": [
+                "CO₂, methane, water vapour",
+                "Measures to reduce global warming"
+              ]
+            },
+            {
+              "name": "Ozone formation, function and depletion",
+              "subtopics": [
+                "Ozone in the stratosphere",
+                "CFCs and depletion",
+                "Effects and prevention"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

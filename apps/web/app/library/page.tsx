@@ -22,38 +22,48 @@ export default function Library() {
     <>
       <PageHeader
         title="Library"
-        subtitle="Your notes and the videos made from them."
-        action={<ButtonLink href="/app" className="hidden md:inline-flex"><Plus size={18} />New chat</ButtonLink>}
+        subtitle="Every file you've uploaded and every video made, from lessons and quick explanations."
+        action={<ButtonLink href="/explain" variant="secondary" className="hidden md:inline-flex"><Plus size={18} aria-hidden />Quick explanation</ButtonLink>}
       />
 
       {voice !== "ready" && !presetById(narrator) && (
         <Link href="/voice" className="mb-6 flex items-center gap-3 rounded-[10px] border border-subtle bg-surface p-4 hover:bg-raised transition-colors">
-          <span className="grid place-items-center size-10 rounded-full bg-raised text-fg2 border border-subtle shrink-0"><Mic size={20} strokeWidth={1.75} /></span>
+          <span className="grid place-items-center size-10 rounded-full bg-raised text-fg2 border border-subtle shrink-0"><Mic size={20} strokeWidth={1.75} aria-hidden /></span>
           <span className="flex-1 min-w-0">
-            <span className="block font-medium">Set up your voice</span>
-            <span className="block t-small text-fg2">About 3 minutes, or pick a ready-made Hinglish, Hindi or Indian English narrator.</span>
+            <span className="block font-medium">Choose who narrates your videos</span>
+            <span className="block t-small text-fg2">Record your own voice (about 3 minutes) or pick a ready-made Hinglish, Hindi, Bengali or Indian English narrator.</span>
           </span>
-          <ChevronRight className="text-fg3" size={20} />
+          <ChevronRight className="text-fg3" size={20} aria-hidden />
         </Link>
       )}
 
-      <div role="tablist" className="flex gap-1 border-b border-subtle mb-6">
+      <div role="tablist" aria-label="Library" className="flex gap-1 border-b border-subtle mb-6"
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          const next = tab === "materials" ? "videos" : "materials";
+          setTab(next);
+          document.getElementById(`tab-${next}`)?.focus();
+        }}>
         {(["materials", "videos"] as const).map((t) => (
           <button
             key={t}
+            id={`tab-${t}`}
             role="tab"
             aria-selected={tab === t}
+            aria-controls="library-panel"
+            tabIndex={tab === t ? 0 : -1}
             onClick={() => setTab(t)}
             className={`h-11 px-4 -mb-px border-b-2 capitalize font-medium t-small transition-colors ${tab === t ? "border-blue text-fg" : "border-transparent text-fg2 hover:text-fg"}`}
           >
-            {t} <span className="text-fg3 ml-1">{t === "materials" ? materials.length : videos.length}</span>
+            {t === "materials" ? "Uploads" : "Videos"} <span className="text-fg2 ml-1">{t === "materials" ? materials.length : videos.length}</span>
           </button>
         ))}
       </div>
 
+      <div id="library-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
       {tab === "materials" ? (
         materials.length === 0 ? (
-          <EmptyState title="Nothing here yet. Upload some notes and we'll find the problems inside." cta={<ButtonLink href="/app">New chat</ButtonLink>} />
+          <EmptyState title="No uploads yet." body="Worksheets you add to a lesson or a quick explanation show up here." cta={<ButtonLink href="/lessons">Go to your lessons</ButtonLink>} />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {materials.map((m) => {
@@ -81,7 +91,7 @@ export default function Library() {
           </div>
         )
       ) : videos.length === 0 ? (
-        <EmptyState title="No videos yet. Pick a problem and tap “Explain this”." />
+        <EmptyState title="No videos yet." body="Generate videos from a lesson, or make a quick one-off explanation." cta={<div className="flex flex-wrap justify-center gap-2"><ButtonLink href="/lessons/new">Create lesson</ButtonLink><ButtonLink href="/explain" variant="secondary">Quick explanation</ButtonLink></div>} />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {videos.map((raw) => {
@@ -115,7 +125,7 @@ export default function Library() {
           })}
         </div>
       )}
-
+      </div>
     </>
   );
 }

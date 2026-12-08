@@ -1,0 +1,875 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "subject": "physics",
+  "session": "2026-27",
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official PDF text; subtopics follow the matching NCERT chapter sections"
+  },
+  "source": {
+    "title": "CBSE Senior Secondary Curriculum Part 2, Physics Class XI (2026-27)",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Physics_SecP2_2026-27.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "Physical World and Measurement",
+        "Kinematics",
+        "Laws of Motion",
+        "Work, Energy and Power"
+      ],
+      "marks": 23
+    },
+    {
+      "units": [
+        "Motion of System of Particles and Rigid Body",
+        "Gravitation"
+      ],
+      "marks": 17
+    },
+    {
+      "units": [
+        "Properties of Bulk Matter",
+        "Thermodynamics",
+        "Behaviour of Perfect Gases and Kinetic Theory of Gases"
+      ],
+      "marks": 20
+    },
+    {
+      "units": [
+        "Oscillations and Waves"
+      ],
+      "marks": 10
+    }
+  ],
+  "units": [
+    {
+      "name": "Physical World and Measurement",
+      "chapters": [
+        {
+          "id": "units-and-measurements",
+          "name": "Units and Measurements",
+          "topics": [
+            {
+              "name": "Need for measurement; systems of units; SI fundamental and derived units",
+              "subtopics": [
+                "Physical quantities",
+                "CGS, FPS, MKS and SI",
+                "Seven base units and supplementary units",
+                "Prefixes and powers of ten",
+                "Measurement of length (parallax), mass and time"
+              ]
+            },
+            {
+              "name": "Significant figures",
+              "subtopics": [
+                "Rules for counting",
+                "Rounding off",
+                "Significant figures in arithmetic operations"
+              ]
+            },
+            {
+              "name": "Uncertainty in results",
+              "subtopics": [
+                "Accuracy and precision",
+                "Systematic and random errors",
+                "Absolute, relative and percentage error",
+                "Combination of errors in sum, difference, product and powers"
+              ]
+            },
+            {
+              "name": "Dimensions of physical quantities",
+              "subtopics": [
+                "Dimensional formulae",
+                "Dimensional constants and dimensionless quantities"
+              ]
+            },
+            {
+              "name": "Dimensional analysis and its applications",
+              "subtopics": [
+                "Checking dimensional consistency",
+                "Deducing relations among quantities",
+                "Converting units between systems",
+                "Limitations"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kinematics",
+      "chapters": [
+        {
+          "id": "motion-in-a-straight-line",
+          "name": "Motion in a Straight Line",
+          "topics": [
+            {
+              "name": "Frame of reference",
+              "subtopics": [
+                "Rest and motion are relative",
+                "Position, path length and displacement"
+              ]
+            },
+            {
+              "name": "Elementary differentiation and integration for describing motion",
+              "subtopics": [
+                "Derivative as rate of change",
+                "v = dx/dt, a = dv/dt",
+                "Integration as area under a curve"
+              ]
+            },
+            {
+              "name": "Uniform and non-uniform motion",
+              "subtopics": [
+                "Equal displacements in equal intervals"
+              ]
+            },
+            {
+              "name": "Average speed, average velocity and instantaneous velocity",
+              "subtopics": [
+                "Definitions and differences",
+                "Instantaneous velocity as slope of x–t graph"
+              ]
+            },
+            {
+              "name": "Uniformly accelerated motion",
+              "subtopics": [
+                "Acceleration",
+                "Sign of acceleration",
+                "Free fall"
+              ]
+            },
+            {
+              "name": "Position-time and velocity-time graphs",
+              "subtopics": [
+                "Slope of x–t and v–t graphs",
+                "Area under v–t and a–t graphs",
+                "Graphs for common motions"
+              ]
+            },
+            {
+              "name": "Equations of uniformly accelerated motion (graphical and calculus treatment)",
+              "subtopics": [
+                "v = u + at, s = ut + ½at², v² = u² + 2as",
+                "Distance in the nth second",
+                "Stopping distance and reaction time",
+                "Relative velocity in one dimension"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "motion-in-a-plane",
+          "name": "Motion in a Plane",
+          "topics": [
+            {
+              "name": "Scalars and vectors; position and displacement vectors",
+              "subtopics": [
+                "Representation of vectors",
+                "Position and displacement vectors",
+                "General vectors and notation"
+              ]
+            },
+            {
+              "name": "Equality of vectors; multiplication by a real number",
+              "subtopics": [
+                "Equal, negative, null vectors",
+                "Scaling a vector"
+              ]
+            },
+            {
+              "name": "Addition and subtraction of vectors",
+              "subtopics": [
+                "Triangle law and parallelogram law",
+                "Magnitude and direction of resultant",
+                "Relative velocity in two dimensions (rain–man, river–boat)"
+              ]
+            },
+            {
+              "name": "Unit vectors; resolution into rectangular components",
+              "subtopics": [
+                "î, ĵ, k̂",
+                "Resolving a vector in a plane and in 3-D",
+                "Analytical addition using components"
+              ]
+            },
+            {
+              "name": "Scalar (dot) and vector (cross) products",
+              "subtopics": [
+                "Definition and geometric meaning",
+                "Properties",
+                "Component form"
+              ]
+            },
+            {
+              "name": "Motion in a plane with uniform velocity and uniform acceleration",
+              "subtopics": [
+                "Position, velocity and acceleration vectors",
+                "Equations of motion in vector form"
+              ]
+            },
+            {
+              "name": "Projectile motion",
+              "subtopics": [
+                "Independence of horizontal and vertical motion",
+                "Equation of trajectory (parabola)",
+                "Time of flight, maximum height and horizontal range",
+                "Maximum range at 45°"
+              ]
+            },
+            {
+              "name": "Uniform circular motion",
+              "subtopics": [
+                "Angular displacement, angular velocity",
+                "Centripetal acceleration v²/r = ω²r",
+                "Period and frequency"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Laws of Motion",
+      "chapters": [
+        {
+          "id": "laws-of-motion",
+          "name": "Laws of Motion",
+          "topics": [
+            {
+              "name": "Intuitive concept of force; inertia; Newton's first law",
+              "subtopics": [
+                "Aristotle's fallacy and Galileo's law of inertia",
+                "Inertia of rest, motion and direction"
+              ]
+            },
+            {
+              "name": "Momentum and Newton's second law; impulse",
+              "subtopics": [
+                "F = dp/dt",
+                "F = ma as special case",
+                "Impulse and impulsive forces",
+                "Force–time graphs"
+              ]
+            },
+            {
+              "name": "Newton's third law",
+              "subtopics": [
+                "Action–reaction pairs",
+                "Free-body diagrams",
+                "Connected bodies and pulleys",
+                "Apparent weight in a lift"
+              ]
+            },
+            {
+              "name": "Conservation of linear momentum and applications",
+              "subtopics": [
+                "Recoil of a gun",
+                "Rocket propulsion (qualitative)",
+                "Explosions"
+              ]
+            },
+            {
+              "name": "Equilibrium of concurrent forces",
+              "subtopics": [
+                "Lami's theorem",
+                "Resolving forces in equilibrium"
+              ]
+            },
+            {
+              "name": "Static and kinetic friction; laws of friction; rolling friction; lubrication",
+              "subtopics": [
+                "Limiting friction",
+                "Coefficients of friction",
+                "Angle of friction and angle of repose",
+                "Motion on rough inclined planes",
+                "Advantages and disadvantages of friction"
+              ]
+            },
+            {
+              "name": "Centripetal force; vehicle on a level circular road and on a banked road",
+              "subtopics": [
+                "Maximum safe speed on a level road",
+                "Banking of roads (with and without friction)",
+                "Examples of circular motion"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Work, Energy and Power",
+      "chapters": [
+        {
+          "id": "work-energy-and-power",
+          "name": "Work, Energy and Power",
+          "topics": [
+            {
+              "name": "Work done by constant and variable forces",
+              "subtopics": [
+                "W = F·s",
+                "Work as area under force–displacement graph",
+                "Positive, negative and zero work"
+              ]
+            },
+            {
+              "name": "Kinetic energy and the work-energy theorem",
+              "subtopics": [
+                "KE = ½mv²",
+                "Relation between KE and momentum",
+                "Work-energy theorem for variable force"
+              ]
+            },
+            {
+              "name": "Power",
+              "subtopics": [
+                "Average and instantaneous power",
+                "P = F·v",
+                "Units: watt, horsepower, kWh"
+              ]
+            },
+            {
+              "name": "Potential energy; potential energy of a spring",
+              "subtopics": [
+                "Gravitational PE",
+                "Spring force and Hooke's law",
+                "Elastic PE ½kx²",
+                "Conservation of mechanical energy"
+              ]
+            },
+            {
+              "name": "Conservative and non-conservative forces",
+              "subtopics": [
+                "Path independence",
+                "Work around a closed loop",
+                "Friction and energy loss"
+              ]
+            },
+            {
+              "name": "Motion in a vertical circle",
+              "subtopics": [
+                "Speed and tension at highest and lowest points",
+                "Minimum speed to complete the circle"
+              ]
+            },
+            {
+              "name": "Elastic and inelastic collisions in one and two dimensions",
+              "subtopics": [
+                "Conservation of momentum in collisions",
+                "Coefficient of restitution",
+                "Perfectly elastic 1-D collision formulas",
+                "Perfectly inelastic collisions",
+                "Glancing collisions in 2-D"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Motion of System of Particles and Rigid Body",
+      "chapters": [
+        {
+          "id": "system-of-particles-and-rotational-motion",
+          "name": "System of Particles and Rotational Motion",
+          "topics": [
+            {
+              "name": "Centre of mass of a two-particle system; motion of centre of mass",
+              "subtopics": [
+                "Rigid body; translational and rotational motion",
+                "Momentum conservation and centre-of-mass motion"
+              ]
+            },
+            {
+              "name": "Centre of mass of a rigid body; uniform rod",
+              "subtopics": [
+                "Symmetric bodies",
+                "CM of a uniform rod by integration"
+              ]
+            },
+            {
+              "name": "Moment of a force (torque)",
+              "subtopics": [
+                "τ = r × F",
+                "Couple",
+                "Principle of moments"
+              ]
+            },
+            {
+              "name": "Angular momentum and its conservation",
+              "subtopics": [
+                "L = r × p",
+                "τ = dL/dt",
+                "Examples: spinning skater, diver"
+              ]
+            },
+            {
+              "name": "Equilibrium of rigid bodies",
+              "subtopics": [
+                "Translational and rotational equilibrium",
+                "Centre of gravity"
+              ]
+            },
+            {
+              "name": "Equations of rotational motion; comparison of linear and rotational motion",
+              "subtopics": [
+                "Kinematics of rotation about a fixed axis",
+                "Dynamics: τ = Iα",
+                "Work and power in rotation",
+                "Rotational kinetic energy"
+              ]
+            },
+            {
+              "name": "Moment of inertia and radius of gyration; values for simple objects",
+              "subtopics": [
+                "Definition of I",
+                "Radius of gyration",
+                "Moment of inertia of ring, disc, rod, sphere (no derivation)",
+                "Parallel and perpendicular axis theorems (statements)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gravitation",
+      "chapters": [
+        {
+          "id": "gravitation",
+          "name": "Gravitation",
+          "topics": [
+            {
+              "name": "Kepler's laws of planetary motion",
+              "subtopics": [
+                "Law of orbits, areas and periods",
+                "Areal velocity and angular momentum"
+              ]
+            },
+            {
+              "name": "Universal law of gravitation",
+              "subtopics": [
+                "F = Gm₁m₂/r²",
+                "Gravitational constant and its measurement",
+                "Shell theorem (qualitative)"
+              ]
+            },
+            {
+              "name": "Acceleration due to gravity and its variation with altitude and depth",
+              "subtopics": [
+                "Relation g = GM/R²",
+                "Variation with height",
+                "Variation with depth"
+              ]
+            },
+            {
+              "name": "Gravitational potential energy and gravitational potential",
+              "subtopics": [
+                "U = −GMm/r",
+                "Potential due to a point mass"
+              ]
+            },
+            {
+              "name": "Escape speed",
+              "subtopics": [
+                "Derivation and value for Earth",
+                "Why the Moon has no atmosphere"
+              ]
+            },
+            {
+              "name": "Orbital velocity and energy of a satellite",
+              "subtopics": [
+                "Orbital speed and period",
+                "Kinetic, potential and total energy of a satellite",
+                "Geostationary and polar satellites",
+                "Weightlessness"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Properties of Bulk Matter",
+      "chapters": [
+        {
+          "id": "mechanical-properties-of-solids",
+          "name": "Mechanical Properties of Solids",
+          "topics": [
+            {
+              "name": "Elasticity; stress-strain relationship; Hooke's law",
+              "subtopics": [
+                "Elastic and plastic behaviour",
+                "Types of stress and strain",
+                "Stress–strain curve: proportional limit, yield point, breaking point"
+              ]
+            },
+            {
+              "name": "Young's modulus, bulk modulus and shear modulus",
+              "subtopics": [
+                "Definitions and units",
+                "Determination of Young's modulus",
+                "Compressibility"
+              ]
+            },
+            {
+              "name": "Poisson's ratio; elastic energy",
+              "subtopics": [
+                "Lateral and longitudinal strain",
+                "Elastic potential energy per unit volume"
+              ]
+            },
+            {
+              "name": "Applications of elastic behaviour",
+              "subtopics": [
+                "Design of beams and bridges",
+                "Crane ropes",
+                "Height limit of mountains"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mechanical-properties-of-fluids",
+          "name": "Mechanical Properties of Fluids",
+          "topics": [
+            {
+              "name": "Pressure due to a fluid column; effect of gravity",
+              "subtopics": [
+                "Pressure and density",
+                "P = P₀ + ρgh",
+                "Atmospheric and gauge pressure",
+                "Barometer and manometer"
+              ]
+            },
+            {
+              "name": "Pascal's law: hydraulic lift and brakes",
+              "subtopics": [
+                "Statement",
+                "Hydraulic machines"
+              ]
+            },
+            {
+              "name": "Viscosity, Stokes' law and terminal velocity",
+              "subtopics": [
+                "Coefficient of viscosity",
+                "Stokes' law",
+                "Terminal velocity of a falling sphere"
+              ]
+            },
+            {
+              "name": "Streamline and turbulent flow; critical velocity",
+              "subtopics": [
+                "Equation of continuity",
+                "Reynolds number (qualitative)"
+              ]
+            },
+            {
+              "name": "Bernoulli's theorem; Torricelli's law; dynamic lift",
+              "subtopics": [
+                "Derivation of Bernoulli's equation",
+                "Speed of efflux",
+                "Venturimeter",
+                "Lift on aircraft wings",
+                "Magnus effect"
+              ]
+            },
+            {
+              "name": "Surface energy and surface tension; angle of contact",
+              "subtopics": [
+                "Molecular explanation",
+                "Surface energy and surface tension relation",
+                "Angle of contact and wetting",
+                "Detergents and surface tension"
+              ]
+            },
+            {
+              "name": "Excess pressure across a curved surface; drops, bubbles and capillary rise",
+              "subtopics": [
+                "Excess pressure in a drop and a bubble",
+                "Capillary rise h = 2S cosθ/ρgr"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "thermal-properties-of-matter",
+          "name": "Thermal Properties of Matter",
+          "topics": [
+            {
+              "name": "Heat and temperature",
+              "subtopics": [
+                "Temperature scales",
+                "Ideal-gas equation and absolute temperature"
+              ]
+            },
+            {
+              "name": "Thermal expansion of solids, liquids and gases; anomalous expansion of water",
+              "subtopics": [
+                "Linear, area and volume expansion",
+                "Relation between coefficients",
+                "Thermal stress",
+                "Anomalous behaviour of water"
+              ]
+            },
+            {
+              "name": "Specific heat capacity; Cp and Cv; calorimetry",
+              "subtopics": [
+                "Heat capacity and specific heat",
+                "Molar specific heat",
+                "Principle of calorimetry"
+              ]
+            },
+            {
+              "name": "Change of state; latent heat",
+              "subtopics": [
+                "Melting, boiling, sublimation",
+                "Triple point",
+                "Latent heat of fusion and vaporisation",
+                "Temperature–time heating curve"
+              ]
+            },
+            {
+              "name": "Conduction, convection and radiation; thermal conductivity",
+              "subtopics": [
+                "Fourier's law of conduction",
+                "Thermal conductivity",
+                "Convection currents",
+                "Greenhouse effect"
+              ]
+            },
+            {
+              "name": "Blackbody radiation; Wien's displacement law; Stefan's law",
+              "subtopics": [
+                "Blackbody spectrum",
+                "λₘT = constant",
+                "E = σT⁴",
+                "Newton's law of cooling"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thermodynamics",
+      "chapters": [
+        {
+          "id": "thermodynamics",
+          "name": "Thermodynamics",
+          "topics": [
+            {
+              "name": "Thermal equilibrium and the zeroth law",
+              "subtopics": [
+                "Definition of temperature through the zeroth law"
+              ]
+            },
+            {
+              "name": "Heat, work and internal energy",
+              "subtopics": [
+                "Internal energy as a state function",
+                "Work done by a gas pdV"
+              ]
+            },
+            {
+              "name": "First law of thermodynamics",
+              "subtopics": [
+                "ΔQ = ΔU + ΔW",
+                "Specific heat capacities of gases",
+                "Cp − Cv = R"
+              ]
+            },
+            {
+              "name": "Second law of thermodynamics",
+              "subtopics": [
+                "Kelvin–Planck and Clausius statements",
+                "Heat engines and refrigerators",
+                "Carnot engine and efficiency"
+              ]
+            },
+            {
+              "name": "State variables and equation of state",
+              "subtopics": [
+                "Extensive and intensive variables",
+                "Indicator (p–V) diagrams"
+              ]
+            },
+            {
+              "name": "Isothermal, adiabatic, reversible, irreversible and cyclic processes",
+              "subtopics": [
+                "Work done in isothermal and adiabatic processes",
+                "Isobaric and isochoric processes",
+                "Quasi-static processes"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Behaviour of Perfect Gases and Kinetic Theory of Gases",
+      "chapters": [
+        {
+          "id": "kinetic-theory",
+          "name": "Kinetic Theory",
+          "topics": [
+            {
+              "name": "Equation of state of a perfect gas; work done in compressing a gas",
+              "subtopics": [
+                "Molecular nature of matter",
+                "Boyle's, Charles' and Avogadro's laws",
+                "pV = nRT"
+              ]
+            },
+            {
+              "name": "Assumptions of kinetic theory; kinetic origin of pressure",
+              "subtopics": [
+                "Postulates of kinetic theory",
+                "Derivation p = ⅓ρv²"
+              ]
+            },
+            {
+              "name": "Kinetic interpretation of temperature; rms speed",
+              "subtopics": [
+                "Average KE ∝ T",
+                "rms, mean and most probable speeds",
+                "Dalton's law of partial pressures"
+              ]
+            },
+            {
+              "name": "Degrees of freedom; law of equipartition; specific heats of gases",
+              "subtopics": [
+                "Degrees of freedom for mono-, di- and polyatomic gases",
+                "Equipartition of energy",
+                "Cv, Cp and γ for gases",
+                "Specific heat of solids and water"
+              ]
+            },
+            {
+              "name": "Mean free path; Avogadro's number",
+              "subtopics": [
+                "Expression for mean free path",
+                "Avogadro's number"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oscillations and Waves",
+      "chapters": [
+        {
+          "id": "oscillations",
+          "name": "Oscillations",
+          "topics": [
+            {
+              "name": "Periodic motion: time period, frequency, displacement as a function of time",
+              "subtopics": [
+                "Periodic and oscillatory motion",
+                "Period, frequency and angular frequency",
+                "Periodic functions"
+              ]
+            },
+            {
+              "name": "Simple harmonic motion and its relation to uniform circular motion; phase",
+              "subtopics": [
+                "x = A cos(ωt + φ)",
+                "Amplitude and phase",
+                "SHM as projection of uniform circular motion",
+                "Velocity and acceleration in SHM"
+              ]
+            },
+            {
+              "name": "Oscillations of a loaded spring: restoring force and force constant",
+              "subtopics": [
+                "F = −kx",
+                "T = 2π√(m/k)",
+                "Springs in series and parallel"
+              ]
+            },
+            {
+              "name": "Energy in SHM",
+              "subtopics": [
+                "Kinetic and potential energy",
+                "Total energy constant",
+                "Energy–displacement graphs"
+              ]
+            },
+            {
+              "name": "Simple pendulum and its time period",
+              "subtopics": [
+                "Derivation T = 2π√(l/g)",
+                "Small-angle approximation",
+                "Seconds pendulum"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "waves",
+          "name": "Waves",
+          "topics": [
+            {
+              "name": "Transverse and longitudinal waves",
+              "subtopics": [
+                "Mechanical waves",
+                "Wave motion as energy transfer"
+              ]
+            },
+            {
+              "name": "Speed of a travelling wave",
+              "subtopics": [
+                "Speed on a stretched string √(T/μ)",
+                "Speed of sound; Newton's formula and Laplace correction",
+                "Effect of temperature, pressure and humidity"
+              ]
+            },
+            {
+              "name": "Displacement relation for a progressive wave",
+              "subtopics": [
+                "y = a sin(kx − ωt + φ)",
+                "Amplitude, phase, wavelength, wave number, period, frequency",
+                "v = fλ = ω/k"
+              ]
+            },
+            {
+              "name": "Principle of superposition",
+              "subtopics": [
+                "Interference of waves (constructive and destructive)"
+              ]
+            },
+            {
+              "name": "Reflection of waves",
+              "subtopics": [
+                "Reflection at rigid and open boundaries",
+                "Phase change on reflection"
+              ]
+            },
+            {
+              "name": "Standing waves in strings and organ pipes; fundamental and harmonics",
+              "subtopics": [
+                "Nodes and antinodes",
+                "Modes of a stretched string",
+                "Open and closed pipes",
+                "Harmonics and overtones"
+              ]
+            },
+            {
+              "name": "Beats",
+              "subtopics": [
+                "Beat frequency ν₁ − ν₂",
+                "Tuning musical instruments"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

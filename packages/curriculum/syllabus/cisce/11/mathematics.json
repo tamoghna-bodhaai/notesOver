@@ -1,0 +1,775 @@
+{
+  "board": "cisce",
+  "certificate": "ISC",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "boardExamYear": 2028,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ISC Revised Syllabus 2026, Mathematics Class XI (current for ISC 2027)",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/17.-ISC-Mathematics-XI-Revised_020424_ISC2026.pdf"
+  },
+  "notes": "Section A is compulsory; candidates choose Section B (pure) or Section C (applied).",
+  "units": [
+    {
+      "name": "Sets and Functions",
+      "section": "A",
+      "marks": 20,
+      "chapters": [
+        {
+          "id": "sets",
+          "name": "Sets",
+          "topics": [
+            {
+              "name": "Representations; empty, finite, infinite and equal sets",
+              "subtopics": [
+                "Roster and set-builder form",
+                "Cardinal number"
+              ]
+            },
+            {
+              "name": "Subsets; intervals; power set; universal set",
+              "subtopics": [
+                "Proper subsets",
+                "Number of subsets 2ⁿ",
+                "Open and closed intervals"
+              ]
+            },
+            {
+              "name": "Venn diagrams; union, intersection, difference, complement",
+              "subtopics": [
+                "Laws of algebra of sets",
+                "De Morgan's laws",
+                "n(A ∪ B) = n(A) + n(B) − n(A ∩ B)",
+                "Practical problems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "relations-and-functions",
+          "name": "Relations and Functions",
+          "topics": [
+            {
+              "name": "Ordered pairs and Cartesian product",
+              "subtopics": [
+                "A × B",
+                "n(A × B)"
+              ]
+            },
+            {
+              "name": "Relations: domain, co-domain, range",
+              "subtopics": [
+                "Arrow diagrams",
+                "Inverse relation"
+              ]
+            },
+            {
+              "name": "Functions as mappings; real-valued functions and their graphs",
+              "subtopics": [
+                "Domain and range",
+                "Constant, identity, polynomial, rational, modulus, signum, greatest integer, exponential, logarithmic functions",
+                "Even and odd functions"
+              ]
+            },
+            {
+              "name": "Algebra of functions",
+              "subtopics": [
+                "Sum, difference, product, quotient"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "trigonometric-functions",
+          "name": "Trigonometric Functions",
+          "topics": [
+            {
+              "name": "Angles in radians and degrees; s = rθ; area of a sector",
+              "subtopics": [
+                "Conversion",
+                "Arc length and sector area problems"
+              ]
+            },
+            {
+              "name": "Trigonometric functions via the unit circle",
+              "subtopics": [
+                "Values at standard angles",
+                "Allied angles"
+              ]
+            },
+            {
+              "name": "Signs, domain, range and periods; graphs of the six functions",
+              "subtopics": [
+                "ASTC rule",
+                "Periodicity",
+                "Graphs and transformations"
+              ]
+            },
+            {
+              "name": "Compound angle formulae sin(A ± B), cos(A ± B), tan(A ± B)",
+              "subtopics": [
+                "Proofs",
+                "sin(A + B)sin(A − B) identities"
+              ]
+            },
+            {
+              "name": "Double, triple and half-angle formulae",
+              "subtopics": [
+                "sin 2A, cos 2A, tan 2A",
+                "sin 3A, cos 3A, tan 3A",
+                "Half-angle forms",
+                "Values of 15°, 18°, 22.5°"
+              ]
+            },
+            {
+              "name": "Sum-to-product and product-to-sum formulae",
+              "subtopics": [
+                "Conversions",
+                "Conditional identities in a triangle",
+                "Trigonometric equations (general solutions)",
+                "Sine and cosine rules"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Algebra",
+      "section": "A",
+      "marks": 24,
+      "chapters": [
+        {
+          "id": "complex-numbers",
+          "name": "Complex Numbers",
+          "topics": [
+            {
+              "name": "Algebraic properties of complex numbers",
+              "subtopics": [
+                "i and its powers",
+                "Operations",
+                "Equality"
+              ]
+            },
+            {
+              "name": "Conjugate, modulus and argument",
+              "subtopics": [
+                "Properties",
+                "Principal argument"
+              ]
+            },
+            {
+              "name": "Argand plane and polar representation",
+              "subtopics": [
+                "r(cos θ + i sin θ)",
+                "Geometric meaning of operations",
+                "Locus problems"
+              ]
+            },
+            {
+              "name": "Square root of a complex number",
+              "subtopics": [
+                "Method of equating parts"
+              ]
+            },
+            {
+              "name": "Cube roots of unity",
+              "subtopics": [
+                "1, ω, ω²",
+                "Properties 1 + ω + ω² = 0, ω³ = 1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quadratic-equations",
+          "name": "Quadratic Equations",
+          "topics": [
+            {
+              "name": "Fundamental theorem of algebra (statement)",
+              "subtopics": [
+                "Number of roots"
+              ]
+            },
+            {
+              "name": "Nature of roots; sum and product of roots",
+              "subtopics": [
+                "Discriminant",
+                "Complex roots",
+                "Symmetric functions of roots"
+              ]
+            },
+            {
+              "name": "Framing equations with given roots; common roots",
+              "subtopics": [
+                "Transformed roots",
+                "Condition for a common root"
+              ]
+            },
+            {
+              "name": "Sign of a quadratic function",
+              "subtopics": [
+                "Graph of ax² + bx + c",
+                "Always positive/negative conditions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "linear-and-quadratic-inequalities",
+          "name": "Linear and Quadratic Inequalities",
+          "topics": [
+            {
+              "name": "Linear inequalities in one variable",
+              "subtopics": [
+                "Solving and graphing",
+                "Systems of linear inequalities in two variables (graphical)"
+              ]
+            },
+            {
+              "name": "Quadratic inequalities by the method of intervals",
+              "subtopics": [
+                "Wavy curve method"
+              ]
+            },
+            {
+              "name": "Rational inequalities",
+              "subtopics": [
+                "Critical points",
+                "Inequalities with modulus"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "permutations-and-combinations",
+          "name": "Permutations and Combinations",
+          "topics": [
+            {
+              "name": "Fundamental principle of counting",
+              "subtopics": [
+                "Multiplication and addition rules",
+                "Factorial"
+              ]
+            },
+            {
+              "name": "Permutations with restrictions; repeated objects",
+              "subtopics": [
+                "nPr",
+                "Objects always together or never together",
+                "Permutations of alike objects",
+                "Repetition allowed"
+              ]
+            },
+            {
+              "name": "Circular permutations",
+              "subtopics": [
+                "(n − 1)!",
+                "Necklaces and garlands"
+              ]
+            },
+            {
+              "name": "Combinations and their properties",
+              "subtopics": [
+                "nCr",
+                "nCr = nCn−r",
+                "Pascal's rule"
+              ]
+            },
+            {
+              "name": "Mixed problems",
+              "subtopics": [
+                "Selection then arrangement",
+                "Geometry problems: diagonals, triangles"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "binomial-theorem",
+          "name": "Binomial Theorem",
+          "topics": [
+            {
+              "name": "Binomial theorem for positive integral index (proof by induction)",
+              "subtopics": [
+                "Principle of mathematical induction",
+                "Expansion"
+              ]
+            },
+            {
+              "name": "Pascal's triangle",
+              "subtopics": [
+                "Binomial coefficients",
+                "Properties"
+              ]
+            },
+            {
+              "name": "General and middle terms",
+              "subtopics": [
+                "Tr+1",
+                "Middle terms",
+                "Term independent of x",
+                "Coefficient of xᵏ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sequences-and-series",
+          "name": "Sequences and Series",
+          "topics": [
+            {
+              "name": "Arithmetic progression and arithmetic means",
+              "subtopics": [
+                "nth term and sum",
+                "Inserting AMs"
+              ]
+            },
+            {
+              "name": "Geometric progression; sum of n terms and infinite GP",
+              "subtopics": [
+                "nth term",
+                "Sₙ",
+                "S∞",
+                "Recurring decimals as GP"
+              ]
+            },
+            {
+              "name": "Geometric means; AM-GM relation",
+              "subtopics": [
+                "Inserting GMs",
+                "AM ≥ GM",
+                "Harmonic progression (introduction)"
+              ]
+            },
+            {
+              "name": "Special sums Σn, Σn², Σn³",
+              "subtopics": [
+                "Sum of series using Σ notation",
+                "Arithmetico-geometric series (simple)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coordinate Geometry",
+      "section": "A",
+      "marks": 8,
+      "chapters": [
+        {
+          "id": "straight-lines",
+          "name": "Straight Lines",
+          "topics": [
+            {
+              "name": "Shifting of origin",
+              "subtopics": [
+                "Change of coordinates"
+              ]
+            },
+            {
+              "name": "Slope and angle between lines; parallel and perpendicular conditions",
+              "subtopics": [
+                "tan θ = |(m₁ − m₂)/(1 + m₁m₂)|"
+              ]
+            },
+            {
+              "name": "Forms of the equation of a line, including normal form",
+              "subtopics": [
+                "Point-slope, two-point, slope-intercept, intercept, normal form"
+              ]
+            },
+            {
+              "name": "General equation of a line",
+              "subtopics": [
+                "Converting between forms"
+              ]
+            },
+            {
+              "name": "Family of lines through an intersection",
+              "subtopics": [
+                "L₁ + λL₂ = 0",
+                "Concurrency"
+              ]
+            },
+            {
+              "name": "Distance of a point from a line; distance between parallel lines",
+              "subtopics": [
+                "Formulas",
+                "Foot of perpendicular"
+              ]
+            },
+            {
+              "name": "Angle bisectors; locus",
+              "subtopics": [
+                "Equations of angle bisectors",
+                "Locus problems"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "circles",
+          "name": "Circles",
+          "topics": [
+            {
+              "name": "Standard, diameter, general and parametric forms",
+              "subtopics": [
+                "(x − h)² + (y − k)² = r²",
+                "Diameter form",
+                "General form",
+                "Parametric form"
+              ]
+            },
+            {
+              "name": "Centre and radius from the equation",
+              "subtopics": [
+                "Conditions for a circle"
+              ]
+            },
+            {
+              "name": "Circle through three non-collinear points",
+              "subtopics": [
+                "Solving for g, f, c",
+                "Tangent to a circle (condition)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Calculus",
+      "section": "A",
+      "marks": 6,
+      "chapters": [
+        {
+          "id": "limits-and-derivatives",
+          "name": "Limits and Derivatives",
+          "topics": [
+            {
+              "name": "Intuitive idea of limits; indeterminate forms",
+              "subtopics": [
+                "Left and right limits",
+                "0/0, ∞/∞"
+              ]
+            },
+            {
+              "name": "Limits of algebraic, trigonometric, exponential and logarithmic functions",
+              "subtopics": [
+                "Factorisation and rationalisation",
+                "Standard limits",
+                "L'Hôpital's rule (where permitted)"
+              ]
+            },
+            {
+              "name": "Derivative as rate of change and slope of tangent",
+              "subtopics": [
+                "Geometrical meaning"
+              ]
+            },
+            {
+              "name": "Differentiation from first principles",
+              "subtopics": [
+                "xⁿ, sin x, cos x, eˣ, log x"
+              ]
+            },
+            {
+              "name": "Derivatives of sums, products and quotients",
+              "subtopics": [
+                "Product and quotient rules"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Statistics and Probability",
+      "section": "A",
+      "marks": 7,
+      "chapters": [
+        {
+          "id": "statistics",
+          "name": "Statistics",
+          "topics": [
+            {
+              "name": "Mean, median and mode",
+              "subtopics": [
+                "Ungrouped and grouped data"
+              ]
+            },
+            {
+              "name": "Range and mean deviation",
+              "subtopics": [
+                "Mean deviation about mean and median"
+              ]
+            },
+            {
+              "name": "Variance and standard deviation: direct, short-cut and step-deviation methods",
+              "subtopics": [
+                "Each method",
+                "Coefficient of variation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "probability",
+          "name": "Probability",
+          "topics": [
+            {
+              "name": "Random experiments and sample spaces",
+              "subtopics": [
+                "Outcomes"
+              ]
+            },
+            {
+              "name": "Types of events",
+              "subtopics": [
+                "Simple, compound, mutually exclusive, exhaustive, complementary"
+              ]
+            },
+            {
+              "name": "Axiomatic probability",
+              "subtopics": [
+                "Axioms",
+                "Equally likely outcomes",
+                "Using permutations and combinations"
+              ]
+            },
+            {
+              "name": "Addition theorem",
+              "subtopics": [
+                "P(A ∪ B)",
+                "Three events",
+                "Odds in favour and against"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Conic Sections",
+      "section": "B",
+      "marks": 7,
+      "chapters": [
+        {
+          "id": "conic-sections",
+          "name": "Conic Sections",
+          "topics": [
+            {
+              "name": "Conics as sections of a cone; focus, directrix, eccentricity",
+              "subtopics": [
+                "Locus definition SP = e·PM",
+                "Classification by e"
+              ]
+            },
+            {
+              "name": "Parabola: standard forms, latus rectum, focus, directrix",
+              "subtopics": [
+                "Four standard forms",
+                "Parametric form",
+                "Focal chord"
+              ]
+            },
+            {
+              "name": "Ellipse: axes, foci, directrices; SP + S′P = 2a",
+              "subtopics": [
+                "Standard equation",
+                "Eccentricity",
+                "Latus rectum",
+                "Parametric form"
+              ]
+            },
+            {
+              "name": "Hyperbola: transverse and conjugate axes; SP − S′P = 2a",
+              "subtopics": [
+                "Standard equation",
+                "Eccentricity",
+                "Rectangular hyperbola (introduction)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Introduction to Three-dimensional Geometry",
+      "section": "B",
+      "marks": 5,
+      "chapters": [
+        {
+          "id": "introduction-to-three-dimensional-geometry",
+          "name": "Introduction to Three-dimensional Geometry",
+          "topics": [
+            {
+              "name": "Coordinate axes and planes",
+              "subtopics": [
+                "Octants"
+              ]
+            },
+            {
+              "name": "Distance formula in 3-D",
+              "subtopics": [
+                "Derivation",
+                "Collinearity"
+              ]
+            },
+            {
+              "name": "Section and midpoint formula in 3-D",
+              "subtopics": [
+                "Internal and external division",
+                "Centroid of a triangle"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mathematical Reasoning",
+      "section": "B",
+      "marks": 3,
+      "chapters": [
+        {
+          "id": "mathematical-reasoning",
+          "name": "Mathematical Reasoning",
+          "topics": [
+            {
+              "name": "Mathematically acceptable statements",
+              "subtopics": [
+                "Statements and non-statements",
+                "Negation"
+              ]
+            },
+            {
+              "name": "Connecting words: and, or, implies, if and only if, there exists",
+              "subtopics": [
+                "Compound statements",
+                "Quantifiers",
+                "Truth tables"
+              ]
+            },
+            {
+              "name": "Validating statements",
+              "subtopics": [
+                "Direct method, contradiction, counter-example"
+              ]
+            },
+            {
+              "name": "Contradiction, converse and contrapositive",
+              "subtopics": [
+                "Forming converses and contrapositives"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Statistics (Applied)",
+      "section": "C",
+      "marks": 5,
+      "chapters": [
+        {
+          "id": "statistics-applied",
+          "name": "Statistics (Applied)",
+          "topics": [
+            {
+              "name": "Combined mean and standard deviation",
+              "subtopics": [
+                "Formulas for combined groups"
+              ]
+            },
+            {
+              "name": "Median, quartiles and mode of grouped data",
+              "subtopics": [
+                "Interpolation formulas",
+                "Ogive",
+                "Deciles and percentiles"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Correlation Analysis",
+      "section": "C",
+      "marks": 4,
+      "chapters": [
+        {
+          "id": "correlation-analysis",
+          "name": "Correlation Analysis",
+          "topics": [
+            {
+              "name": "Covariance",
+              "subtopics": [
+                "Definition and computation"
+              ]
+            },
+            {
+              "name": "Karl Pearson's coefficient of correlation",
+              "subtopics": [
+                "Formula",
+                "Interpretation of r",
+                "Scatter diagrams"
+              ]
+            },
+            {
+              "name": "Spearman's rank correlation",
+              "subtopics": [
+                "Ranks",
+                "Tied ranks"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Index Numbers and Moving Averages",
+      "section": "C",
+      "marks": 6,
+      "chapters": [
+        {
+          "id": "index-numbers-and-moving-averages",
+          "name": "Index Numbers and Moving Averages",
+          "topics": [
+            {
+              "name": "Price index numbers",
+              "subtopics": [
+                "Base year",
+                "Uses of index numbers"
+              ]
+            },
+            {
+              "name": "Simple and weighted aggregate methods",
+              "subtopics": [
+                "Laspeyres-type weights",
+                "Price relatives"
+              ]
+            },
+            {
+              "name": "Moving averages and centred moving averages; plotting",
+              "subtopics": [
+                "3-, 4- and 5-yearly moving averages",
+                "Trend lines"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

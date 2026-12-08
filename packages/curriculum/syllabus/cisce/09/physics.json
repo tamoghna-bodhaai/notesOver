@@ -1,0 +1,482 @@
+{
+  "board": "cisce",
+  "certificate": "ICSE",
+  "grade": 9,
+  "stage": "secondary",
+  "subject": "physics",
+  "session": "2026-27",
+  "boardExamYear": 2028,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ICSE Regulations and Syllabuses 2027, Physics (Science Paper 1, Classes IX–X)",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/10.-Physics.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "all"
+      ],
+      "marks": 80,
+      "note": "one 2-hour 80-mark paper + 20 practical internal assessment"
+    }
+  ],
+  "units": [
+    {
+      "name": "Measurements and Experimentation",
+      "chapters": [
+        {
+          "id": "measurements-and-experimentation",
+          "name": "Measurements and Experimentation",
+          "topics": [
+            {
+              "name": "SI, cgs and fps systems of units",
+              "subtopics": [
+                "Fundamental and derived units",
+                "Units of length, mass and time",
+                "Multiples and sub-multiples",
+                "Light year, astronomical unit, angstrom"
+              ]
+            },
+            {
+              "name": "Vernier callipers: least count and zero error",
+              "subtopics": [
+                "Principle and least count",
+                "Positive and negative zero error and correction",
+                "Measuring length, internal and external diameter, depth"
+              ]
+            },
+            {
+              "name": "Micrometer screw gauge",
+              "subtopics": [
+                "Pitch and least count",
+                "Zero error and backlash error",
+                "Measuring diameter of a wire"
+              ]
+            },
+            {
+              "name": "Simple pendulum: time period, frequency, l vs T² graph, T = 2π√(l/g)",
+              "subtopics": [
+                "Terms: bob, length, oscillation, amplitude",
+                "Factors affecting time period",
+                "Seconds pendulum",
+                "Determining g from the l–T² graph"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Motion in One Dimension",
+      "chapters": [
+        {
+          "id": "motion-in-one-dimension",
+          "name": "Motion in One Dimension",
+          "topics": [
+            {
+              "name": "Scalars and vectors",
+              "subtopics": [
+                "Examples of scalar and vector quantities"
+              ]
+            },
+            {
+              "name": "Rest and motion; distance and displacement",
+              "subtopics": [
+                "Relative nature of rest and motion",
+                "Distance vs displacement"
+              ]
+            },
+            {
+              "name": "Speed, velocity, acceleration and retardation",
+              "subtopics": [
+                "Uniform and non-uniform speed and velocity",
+                "Average speed and average velocity",
+                "Uniform and variable acceleration",
+                "Acceleration due to gravity in free fall"
+              ]
+            },
+            {
+              "name": "Distance-time and velocity-time graphs; meaning of slope",
+              "subtopics": [
+                "Displacement–time graphs for rest, uniform and accelerated motion",
+                "Velocity–time graphs",
+                "Slope gives velocity or acceleration",
+                "Area under v–t graph gives displacement"
+              ]
+            },
+            {
+              "name": "Equations of uniformly accelerated motion with derivations",
+              "subtopics": [
+                "v = u + at",
+                "s = ut + ½at²",
+                "v² = u² + 2as",
+                "Graphical derivations",
+                "Motion under gravity"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Laws of Motion",
+      "chapters": [
+        {
+          "id": "laws-of-motion",
+          "name": "Laws of Motion",
+          "topics": [
+            {
+              "name": "Contact and non-contact forces",
+              "subtopics": [
+                "Friction, normal reaction, tension",
+                "Gravitational, electrostatic, magnetic forces",
+                "Effects of force"
+              ]
+            },
+            {
+              "name": "Newton's first law; inertia",
+              "subtopics": [
+                "Inertia of rest and of motion",
+                "Mass as a measure of inertia",
+                "Everyday examples"
+              ]
+            },
+            {
+              "name": "Linear momentum and Newton's second law F = ma",
+              "subtopics": [
+                "Momentum p = mv",
+                "Rate of change of momentum",
+                "Units: newton and dyne",
+                "Impulse (qualitative)"
+              ]
+            },
+            {
+              "name": "Newton's third law; action-reaction pairs",
+              "subtopics": [
+                "Examples: walking, rowing, rocket, recoil of gun",
+                "Action and reaction act on different bodies"
+              ]
+            },
+            {
+              "name": "Universal law of gravitation",
+              "subtopics": [
+                "F = Gm₁m₂/r²",
+                "Value and units of G"
+              ]
+            },
+            {
+              "name": "Acceleration due to gravity and free fall",
+              "subtopics": [
+                "g = GM/R²",
+                "Free fall equations",
+                "Variation of g (qualitative)"
+              ]
+            },
+            {
+              "name": "Mass and weight; gravitational units of force",
+              "subtopics": [
+                "Differences between mass and weight",
+                "kgf and gf",
+                "W = mg"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fluids",
+      "chapters": [
+        {
+          "id": "fluids",
+          "name": "Fluids",
+          "topics": [
+            {
+              "name": "Thrust and pressure; p = hρg",
+              "subtopics": [
+                "Thrust and pressure in solids",
+                "Pressure exerted by a liquid column",
+                "Factors affecting liquid pressure"
+              ]
+            },
+            {
+              "name": "Consequences of liquid pressure: dam base, diver's suit",
+              "subtopics": [
+                "Wider base of dams",
+                "Water tanks at a height",
+                "Divers' special suits"
+              ]
+            },
+            {
+              "name": "Pascal's law and transmission of pressure",
+              "subtopics": [
+                "Statement",
+                "Hydraulic press, hydraulic jack and hydraulic brakes"
+              ]
+            },
+            {
+              "name": "Atmospheric pressure and its variation with altitude",
+              "subtopics": [
+                "Evidence of atmospheric pressure",
+                "Simple mercury barometer",
+                "Aneroid barometer and altimeter",
+                "Weather forecasting",
+                "Units: mm of Hg, atm, pascal"
+              ]
+            },
+            {
+              "name": "Buoyancy and upthrust",
+              "subtopics": [
+                "Upthrust and its factors",
+                "Why bodies float or sink"
+              ]
+            },
+            {
+              "name": "Archimedes' principle",
+              "subtopics": [
+                "Statement and experimental verification",
+                "Apparent loss in weight"
+              ]
+            },
+            {
+              "name": "Relative density and its determination",
+              "subtopics": [
+                "Density and relative density",
+                "Determining RD of solids and liquids using Archimedes' principle"
+              ]
+            },
+            {
+              "name": "Principle of floatation; ships, submarines, icebergs, balloons",
+              "subtopics": [
+                "Laws of floatation",
+                "Fraction submerged",
+                "Floating of ships, submarines, icebergs, balloons",
+                "Hydrometer (principle)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heat and Energy",
+      "chapters": [
+        {
+          "id": "heat-and-energy",
+          "name": "Heat and Energy",
+          "topics": [
+            {
+              "name": "Heat and temperature",
+              "subtopics": [
+                "Heat as energy",
+                "Temperature scales",
+                "Thermal expansion (examples)"
+              ]
+            },
+            {
+              "name": "Anomalous expansion of water; Hope's experiment",
+              "subtopics": [
+                "Maximum density at 4 °C",
+                "Hope's apparatus",
+                "Consequences: aquatic life, bursting of pipes"
+              ]
+            },
+            {
+              "name": "Energy flow and the laws of thermodynamics",
+              "subtopics": [
+                "Energy flow in ecosystems",
+                "First and second laws (simple statements)"
+              ]
+            },
+            {
+              "name": "Renewable and non-renewable energy sources",
+              "subtopics": [
+                "Solar, wind, hydro, geothermal, tidal, biomass",
+                "Fossil fuels and nuclear energy",
+                "Advantages and limitations"
+              ]
+            },
+            {
+              "name": "Global warming and the greenhouse effect",
+              "subtopics": [
+                "Greenhouse gases",
+                "Consequences and remedies"
+              ]
+            },
+            {
+              "name": "Energy degradation",
+              "subtopics": [
+                "Energy converted to less useful forms",
+                "Examples"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Light",
+      "chapters": [
+        {
+          "id": "light",
+          "name": "Light",
+          "topics": [
+            {
+              "name": "Laws of reflection",
+              "subtopics": [
+                "Terms: incident ray, normal, angle of incidence and reflection",
+                "Regular and diffuse reflection",
+                "Characteristics of images in a plane mirror",
+                "Lateral inversion"
+              ]
+            },
+            {
+              "name": "Images in pairs of parallel and perpendicular plane mirrors",
+              "subtopics": [
+                "Number of images n = 360/θ − 1",
+                "Kaleidoscope and periscope"
+              ]
+            },
+            {
+              "name": "Concave and convex mirrors: terms, f = R/2",
+              "subtopics": [
+                "Pole, centre of curvature, radius, principal axis, focus, focal length",
+                "Real and virtual images"
+              ]
+            },
+            {
+              "name": "Ray diagrams for images in spherical mirrors",
+              "subtopics": [
+                "Rules for drawing rays",
+                "Images formed by a concave mirror for different object positions",
+                "Images formed by a convex mirror"
+              ]
+            },
+            {
+              "name": "Mirror formula and sign convention",
+              "subtopics": [
+                "New Cartesian sign convention",
+                "1/v + 1/u = 1/f",
+                "Magnification"
+              ]
+            },
+            {
+              "name": "Uses of spherical mirrors",
+              "subtopics": [
+                "Concave: shaving, headlights, reflectors",
+                "Convex: rear-view mirrors, street lamps"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sound",
+      "chapters": [
+        {
+          "id": "sound",
+          "name": "Sound",
+          "topics": [
+            {
+              "name": "Sound needs a medium; speed in different media",
+              "subtopics": [
+                "Bell-jar experiment",
+                "Longitudinal and transverse waves",
+                "Speed in solids, liquids and gases"
+              ]
+            },
+            {
+              "name": "Frequency, wavelength, velocity; V = fλ",
+              "subtopics": [
+                "Amplitude, time period, frequency, wavelength",
+                "Wave equation"
+              ]
+            },
+            {
+              "name": "Factors affecting the speed of sound; comparison with light; thunder and lightning",
+              "subtopics": [
+                "Effect of temperature, humidity, density",
+                "Why lightning is seen before thunder is heard"
+              ]
+            },
+            {
+              "name": "Infrasonic, sonic and ultrasonic frequencies and applications",
+              "subtopics": [
+                "Audible range 20 Hz–20 kHz",
+                "Uses of ultrasound: SONAR, medical imaging, cleaning"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Electricity and Magnetism",
+      "chapters": [
+        {
+          "id": "electricity-and-magnetism",
+          "name": "Electricity and Magnetism",
+          "topics": [
+            {
+              "name": "Simple circuits; current as rate of flow of charge",
+              "subtopics": [
+                "Electric charge and coulomb",
+                "Current I = q/t",
+                "Ammeter and voltmeter connections"
+              ]
+            },
+            {
+              "name": "Conventional and electron current",
+              "subtopics": [
+                "Direction of each"
+              ]
+            },
+            {
+              "name": "Potential difference V = W/q",
+              "subtopics": [
+                "Volt",
+                "Cells as sources of potential difference"
+              ]
+            },
+            {
+              "name": "Conductors and insulators; open and closed circuits",
+              "subtopics": [
+                "Examples",
+                "Circuit symbols",
+                "Switches and keys"
+              ]
+            },
+            {
+              "name": "Induced magnetism; magnetic field lines",
+              "subtopics": [
+                "Magnetic induction",
+                "Properties of field lines",
+                "Plotting field lines with a compass"
+              ]
+            },
+            {
+              "name": "Earth's magnetic field and neutral points",
+              "subtopics": [
+                "Earth as a magnet",
+                "Neutral points for a bar magnet with N pole facing north and south"
+              ]
+            },
+            {
+              "name": "Electromagnets and their uses",
+              "subtopics": [
+                "Making an electromagnet",
+                "Factors affecting strength",
+                "Electric bell and other uses"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

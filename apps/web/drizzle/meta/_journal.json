@@ -15,6 +15,13 @@
       "when": 1796109634481,
       "tag": "0001_tutor_chats",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796714837136,
+      "tag": "0002_lessons",
+      "breakpoints": true
     }
   ]
 }

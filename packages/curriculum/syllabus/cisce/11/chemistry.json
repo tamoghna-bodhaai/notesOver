@@ -1,0 +1,536 @@
+{
+  "board": "cisce",
+  "certificate": "ISC",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "subject": "chemistry",
+  "session": "2026-27",
+  "boardExamYear": 2028,
+  "status": "complete",
+  "review": {
+    "state": "pending",
+    "method": "hand-structured from official CISCE syllabus text (two-column layout, wording partly normalised); subtopics expand the syllabus detail lines"
+  },
+  "source": {
+    "title": "CISCE ISC Revised Syllabus 2026, Chemistry Class XI (current for ISC 2027)",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/20.-ISC-Chemistry-XI-Revised_020424_ISC2026.pdf"
+  },
+  "markGroups": [
+    {
+      "units": [
+        "all"
+      ],
+      "marks": 70,
+      "note": "one 70-mark theory paper + practicals/project"
+    }
+  ],
+  "units": [
+    {
+      "name": "Some Basic Concepts of Chemistry",
+      "chapters": [
+        {
+          "id": "some-basic-concepts-of-chemistry",
+          "name": "Some Basic Concepts of Chemistry",
+          "topics": [
+            {
+              "name": "Precision and accuracy; significant figures",
+              "subtopics": [
+                "Scientific notation",
+                "Rules for significant figures"
+              ]
+            },
+            {
+              "name": "Dimensional analysis",
+              "subtopics": [
+                "Unit conversion"
+              ]
+            },
+            {
+              "name": "Laws of chemical combination",
+              "subtopics": [
+                "Conservation of mass, definite and multiple proportions",
+                "Gay Lussac's law",
+                "Avogadro's law"
+              ]
+            },
+            {
+              "name": "Atomic (isotopic) and molecular masses",
+              "subtopics": [
+                "Average atomic mass",
+                "Molecular and formula mass"
+              ]
+            },
+            {
+              "name": "Mole concept and molar mass",
+              "subtopics": [
+                "Avogadro constant",
+                "Molar volume",
+                "Conversions"
+              ]
+            },
+            {
+              "name": "Empirical and molecular formulae",
+              "subtopics": [
+                "From percentage composition"
+              ]
+            },
+            {
+              "name": "Stoichiometry; limiting reagent; concentration terms",
+              "subtopics": [
+                "Mole ratios",
+                "Limiting reagent",
+                "Mass percent, mole fraction, molarity, molality, normality"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Structure of Atom",
+      "chapters": [
+        {
+          "id": "structure-of-atom",
+          "name": "Structure of Atom",
+          "topics": [
+            {
+              "name": "Subatomic particles",
+              "subtopics": [
+                "Electron, proton, neutron discovery"
+              ]
+            },
+            {
+              "name": "Thomson and Rutherford models",
+              "subtopics": [
+                "Plum pudding model",
+                "Scattering experiment",
+                "Drawbacks"
+              ]
+            },
+            {
+              "name": "Electromagnetic radiation; emission and absorption spectra",
+              "subtopics": [
+                "Wave properties",
+                "Planck's quantum theory",
+                "Photoelectric effect",
+                "Hydrogen spectrum"
+              ]
+            },
+            {
+              "name": "Bohr's atomic model",
+              "subtopics": [
+                "Postulates",
+                "Energy and radius",
+                "Limitations"
+              ]
+            },
+            {
+              "name": "Dual nature; de Broglie relation; Heisenberg uncertainty principle",
+              "subtopics": [
+                "Matter waves",
+                "Uncertainty principle"
+              ]
+            },
+            {
+              "name": "Quantum mechanical model; quantum numbers; shapes of orbitals",
+              "subtopics": [
+                "Four quantum numbers",
+                "s, p, d orbital shapes",
+                "Nodes"
+              ]
+            },
+            {
+              "name": "Aufbau, Pauli and Hund's rules; electronic configuration",
+              "subtopics": [
+                "(n + l) rule",
+                "Exceptional configurations",
+                "Stability of half-filled orbitals"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Classification of Elements and Periodicity in Properties",
+      "chapters": [
+        {
+          "id": "classification-of-elements-and-periodicity-in-properties",
+          "name": "Classification of Elements and Periodicity in Properties",
+          "topics": [
+            {
+              "name": "Modern periodic law",
+              "subtopics": [
+                "History of classification"
+              ]
+            },
+            {
+              "name": "Long form of the periodic table",
+              "subtopics": [
+                "Groups and periods",
+                "IUPAC names for Z > 100"
+              ]
+            },
+            {
+              "name": "s, p, d, f blocks",
+              "subtopics": [
+                "Characteristics of each block"
+              ]
+            },
+            {
+              "name": "Periodic trends in physical properties",
+              "subtopics": [
+                "Atomic and ionic radii",
+                "Ionisation enthalpy",
+                "Electron gain enthalpy",
+                "Electronegativity"
+              ]
+            },
+            {
+              "name": "Periodic trends in chemical properties",
+              "subtopics": [
+                "Valency",
+                "Oxides and their nature",
+                "Anomalous properties of second-period elements",
+                "Diagonal relationship"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chemical Bonding and Molecular Structure",
+      "chapters": [
+        {
+          "id": "chemical-bonding-and-molecular-structure",
+          "name": "Chemical Bonding and Molecular Structure",
+          "topics": [
+            {
+              "name": "Kossel-Lewis approach",
+              "subtopics": [
+                "Octet rule",
+                "Lewis symbols"
+              ]
+            },
+            {
+              "name": "Ionic bond and Lewis structures; lattice energy",
+              "subtopics": [
+                "Born–Haber cycle (qualitative)",
+                "Factors affecting ionic bond formation"
+              ]
+            },
+            {
+              "name": "Covalent bond; deviation from octet rule; Fajans' rules",
+              "subtopics": [
+                "Incomplete octet, expanded octet, odd electrons",
+                "Formal charge",
+                "Polarisation of ionic bonds"
+              ]
+            },
+            {
+              "name": "VSEPR theory",
+              "subtopics": [
+                "Shapes of molecules with and without lone pairs"
+              ]
+            },
+            {
+              "name": "Valence bond theory and hybridisation",
+              "subtopics": [
+                "σ and π bonds",
+                "sp, sp², sp³, sp³d, sp³d² hybridisation"
+              ]
+            },
+            {
+              "name": "Molecular orbital theory (qualitative)",
+              "subtopics": [
+                "Bonding and antibonding orbitals",
+                "Bond order of H₂, He₂, N₂, O₂"
+              ]
+            },
+            {
+              "name": "Coordinate (dative) bond",
+              "subtopics": [
+                "Examples"
+              ]
+            },
+            {
+              "name": "Resonance",
+              "subtopics": [
+                "Resonance structures",
+                "Resonance energy"
+              ]
+            },
+            {
+              "name": "Hydrogen bonding",
+              "subtopics": [
+                "Inter- and intramolecular",
+                "Effects on properties",
+                "Dipole moment"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chemical Thermodynamics",
+      "chapters": [
+        {
+          "id": "thermodynamics",
+          "name": "Chemical Thermodynamics",
+          "topics": [
+            {
+              "name": "System, surroundings and types of processes",
+              "subtopics": [
+                "Open, closed, isolated",
+                "State functions",
+                "Isothermal, adiabatic, isobaric, isochoric"
+              ]
+            },
+            {
+              "name": "First law of thermodynamics; enthalpy",
+              "subtopics": [
+                "ΔU = q + w",
+                "Work of expansion",
+                "ΔH = ΔU + ΔnRT",
+                "Heat capacity"
+              ]
+            },
+            {
+              "name": "Hess's law; enthalpies of reactions",
+              "subtopics": [
+                "Formation, combustion, neutralisation, solution, bond enthalpy",
+                "Hess's law calculations"
+              ]
+            },
+            {
+              "name": "Second law; entropy",
+              "subtopics": [
+                "Spontaneity",
+                "Entropy change"
+              ]
+            },
+            {
+              "name": "Gibbs energy and spontaneity",
+              "subtopics": [
+                "ΔG = ΔH − TΔS",
+                "ΔG and equilibrium constant"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Equilibrium",
+      "chapters": [
+        {
+          "id": "equilibrium",
+          "name": "Equilibrium",
+          "topics": [
+            {
+              "name": "Law of mass action; Kc and Kp",
+              "subtopics": [
+                "Dynamic equilibrium",
+                "Relation between Kp and Kc",
+                "Reaction quotient"
+              ]
+            },
+            {
+              "name": "Le Chatelier's principle",
+              "subtopics": [
+                "Effect of concentration, pressure, temperature, catalyst",
+                "Haber and contact processes"
+              ]
+            },
+            {
+              "name": "Ionic equilibrium: acids, bases, pH",
+              "subtopics": [
+                "Arrhenius, Brønsted–Lowry, Lewis concepts",
+                "Ionic product of water",
+                "pH",
+                "Ostwald's dilution law"
+              ]
+            },
+            {
+              "name": "Common ion effect; buffer solutions",
+              "subtopics": [
+                "Acidic and basic buffers",
+                "Henderson equation"
+              ]
+            },
+            {
+              "name": "Hydrolysis of salts",
+              "subtopics": [
+                "Salts of strong/weak acids and bases",
+                "pH of salt solutions"
+              ]
+            },
+            {
+              "name": "Solubility product",
+              "subtopics": [
+                "Ksp",
+                "Precipitation",
+                "Applications in qualitative analysis"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Redox Reactions",
+      "chapters": [
+        {
+          "id": "redox-reactions",
+          "name": "Redox Reactions",
+          "topics": [
+            {
+              "name": "Oxidation and reduction as electron transfer",
+              "subtopics": [
+                "Oxidising and reducing agents",
+                "Types of redox reactions"
+              ]
+            },
+            {
+              "name": "Oxidation number",
+              "subtopics": [
+                "Rules",
+                "Calculation in compounds and ions"
+              ]
+            },
+            {
+              "name": "Balancing redox equations",
+              "subtopics": [
+                "Oxidation number method",
+                "Ion-electron method",
+                "Equivalent weight of oxidants and reductants"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Organic Chemistry – Some Basic Principles and Techniques",
+      "chapters": [
+        {
+          "id": "organic-chemistry-basic-principles",
+          "name": "Organic Chemistry – Some Basic Principles and Techniques",
+          "topics": [
+            {
+              "name": "Introduction to organic chemistry",
+              "subtopics": [
+                "Tetravalency",
+                "Catenation"
+              ]
+            },
+            {
+              "name": "Classification of organic compounds",
+              "subtopics": [
+                "Open-chain and cyclic",
+                "Functional groups",
+                "Homologous series"
+              ]
+            },
+            {
+              "name": "IUPAC nomenclature",
+              "subtopics": [
+                "Rules for naming",
+                "Polyfunctional compounds"
+              ]
+            },
+            {
+              "name": "Isomerism: structural and stereo",
+              "subtopics": [
+                "Chain, position, functional, metamerism, tautomerism",
+                "Geometrical and optical isomerism"
+              ]
+            },
+            {
+              "name": "Electronic effects: inductive, resonance, hyperconjugation",
+              "subtopics": [
+                "Inductive effect",
+                "Electromeric effect",
+                "Resonance",
+                "Hyperconjugation"
+              ]
+            },
+            {
+              "name": "Free radical and polar mechanisms; reactive intermediates",
+              "subtopics": [
+                "Homolytic and heterolytic fission",
+                "Carbocations, carbanions, free radicals",
+                "Electrophiles and nucleophiles",
+                "Types of reactions"
+              ]
+            },
+            {
+              "name": "Detection of elements",
+              "subtopics": [
+                "Lassaigne's test for N, S, halogens"
+              ]
+            },
+            {
+              "name": "Estimation of carbon, hydrogen, nitrogen, halogens, sulphur",
+              "subtopics": [
+                "Liebig's method",
+                "Dumas and Kjeldahl methods",
+                "Carius method"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hydrocarbons",
+      "chapters": [
+        {
+          "id": "hydrocarbons",
+          "name": "Hydrocarbons",
+          "topics": [
+            {
+              "name": "Alkanes: nomenclature, isomerism, conformations, preparation, properties",
+              "subtopics": [
+                "Preparation: Wurtz, decarboxylation, Kolbe's electrolysis",
+                "Halogenation mechanism",
+                "Conformations of ethane"
+              ]
+            },
+            {
+              "name": "Alkenes: structure, geometric isomerism, preparation, properties, Markovnikov's rule",
+              "subtopics": [
+                "Preparation by dehydration and dehydrohalogenation",
+                "Addition reactions",
+                "Peroxide effect",
+                "Ozonolysis",
+                "Oxidation with KMnO₄"
+              ]
+            },
+            {
+              "name": "Alkynes: preparation, properties, acidic nature",
+              "subtopics": [
+                "Preparation",
+                "Addition reactions",
+                "Acidity of terminal alkynes",
+                "Polymerisation"
+              ]
+            },
+            {
+              "name": "Aromatic hydrocarbons: benzene, aromaticity, electrophilic substitution",
+              "subtopics": [
+                "Structure and resonance",
+                "Hückel's rule",
+                "Nitration, sulphonation, halogenation, Friedel–Crafts",
+                "Directive influence",
+                "Carcinogenicity"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

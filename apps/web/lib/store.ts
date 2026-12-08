@@ -446,7 +446,7 @@ function localIntent(text: string, n: number): Intent {
   return { pick, instructions: text, length, style, reply: "", clarify: !pick.length && n > 1 };
 }
 
-const REVISION_WORDS = /\b(?:it|this|that|same|again|shorter|longer|slower|faster|simpler|easier|harder|deeper|differently|redo|repeat|instead|explain more|go slow|hindi|hinglish|english|more detail|every step|step by step)\b/i;
+const REVISION_WORDS = /\b(?:it|this|that|same|again|shorter|longer|slower|faster|simpler|easier|harder|deeper|differently|redo|repeat|instead|explain more|go slow|hindi|hinglish|bengali|bangla|english|more detail|every step|step by step)\b/i;
 
 /** Is this message about the previous problem (a revision) or a new question? The model decides; keywords offline. */
 async function classifyFollowUp(text: string, previous: string): Promise<boolean> {
@@ -488,6 +488,7 @@ export function problemTitle(text: string, max = 48): string {
   let t = text
     .replace(/\\(?:d|t)?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "$1/$2")
     .replace(/\\sqrt\s*\{([^{}]*)\}/g, "√$1")
+    .replace(/\\(?:begin|end)\s*\{[^{}]*\}/g, " ")
     .replace(/\\(?:left|right|displaystyle|,|;|!|quad)/g, "")
     .replace(/\\(?:text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g, "$1")
     .replace(/\\([a-zA-Z]+)/g, (_, w: string) => SYM[w] ?? ` ${w} `)
@@ -507,15 +508,16 @@ function nameThread(tid: string, problemIds: string[]) {
 }
 
 /** Sends a chat message: reads any attached files, works out which problem(s) and how, then starts the videos. Returns the thread id. */
-export function sendMessage(threadId: string | null, text: string, files: File[], opts: SendOpts): string {
+/** `title` names a new chat (e.g. the syllabus topic); otherwise it comes from the question or the first file. */
+export function sendMessage(threadId: string | null, text: string, files: File[], opts: SendOpts, title?: string): string {
   const tid = threadId ?? uid();
   const attachments: Attachment[] = files.map((f) => ({ name: f.name, kind: guessKind(f.name), materialId: uploadMaterial(f) }));
   const user: Message = { id: uid(), role: "user", text, createdAt: Date.now(), attachments };
   const bot: Message = { id: uid(), role: "assistant", text: files.length ? `Reading ${files.length === 1 ? files[0].name : `${files.length} files`}…` : "Thinking…", createdAt: Date.now(), status: "thinking", opts };
   if (threadId) patchThread(tid, (t) => ({ ...t, messages: [...t.messages, user, bot] }));
   else {
-    const title = (text.trim() || files[0]?.name || "New chat").replace(/\s+/g, " ").slice(0, 60);
-    set((s) => ({ ...s, threads: [{ id: tid, title, createdAt: Date.now(), messages: [user, bot] }, ...s.threads] }));
+    const name = title?.trim() || (text.trim() ? problemTitle(text, 60) : files[0]?.name) || "New chat";
+    set((s) => ({ ...s, threads: [{ id: tid, title: name, createdAt: Date.now(), messages: [user, bot] }, ...s.threads] }));
   }
   updateSettings({ narrator: opts.narrator, length: opts.length, style: opts.style });
   void runTurn(tid, user, bot.id, opts);

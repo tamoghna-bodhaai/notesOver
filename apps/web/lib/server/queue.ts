@@ -4,8 +4,12 @@ import IORedis, { type RedisOptions } from "ioredis";
 import { env } from "./env";
 
 export const QUEUE = "video-jobs";
-/** plan: solve + script (LLM). render: run pipeline.py. Both carry the attempt they belong to. */
-export type JobData = { kind: "plan" | "render"; userId: string; videoId: string; attempt: string; invalidate?: string[] };
+/**
+ * plan: solve + script (LLM). render: run pipeline.py. Both carry the attempt they belong to.
+ * batch-solve: solve every problem of a lesson batch in one call, then enqueue each video's plan job.
+ * For batch-solve, videoId is the batch id and `videos` lists the members with their attempts.
+ */
+export type JobData = { kind: "plan" | "render" | "batch-solve"; userId: string; videoId: string; attempt: string; invalidate?: string[]; videos?: { videoId: string; attempt: string }[] };
 
 const g = globalThis as { __nbRedis?: IORedis; __nbQueue?: Queue<JobData> };
 
@@ -24,7 +28,7 @@ export function queue(): Queue<JobData> {
   if (!g.__nbQueue) {
     g.__nbQueue = new Queue<JobData>(QUEUE, {
       connection: redis(),
-      defaultJobOptions: { attempts: 2, backoff: { type: "exponential", delay: 15_000 }, removeOnComplete: 500, removeOnFail: 1000 },
+      defaultJobOptions: { attempts: 4, backoff: { type: "exponential", delay: 15_000 }, removeOnComplete: 500, removeOnFail: 1000 },
     });
   }
   return g.__nbQueue;
@@ -45,6 +49,12 @@ export async function signalCancel(userId: string, videoId: string) {
 export const progressChannel = (userId: string, videoId: string) => `video:${userId}:${videoId}`;
 export async function publishProgress(userId: string, videoId: string) {
   await redis().publish(progressChannel(userId, videoId), String(Date.now()));
+}
+
+/** Where this video's current job sits in the queue (waiting/delayed/active/…), or null if it has none. */
+export async function queuedJobState(data: Pick<JobData, "kind" | "userId" | "videoId" | "attempt">) {
+  const job = await queue().getJob(`${data.userId}_${data.videoId}_${data.attempt}_${data.kind}`);
+  return job ? await job.getState() : null;
 }
 
 export const WORKER_HEARTBEAT = "worker:heartbeat";

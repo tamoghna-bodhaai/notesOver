@@ -1,9 +1,9 @@
 /**
  * Preset narrator voices (no cloning). Rendered with Gemini 3.8 Flash TTS via OpenRouter /audio/speech,
  * steered by natural-language `instructions`. Cheapest model on OpenRouter with real style control that
- * handles Hindi and Hinglish (~$0.014 per minute of audio). Set PRESET_TTS_MODEL to swap (e.g. the Lite tier).
+ * handles Hindi, Hinglish and Bengali (~$0.014 per minute of audio). Set PRESET_TTS_MODEL to swap (e.g. the Lite tier).
  */
-export type ScriptLanguage = "hinglish" | "hindi" | "en-IN";
+export type ScriptLanguage = "hinglish" | "hindi" | "bengali" | "en-IN";
 
 export type VoicePreset = {
   id: string;
@@ -47,6 +47,20 @@ export const PRESETS: VoicePreset[] = [
     voice: "Charon",
     instructions: `You are a calm, deep-voiced Hindi narrator with native pronunciation, like a documentary storyteller. Steady and reassuring, with dramatic pauses before the big reveal. ${PACE}`,
     sample: "और यहीं पर... सारी बात साफ़ हो जाती है। यही है असली चाबी।",
+  },
+  {
+    id: "bengali-f", label: "Riya", language: "bengali", languageLabel: "Bengali", gender: "female",
+    blurb: "Soft, warm Bengali, like a favourite didimoni.",
+    voice: "Kore",
+    instructions: `You are a warm, gentle Bengali teacher speaking natural spoken Bangla (Kolkata standard) with native Bengali pronunciation. Technical English terms keep a soft Indian English accent. Encouraging and expressive. ${PACE}`,
+    sample: "চলো, একটু থেমে ভাবি... এই ক্ষেত্রফলটা এত তাড়াতাড়ি বাড়ছে কেন, বলো তো?",
+  },
+  {
+    id: "bengali-m", label: "Sourav", language: "bengali", languageLabel: "Bengali", gender: "male",
+    blurb: "Calm, steady Bengali with a storyteller's rhythm.",
+    voice: "Charon",
+    instructions: `You are a calm, friendly Bengali dada explaining in natural spoken Bangla (Kolkata standard) with native pronunciation. Steady and reassuring, with a pause before the key insight. ${PACE}`,
+    sample: "আর ঠিক এখানেই... পুরো ব্যাপারটা পরিষ্কার হয়ে যায়। এটাই আসল চাবিকাঠি।",
   },
   {
     id: "enin-f", label: "Priya", language: "en-IN", languageLabel: "English (Indian)", gender: "female",
