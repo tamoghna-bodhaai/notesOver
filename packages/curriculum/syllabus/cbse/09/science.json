@@ -729,6 +729,120 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 5,
+      "chapters": [
+        {
+          "id": "practical-chemistry",
+          "name": "Chemistry Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Comparing solutions, suspensions and colloids",
+              "subtopics": [
+                "Transparency and stability",
+                "Filtration and the Tyndall effect"
+              ]
+            },
+            {
+              "name": "Separating mixtures",
+              "subtopics": [
+                "Separating funnel for oil and water",
+                "Paper chromatography of ink",
+                "Sublimation of a salt mixture",
+                "Coagulation of muddy water"
+              ]
+            },
+            {
+              "name": "Conservation of mass in a reaction",
+              "subtopics": [
+                "Comparing measured mass before and after a chemical change"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-biology",
+          "name": "Biology Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Plant and animal cell microscopy",
+              "subtopics": [
+                "Onion peel or Rhoeo leaf",
+                "Cheek cells",
+                "Labelled diagrams from observations"
+              ]
+            },
+            {
+              "name": "Identification of plant and animal tissues",
+              "subtopics": [
+                "Parenchyma, collenchyma and sclerenchyma",
+                "Skeletal, smooth and cardiac muscle"
+              ]
+            },
+            {
+              "name": "Asexual reproduction on prepared slides",
+              "subtopics": [
+                "Budding in yeast and Hydra",
+                "Spore formation in bread mould"
+              ]
+            },
+            {
+              "name": "Structure of a bisexual flower",
+              "subtopics": [
+                "Identifying floral whorls and drawing a labelled diagram"
+              ]
+            },
+            {
+              "name": "Identification of representative organisms",
+              "subtopics": [
+                "Spirogyra, mushroom, moss, fern and pine cone",
+                "Amoeba, Hydra, tapeworm, Ascaris, earthworm, butterfly, snail and starfish from specimens or models"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-physics",
+          "name": "Physics Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Conservation of energy in a simple pendulum",
+              "subtopics": [
+                "Energy conversion during a swing"
+              ]
+            },
+            {
+              "name": "Speed of a pulse in a stretched string or slinky",
+              "subtopics": [
+                "Distance and travel time"
+              ]
+            },
+            {
+              "name": "Mechanical advantage of a lever",
+              "subtopics": [
+                "Load-to-effort ratio"
+              ]
+            },
+            {
+              "name": "Newton’s second law with a trolley",
+              "subtopics": [
+                "How net force changes acceleration"
+              ]
+            },
+            {
+              "name": "Motion graphs for an inclined plane",
+              "subtopics": [
+                "Distance–time and velocity–time plots"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

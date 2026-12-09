@@ -37,7 +37,9 @@
               "subtopics": [
                 "Marked price and discount",
                 "GST on selling price",
-                "Input tax credit"
+                "Input tax credit",
+                "Taxable value after discount",
+                "Calculating pre-tax price from the total paid"
               ]
             },
             {
@@ -66,7 +68,9 @@
                 "Savings bank and RD accounts",
                 "Interest formula I = P·n(n + 1)/(2 × 12)·r/100",
                 "Maturity value",
-                "Finding monthly instalment, rate or period"
+                "Finding monthly instalment, rate or period",
+                "Monthly instalment and deposit duration",
+                "Calculating the interest rate or instalment from maturity value"
               ]
             }
           ]
@@ -80,7 +84,8 @@
               "subtopics": [
                 "Shares at par, premium and discount",
                 "Number of shares bought",
-                "Dividend calculation"
+                "Dividend calculation",
+                "Shares at par, at a discount and at a premium"
               ]
             },
             {
@@ -89,7 +94,8 @@
                 "Annual income",
                 "Rate of return",
                 "Comparing investments",
-                "Buying and selling shares"
+                "Buying and selling shares",
+                "Dividend based on face value and yield based on market price"
               ]
             }
           ]
@@ -306,7 +312,9 @@
               "subtopics": [
                 "Internal division",
                 "Ratio in which a line divides a segment",
-                "Centroid of a triangle"
+                "Centroid of a triangle",
+                "Internal division in a given ratio",
+                "Coordinates of the centroid using the three vertices"
               ]
             },
             {
@@ -632,7 +640,8 @@
                 "Cumulative frequency",
                 "Drawing the ogive",
                 "Reading median, lower and upper quartiles",
-                "Percentile-type readings"
+                "Percentile-type readings",
+                "Reading the lower and upper quartiles from a cumulative frequency graph"
               ]
             },
             {

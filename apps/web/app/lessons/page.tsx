@@ -7,7 +7,7 @@ export const metadata = { title: "Lessons" };
 export default function Lessons() {
   return (
     <>
-      <PageHeader title="Lessons" subtitle="Each lesson covers one syllabus chapter: topic intros, concept visuals and a solution video for every worksheet problem."
+      <PageHeader title="Lessons" subtitle="Build a lesson from one syllabus chapter and generate explanation videos for its topics and worksheet problems."
         action={<ButtonLink href="/lessons/new"><Plus size={18} aria-hidden />Create lesson</ButtonLink>} />
       <LessonList />
     </>

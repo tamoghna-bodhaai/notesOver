@@ -466,21 +466,31 @@
               "subtopics": [
                 "Causes of population explosion",
                 "Family planning methods",
-                "Demography"
+                "Demography",
+                "Factors affecting population growth",
+                "Population pressures on resources"
               ]
             },
             {
               "name": "Pollution: types, sources and effects",
               "subtopics": [
                 "Air, water, soil, noise, radiation pollution",
-                "Control measures"
+                "Control measures",
+                "Air, water and soil pollution",
+                "Thermal, noise and radiation pollution",
+                "Biomedical waste as a source of pollution",
+                "Greenhouse effect and global warming",
+                "Acid rain and ozone depletion",
+                "Vehicle emissions standards and cleaner fuels",
+                "Sewage treatment, social forestry and waste reduction"
               ]
             },
             {
               "name": "Biodegradable and non-biodegradable wastes",
               "subtopics": [
                 "Waste management",
-                "Three Rs"
+                "Three Rs",
+                "Persistent pesticides and non-biodegradable waste"
               ]
             }
           ]
@@ -519,6 +529,74 @@
               "name": "Stages of human evolution",
               "subtopics": [
                 "Dryopithecus, Ramapithecus, Australopithecus, Homo habilis, Homo erectus, Neanderthal, Homo sapiens"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 20,
+      "chapters": [
+        {
+          "id": "practical-plant-physiology",
+          "name": "Plant Physiology Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Observing mitosis",
+              "subtopics": [
+                "Identification of mitotic stages in permanent slides"
+              ]
+            },
+            {
+              "name": "Diffusion, osmosis and uptake of water",
+              "subtopics": [
+                "Diffusion in water",
+                "Thistle funnel and potato osmoscope",
+                "Water uptake in a herbaceous plant"
+              ]
+            },
+            {
+              "name": "Transpiration investigations",
+              "subtopics": [
+                "Bell jar demonstration",
+                "Comparison of upper and lower leaf surfaces",
+                "Limitations of Ganong’s potometer"
+              ]
+            },
+            {
+              "name": "Photosynthesis investigations",
+              "subtopics": [
+                "Role of light, carbon dioxide and chlorophyll",
+                "Oxygen release from aquatic plants"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-human-physiology",
+          "name": "Human Physiology Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Recognising human organs",
+              "subtopics": [
+                "Heart, urinary system, kidney and brain models"
+              ]
+            },
+            {
+              "name": "Blood cells under a microscope",
+              "subtopics": [
+                "Distinguishing the main types of blood cells"
+              ]
+            },
+            {
+              "name": "Eye, ear and endocrine gland identification",
+              "subtopics": [
+                "Structures of the eye and ear",
+                "Location of the adrenal, pancreas, thyroid and pituitary glands"
               ]
             }
           ]

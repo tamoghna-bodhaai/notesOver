@@ -11,7 +11,7 @@ export const QUEUE = "video-jobs";
  */
 export type JobData = { kind: "plan" | "render" | "batch-solve"; userId: string; videoId: string; attempt: string; invalidate?: string[]; videos?: { videoId: string; attempt: string }[] };
 
-const g = globalThis as { __nbRedis?: IORedis; __nbQueue?: Queue<JobData> };
+const g = globalThis as { __nbRedis?: IORedis; __nbQueue?: Queue<JobData>; __nbExportQueue?: Queue<ExportJobData> };
 
 export function redisOptions(): RedisOptions {
   return { maxRetriesPerRequest: null, enableReadyCheck: true, family: 0 }; // family 0: Railway private network is IPv6
@@ -32,6 +32,25 @@ export function queue(): Queue<JobData> {
     });
   }
   return g.__nbQueue;
+}
+
+/**
+ * Worksheet files (PDF/Word) have their own queue and worker, so a download never waits behind a video render.
+ * One job per export row: asking again while it's queued is a no-op.
+ */
+export const EXPORT_QUEUE = "notesover-exports";
+export type ExportJobData = { exportId: string; userId: string };
+export function exportQueue(): Queue<ExportJobData> {
+  if (!g.__nbExportQueue) {
+    g.__nbExportQueue = new Queue<ExportJobData>(EXPORT_QUEUE, {
+      connection: redis(),
+      defaultJobOptions: { attempts: 2, backoff: { type: "fixed", delay: 3_000 }, removeOnComplete: 500, removeOnFail: 1000 },
+    });
+  }
+  return g.__nbExportQueue;
+}
+export async function enqueueExport(data: ExportJobData) {
+  await exportQueue().add("export", data, { jobId: `export_${data.exportId}` });
 }
 
 /** One BullMQ job per (video, attempt, kind): re-enqueueing the same attempt is a no-op. */

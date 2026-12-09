@@ -1,0 +1,212 @@
+"use client";
+/** Client-side admin controls. Each calls the admin API, then refreshes the server-rendered page. */
+import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui";
+
+export const field = "h-10 md:h-9 rounded-[7px] border border-subtle bg-raised px-3 t-small text-fg placeholder:text-fg3 focus:outline-none focus:border-blue";
+
+function useApi() {
+  const router = useRouter();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  async function call(key: string, url: string, method: string, body?: unknown, ok?: string) {
+    setBusy(key); setError(null); setNotice(null);
+    try {
+      const r = await fetch(url, { method, headers: body ? { "content-type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { setError(d.error || `Request failed (${r.status}).`); return null; }
+      if (ok) setNotice(ok);
+      router.refresh();
+      return d;
+    } catch { setError("No connection. Try again."); return null; }
+    finally { setBusy(null); }
+  }
+  return { busy, error, notice, call, router };
+}
+
+function Feedback({ error, notice }: { error: string | null; notice: string | null }) {
+  if (error) return <p role="alert" className="t-caption text-red mt-2">{error}</p>;
+  if (notice) return <p role="status" className="t-caption text-teal mt-2">{notice}</p>;
+  return null;
+}
+
+const Spin = ({ on }: { on: boolean }) => (on ? <Loader2 size={15} className="animate-spin" aria-hidden /> : null);
+
+/* ---------------- invites ---------------- */
+
+export function InviteForm({ orgs, platform, fixedOrgId }: { orgs: { id: string; name: string }[]; platform: boolean; fixedOrgId?: string }) {
+  const { busy, error, notice, call } = useApi();
+  const [contacts, setContacts] = useState("");
+  const [role, setRole] = useState("teacher");
+  const [orgId, setOrgId] = useState(fixedOrgId ?? (platform ? "" : orgs[0]?.id ?? ""));
+  const [noticeText, setNoticeText] = useState<string | null>(null);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setNoticeText(null);
+    const d = await call("invite", "/api/admin/invites", "POST", { contacts, role, orgId: orgId || null });
+    if (d) { setContacts(""); setNoticeText(`Invited ${d.created} ${d.created === 1 ? "person" : "people"}. They can sign in now with that Google account or phone number.`); }
+  }
+  return (
+    <form onSubmit={submit} className="grid gap-3">
+      <label className="grid gap-1.5">
+        <span className="t-caption text-fg2">Emails or mobile numbers (one per line or comma-separated)</span>
+        <textarea value={contacts} onChange={(e) => setContacts(e.target.value)} rows={3} required placeholder={"teacher@school.edu\n+91 98765 43210"} className={`${field} h-auto py-2 resize-y`} />
+      </label>
+      <div className="flex flex-wrap gap-3 items-end">
+        {!fixedOrgId && (
+          <label className="grid gap-1.5">
+            <span className="t-caption text-fg2">Organization</span>
+            <select value={orgId} onChange={(e) => setOrgId(e.target.value)} className={field}>
+              {platform && <option value="">Own workspace (individual teacher)</option>}
+              {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+            </select>
+          </label>
+        )}
+        <label className="grid gap-1.5">
+          <span className="t-caption text-fg2">Role</span>
+          <select value={role} onChange={(e) => setRole(e.target.value)} className={field}>
+            <option value="teacher">Teacher</option>
+            <option value="admin">Admin</option>
+            {platform && <option value="owner">Owner</option>}
+            <option value="student">Student</option>
+          </select>
+        </label>
+        <Button type="submit" disabled={!!busy || !contacts.trim()}><Spin on={busy === "invite"} />Send invites</Button>
+      </div>
+      <p className="t-caption text-fg3">No email is sent yet: tell people to sign in at this site with the invited Google account or number. Invites expire in 14 days.</p>
+      <Feedback error={error} notice={notice ?? noticeText} />
+    </form>
+  );
+}
+
+export function RevokeInvite({ id }: { id: string }) {
+  const { busy, error, call } = useApi();
+  return (
+    <span className="inline-flex flex-col items-end">
+      <button type="button" className="t-caption text-red hover:underline disabled:opacity-50" disabled={!!busy} onClick={() => { if (confirm("Revoke this invite?")) void call("revoke", `/api/admin/invites/${id}`, "DELETE"); }}>
+        {busy ? "Revoking…" : "Revoke"}
+      </button>
+      {error && <span role="alert" className="t-caption text-red">{error}</span>}
+    </span>
+  );
+}
+
+/* ---------------- users ---------------- */
+
+type Limits = { monthlyVideos?: number | null; monthlyUsd?: number | null } | null;
+
+export function UserActions({ id, status, platformRole, limits, self }: { id: string; status: string; platformRole: string | null; limits: Limits; self: boolean }) {
+  const { busy, error, notice, call, router } = useApi();
+  const [videos, setVideos] = useState(limits?.monthlyVideos?.toString() ?? "");
+  const [spend, setSpend] = useState(limits?.monthlyUsd?.toString() ?? "");
+  const suspended = status !== "active";
+  return (
+    <div className="grid gap-5">
+      <section>
+        <h3 className="t-small font-medium">Monthly limits</h3>
+        <p className="t-caption text-fg3 mt-0.5">Leave blank to use the organization or default limit. 0 blocks new videos.</p>
+        <form className="flex flex-wrap items-end gap-3 mt-2" onSubmit={(e) => { e.preventDefault(); void call("limits", `/api/admin/users/${id}`, "PATCH", { limits: { monthlyVideos: videos === "" ? null : Number(videos), monthlyUsd: spend === "" ? null : Number(spend) } }, "Limits saved."); }}>
+          <label className="grid gap-1"><span className="t-caption text-fg2">Videos / month</span><input className={`${field} w-32`} inputMode="numeric" value={videos} onChange={(e) => setVideos(e.target.value.replace(/[^\d]/g, ""))} placeholder="default" /></label>
+          <label className="grid gap-1"><span className="t-caption text-fg2">Spend / month (USD)</span><input className={`${field} w-32`} inputMode="decimal" value={spend} onChange={(e) => setSpend(e.target.value.replace(/[^\d.]/g, ""))} placeholder="default" /></label>
+          <Button type="submit" variant="secondary" disabled={!!busy}><Spin on={busy === "limits"} />Save limits</Button>
+        </form>
+      </section>
+      <section className="flex flex-wrap gap-2">
+        {!self && (
+          <Button variant={suspended ? "secondary" : "destructive"} disabled={!!busy}
+            onClick={() => { if (suspended || confirm("Suspend this account? They are signed out everywhere and can't sign in until reactivated.")) void call("status", `/api/admin/users/${id}`, "PATCH", { status: suspended ? "active" : "suspended" }, suspended ? "Account reactivated." : "Account suspended."); }}>
+            <Spin on={busy === "status"} />{suspended ? "Reactivate account" : "Suspend account"}
+          </Button>
+        )}
+        {!self && (
+          <Button variant="secondary" disabled={!!busy}
+            onClick={() => { const make = platformRole !== "admin"; if (confirm(make ? "Give this person platform admin access? They will see and manage every account." : "Remove platform admin access?")) void call("role", `/api/admin/users/${id}`, "PATCH", { platformRole: make ? "admin" : null }, make ? "Now a platform admin." : "Platform admin access removed."); }}>
+            <Spin on={busy === "role"} />{platformRole === "admin" ? "Remove platform admin" : "Make platform admin"}
+          </Button>
+        )}
+        <Button variant="secondary" disabled={!!busy} onClick={() => { if (confirm("Sign this person out on every device?")) void call("sessions", `/api/admin/users/${id}/sessions`, "DELETE", undefined, "Signed out everywhere."); }}>
+          <Spin on={busy === "sessions"} />Sign out everywhere
+        </Button>
+        {!self && (
+          <Button variant="destructive" disabled={!!busy}
+            onClick={async () => {
+              if (!confirm("Permanently delete this account and everything it owns (lessons, videos, voice, files)? This can't be undone.")) return;
+              if (await call("delete", `/api/admin/users/${id}`, "DELETE")) router.push("/admin/users");
+            }}>
+            <Spin on={busy === "delete"} />Delete account
+          </Button>
+        )}
+      </section>
+      <Feedback error={error} notice={notice} />
+    </div>
+  );
+}
+
+/* ---------------- organizations ---------------- */
+
+export function CreateOrgForm() {
+  const { busy, error, notice, call, router } = useApi();
+  const [name, setName] = useState("");
+  const [kind, setKind] = useState("school");
+  return (
+    <form className="flex flex-wrap items-end gap-3" onSubmit={async (e) => { e.preventDefault(); const d = await call("org", "/api/admin/orgs", "POST", { name, kind }); if (d?.org) router.push(`/admin/orgs/${d.org.id}`); }}>
+      <label className="grid gap-1.5"><span className="t-caption text-fg2">Name</span><input className={`${field} w-64`} value={name} onChange={(e) => setName(e.target.value)} placeholder="St. Xavier's School" required /></label>
+      <label className="grid gap-1.5"><span className="t-caption text-fg2">Type</span>
+        <select className={field} value={kind} onChange={(e) => setKind(e.target.value)}><option value="school">School</option><option value="institute">Coaching institute</option></select>
+      </label>
+      <Button type="submit" disabled={!!busy || !name.trim()}><Spin on={busy === "org"} />Create organization</Button>
+      <div className="basis-full"><Feedback error={error} notice={notice} /></div>
+    </form>
+  );
+}
+
+export function OrgSettings({ id, name, limits, platform }: { id: string; name: string; limits: Limits; platform: boolean }) {
+  const { busy, error, notice, call } = useApi();
+  const [n, setN] = useState(name);
+  const [videos, setVideos] = useState(limits?.monthlyVideos?.toString() ?? "");
+  const [spend, setSpend] = useState(limits?.monthlyUsd?.toString() ?? "");
+  return (
+    <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => {
+      e.preventDefault();
+      const body: Record<string, unknown> = { name: n };
+      if (platform) body.limits = { monthlyVideos: videos === "" ? null : Number(videos), monthlyUsd: spend === "" ? null : Number(spend) };
+      void call("save", `/api/admin/orgs/${id}`, "PATCH", body, "Saved.");
+    }}>
+      <label className="grid gap-1.5"><span className="t-caption text-fg2">Name</span><input className={`${field} w-64`} value={n} onChange={(e) => setN(e.target.value)} required /></label>
+      {platform && <label className="grid gap-1.5"><span className="t-caption text-fg2">Videos / member / month</span><input className={`${field} w-36`} inputMode="numeric" value={videos} onChange={(e) => setVideos(e.target.value.replace(/[^\d]/g, ""))} placeholder="default" /></label>}
+      {platform && <label className="grid gap-1.5"><span className="t-caption text-fg2">Spend / member / month</span><input className={`${field} w-36`} inputMode="decimal" value={spend} onChange={(e) => setSpend(e.target.value.replace(/[^\d.]/g, ""))} placeholder="default" /></label>}
+      <Button type="submit" variant="secondary" disabled={!!busy}><Spin on={busy === "save"} />Save</Button>
+      <div className="basis-full"><Feedback error={error} notice={notice} /></div>
+    </form>
+  );
+}
+
+export function MemberControls({ orgId, userId, role, platform, self }: { orgId: string; userId: string; role: string; platform: boolean; self: boolean }) {
+  const { busy, error, call } = useApi();
+  const locked = self || (role === "owner" && !platform);
+  return (
+    <span className="inline-flex items-center gap-2 justify-end">
+      <label className="sr-only" htmlFor={`role-${userId}`}>Role</label>
+      <select id={`role-${userId}`} className={`${field} h-8 md:h-8`} value={role} disabled={locked || !!busy}
+        onChange={(e) => void call("role", `/api/admin/orgs/${orgId}/members/${userId}`, "PATCH", { role: e.target.value })}>
+        {(platform || role === "owner") && <option value="owner">Owner</option>}
+        <option value="admin">Admin</option><option value="teacher">Teacher</option><option value="student">Student</option>
+      </select>
+      {!locked && <button type="button" className="t-caption text-red hover:underline disabled:opacity-50" disabled={!!busy}
+        onClick={() => { if (confirm("Remove this person from the organization? Their account and content stay.")) void call("remove", `/api/admin/orgs/${orgId}/members/${userId}`, "DELETE"); }}>Remove</button>}
+      {error && <span role="alert" className="t-caption text-red">{error}</span>}
+    </span>
+  );
+}
+
+export function Panel({ title, action, children, className = "" }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={`bg-surface border border-subtle rounded-[10px] elev-1 ${className}`}>
+      <header className="flex items-center justify-between gap-3 px-4 h-12 border-b border-subtle"><h2 className="t-small font-medium">{title}</h2>{action}</header>
+      <div className="p-4">{children}</div>
+    </section>
+  );
+}

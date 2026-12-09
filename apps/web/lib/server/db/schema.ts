@@ -4,32 +4,100 @@
  * short ids the browser generates; they are unique per user, not globally, hence composite primary keys.
  */
 import { sql } from "drizzle-orm";
-import { bigint, bigserial, boolean, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, bigserial, boolean, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
+import type { ExerciseFigure } from "../../exerciseFigure";
+import type { Brand } from "../../brand";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 const created = () => ts("created_at").notNull().defaultNow();
 const updated = () => ts("updated_at").notNull().defaultNow();
 
+/** Per-account caps an admin can set. Missing fields fall back to the org's limits, then to the env defaults. */
+export type UsageLimits = { monthlyVideos?: number | null; monthlyUsd?: number | null };
+
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: text("email").notNull().unique(),
+  email: text("email").unique(), // null for phone-only accounts
+  phone: text("phone").unique(), // E.164, e.g. +919876543210
   name: text("name"),
-  authProvider: text("auth_provider").notNull().default("demo"),
-  authSubject: text("auth_subject"),
+  avatarUrl: text("avatar_url"),
+  authProvider: text("auth_provider").notNull().default("demo"), // demo | clerk | dev | lesson-invite | legacy firebase
+  authSubject: text("auth_subject"), // provider user ID
   isDemo: boolean("is_demo").notNull().default(false),
   role: text("role").notNull().default("teacher"), // teacher | student
+  status: text("status").notNull().default("active"), // active | suspended
+  platformRole: text("platform_role"), // null | admin (operators of the whole deployment)
+  limits: jsonb("limits").$type<UsageLimits>(),
+  lastSeenAt: ts("last_seen_at"),
+  inviteLessonId: uuid("invite_lesson_id").references((): AnyPgColumn => lessons.id, { onDelete: "cascade" }),
+  inviteTokenHash: text("invite_token_hash").unique(),
   createdAt: created(),
   updatedAt: updated(),
-});
+}, (t) => [
+  index("users_invite_lesson_idx").on(t.inviteLessonId),
+  uniqueIndex("users_auth_subject_idx").on(t.authProvider, t.authSubject),
+  index("users_created_idx").on(t.createdAt),
+]);
 
-/** Reserved for cookie sessions (AUTH_MODE=session). Only a hash of the token is stored. */
+/** Cookie sessions (AUTH_MODE=session). Only a SHA-256 hash of the token is stored. */
 export const sessions = pgTable("sessions", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   tokenHash: text("token_hash").notNull().unique(),
+  method: text("method"), // clerk | dev | legacy google.com / phone
+  userAgent: text("user_agent"),
+  ip: text("ip"),
   expiresAt: ts("expires_at").notNull(),
+  lastUsedAt: ts("last_used_at"),
   createdAt: created(),
 }, (t) => [index("sessions_user_idx").on(t.userId)]);
+
+/* ---------- Tenancy: organizations (school, institute, or a teacher's personal workspace) ---------- */
+
+export const organizations = pgTable("organizations", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  kind: text("kind").notNull().default("personal"), // personal | school | institute
+  limits: jsonb("limits").$type<UsageLimits>(),
+  createdBy: uuid("created_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
+  createdAt: created(), updatedAt: updated(),
+});
+
+/** role: owner | admin | teacher | student. Owners and admins see the org's people and usage in /admin. */
+export const orgMembers = pgTable("org_members", {
+  orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  role: text("role").notNull().default("teacher"),
+  createdAt: created(),
+}, (t) => [primaryKey({ columns: [t.orgId, t.userId] }), index("org_members_user_idx").on(t.userId)]);
+
+/** An invitation is claimed by signing in with the matching verified email or phone; no token travels. */
+export const invites = pgTable("invites", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  email: text("email"),
+  phone: text("phone"),
+  role: text("role").notNull().default("teacher"),
+  invitedBy: uuid("invited_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
+  expiresAt: ts("expires_at").notNull(),
+  acceptedAt: ts("accepted_at"),
+  acceptedBy: uuid("accepted_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
+  revokedAt: ts("revoked_at"),
+  createdAt: created(),
+}, (t) => [index("invites_email_idx").on(t.email), index("invites_phone_idx").on(t.phone), index("invites_org_idx").on(t.orgId)]);
+
+/** Append-only record of sign-ins and admin actions. actor_id is null for system events. */
+export const auditEvents = pgTable("audit_events", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  at: ts("at").notNull().defaultNow(),
+  actorId: uuid("actor_id").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
+  action: text("action").notNull(), // auth.sign_in | auth.sign_out | admin.user.suspend | …
+  targetType: text("target_type"),
+  targetId: text("target_id"),
+  orgId: uuid("org_id"),
+  ip: text("ip"),
+  meta: jsonb("meta"),
+}, (t) => [index("audit_events_at_idx").on(t.at), index("audit_events_actor_idx").on(t.actorId, t.at), index("audit_events_target_idx").on(t.targetType, t.targetId)]);
 
 const owner = () => uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" });
 
@@ -138,7 +206,7 @@ export const videoCosts = pgTable("video_costs", {
   genId: text("gen_id"),
   tries: integer("tries").notNull().default(0),
   meta: jsonb("meta"),
-}, (t) => [index("video_costs_video_idx").on(t.userId, t.videoId)]);
+}, (t) => [index("video_costs_video_idx").on(t.userId, t.videoId), index("video_costs_user_at_idx").on(t.userId, t.at)]);
 
 /** Single-use tutor sessions: a usage report is accepted once per minted session. */
 export const tutorSessions = pgTable("tutor_sessions", {
@@ -172,11 +240,12 @@ export const lessons = pgTable("lessons", {
   settings: jsonb("settings").notNull(),
   budget: doublePrecision("budget"),
   shareToken: text("share_token").unique(),
+  brandId: uuid("brand_id").references((): AnyPgColumn => brands.id, { onDelete: "set null" }), // branding last used for its worksheets
   createdAt: created(), updatedAt: updated(),
 }, (t) => [index("lessons_user_idx").on(t.userId)]);
 
 /**
- * One row per lesson entry. kind=concept carries conceptId; kind=problem carries the problem text.
+ * A worked example is a problem attached to an explainer via exampleFor.
  * The visual is the render job (videoUserId, videoId): usually the teacher's own, or another user's finished job on a cache hit.
  */
 export const lessonItems = pgTable("lesson_items", {
@@ -184,8 +253,13 @@ export const lessonItems = pgTable("lesson_items", {
   lessonId: uuid("lesson_id").notNull().references(() => lessons.id, { onDelete: "cascade" }),
   userId: owner(),
   pos: integer("pos").notNull().default(0),
-  kind: text("kind").notNull(), // concept | problem
+  kind: text("kind").notNull(), // topic | concept (legacy) | problem
   conceptId: text("concept_id"),
+  exampleFor: uuid("example_for").references((): AnyPgColumn => lessonItems.id, { onDelete: "cascade" }),
+  exampleSkipped: boolean("example_skipped").notNull().default(false),
+  exerciseFor: uuid("exercise_for").references((): AnyPgColumn => lessonItems.id, { onDelete: "cascade" }),
+  exercisePublishedAt: ts("exercise_published_at"),
+  exerciseFigure: jsonb("exercise_figure").$type<ExerciseFigure>(),
   text: text("text").notNull(),
   answer: text("answer"),
   solution: text("solution"),
@@ -193,7 +267,11 @@ export const lessonItems = pgTable("lesson_items", {
   videoUserId: uuid("video_user_id"),
   videoId: text("video_id"),
   createdAt: created(), updatedAt: updated(),
-}, (t) => [index("lesson_items_lesson_idx").on(t.lessonId, t.pos)]);
+}, (t) => [
+  index("lesson_items_lesson_idx").on(t.lessonId, t.pos),
+  uniqueIndex("lesson_items_example_for_idx").on(t.exampleFor),
+  uniqueIndex("lesson_items_exercise_for_pos_idx").on(t.exerciseFor, t.pos),
+]);
 
 /** Cross-user reuse: one finished video per cache key (concept+board+language or normalized problem text + settings). */
 export const videoCache = pgTable("video_cache", {
@@ -202,3 +280,31 @@ export const videoCache = pgTable("video_cache", {
   videoId: text("video_id").notNull(),
   createdAt: created(),
 });
+
+/** A school's branding for downloaded worksheets: logo, name, masthead, running header/footer, watermark. */
+export const brands = pgTable("brands", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: owner(),
+  name: text("name").notNull(),
+  data: jsonb("data").$type<Brand>().notNull(), // logo is a data URL inside, at most 1.5 MB
+  createdAt: created(), updatedAt: updated(),
+}, (t) => [index("brands_user_idx").on(t.userId, t.updatedAt)]);
+
+/**
+ * A rendered worksheet file (PDF or Word). `hash` covers the questions, solutions, brand and options, so
+ * asking for the same worksheet again reuses the file. lessonId is null for brand-editor previews.
+ */
+export const worksheetExports = pgTable("worksheet_exports", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: owner(),
+  lessonId: uuid("lesson_id").references(() => lessons.id, { onDelete: "cascade" }),
+  hash: text("hash").notNull(),
+  variant: text("variant").notNull(), // worksheet | answer_key | solutions
+  format: text("format").notNull(), // pdf | docx
+  filename: text("filename").notNull(),
+  request: jsonb("request"), // export.py input; cleared once rendered
+  status: text("status").notNull().default("queued"), // queued | rendering | done | failed
+  key: text("key"), // storage key of the file
+  error: text("error"),
+  createdAt: created(), updatedAt: updated(),
+}, (t) => [uniqueIndex("worksheet_exports_user_hash_idx").on(t.userId, t.hash)]);

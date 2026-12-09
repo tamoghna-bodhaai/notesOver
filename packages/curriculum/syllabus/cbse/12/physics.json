@@ -813,6 +813,105 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 30,
+      "chapters": [
+        {
+          "id": "practical-electricity",
+          "name": "Electricity and Magnetism Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Measuring wire resistance and resistivity",
+              "subtopics": [
+                "Voltage–current graphs",
+                "Resistance measurement with a metre bridge",
+                "Series and parallel combination using a metre bridge"
+              ]
+            },
+            {
+              "name": "Galvanometer experiments",
+              "subtopics": [
+                "Half-deflection and figure of merit",
+                "Conversion to an ammeter or voltmeter"
+              ]
+            },
+            {
+              "name": "AC and circuit measurements",
+              "subtopics": [
+                "AC frequency from sonometer resonance",
+                "Inductor resistance and impedance",
+                "Multimeter readings and continuity",
+                "Potential drop along a wire"
+              ]
+            },
+            {
+              "name": "Circuit assembly and diagnosis",
+              "subtopics": [
+                "Components and circuit symbols",
+                "Model household circuit",
+                "Correcting meter and component connections"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-optics",
+          "name": "Optics Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Measuring focal lengths of mirrors and lenses",
+              "subtopics": [
+                "Object- and image-distance method for a concave mirror",
+                "Convex mirror with a convex lens",
+                "Convex lens from u–v or reciprocal-distance graphs",
+                "Concave lens with a convex lens"
+              ]
+            },
+            {
+              "name": "Measuring refraction and deviation",
+              "subtopics": [
+                "Minimum deviation of a prism",
+                "Glass slab with a travelling microscope",
+                "Liquid refractive index with a lens or mirror and a plane mirror"
+              ]
+            },
+            {
+              "name": "Optics activities",
+              "subtopics": [
+                "Lateral shift in a glass slab",
+                "Diffraction at a narrow slit",
+                "Image size and nature at different distances",
+                "Combining lenses for a target focal length"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-electronics",
+          "name": "Electronics Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Current–voltage characteristics of a p–n junction",
+              "subtopics": [
+                "Forward and reverse bias curves"
+              ]
+            },
+            {
+              "name": "Identifying and testing components",
+              "subtopics": [
+                "Recognising a diode, LED, resistor and capacitor",
+                "Diode continuity and polarity",
+                "Light-dependent resistance"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

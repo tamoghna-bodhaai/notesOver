@@ -1,0 +1,79 @@
+{
+  "templates": [
+    {
+      "id": "classic_center",
+      "label": "Classic, centred",
+      "description": "Logo centred above the school name on page 1; school name and page number in the footer; diagonal watermark.",
+      "masthead": "logo_center",
+      "header": { "left": "none", "center": "none", "right": "none", "custom_text": "", "rule": false },
+      "footer": { "left": "institute", "center": "none", "right": "page", "custom_text": "", "rule": true },
+      "watermark": { "kind": "text", "text": "", "placement": "diagonal", "opacity": 0.07, "size": "medium" }
+    },
+    {
+      "id": "letterhead_left",
+      "label": "Letterhead, logo left",
+      "description": "Logo and name on the left of page 1; worksheet title at the top right of every page.",
+      "masthead": "logo_left",
+      "header": { "left": "none", "center": "none", "right": "paper_title", "custom_text": "", "rule": true },
+      "footer": { "left": "institute", "center": "none", "right": "page", "custom_text": "", "rule": true },
+      "watermark": { "kind": "none" }
+    },
+    {
+      "id": "letterhead_right",
+      "label": "Letterhead, logo right",
+      "description": "Name and logo on the right of page 1; worksheet title at the top left of every page.",
+      "masthead": "logo_right",
+      "header": { "left": "paper_title", "center": "none", "right": "none", "custom_text": "", "rule": true },
+      "footer": { "left": "page", "center": "none", "right": "institute", "custom_text": "", "rule": true },
+      "watermark": { "kind": "none" }
+    },
+    {
+      "id": "split_band",
+      "label": "Running band",
+      "description": "Logo and name at the top left of every page, version at the top right; a custom note in the footer.",
+      "masthead": "none",
+      "header": { "left": "logo_institute", "center": "none", "right": "variant", "custom_text": "", "rule": true },
+      "footer": { "left": "custom", "center": "none", "right": "page", "custom_text": "For classroom use only", "rule": true },
+      "watermark": { "kind": "none" }
+    },
+    {
+      "id": "minimal",
+      "label": "Minimal",
+      "description": "School name only on page 1; footer with name, page and date; faint logo in the centre.",
+      "masthead": "text_only",
+      "header": { "left": "none", "center": "none", "right": "none", "custom_text": "", "rule": false },
+      "footer": { "left": "institute", "center": "page", "right": "date", "custom_text": "", "rule": false },
+      "watermark": { "kind": "logo", "text": "", "placement": "horizontal", "opacity": 0.06, "size": "large" }
+    },
+    {
+      "id": "plain",
+      "label": "Plain",
+      "description": "No school marks: worksheet title and page number in the footer.",
+      "masthead": "none",
+      "header": { "left": "none", "center": "none", "right": "none", "custom_text": "", "rule": false },
+      "footer": { "left": "paper_title", "center": "none", "right": "page", "custom_text": "", "rule": false },
+      "watermark": { "kind": "none" }
+    }
+  ],
+  "slots": [
+    { "id": "none", "label": "Empty" },
+    { "id": "logo", "label": "Logo" },
+    { "id": "institute", "label": "School name" },
+    { "id": "logo_institute", "label": "Logo and school name" },
+    { "id": "tagline", "label": "Second line" },
+    { "id": "institute_tagline", "label": "School name and second line" },
+    { "id": "logo_institute_tagline", "label": "Logo, school name and second line" },
+    { "id": "paper_title", "label": "Worksheet title" },
+    { "id": "variant", "label": "Version (e.g. Answer key)" },
+    { "id": "custom", "label": "Custom text" },
+    { "id": "page", "label": "Page number" },
+    { "id": "date", "label": "Date" }
+  ],
+  "mastheads": [
+    { "id": "none", "label": "None" },
+    { "id": "logo_left", "label": "Logo left of name" },
+    { "id": "logo_center", "label": "Logo centred above name" },
+    { "id": "logo_right", "label": "Logo right of name" },
+    { "id": "text_only", "label": "Name only, centred" }
+  ]
+}

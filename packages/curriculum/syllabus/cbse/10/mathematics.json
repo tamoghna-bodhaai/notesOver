@@ -37,7 +37,10 @@
               "subtopics": [
                 "Theorem: if p divides a², then p divides a",
                 "Proof by contradiction",
-                "Irrationality of expressions like 3 + 2√5"
+                "Irrationality of expressions like 3 + 2√5",
+                "Proof of irrationality of √2",
+                "Proof of irrationality of √3",
+                "Proof of irrationality of √5"
               ]
             }
           ]
@@ -57,7 +60,9 @@
               "subtopics": [
                 "Degree and types of polynomials",
                 "Zeros as x-intercepts of y = p(x)",
-                "Number of zeros of linear, quadratic and cubic polynomials from graphs"
+                "Number of zeros of linear, quadratic and cubic polynomials from graphs",
+                "Finding zeros algebraically by factorisation",
+                "Quadratic graphs with two, one or zero real intercepts"
               ]
             },
             {
@@ -80,7 +85,9 @@
               "subtopics": [
                 "Pair of linear equations",
                 "Intersecting, coincident and parallel lines",
-                "Consistent and inconsistent pairs"
+                "Consistent and inconsistent pairs",
+                "Making a value table and plotting both equations",
+                "Reading and checking the intersection point"
               ]
             },
             {
@@ -171,7 +178,8 @@
                 "Sₙ = n/2[2a + (n − 1)d]",
                 "Sₙ = n/2(a + l)",
                 "Finding n, a or d from sums",
-                "Real-life problems"
+                "Real-life problems",
+                "Deriving the sum by writing terms in forward and reverse order"
               ]
             }
           ]
@@ -226,7 +234,10 @@
               "name": "Similar figures: definitions, examples, counter-examples",
               "subtopics": [
                 "Congruent vs similar figures",
-                "Similar polygons: equal angles and proportional sides"
+                "Similar polygons: equal angles and proportional sides",
+                "Matching corresponding vertices and sides",
+                "Scale factor and proportional lengths",
+                "Counterexamples using rectangles with different aspect ratios"
               ]
             },
             {
@@ -234,27 +245,32 @@
               "subtopics": [
                 "Thales theorem and proof",
                 "Converse (statement)",
-                "Applications"
+                "Applications",
+                "Finding an unknown segment with the Basic Proportionality Theorem",
+                "Proving lines parallel with the converse"
               ]
             },
             {
               "name": "AAA similarity criterion",
               "subtopics": [
                 "Statement",
-                "AA corollary"
+                "AA corollary",
+                "Testing two matching pairs of angles"
               ]
             },
             {
               "name": "SSS similarity criterion",
               "subtopics": [
-                "Statement and use"
+                "Statement and use",
+                "Comparing ratios of three pairs of corresponding sides"
               ]
             },
             {
               "name": "SAS similarity criterion",
               "subtopics": [
                 "Statement and use",
-                "Problems on similar triangles"
+                "Problems on similar triangles",
+                "Testing proportional sides and equality of the included angle"
               ]
             }
           ]
@@ -385,7 +401,9 @@
               "subtopics": [
                 "Area of a sector (θ/360)πr²",
                 "Length of an arc",
-                "Area of a minor and major segment"
+                "Area of a minor and major segment",
+                "Finding a minor segment by subtracting a triangle from a sector",
+                "Finding a major segment from the area of the circle"
               ]
             },
             {
@@ -406,7 +424,9 @@
               "subtopics": [
                 "Surface area of combined solids",
                 "Volume of combined solids",
-                "Real-life objects (capsules, tents, toys)"
+                "Real-life objects (capsules, tents, toys)",
+                "Exposed surfaces and shared faces in joined solids",
+                "Volumes of joined solids and cut-out sections"
               ]
             }
           ]
@@ -428,7 +448,10 @@
                 "Mode of grouped data",
                 "Cumulative frequency",
                 "Median of grouped data",
-                "Empirical relation between mean, median and mode"
+                "Empirical relation between mean, median and mode",
+                "Class marks and frequency tables",
+                "Choosing the median class using cumulative frequency",
+                "Choosing the modal class and identifying its neighbouring frequencies"
               ]
             }
           ]
@@ -443,7 +466,9 @@
                 "Theoretical probability",
                 "Equally likely outcomes",
                 "Sure and impossible events",
-                "P(E) + P(not E) = 1"
+                "P(E) + P(not E) = 1",
+                "Counting favourable outcomes and total outcomes",
+                "Complementary events"
               ]
             },
             {

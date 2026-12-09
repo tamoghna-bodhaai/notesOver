@@ -805,6 +805,95 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 30,
+      "chapters": [
+        {
+          "id": "practical-physical-chemistry",
+          "name": "Physical Chemistry Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Colloids and emulsions",
+              "subtopics": [
+                "Lyophilic and lyophobic sols",
+                "Dialysis of sols",
+                "Effect of emulsifying agents"
+              ]
+            },
+            {
+              "name": "Factors affecting reaction rate",
+              "subtopics": [
+                "Effects of concentration and temperature",
+                "Clock reactions and comparing reaction rates"
+              ]
+            },
+            {
+              "name": "Enthalpy measurements",
+              "subtopics": [
+                "Enthalpy of dissolution and neutralisation",
+                "Enthalpy associated with molecular interactions"
+              ]
+            },
+            {
+              "name": "Electrochemical cell measurements",
+              "subtopics": [
+                "Electrolyte concentration and zinc–copper cell potential"
+              ]
+            },
+            {
+              "name": "Paper chromatography",
+              "subtopics": [
+                "Separation of plant pigments and estimation of Rf",
+                "Separating a mixture containing two cations"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-preparation-and-analysis",
+          "name": "Preparation and Chemical Analysis Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Preparation of inorganic and organic compounds",
+              "subtopics": [
+                "Double salts and coordination compounds",
+                "Selected organic derivatives or dyes"
+              ]
+            },
+            {
+              "name": "Organic functional group tests",
+              "subtopics": [
+                "Unsaturation",
+                "Alcoholic and phenolic groups",
+                "Aldehydes, ketones and carboxylic acids",
+                "Primary amines"
+              ]
+            },
+            {
+              "name": "Biomolecule tests",
+              "subtopics": [
+                "Detection of carbohydrates, fats and proteins in food"
+              ]
+            },
+            {
+              "name": "Permanganate redox titrations",
+              "subtopics": [
+                "Determining molarity with standard oxalic acid or ferrous ammonium sulphate"
+              ]
+            },
+            {
+              "name": "Qualitative salt analysis",
+              "subtopics": [
+                "Identification of one cation and one anion in a soluble salt"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -16,7 +16,7 @@ import { Worker, type Job } from "bullmq";
 import { and, eq, sql } from "drizzle-orm";
 import { db, pool, schema, withLock } from "../lib/server/db";
 import { env } from "../lib/server/env";
-import { cancelChannel, enqueue, newRedis, publishProgress, QUEUE, redis, WORKER_HEARTBEAT, type JobData } from "../lib/server/queue";
+import { cancelChannel, enqueue, EXPORT_QUEUE, newRedis, publishProgress, QUEUE, redis, WORKER_HEARTBEAT, type ExportJobData, type JobData } from "../lib/server/queue";
 import * as storage from "../lib/server/storage";
 import { generateScript, type Script } from "../lib/server/script";
 import { batchSolve } from "../lib/server/batchSolve";
@@ -24,6 +24,14 @@ import { inArray } from "drizzle-orm";
 import { solutionText } from "../lib/server/solver";
 import { presetById } from "../lib/presets";
 import type { JobRequest, JobVoice } from "../lib/server/jobs";
+import { jobStudyText } from "../lib/server/lessons";
+import * as Sentry from "@sentry/node";
+
+// Error tracking, only when SENTRY_DSN is set (see instrumentation.ts for the web service).
+if (process.env.SENTRY_DSN) {
+  Sentry.init({ dsn: process.env.SENTRY_DSN, environment: process.env.RAILWAY_ENVIRONMENT_NAME ?? process.env.NODE_ENV, release: process.env.RAILWAY_GIT_COMMIT_SHA });
+}
+const report = (err: unknown, tags: Record<string, string | undefined>) => { if (process.env.SENTRY_DSN) Sentry.captureException(err, { tags }); };
 
 const run = promisify(execFile);
 const REPO = path.resolve(import.meta.dirname, "../../..");
@@ -191,7 +199,9 @@ async function render(d: JobData, signal: AbortSignal) {
       for (const f of [`scenes/${sid}.py`, `parts/${sid}.mp4`, `parts/${sid}.quality.json`, `media/videos/${sid}`]) await rm(path.join(dir, f), { recursive: true, force: true });
     }
     await rm(path.join(dir, "progress.json"), { force: true });
-    await writeFile(path.join(dir, "problem.json"), JSON.stringify(row.problem ?? { text: (row.request as JobRequest).problem }));
+    const req = row.request as JobRequest;
+    const studyText = await jobStudyText(row);
+    await writeFile(path.join(dir, "problem.json"), JSON.stringify({ ...(row.problem ?? { text: req.problem }), studyText }));
     await writeFile(path.join(dir, "script.json"), JSON.stringify(row.script));
     const voice = row.voice as JobVoice | null;
     let voiceArg: string;
@@ -244,6 +254,7 @@ async function render(d: JobData, signal: AbortSignal) {
       const error = progress?.error || (code === 127 ? "The renderer could not start (is uv installed?)." : `Rendering failed. ${tail(logText, 400)}`);
       await patch(d, { state: "failed", error, runKey: runKeyStored, heartbeatAt: null });
       log("render failed", { userId: d.userId, videoId: d.videoId, code, logTail: tail(logText) });
+      report(new Error(`Render failed: ${String(error).slice(0, 200)}`), { stage: "render", userId: d.userId, videoId: d.videoId });
     }
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -251,6 +262,45 @@ async function render(d: JobData, signal: AbortSignal) {
 }
 
 /* ---------------- service ---------------- */
+
+/* ---------------- worksheet files (PDF / Word) ---------------- */
+
+const EXPORT_TIMEOUT_MS = 120_000;
+
+/** Render one worksheet_exports row with services/worker/export.py and store the file. No model calls. */
+async function renderExport(d: ExportJobData) {
+  const t = schema.worksheetExports;
+  const [row] = await db().select().from(t).where(and(eq(t.id, d.exportId), eq(t.userId, d.userId))).limit(1);
+  if (!row || row.status === "done" || !row.request) return;
+  await db().update(t).set({ status: "rendering", updatedAt: new Date() }).where(eq(t.id, row.id));
+  const dir = path.join(WORK_DIR, d.userId, `export-${row.id}`);
+  await rm(dir, { recursive: true, force: true });
+  await mkdir(dir, { recursive: true });
+  try {
+    await writeFile(path.join(dir, "request.json"), JSON.stringify(row.request));
+    try {
+      await run("uv", ["run", "--no-sync", "python", "export.py", path.join(dir, "request.json"), "--out", path.join(dir, "out")],
+        { cwd: WORKER_DIR, timeout: EXPORT_TIMEOUT_MS, maxBuffer: 8 << 20 });
+    } catch (e) {
+      const stderr = (e as { stderr?: string }).stderr ?? String(e);
+      log("export failed", { exportId: row.id, error: tail(stderr, 800) });
+      throw new Error(/Invalid export request/.test(stderr)
+        ? "Something on this worksheet couldn't be read. Check the branding and questions, then try again."
+        : "The worksheet couldn't be typeset. Try again.");
+    }
+    const file = path.join(dir, "out", `out.${row.format}`);
+    const key = storage.keys.worksheet(d.userId, row.hash, row.format);
+    const type = row.format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    await storage.putFile(key, file, type);
+    await db().update(t).set({ status: "done", key, error: null, request: null, updatedAt: new Date() }).where(eq(t.id, row.id));
+    log("export done", { exportId: row.id, format: row.format });
+  } catch (e) {
+    await db().update(t).set({ status: "failed", error: e instanceof Error ? e.message : String(e), updatedAt: new Date() }).where(eq(t.id, row.id));
+    throw e;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
 
 async function sandboxMode(): Promise<string> {
   const want = process.env.RENDER_SANDBOX ?? "auto";
@@ -296,8 +346,16 @@ async function main() {
     } finally { if (running.get(runKey(d)) === ac) running.delete(runKey(d)); }
   }, { connection: newRedis(), concurrency: CONCURRENCY, lockDuration: 120_000, stalledInterval: 60_000, maxStalledCount: 2 });
 
+  // Worksheet files: short jobs on their own queue, so a download never waits behind a video render.
+  const exportWorker = new Worker<ExportJobData>(EXPORT_QUEUE, async (job: Job<ExportJobData>) => {
+    log("export start", { exportId: job.data.exportId, userId: job.data.userId });
+    await renderExport(job.data);
+  }, { connection: newRedis(), concurrency: 2, lockDuration: 150_000 });
+  exportWorker.on("failed", (job, err) => report(err, { stage: "export", userId: job?.data.userId }));
+
   worker.on("failed", async (job, err) => {
     log("job error", { videoId: job?.data.videoId, error: err.message, attemptsMade: job?.attemptsMade });
+    report(err, { stage: job?.data.kind, userId: job?.data.userId, videoId: job?.data.videoId });
     if (job && job.data.kind !== "batch-solve" && job.attemptsMade >= (job.opts.attempts ?? 1)) {
       await patch(job.data, { state: "failed", error: err.message, heartbeatAt: null }).catch(() => {});
     }
@@ -321,6 +379,7 @@ async function main() {
     // Stop taking jobs; let BullMQ hand unfinished ones to another worker (they resume from the run archive).
     for (const ac of running.values()) ac.abort();
     await worker.close().catch(() => {});
+    await exportWorker.close().catch(() => {});
     await sub.quit().catch(() => {});
     await redis().quit().catch(() => {});
     await pool().end().catch(() => {});
@@ -330,4 +389,4 @@ async function main() {
   process.on("SIGINT", () => void shutdown("SIGINT"));
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch(async (e) => { console.error(e); report(e, { stage: "boot" }); await Sentry.flush(2000).catch(() => {}); process.exit(1); });

@@ -442,6 +442,91 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Waste Generation and Management",
+      "chapters": [
+        {
+          "id": "waste-generation-and-management",
+          "name": "Waste Generation and Management",
+          "topics": [
+            {
+              "name": "Sources and types of waste",
+              "subtopics": [
+                "Domestic and commercial solid waste",
+                "Industrial, construction and agricultural waste",
+                "Municipal sewage and industrial effluent",
+                "Electronic waste (e-waste)"
+              ]
+            },
+            {
+              "name": "Safe handling and disposal of waste",
+              "subtopics": [
+                "Segregating biodegradable and non-biodegradable waste",
+                "Composting garden and kitchen waste",
+                "Dumping, drainage and incineration",
+                "Sewage and effluent treatment",
+                "Scrubbers and electrostatic precipitators"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 20,
+      "chapters": [
+        {
+          "id": "practical-biology",
+          "name": "Biology Practicals and Fieldwork",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Plant and animal cell microscopy",
+              "subtopics": [
+                "Onion peel",
+                "Human cheek cells",
+                "Identifying and drawing cell structures"
+              ]
+            },
+            {
+              "name": "Flowers and germinating seeds",
+              "subtopics": [
+                "Identifying the parts of a cross-pollinated flower",
+                "Plumule and radicle in germinating bean and maize"
+              ]
+            },
+            {
+              "name": "Identifying nutrients in food",
+              "subtopics": [
+                "Tests for sugar, starch, protein and fat"
+              ]
+            },
+            {
+              "name": "Observation of representative animals and organs",
+              "subtopics": [
+                "Invertebrate phyla and vertebrate classes",
+                "Lung and skin models"
+              ]
+            },
+            {
+              "name": "Modelling breathing",
+              "subtopics": [
+                "Bell jar model and the human respiratory system"
+              ]
+            },
+            {
+              "name": "Local waste survey and treatment facilities",
+              "subtopics": [
+                "Sources and disposal practices",
+                "Water or sewage treatment",
+                "Waste disposal and vermicomposting sites"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

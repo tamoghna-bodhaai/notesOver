@@ -24,6 +24,7 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
   const [chapter, setChapter] = useState(initial?.chapterId ?? "");
   const [picked, setPicked] = useState(() => new Set(initial ? [initial.key] : []));
   const [title, setTitle] = useState(initial?.title ?? "");
+  const [includeExamples, setIncludeExamples] = useState(true);
   const [length, setLength] = useState<string>(settings.length ?? "medium");
   const [style, setStyle] = useState<string>(settings.style ?? "intuitive");
   const [narrator, setNarrator] = useState<string>(settings.narrator && (settings.narrator !== "clone" || cloneReady) ? settings.narrator : "hinglish-f");
@@ -55,7 +56,6 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
     }),
   };
   const selection = [...picked].map((k) => {
-    if (k.startsWith("concept:")) return { kind: "concept" as const, conceptId: k.slice(8) };
     if (k.startsWith("topic:")) return { kind: "topic" as const, name: k.slice(6) };
     const [within, name] = k.slice(4).split("\u0000");
     return { kind: "topic" as const, name, within };
@@ -67,7 +67,7 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
       const r = await fetch("/api/lessons", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ board, grade, subject, chapterId: chapter, title: title || undefined, settings: { length, style, narrator }, selection }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Couldn't create the lesson");
-      router.push(`/lessons/${d.id}`);
+      router.push(`/lessons/${d.id}${includeExamples ? "?suggestExamples=1" : ""}`);
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); setBusy(false); }
   };
 
@@ -102,6 +102,10 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
               {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label} · {p.languageLabel}</option>)}
             </select>
             <span className="t-small text-fg2">{picked.size} item{picked.size === 1 ? "" : "s"} from {current.name}</span>
+            <label className="flex items-center gap-2 t-small text-fg2">
+              <input type="checkbox" checked={includeExamples} onChange={(e) => setIncludeExamples(e.target.checked)} className="size-4" />
+              Include worked examples
+            </label>
             <Button onClick={create} disabled={busy}>{busy && <Loader2 size={16} className="animate-spin" aria-hidden />}{busy ? "Creating…" : "Create lesson"}</Button>
           </div>
           {error && <p role="alert" className="text-red t-small">{error}</p>}

@@ -1,0 +1,398 @@
+/**
+ * Admin panel data and actions.
+ * Scope: platform admins (users.platform_role = 'admin') see and manage everyone. Owners/admins of a school or
+ * institute organization see that organization's members and can invite, change member roles and remove members.
+ * Account-wide actions (suspend, limits, platform role, sign-out-everywhere, delete) are platform-admin only.
+ */
+import { and, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { db, schema } from "./db";
+import type { UsageLimits } from "./db/schema";
+import type { User } from "./auth";
+import { audit } from "./audit";
+import { effectiveLimits, monthStartSql, monthUsage, TZ } from "./usage";
+import { normalizeEmail, normalizePhone } from "./accounts";
+import { deleteAllLessons } from "./lessons";
+import * as storage from "./storage";
+
+export type AdminScope = { platform: true; orgIds: string[] } | { platform: false; orgIds: string[] };
+
+export class AdminError extends Error { constructor(msg: string, public status = 400) { super(msg); } }
+
+const ORG_ROLES = ["owner", "admin", "teacher", "student"] as const;
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export async function adminScope(user: User): Promise<AdminScope | null> {
+  const rows = await db().select({ orgId: schema.orgMembers.orgId }).from(schema.orgMembers)
+    .innerJoin(schema.organizations, eq(schema.organizations.id, schema.orgMembers.orgId))
+    .where(and(eq(schema.orgMembers.userId, user.id), inArray(schema.orgMembers.role, ["owner", "admin"]), sql`${schema.organizations.kind} <> 'personal'`));
+  const orgIds = rows.map((r) => r.orgId);
+  if (user.platformRole === "admin") return { platform: true, orgIds };
+  return orgIds.length ? { platform: false, orgIds } : null;
+}
+
+export function requirePlatform(scope: AdminScope) {
+  if (!scope.platform) throw new AdminError("Only platform admins can do that.", 403);
+}
+
+/** SQL predicate limiting a users row (table or alias `t`) to the scope; always excludes per-lesson invite identities. */
+function userInScope(scope: AdminScope, t: "users" | "u" = "users"): SQL {
+  const a = sql.raw(t === "u" ? "u" : '"users"');
+  const real = sql`${a}.auth_provider <> 'lesson-invite'`;
+  if (scope.platform) return real;
+  if (!scope.orgIds.length) return sql`false`;
+  return sql`(${real} and ${a}.id in (select user_id from org_members where org_id in (${sql.join(scope.orgIds.map((id) => sql`${id}::uuid`), sql`, `)})))`;
+}
+
+async function assertUserInScope(scope: AdminScope, userId: string) {
+  if (!UUID.test(userId)) throw new AdminError("User not found.", 404);
+  const [row] = await db().select({ id: schema.users.id }).from(schema.users).where(and(eq(schema.users.id, userId), userInScope(scope))).limit(1);
+  if (!row) throw new AdminError("User not found.", 404);
+}
+
+function assertOrgInScope(scope: AdminScope, orgId: string) {
+  if (!UUID.test(orgId)) throw new AdminError("Organization not found.", 404);
+  if (!scope.platform && !scope.orgIds.includes(orgId)) throw new AdminError("Organization not found.", 404);
+}
+
+/* ---------------- overview ---------------- */
+
+export async function overview(scope: AdminScope) {
+  const inScope = userInScope(scope);
+  const scopedIds = sql`(select id from users where ${inScope})`;
+  const one = async <T>(q: SQL) => ((await db().execute(q)).rows[0] ?? {}) as T;
+  const totals = await one<{ users: number; active7: number; active1: number; new30: number; suspended: number }>(sql`
+    select count(*)::int as users,
+      count(*) filter (where last_seen_at > now() - interval '7 days')::int as active7,
+      count(*) filter (where last_seen_at > now() - interval '1 day')::int as active1,
+      count(*) filter (where created_at > now() - interval '30 days')::int as new30,
+      count(*) filter (where status <> 'active')::int as suspended
+    from users where ${inScope}`);
+  const month = await one<{ videos: number; failed: number; done: number }>(sql`
+    select count(*)::int as videos, count(*) filter (where state = 'failed')::int as failed, count(*) filter (where state = 'done')::int as done
+    from render_jobs where created_at >= ${monthStartSql} and user_id in ${scopedIds}`);
+  const spend = await one<{ usd: number }>(sql`
+    select coalesce(sum(cost), 0)::float8 as usd from video_costs where at >= extract(epoch from ${monthStartSql}) and user_id in ${scopedIds}`);
+  const invites = await one<{ n: number }>(sql`
+    select count(*)::int as n from invites where accepted_at is null and revoked_at is null and expires_at > now()
+    ${scope.platform ? sql`` : sql`and org_id in (${sql.join(scope.orgIds.map((id) => sql`${id}::uuid`), sql`, `)})`}`);
+  const days = (await db().execute(sql`
+    with d as (select generate_series((now() at time zone ${TZ})::date - 29, (now() at time zone ${TZ})::date, interval '1 day')::date as day)
+    select to_char(d.day, 'YYYY-MM-DD') as day,
+      (select count(*) from users u where (u.created_at at time zone ${TZ})::date = d.day and u.id in ${scopedIds})::int as signups,
+      (select count(*) from render_jobs j where (j.created_at at time zone ${TZ})::date = d.day and j.user_id in ${scopedIds})::int as videos,
+      (select coalesce(sum(c.cost), 0) from video_costs c where (to_timestamp(c.at) at time zone ${TZ})::date = d.day and c.user_id in ${scopedIds})::float8 as usd
+    from d order by d.day`)).rows as { day: string; signups: number; videos: number; usd: number }[];
+  const top = (await db().execute(sql`
+    select u.id, u.name, u.email, u.phone, coalesce(sum(c.cost), 0)::float8 as usd, count(distinct c.video_id)::int as videos
+    from video_costs c join users u on u.id = c.user_id
+    where c.at >= extract(epoch from ${monthStartSql}) and ${userInScope(scope, "u")}
+    group by u.id order by usd desc limit 5`)).rows as { id: string; name: string | null; email: string | null; phone: string | null; usd: number; videos: number }[];
+  return { totals, month, spend: spend.usd ?? 0, pendingInvites: invites.n ?? 0, days, top };
+}
+
+/* ---------------- users ---------------- */
+
+export type UserListRow = {
+  id: string; name: string | null; email: string | null; phone: string | null; status: string; platformRole: string | null; role: string;
+  createdAt: string; lastSeenAt: string | null; orgs: { id: string; name: string; role: string }[];
+  videosMonth: number; usdMonth: number; videosTotal: number; usdTotal: number; lessons: number;
+};
+
+export async function listUsers(scope: AdminScope, opts: { q?: string; status?: string; sort?: string; page?: number; limit?: number } = {}) {
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 500);
+  const page = Math.max(opts.page ?? 1, 1);
+  const conds: SQL[] = [userInScope(scope, "u")];
+  const q = opts.q?.trim().toLowerCase();
+  if (q) conds.push(sql`(lower(coalesce(u.name, '')) like ${"%" + q + "%"} or lower(coalesce(u.email, '')) like ${"%" + q + "%"} or coalesce(u.phone, '') like ${"%" + q + "%"})`);
+  if (opts.status === "active" || opts.status === "suspended") conds.push(sql`u.status = ${opts.status}`);
+  if (opts.status === "admins") conds.push(sql`u.platform_role = 'admin'`);
+  const order = {
+    spend: sql`usd_month desc, u.created_at desc`,
+    videos: sql`videos_month desc, u.created_at desc`,
+    seen: sql`u.last_seen_at desc nulls last`,
+    name: sql`lower(coalesce(u.name, u.email, u.phone)) asc`,
+  }[opts.sort ?? ""] ?? sql`u.created_at desc`;
+  const where = sql.join(conds.map((c) => sql`(${c})`), sql` and `);
+  const rows = (await db().execute(sql`
+    select u.id, u.name, u.email, u.phone, u.status, u.platform_role, u.role, u.created_at, u.last_seen_at,
+      coalesce((select json_agg(json_build_object('id', o.id, 'name', o.name, 'role', m.role) order by o.created_at)
+        from org_members m join organizations o on o.id = m.org_id where m.user_id = u.id), '[]') as orgs,
+      (select count(*) from render_jobs j where j.user_id = u.id and j.created_at >= ${monthStartSql})::int as videos_month,
+      (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = u.id and c.at >= extract(epoch from ${monthStartSql}))::float8 as usd_month,
+      (select count(*) from render_jobs j where j.user_id = u.id)::int as videos_total,
+      (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = u.id)::float8 as usd_total,
+      (select count(*) from lessons l where l.user_id = u.id)::int as lessons,
+      count(*) over()::int as total
+    from users u where ${where} order by ${order} limit ${limit} offset ${(page - 1) * limit}`)).rows as Record<string, unknown>[];
+  const total = Number(rows[0]?.total ?? 0);
+  return {
+    total, page, limit,
+    users: rows.map((r): UserListRow => ({
+      id: r.id as string, name: r.name as string | null, email: r.email as string | null, phone: r.phone as string | null,
+      status: r.status as string, platformRole: r.platform_role as string | null, role: r.role as string,
+      createdAt: new Date(r.created_at as string).toISOString(), lastSeenAt: r.last_seen_at ? new Date(r.last_seen_at as string).toISOString() : null,
+      orgs: r.orgs as UserListRow["orgs"], videosMonth: r.videos_month as number, usdMonth: r.usd_month as number,
+      videosTotal: r.videos_total as number, usdTotal: r.usd_total as number, lessons: r.lessons as number,
+    })),
+  };
+}
+
+export async function userDetail(scope: AdminScope, userId: string) {
+  await assertUserInScope(scope, userId);
+  const [user] = await db().select().from(schema.users).where(eq(schema.users.id, userId)).limit(1);
+  const orgs = await db().select({ id: schema.organizations.id, name: schema.organizations.name, kind: schema.organizations.kind, role: schema.orgMembers.role })
+    .from(schema.orgMembers).innerJoin(schema.organizations, eq(schema.organizations.id, schema.orgMembers.orgId))
+    .where(eq(schema.orgMembers.userId, userId));
+  const [limits, month] = await Promise.all([effectiveLimits(userId), monthUsage(userId)]);
+  const months = (await db().execute(sql`
+    with m as (select generate_series(date_trunc('month', now() at time zone ${TZ}) - interval '5 months', date_trunc('month', now() at time zone ${TZ}), interval '1 month') as month)
+    select to_char(m.month, 'YYYY-MM') as month,
+      (select count(*) from render_jobs j where j.user_id = ${userId} and date_trunc('month', j.created_at at time zone ${TZ}) = m.month)::int as videos,
+      (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = ${userId} and date_trunc('month', to_timestamp(c.at) at time zone ${TZ}) = m.month)::float8 as usd
+    from m order by m.month`)).rows as { month: string; videos: number; usd: number }[];
+  const byStage = (await db().execute(sql`
+    select stage, count(*)::int as calls, coalesce(sum(cost), 0)::float8 as usd from video_costs
+    where user_id = ${userId} and at >= extract(epoch from ${monthStartSql}) group by stage order by usd desc`)).rows as { stage: string; calls: number; usd: number }[];
+  const jobs = (await db().execute(sql`
+    select j.video_id, j.state, j.stage, j.error, j.created_at, j.finished_at, left(j.request->>'problem', 140) as problem,
+      (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = j.user_id and c.video_id = j.video_id)::float8 as usd
+    from render_jobs j where j.user_id = ${userId} order by j.created_at desc limit 25`)).rows as { video_id: string; state: string; stage: string; error: string | null; created_at: string; finished_at: string | null; problem: string | null; usd: number }[];
+  const counts = (await db().execute(sql`
+    select (select count(*) from lessons where user_id = ${userId})::int as lessons,
+      (select count(*) from materials where user_id = ${userId})::int as materials,
+      (select count(*) from tutor_sessions where user_id = ${userId})::int as tutor_sessions,
+      (select count(*) from users s join lessons l on l.id = s.invite_lesson_id where l.user_id = ${userId} and s.auth_provider = 'lesson-invite')::int as student_links,
+      exists(select 1 from voice_profiles where user_id = ${userId} and reference_key is not null) as voice`)).rows[0] as { lessons: number; materials: number; tutor_sessions: number; student_links: number; voice: boolean };
+  const sessions = await db().select({ id: schema.sessions.id, method: schema.sessions.method, userAgent: schema.sessions.userAgent, ip: schema.sessions.ip, createdAt: schema.sessions.createdAt, lastUsedAt: schema.sessions.lastUsedAt, expiresAt: schema.sessions.expiresAt })
+    .from(schema.sessions).where(and(eq(schema.sessions.userId, userId), sql`${schema.sessions.expiresAt} > now()`)).orderBy(desc(schema.sessions.lastUsedAt));
+  const events = await auditLog(scope, { userId, limit: 30 });
+  return { user, orgs, limits, month, months, byStage, jobs, counts, sessions: scope.platform ? sessions : [], events: events.events };
+}
+
+type UserPatch = { status?: unknown; platformRole?: unknown; limits?: unknown; name?: unknown };
+
+export async function updateUser(actor: User, scope: AdminScope, userId: string, patch: UserPatch, req: Request) {
+  await assertUserInScope(scope, userId);
+  const set: Partial<typeof schema.users.$inferInsert> = {};
+  const changes: Record<string, unknown> = {};
+  if (patch.name !== undefined) {
+    if (typeof patch.name !== "string" || patch.name.trim().length > 80) throw new AdminError("Names can be up to 80 characters.");
+    set.name = patch.name.trim() || null; changes.name = set.name;
+  }
+  if (patch.status !== undefined) {
+    requirePlatform(scope);
+    if (patch.status !== "active" && patch.status !== "suspended") throw new AdminError("Status must be active or suspended.");
+    if (userId === actor.id) throw new AdminError("You can't suspend your own account.");
+    set.status = patch.status; changes.status = patch.status;
+  }
+  if (patch.platformRole !== undefined) {
+    requirePlatform(scope);
+    if (patch.platformRole !== null && patch.platformRole !== "admin") throw new AdminError("Platform role must be admin or none.");
+    if (userId === actor.id && patch.platformRole === null) throw new AdminError("You can't remove your own admin access.");
+    set.platformRole = patch.platformRole; changes.platformRole = patch.platformRole;
+  }
+  if (patch.limits !== undefined) {
+    requirePlatform(scope);
+    set.limits = parseLimits(patch.limits); changes.limits = set.limits;
+  }
+  if (!Object.keys(set).length) throw new AdminError("Nothing to change.");
+  await db().update(schema.users).set({ ...set, updatedAt: new Date() }).where(eq(schema.users.id, userId));
+  if (set.status === "suspended") await db().delete(schema.sessions).where(eq(schema.sessions.userId, userId));
+  await audit({ actorId: actor.id, action: "admin.user.update", targetType: "user", targetId: userId, meta: changes, req });
+}
+
+function parseLimits(v: unknown): UsageLimits | null {
+  if (v === null) return null;
+  if (typeof v !== "object") throw new AdminError("Limits must be an object.");
+  const o = v as Record<string, unknown>;
+  const num = (x: unknown, max: number) => {
+    if (x === null || x === undefined || x === "") return null;
+    const n = Number(x);
+    if (!Number.isFinite(n) || n < 0 || n > max) throw new AdminError(`Limits must be between 0 and ${max}.`);
+    return n;
+  };
+  const out = { monthlyVideos: num(o.monthlyVideos, 100_000), monthlyUsd: num(o.monthlyUsd, 1_000_000) };
+  return out.monthlyVideos == null && out.monthlyUsd == null ? null : out;
+}
+
+export async function revokeSessions(actor: User, scope: AdminScope, userId: string, req: Request) {
+  requirePlatform(scope);
+  await assertUserInScope(scope, userId);
+  const r = await db().delete(schema.sessions).where(eq(schema.sessions.userId, userId)).returning({ id: schema.sessions.id });
+  await audit({ actorId: actor.id, action: "admin.user.sign_out_everywhere", targetType: "user", targetId: userId, meta: { sessions: r.length }, req });
+  return r.length;
+}
+
+export async function deleteUser(actor: User, scope: AdminScope, userId: string, req: Request) {
+  requirePlatform(scope);
+  await assertUserInScope(scope, userId);
+  if (userId === actor.id) throw new AdminError("You can't delete your own account here.");
+  const [u] = await db().select({ platformRole: schema.users.platformRole, email: schema.users.email, phone: schema.users.phone }).from(schema.users).where(eq(schema.users.id, userId));
+  if (u?.platformRole === "admin") throw new AdminError("Remove platform admin access before deleting this account.");
+  await deleteAllLessons(userId);
+  await db().delete(schema.organizations).where(and(eq(schema.organizations.createdBy, userId), eq(schema.organizations.kind, "personal")));
+  await db().delete(schema.users).where(eq(schema.users.id, userId));
+  await storage.removePrefix(storage.keys.user(userId)).catch((e) => console.warn("[admin] storage cleanup failed", userId, e));
+  await audit({ actorId: actor.id, action: "admin.user.delete", targetType: "user", targetId: userId, meta: { email: u?.email, phone: u?.phone }, req });
+}
+
+/* ---------------- organizations & members ---------------- */
+
+export async function listOrgs(scope: AdminScope, opts: { includePersonal?: boolean } = {}) {
+  const conds: SQL[] = [];
+  if (!scope.platform) conds.push(scope.orgIds.length ? sql`o.id in (${sql.join(scope.orgIds.map((id) => sql`${id}::uuid`), sql`, `)})` : sql`false`);
+  if (!opts.includePersonal) conds.push(sql`o.kind <> 'personal'`);
+  const where = conds.length ? sql`where ${sql.join(conds, sql` and `)}` : sql``;
+  return (await db().execute(sql`
+    select o.id, o.name, o.kind, o.limits, o.created_at,
+      (select count(*) from org_members m where m.org_id = o.id)::int as members,
+      (select count(*) from org_members m where m.org_id = o.id and m.role = 'student')::int as students,
+      (select coalesce(sum(c.cost), 0) from video_costs c where c.at >= extract(epoch from ${monthStartSql}) and c.user_id in (select user_id from org_members m where m.org_id = o.id))::float8 as usd_month
+    from organizations o ${where} order by o.created_at desc`)).rows as { id: string; name: string; kind: string; limits: UsageLimits | null; created_at: string; members: number; students: number; usd_month: number }[];
+}
+
+export async function orgDetail(scope: AdminScope, orgId: string) {
+  assertOrgInScope(scope, orgId);
+  const [org] = await db().select().from(schema.organizations).where(eq(schema.organizations.id, orgId)).limit(1);
+  if (!org) throw new AdminError("Organization not found.", 404);
+  const members = (await db().execute(sql`
+    select u.id, u.name, u.email, u.phone, u.status, u.last_seen_at, m.role, m.created_at as joined_at,
+      (select count(*) from render_jobs j where j.user_id = u.id and j.created_at >= ${monthStartSql})::int as videos_month,
+      (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = u.id and c.at >= extract(epoch from ${monthStartSql}))::float8 as usd_month
+    from org_members m join users u on u.id = m.user_id where m.org_id = ${orgId}::uuid
+    order by array_position(array['owner','admin','teacher','student'], m.role), lower(coalesce(u.name, u.email, u.phone))`)).rows as { id: string; name: string | null; email: string | null; phone: string | null; status: string; last_seen_at: string | null; role: string; joined_at: string; videos_month: number; usd_month: number }[];
+  const invites = await listInvites(scope, { orgId });
+  return { org, members, invites };
+}
+
+export async function createOrg(actor: User, scope: AdminScope, b: { name?: unknown; kind?: unknown }, req: Request) {
+  requirePlatform(scope);
+  const name = typeof b.name === "string" ? b.name.trim() : "";
+  if (!name || name.length > 120) throw new AdminError("Enter an organization name up to 120 characters.");
+  const kind = b.kind === "institute" ? "institute" : "school";
+  const [org] = await db().insert(schema.organizations).values({ name, kind, createdBy: actor.id }).returning();
+  await audit({ actorId: actor.id, action: "admin.org.create", targetType: "org", targetId: org.id, orgId: org.id, meta: { name, kind }, req });
+  return org;
+}
+
+export async function updateOrg(actor: User, scope: AdminScope, orgId: string, b: { name?: unknown; limits?: unknown }, req: Request) {
+  assertOrgInScope(scope, orgId);
+  const set: Partial<typeof schema.organizations.$inferInsert> = {};
+  if (b.name !== undefined) {
+    if (typeof b.name !== "string" || !b.name.trim() || b.name.trim().length > 120) throw new AdminError("Enter an organization name up to 120 characters.");
+    set.name = b.name.trim();
+  }
+  if (b.limits !== undefined) { requirePlatform(scope); set.limits = parseLimits(b.limits); }
+  if (!Object.keys(set).length) throw new AdminError("Nothing to change.");
+  await db().update(schema.organizations).set({ ...set, updatedAt: new Date() }).where(eq(schema.organizations.id, orgId));
+  await audit({ actorId: actor.id, action: "admin.org.update", targetType: "org", targetId: orgId, orgId, meta: set, req });
+}
+
+export async function setMemberRole(actor: User, scope: AdminScope, orgId: string, userId: string, role: unknown, req: Request) {
+  assertOrgInScope(scope, orgId);
+  if (!UUID.test(userId)) throw new AdminError("User not found.", 404);
+  if (typeof role !== "string" || !(ORG_ROLES as readonly string[]).includes(role)) throw new AdminError("Role must be owner, admin, teacher or student.");
+  if (role === "owner" && !scope.platform) throw new AdminError("Only platform admins can make someone an owner.", 403);
+  const [m] = await db().select().from(schema.orgMembers).where(and(eq(schema.orgMembers.orgId, orgId), eq(schema.orgMembers.userId, userId))).limit(1);
+  if (!m) throw new AdminError("That person isn't a member of this organization.", 404);
+  if (m.role === "owner" && !scope.platform) throw new AdminError("Only platform admins can change an owner's role.", 403);
+  if (userId === actor.id && !scope.platform) throw new AdminError("You can't change your own role.");
+  await db().update(schema.orgMembers).set({ role }).where(and(eq(schema.orgMembers.orgId, orgId), eq(schema.orgMembers.userId, userId)));
+  await audit({ actorId: actor.id, action: "admin.member.role", targetType: "user", targetId: userId, orgId, meta: { from: m.role, to: role }, req });
+}
+
+export async function removeMember(actor: User, scope: AdminScope, orgId: string, userId: string, req: Request) {
+  assertOrgInScope(scope, orgId);
+  if (!UUID.test(userId)) throw new AdminError("User not found.", 404);
+  const [m] = await db().select().from(schema.orgMembers).where(and(eq(schema.orgMembers.orgId, orgId), eq(schema.orgMembers.userId, userId))).limit(1);
+  if (!m) throw new AdminError("That person isn't a member of this organization.", 404);
+  if (m.role === "owner" && !scope.platform) throw new AdminError("Only platform admins can remove an owner.", 403);
+  if (userId === actor.id) throw new AdminError("You can't remove yourself.");
+  await db().delete(schema.orgMembers).where(and(eq(schema.orgMembers.orgId, orgId), eq(schema.orgMembers.userId, userId)));
+  // Nobody is left without a workspace: give them a personal one back.
+  const [still] = await db().select().from(schema.orgMembers).where(eq(schema.orgMembers.userId, userId)).limit(1);
+  if (!still) {
+    const [org] = await db().insert(schema.organizations).values({ name: "My workspace", kind: "personal", createdBy: userId }).returning();
+    await db().insert(schema.orgMembers).values({ orgId: org.id, userId, role: "owner" });
+  }
+  await audit({ actorId: actor.id, action: "admin.member.remove", targetType: "user", targetId: userId, orgId, meta: { role: m.role }, req });
+}
+
+/* ---------------- invites ---------------- */
+
+export async function listInvites(scope: AdminScope, opts: { orgId?: string; all?: boolean } = {}) {
+  const i = schema.invites;
+  const conds: SQL[] = [];
+  if (!opts.all) conds.push(and(isNull(i.acceptedAt), isNull(i.revokedAt))!);
+  if (opts.orgId) conds.push(eq(i.orgId, opts.orgId));
+  if (!scope.platform) conds.push(scope.orgIds.length ? inArray(i.orgId, scope.orgIds) : sql`false`);
+  return db().select({ id: i.id, orgId: i.orgId, orgName: schema.organizations.name, email: i.email, phone: i.phone, role: i.role, expiresAt: i.expiresAt, acceptedAt: i.acceptedAt, revokedAt: i.revokedAt, createdAt: i.createdAt, invitedBy: schema.users.name })
+    .from(i).innerJoin(schema.organizations, eq(schema.organizations.id, i.orgId)).leftJoin(schema.users, eq(schema.users.id, i.invitedBy))
+    .where(conds.length ? and(...conds) : undefined).orderBy(desc(i.createdAt)).limit(500);
+}
+
+/**
+ * Invite people by email and/or phone (one per line or comma-separated). Platform admins without an organization
+ * pick can invite into "personal" mode: the person signs up and gets their own workspace (orgId = null).
+ */
+export async function createInvites(actor: User, scope: AdminScope, b: { contacts?: unknown; role?: unknown; orgId?: unknown; days?: unknown }, req: Request) {
+  const raw = typeof b.contacts === "string" ? b.contacts : "";
+  const parts = raw.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
+  if (!parts.length) throw new AdminError("Enter at least one email or phone number.");
+  if (parts.length > 200) throw new AdminError("Invite up to 200 people at a time.");
+  const role = typeof b.role === "string" && (ORG_ROLES as readonly string[]).includes(b.role) ? b.role : "teacher";
+  if (role === "owner" && !scope.platform) throw new AdminError("Only platform admins can invite owners.", 403);
+  let orgId = typeof b.orgId === "string" && b.orgId ? b.orgId : null;
+  if (orgId) assertOrgInScope(scope, orgId);
+  else if (!scope.platform) orgId = scope.orgIds[0];
+  if (!orgId) {
+    // A personal invite still needs an org row to hang on: create the invitee's workspace when they accept.
+    requirePlatform(scope);
+    const [org] = await db().insert(schema.organizations).values({ name: "Personal workspace", kind: "personal", createdBy: actor.id }).returning();
+    orgId = org.id;
+  }
+  const days = Math.min(Math.max(Number(b.days) || 14, 1), 90);
+  const bad: string[] = [];
+  const rows: (typeof schema.invites.$inferInsert)[] = [];
+  for (const p of parts) {
+    const email = normalizeEmail(p);
+    const phone = email ? null : normalizePhone(p);
+    if (!email && !phone) { bad.push(p); continue; }
+    rows.push({ orgId, email, phone, role, invitedBy: actor.id, expiresAt: new Date(Date.now() + days * 86_400_000) });
+  }
+  if (bad.length) throw new AdminError(`These don't look like an email or phone number: ${bad.slice(0, 5).join(", ")}${bad.length > 5 ? "…" : ""}`);
+  const created = await db().insert(schema.invites).values(rows).returning({ id: schema.invites.id });
+  await audit({ actorId: actor.id, action: "admin.invite.create", targetType: "org", targetId: orgId, orgId, meta: { count: rows.length, role }, req });
+  return { created: created.length };
+}
+
+export async function revokeInvite(actor: User, scope: AdminScope, inviteId: string, req: Request) {
+  if (!UUID.test(inviteId)) throw new AdminError("Invite not found.", 404);
+  const [inv] = await db().select().from(schema.invites).where(eq(schema.invites.id, inviteId)).limit(1);
+  if (!inv) throw new AdminError("Invite not found.", 404);
+  assertOrgInScope(scope, inv.orgId);
+  if (inv.acceptedAt) throw new AdminError("That invite was already accepted.");
+  await db().update(schema.invites).set({ revokedAt: new Date() }).where(eq(schema.invites.id, inviteId));
+  await audit({ actorId: actor.id, action: "admin.invite.revoke", targetType: "invite", targetId: inviteId, orgId: inv.orgId, meta: { email: inv.email, phone: inv.phone }, req });
+}
+
+/* ---------------- audit log ---------------- */
+
+export async function auditLog(scope: AdminScope, opts: { userId?: string; action?: string; page?: number; limit?: number } = {}) {
+  const e = schema.auditEvents;
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
+  const page = Math.max(opts.page ?? 1, 1);
+  const conds: SQL[] = [];
+  if (opts.userId && !UUID.test(opts.userId)) return { events: [], page, hasMore: false };
+  if (opts.userId) conds.push(sql`(${e.actorId} = ${opts.userId} or (${e.targetType} = 'user' and ${e.targetId} = ${opts.userId}))`);
+  if (opts.action) conds.push(sql`${e.action} like ${opts.action.replace(/[%_]/g, "") + "%"}`);
+  if (!scope.platform) {
+    const ids = scope.orgIds.length ? sql.join(scope.orgIds.map((id) => sql`${id}::uuid`), sql`, `) : sql`null`;
+    conds.push(sql`(${e.orgId} in (${ids}) or ${e.actorId} in (select user_id from org_members where org_id in (${ids})))`);
+  }
+  const actor = schema.users;
+  const rows = await db().select({ id: e.id, at: e.at, action: e.action, targetType: e.targetType, targetId: e.targetId, orgId: e.orgId, ip: e.ip, meta: e.meta, actorId: e.actorId, actorName: actor.name, actorEmail: actor.email, actorPhone: actor.phone })
+    .from(e).leftJoin(actor, eq(actor.id, e.actorId)).where(conds.length ? and(...conds) : undefined)
+    .orderBy(desc(e.at)).limit(limit + 1).offset((page - 1) * limit);
+  return { events: rows.slice(0, limit), page, hasMore: rows.length > limit };
+}

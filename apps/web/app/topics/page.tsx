@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { conceptsForChapter, chapterRef, getConcept, getSyllabus, subjectsFor, type BoardId, normalizeTopics } from "@notesover/curriculum";
+import { getSyllabus, subjectsFor, type BoardId, normalizeTopics } from "@notesover/curriculum";
 import { TopicList, type ChapterItem } from "./TopicList";
 
 export const metadata = { title: "Syllabus topics" };
@@ -39,19 +39,13 @@ export default async function TopicsPage({ searchParams }: { searchParams: Searc
       discipline: ch.discipline,
       formative: ch.assessment === "formative",
       topics: normalizeTopics(ch.topics),
-      concepts: conceptsForChapter(chapterRef(syllabus!, ch.id)).map((c) => ({
-        id: c.id,
-        name: c.name,
-        renderer: c.renderer,
-        builtOn: c.prerequisites.map((p) => getConcept(p)?.name).filter((n): n is string => !!n).slice(0, 3),
-      })),
     })),
   }));
 
   return (
     <div className="w-full max-w-[920px] mx-auto pt-6 md:pt-10 pb-20">
       <h1 className="t-h1">Syllabus topics</h1>
-      <p className="mt-2 text-fg2 max-w-2xl">Find what you’re teaching and start a lesson from any topic, subtopic or ready-made visual. “Quick video” makes a one-off explanation outside a lesson.</p>
+      <p className="mt-2 text-fg2 max-w-2xl">Browse chapters and start a lesson from a topic or subtopic. Choose Quick video for a one-off explanation.</p>
 
       <div className="mt-7 flex flex-col gap-3">
         <Row label="Board">

@@ -574,6 +574,44 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 20,
+      "chapters": [
+        {
+          "id": "practical-chemistry",
+          "name": "Chemistry Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Thermal decomposition",
+              "subtopics": [
+                "Recognising changes in metal carbonates and nitrates"
+              ]
+            },
+            {
+              "name": "Qualitative tests for ions",
+              "subtopics": [
+                "Comparing precipitate colours",
+                "Observations with sodium hydroxide and ammonium hydroxide"
+              ]
+            },
+            {
+              "name": "Distinguishing a dilute acid from an alkali",
+              "subtopics": [
+                "Using more than one observation to reach a conclusion"
+              ]
+            },
+            {
+              "name": "Comparing metal oxides in acid",
+              "subtopics": [
+                "Observations and product identification"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

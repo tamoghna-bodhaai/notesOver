@@ -1,16 +1,23 @@
 "use client";
 import Link from "next/link";
-import { use, useCallback, useEffect, useRef, useState } from "react";
+import { use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Check, Copy, ExternalLink, Loader2, MonitorPlay, Pause, Pencil, Play, PlayCircle, RotateCcw, Share2, Sparkles, Trash2, Upload, X } from "lucide-react";
-import { ActionMenu, Breadcrumbs, Button, ButtonLink, Card, EmptyState, MathText, usePageTitle, type MenuAction } from "@/components/ui";
+import { ArrowDown, ArrowUp, BookOpen, FileDown, Check, ChevronDown, ClipboardList, Copy, Download, ExternalLink, Lightbulb, Loader2, MonitorPlay, Pause, Pencil, Play, PlayCircle, Plus, RotateCcw, Share2, Sparkles, Trash2, Upload, X } from "lucide-react";
+import { ActionMenu, Breadcrumbs, Button, ButtonAnchor, ButtonLink, Card, EmptyState, MathText, usePageTitle, type MenuAction } from "@/components/ui";
 import { boardLabel, lengthLabel, styleLabel, subjectLabel } from "@/lib/labels";
 import { presetById } from "@/lib/presets";
 import { VideoOptions } from "@/components/Composer";
+import { StudentInvites } from "@/components/StudentInvites";
+import { WorksheetDialog } from "@/components/WorksheetDialog";
+import { LessonVideo } from "@/components/LessonVideo";
+import { ExerciseDiagram } from "@/components/ExerciseDiagram";
+import type { ExerciseFigure } from "@/lib/exerciseFigure";
+import { EXERCISE_SIZE, EXERCISE_STYLES, LESSON_BATCH_LIMIT, LESSON_ITEM_LIMIT, lessonOutline, lessonSteps, topicName } from "@/lib/lessonOrder";
 import type { Video } from "@/lib/types";
 
 type Item = {
-  id: string; kind: "topic" | "concept" | "problem"; conceptId: string | null; text: string; answer: string | null; solution: string | null; pos: number;
+  id: string; kind: "topic" | "concept" | "problem"; exampleFor: string | null; exampleSkipped: boolean; text: string; answer: string | null; solution: string | null;
+  exerciseFor: string | null; exercisePosition: number | null; exercisePublished: boolean; exerciseFigure?: ExerciseFigure | null;
   videoId: string | null; status: "idle" | "running" | "paused" | "failed" | "done"; stage?: string; subStatus?: string; error?: string; title?: string; cost?: number; cached?: boolean;
 };
 type Lesson = {
@@ -18,11 +25,14 @@ type Lesson = {
   settings: { length: string; style: string; narrator: string }; budget: number | null; shareToken: string | null; spent: number; costPerVideo: number; items: Item[];
 };
 type Draft = { text: string; answer?: string; solution?: string; keep: boolean };
+type ItemEdits = { text: string; answer: string; solution: string; exerciseFigure?: ExerciseFigure | null };
+const EXERCISE_STATUS = { all: "All statuses", missing: "Not generated", draft: "Draft", published: "Published" } as const;
+type ExerciseStatus = Exclude<keyof typeof EXERCISE_STATUS, "all">;
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 const KIND = { topic: { label: "Topic", cls: "border-teal/40 text-teal" }, concept: { label: "Concept visual", cls: "border-purple/40 text-purple" }, problem: { label: "Problem", cls: "border-blue/40 text-blue" } } as const;
 const subtopicOf = (it: Item) => it.text.match(/, topic: ([^)]+)\)\.$/)?.[1];
-const conceptName = (it: Item) => it.text.match(/^Explain "([^"]+)"/)?.[1] ?? it.text;
+const conceptName = (it: Item) => topicName(it.text);
 
 async function api<T = unknown>(url: string, method = "GET", body?: unknown): Promise<T> {
   const r = await fetch(url, { method, ...(body !== undefined ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
@@ -40,7 +50,11 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [watching, setWatching] = useState<string | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ id: string; mode: "edit" | "replace" | "add" } | null>(null);
+  const [suggesting, setSuggesting] = useState(false);
+  const [generatingExerciseFor, setGeneratingExerciseFor] = useState<string | null>(null);
+  const [discardingExercise, setDiscardingExercise] = useState<string | null>(null);
+  const [exerciseFilter, setExerciseFilter] = useState<keyof typeof EXERCISE_STATUS>("all");
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
   const [extracting, setExtracting] = useState("");
   const [paste, setPaste] = useState("");
@@ -48,9 +62,36 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirm, setConfirm] = useState<{ id: string; kind: "remove" | "regen" } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [worksheetOpen, setWorksheetOpen] = useState(false);
 
   const load = useCallback(() => api<Lesson>(`/api/lessons/${id}`).then(setLesson).catch((e) => setError(e.message)), [id]);
   useEffect(() => { void load(); }, [load]);
+
+  const suggestExamples = useCallback(async (exampleFor?: string) => {
+    setSuggesting(true); setError(""); setNotice("");
+    let added = 0;
+    try {
+      let batch: { added: number; requested: number; hasMore: boolean };
+      do {
+        batch = await api<typeof batch>(`/api/lessons/${id}/examples`, "POST", { suggest: true, exampleFor });
+        added += batch.added;
+      } while (batch.hasMore && batch.added === batch.requested);
+      setNotice(added ? `Added ${added} worked example${added === 1 ? "" : "s"}. Review the questions before generating.` : "There are no open slots for worked examples in this lesson.");
+    } catch {
+      setError("Suggestions couldn't be finished. You can try again or add a question under any explainer.");
+    } finally {
+      await load();
+      setSuggesting(false);
+    }
+  }, [id, load]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("suggestExamples") !== "1") return;
+    url.searchParams.delete("suggestExamples");
+    window.history.replaceState(null, "", url);
+    void suggestExamples();
+  }, [suggestExamples]);
 
   // Live progress for every video in the lesson; reopened after a batch so new videos are included at once.
   useEffect(() => {
@@ -74,6 +115,8 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   if (!lesson) return <div role="status" className="grid place-items-center py-24 text-fg2"><Loader2 className="animate-spin" aria-hidden /><span className="sr-only">Loading lesson…</span></div>;
 
   const runnable = (it: Item) => it.status === "idle" || it.status === "failed";
+  const runnableItems = lesson.items.filter(runnable);
+  const selectAll = runnableItems.slice(0, LESSON_BATCH_LIMIT);
   const picked = lesson.items.filter((it) => selected.has(it.id));
   const toRun = picked.filter(runnable);
   const done = lesson.items.filter((it) => it.status === "done").length;
@@ -86,19 +129,72 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   };
 
   const generate = (ids: string[], force = false) => act(async () => {
-    const r = await api<{ started: number; cached: number; skipped: number }>(`/api/lessons/${id}/generate`, "POST", { itemIds: ids, force });
-    setSelected(new Set());
-    setStreamKey((k) => k + 1);
-    const parts = [r.started && `${r.started} started`, r.cached && `${r.cached} reused from the library`, r.skipped && `${r.skipped} already made or in progress`].filter(Boolean);
-    setNotice(parts.join(" · ") || "Nothing to run.");
+    try {
+      const r = await api<{ started: number; cached: number; skipped: number }>(`/api/lessons/${id}/generate`, "POST", { itemIds: ids, force });
+      setSelected(new Set());
+      const parts = [r.started && `${r.started} started`, r.cached && `${r.cached} reused from the library`, r.skipped && `${r.skipped} skipped`].filter(Boolean);
+      setNotice(parts.join(" · ") || "Nothing to run.");
+    } finally {
+      setStreamKey((k) => k + 1);
+    }
   });
 
-  const move = (idx: number, dir: -1 | 1) => {
-    const order = lesson.items.map((i) => i.id);
+  const groups = lessonOutline(lesson.items);
+  const outline = groups.map(({ item }) => item);
+  const topics = groups.filter(({ item }) => item.kind !== "problem");
+  const problems = groups.filter(({ item }) => item.kind === "problem");
+  const attached = new Set(groups.filter(({ example }) => example).map(({ item }) => item.id));
+  const exerciseTopics = new Set(groups.filter(({ questions }) => questions.length).map(({ item }) => item.id));
+  const topicsReady = topics.filter(({ item }) => item.status === "done").length;
+  const topicsRunning = topics.filter(({ item }) => item.status === "running").length;
+  const examplesReady = groups.filter(({ example }) => example?.status === "done").length;
+  const examplesRunning = groups.filter(({ example }) => example?.status === "running").length;
+  const canSuggest = topics.some(({ item, example }) => !example && !item.exampleSkipped);
+  const exerciseRows = groups.filter(({ item }) => item.kind === "topic").map(({ item, questions }) => {
+    const status: ExerciseStatus = !questions.length ? "missing" : item.exercisePublished ? "published" : "draft";
+    return { item, status, questions };
+  });
+  const missingExercises = exerciseRows.filter(({ status }) => status === "missing").map(({ item }) => item);
+  const draftExercises = exerciseRows.filter(({ status }) => status === "draft").length;
+  const publishedExercises = exerciseRows.filter(({ status }) => status === "published").length;
+  const matchesExerciseFilter = (status: ExerciseStatus) => exerciseFilter === "all" || exerciseFilter === status;
+  const exerciseUrl = (topicId: string) => `/api/lessons/${id}/items/${topicId}/exercise`;
+  const canPresent = lessonSteps(lesson.items).length > 0;
+
+  const generateExercises = async (topics: Item[]) => {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    let created = 0;
+    let topicCount = 0;
+    const capacity = Math.floor((LESSON_ITEM_LIMIT - lesson.items.length) / EXERCISE_SIZE);
+    try {
+      for (const topic of topics.slice(0, Math.max(0, capacity))) {
+        setGeneratingExerciseFor(topic.id);
+        const result = await api<{ created: boolean }>(exerciseUrl(topic.id), "POST");
+        if (result.created) created++;
+        topicCount++;
+      }
+      if (topicCount < topics.length) {
+        setError(`Stopped before ${conceptName(topics[topicCount])}. There is room for fewer than ${EXERCISE_SIZE} more items in this lesson.`);
+      }
+    } catch (e) {
+      setError(`Stopped at ${conceptName(topics[topicCount])}. ${e instanceof Error ? e.message : "Try again."}`);
+    } finally {
+      if (created) setNotice(`Added ${created} draft exercise${created === 1 ? "" : "s"} for review.`);
+      if (!created && topicCount === topics.length) setNotice("These topics already have exercises.");
+      await load();
+      setGeneratingExerciseFor(null);
+      setBusy(false);
+    }
+  };
+
+  const move = (itemId: string, dir: -1 | 1) => {
+    const order = outline.map((item) => item.id);
+    const idx = order.indexOf(itemId);
     const j = idx + dir;
-    if (j < 0 || j >= order.length) return;
+    if (idx < 0 || j < 0 || j >= order.length || busy) return;
     [order[idx], order[j]] = [order[j], order[idx]];
-    setLesson({ ...lesson, items: order.map((oid) => lesson.items.find((i) => i.id === oid)!) });
     void act(() => api(`/api/lessons/${id}`, "PATCH", { order }));
   };
 
@@ -123,10 +219,194 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const shareUrl = lesson.shareToken ? `${typeof window !== "undefined" ? window.location.origin : ""}/l/${lesson.shareToken}` : "";
 
   const lengthName = lengthLabel(lesson.settings.length);
-  const last = lesson.items.length - 1;
+  // What students won't see yet: unfinished videos, and unfinished solutions on published exercises.
+  const published = new Set(lesson.items.filter((it) => it.exercisePublished).map((it) => it.id));
+  const hasWorksheet = lesson.items.some((it) => it.exerciseFor || (it.kind === "problem" && !it.exampleFor));
+  const notShared = lesson.items.filter((it) => it.status !== "done" && (!it.exerciseFor || published.has(it.exerciseFor))).length;
+
+  const itemCard = (it: Item, idx: number, exercise?: Item) => {
+    const example = !!it.exampleFor;
+    const canEdit = !busy && !exercise?.exercisePublished && it.status !== "running" && it.status !== "paused";
+    const explainer = it.kind !== "problem";
+    const anchor = example ? outline.find((item) => item.id === it.exampleFor) : undefined;
+    const name = exercise ? `Question ${idx + 1} for ${conceptName(exercise)}` : it.title || (anchor ? `Worked example for ${conceptName(anchor)}` : explainer ? conceptName(it) : `Problem ${idx + 1}`);
+    const position = outline.findIndex((item) => item.id === it.id);
+    const kind = exercise ? { label: `${idx + 1}. ${EXERCISE_STYLES[idx]}`, cls: "border-teal/40 text-teal" }
+      : example ? { label: "Worked example", cls: "border-blue/40 text-blue" } : KIND[it.kind];
+    const attachments = [attached.has(it.id) ? "worked example" : "", exerciseTopics.has(it.id) ? "exercise" : ""].filter(Boolean);
+    const removeMessage = attachments.length
+      ? `Remove this topic and its ${attachments.join(" and ")}? Their videos stay in your Library.`
+      : "Remove this item from the lesson? Its video stays in your Library.";
+    const asking = confirm?.id === it.id ? confirm.kind : null;
+    const actions: MenuAction[] = [
+      ...(it.videoId ? [{ label: "Open video page", icon: <ExternalLink size={15} />, href: `/videos/${it.videoId}?from=${encodeURIComponent(`/lessons/${id}`)}`, onSelect: () => {} }] : []),
+      ...(it.status === "done" ? [{ label: "Make a fresh video", icon: <Sparkles size={15} />, onSelect: () => setConfirm({ id: it.id, kind: "regen" }) }] : []),
+      ...(!explainer && !example && !exercise ? [{ label: "Edit problem", icon: <Pencil size={15} />, disabled: !canEdit, onSelect: () => setEditing({ id: it.id, mode: "edit" }) }] : []),
+      ...(!example && !exercise ? [
+        { label: "Move up", icon: <ArrowUp size={15} />, disabled: busy || position === 0, onSelect: () => move(it.id, -1) },
+        { label: "Move down", icon: <ArrowDown size={15} />, disabled: busy || position === outline.length - 1, onSelect: () => move(it.id, 1) },
+        { label: "Remove from lesson", icon: <Trash2 size={15} />, destructive: true, onSelect: () => setConfirm({ id: it.id, kind: "remove" }) },
+      ] : []),
+    ];
+    return (
+      <li key={it.id} id={`item-${it.id}`} className="scroll-mt-20 md:scroll-mt-32">
+        <Card className="p-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <input type="checkbox" aria-label={`Select ${name}`} checked={selected.has(it.id)} onChange={() => toggle(it.id)} disabled={!runnable(it)}
+              title={runnable(it) ? undefined : "Already made or in progress"} className="size-4" />
+            <span className={`t-caption px-2 py-0.5 rounded-full border ${kind.cls}`}>{kind.label}</span>
+            <span className="t-caption"><Status it={it} /></span>
+            {it.cost ? <span className="t-caption text-fg2">{money(it.cost)}</span> : null}
+            <span className="flex-1" />
+            <div className="flex items-center gap-1">
+              {it.status === "done" && (
+                <button onClick={() => setWatching(watching === it.id ? null : it.id)} aria-expanded={watching === it.id} aria-label={`${watching === it.id ? "Close" : "Watch"} ${name}`}
+                  className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-[7px] t-small font-medium text-blue hover:bg-raised">
+                  {watching === it.id ? <X size={15} aria-hidden /> : <PlayCircle size={15} aria-hidden />}{watching === it.id ? "Close" : "Watch"}
+                </button>
+              )}
+              {it.videoId && it.status === "running" && <TextBtn label={`Pause ${name}`} onClick={() => void act(() => api(`/api/videos/${it.videoId}/pause`, "POST"))}><Pause size={15} aria-hidden />Pause</TextBtn>}
+              {it.videoId && it.status === "paused" && <TextBtn label={`Resume ${name}`} onClick={() => void act(() => api(`/api/videos/${it.videoId}/retry`, "POST"))}><Play size={15} aria-hidden />Resume</TextBtn>}
+              {it.videoId && it.status === "failed" && <TextBtn label={`Retry ${name} (picks up from finished steps)`} onClick={() => void act(() => api(`/api/videos/${it.videoId}/retry`, "POST"))}><RotateCcw size={15} aria-hidden />Retry</TextBtn>}
+              {actions.length > 0 && <ActionMenu label={`More actions for ${name}`} actions={actions} />}
+            </div>
+          </div>
+          {asking && (
+            <div role="alertdialog" aria-label={asking === "remove" ? `Remove ${name}?` : `Make a fresh video for ${name}?`} className="mt-2 flex flex-wrap items-center gap-2 rounded-[8px] bg-raised p-2.5 t-small">
+              <span className="flex-1 min-w-48">{asking === "remove" ? removeMessage : `Make a fresh video? It costs another run (about ${money(lesson.costPerVideo)}).`}</span>
+              <Button variant="secondary" autoFocus onClick={() => setConfirm(null)}>Cancel</Button>
+              <Button disabled={busy} variant={asking === "remove" ? "destructive-solid" : "primary"} onClick={() => {
+                setConfirm(null);
+                if (asking === "remove") void act(() => api(`/api/lessons/${id}/items/${it.id}`, "DELETE"), () => setNotice(`Removed “${name}”.`));
+                else void generate([it.id], true);
+              }}>{asking === "remove" ? "Remove" : "Make it"}</Button>
+            </div>
+          )}
+          <div className="mt-2 sm:pl-6">
+            {editing?.id === it.id && editing.mode !== "add" ? (
+              <EditItem key={editing.mode} it={it} mode={editing.mode} disabled={busy} onCancel={() => setEditing(null)}
+                onSave={(b) => act(() => api(`/api/lessons/${id}/items/${it.id}`, "PATCH", b), () => setEditing(null))} />
+            ) : (
+              <>
+                {anchor && <p className="mb-1 t-caption text-fg2">Topic <a href={`#item-${anchor.id}`} className="font-medium text-blue hover:underline">{conceptName(anchor)}</a></p>}
+                {it.title && !exercise && <p className="font-medium">{it.title}</p>}
+                {it.kind !== "problem" ? <p className="text-fg2">{conceptName(it)}{subtopicOf(it) && <span className="text-fg2"> · in {subtopicOf(it)}</span>}</p> : <MathText text={it.text} previewLines={exercise ? undefined : 3} className={exercise ? "text-fg2 whitespace-pre-wrap break-words" : "text-fg2"} />}
+                {it.exerciseFigure && <ExerciseDiagram figure={it.exerciseFigure} />}
+                {it.answer && <p className="t-small text-fg2 mt-1">Answer key: {it.answer}</p>}
+                {it.status === "failed" && it.error && <p className="t-small text-red mt-1">{it.error}</p>}
+              </>
+            )}
+            {exercise && !exercise.exercisePublished && editing?.id !== it.id && (
+              <div className="mt-2">
+                <Button variant="ghost" disabled={!canEdit} onClick={() => setEditing({ id: it.id, mode: "edit" })}>Edit question</Button>
+              </div>
+            )}
+            {example && editing?.id !== it.id && (
+              <div className="mt-2 flex flex-wrap gap-1">
+                <Button variant="ghost" disabled={!canEdit} onClick={() => setEditing({ id: it.id, mode: "edit" })}>Edit example</Button>
+                <Button variant="ghost" disabled={!canEdit} onClick={() => setEditing({ id: it.id, mode: "replace" })}>Replace</Button>
+                <Button variant="ghost" disabled={!canEdit} onClick={() => void act(() => api(`/api/lessons/${id}/items/${it.id}`, "DELETE"), () => setNotice("Worked example skipped."))}>Skip example</Button>
+              </div>
+            )}
+            {explainer && !attached.has(it.id) && (
+              <div className="mt-2 border-t border-subtle pt-2">
+                {editing?.id === it.id && editing.mode === "add" ? (
+                  <EditItem mode="add" disabled={busy} onCancel={() => setEditing(null)}
+                    onSave={(b) => act(() => api(`/api/lessons/${id}/examples`, "POST", { ...b, exampleFor: it.id }), () => setEditing(null))} />
+                ) : (
+                  <div className="flex flex-wrap gap-1">
+                    {it.exampleSkipped && <span className="self-center t-small text-fg2">Example skipped</span>}
+                    <Button variant="ghost" disabled={busy || suggesting} onClick={() => setEditing({ id: it.id, mode: "add" })}><Plus size={15} aria-hidden />Add worked example</Button>
+                    <Button variant="ghost" disabled={busy || suggesting} onClick={() => void suggestExamples(it.id)}>Suggest example</Button>
+                  </div>
+                )}
+              </div>
+            )}
+            {watching === it.id && it.status === "done" && (
+              <div className="mt-3"><LessonVideo key={it.videoId ?? it.id} lessonId={id} itemId={it.id} title={name} /></div>
+            )}
+          </div>
+        </Card>
+      </li>
+    );
+  };
+
+  const exerciseCard = ({ item: topic, status, questions }: (typeof exerciseRows)[number]) => {
+    const published = topic.exercisePublished;
+    const ready = questions.filter((question) => question.status === "done").length;
+    const generating = questions.filter((question) => question.status === "running").length;
+    const solutionIds = questions.filter(runnable).map((question) => question.id);
+    const hasUnsavedEdit = questions.some((question) => question.id === editing?.id);
+    const estimatedCost = money(solutionIds.length * lesson.costPerVideo);
+    const headingId = `exercise-heading-${topic.id}`;
+    return (
+      <li key={topic.id} id={`exercise-${topic.id}`} hidden={!matchesExerciseFilter(status)} className="scroll-mt-20 md:scroll-mt-32">
+        <Card className="p-4">
+          <section aria-labelledby={headingId}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 id={headingId} className="font-medium">{conceptName(topic)} exercise</h3>
+                <p className="t-small text-fg2 mt-1">
+                  <span className={published ? "font-medium text-green" : status === "draft" ? "font-medium text-teal" : undefined}>{EXERCISE_STATUS[status]}</span>
+                  {questions.length > 0 && ` · ${ready} of ${questions.length} video solutions ready`}
+                  {generating > 0 && ` · ${generating} generating`}
+                </p>
+              </div>
+              {status === "missing" && (
+                <Button variant="secondary" disabled={busy || suggesting} onClick={() => void generateExercises([topic])}>
+                  {generatingExerciseFor === topic.id ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Sparkles size={15} aria-hidden />}
+                  {generatingExerciseFor === topic.id ? "Generating exercise…" : "Generate exercise"}
+                </Button>
+              )}
+            </div>
+            {questions.length > 0 && (
+              <details className="group mt-3 border-t border-subtle pt-2">
+                <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-2 rounded-[7px] px-2 t-small font-medium text-blue hover:bg-raised [&::-webkit-details-marker]:hidden">
+                  <ChevronDown size={15} className="group-open:rotate-180" aria-hidden />
+                  {published ? "View questions" : "Review questions"}
+                </summary>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {!published && (
+                    <Button variant="ghost" disabled={busy || hasUnsavedEdit} onClick={() => setDiscardingExercise(topic.id)}>Discard draft</Button>
+                  )}
+                  <Button variant={published ? "secondary" : "primary"} disabled={busy || hasUnsavedEdit}
+                    onClick={() => void act(() => api(exerciseUrl(topic.id), "PATCH", { published: !published }),
+                      () => setNotice(published ? "Exercise unpublished. You can edit the draft." : "Exercise published to the lesson's student links."))}>
+                    {published ? "Unpublish" : "Publish exercise"}
+                  </Button>
+                </div>
+                {discardingExercise === topic.id && !published && (
+                  <div role="alertdialog" aria-label="Discard this draft exercise?" className="my-2 flex flex-wrap items-center gap-2 rounded-[8px] bg-raised p-2.5 t-small">
+                    <span className="flex-1 min-w-48">Discard this draft and its questions? Its videos stay in your Library.</span>
+                    <Button variant="secondary" autoFocus onClick={() => setDiscardingExercise(null)}>Cancel</Button>
+                    <Button variant="destructive-solid" disabled={busy} onClick={() => void act(
+                      () => api(exerciseUrl(topic.id), "DELETE"),
+                      () => { setDiscardingExercise(null); setNotice("Exercise discarded."); },
+                    )}>Discard</Button>
+                  </div>
+                )}
+                <ol className="mt-3 flex flex-col gap-2">
+                  {questions.map((question, index) => itemCard(question, index, topic))}
+                </ol>
+                {solutionIds.length > 0 && (
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <Button variant="secondary" disabled={busy || hasUnsavedEdit} aria-describedby={`exercise-cost-${topic.id}`} onClick={() => void generate(solutionIds)}>
+                      <Sparkles size={15} aria-hidden />Generate solutions
+                    </Button>
+                    <span id={`exercise-cost-${topic.id}`} className="t-small text-fg2">Up to {estimatedCost} for {solutionIds.length} solution{solutionIds.length === 1 ? "" : "s"}</span>
+                  </div>
+                )}
+              </details>
+            )}
+          </section>
+        </Card>
+      </li>
+    );
+  };
 
   return (
     <div className="w-full max-w-[920px] mx-auto pb-24">
+      {worksheetOpen && <WorksheetDialog lessonId={id} onClose={() => setWorksheetOpen(false)} />}
       <Breadcrumbs items={[{ label: "Lessons", href: "/lessons" }, { label: lesson.title }]} />
       <div className="mt-2 flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
@@ -137,10 +417,22 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
             {running ? ` · ${running} generating` : ""} · {lengthName} · {styleLabel(lesson.settings.style)} · narrated by {voice}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          {done
+        <div className="flex flex-wrap items-center gap-2">
+          <ButtonLink href="#lesson-settings" variant="ghost">Budget and sharing</ButtonLink>
+          {lesson.items.some((it) => it.status === "done") && (
+            <ButtonAnchor variant="secondary" href={`/api/lessons/${id}/download`} download
+              title="Download every finished video, numbered in teaching order, to play without internet">
+              <Download size={16} aria-hidden />Save offline
+            </ButtonAnchor>
+          )}
+          {hasWorksheet && (
+            <Button variant="secondary" onClick={() => setWorksheetOpen(true)} title="Download exercises and problems as a branded PDF or Word worksheet">
+              <FileDown size={16} aria-hidden />Worksheet
+            </Button>
+          )}
+          {canPresent
             ? <ButtonLink href={`/lessons/${id}/present`}><MonitorPlay size={16} aria-hidden />Present</ButtonLink>
-            : <Button disabled title="Present opens once at least one video is ready"><MonitorPlay size={16} aria-hidden />Present</Button>}
+            : <Button disabled title="Generate a video or publish an exercise to present"><MonitorPlay size={16} aria-hidden />Present</Button>}
           {confirmDelete ? (
             <span role="alertdialog" aria-label="Delete this lesson?" className="flex items-center gap-2 flex-wrap">
               <span className="t-small text-fg2">Delete lesson? Videos stay in your Library.</span>
@@ -151,74 +443,36 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
         </div>
       </div>
 
-      {/* Cost and sharing */}
-      <Card className="mt-5 p-4 flex flex-wrap items-center gap-x-6 gap-y-3 t-small">
-        <span>Spent <b>{money(lesson.spent)}</b></span>
-        <span className="text-fg2">About {money(lesson.costPerVideo)} per new video</span>
-        <label className="flex items-center gap-2">Budget (USD)
-          <input type="number" inputMode="decimal" min={0} step={1} defaultValue={lesson.budget ?? ""} placeholder="No limit" aria-describedby="budget-hint"
-            className="w-28 h-9 rounded-[7px] border border-subtle bg-surface px-2"
-            onBlur={(e) => { const v = e.target.value ? Number(e.target.value) : null; if (v !== lesson.budget) void act(() => api(`/api/lessons/${id}`, "PATCH", { budget: v }), () => setNotice(v === null ? "Budget removed." : `Budget set to ${money(v)}.`)); }} />
-        </label>
-        <span id="budget-hint" className="sr-only">Generation stops before spending more than this. Saved when you leave the field.</span>
-        <span className="flex-1" />
-        {lesson.shareToken ? (
-          <span className="flex items-center gap-3 flex-wrap">
-            <button className="h-9 flex items-center gap-1.5 text-blue font-medium" onClick={() => { void navigator.clipboard.writeText(shareUrl); setNotice("Student link copied. Students only see finished videos."); }}><Copy size={14} aria-hidden />Copy student link</button>
-            <button className="h-9 text-fg2 hover:text-red" onClick={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: false }), () => setNotice("Sharing stopped. The old link no longer works."))}>Stop sharing</button>
-          </span>
-        ) : <button className="h-9 flex items-center gap-1.5 text-blue font-medium" onClick={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: true }), () => setNotice("Sharing is on. Copy the student link to send it."))}><Share2 size={14} aria-hidden />Share with students</button>}
-      </Card>
+      <section className="mt-6" aria-labelledby="lesson-overview">
+        <h2 id="lesson-overview" className="t-h2">Lesson overview</h2>
+        <div className="mt-3 grid gap-3 lg:grid-cols-3">
+          <OverviewCard href="#lesson-topics" icon={<BookOpen size={17} aria-hidden />} tone="text-blue bg-blue/10"
+            label="Topic videos" value={`${topicsReady} / ${topics.length} ready`}
+            detail={topicsRunning ? `${topicsRunning} generating` : topicsReady < topics.length ? `${topics.length - topicsReady} still to make` : undefined} />
+          <OverviewCard href="#lesson-exercises" icon={<ClipboardList size={17} aria-hidden />} tone="text-teal bg-teal/10"
+            label="Exercises" value={`${publishedExercises + draftExercises} / ${exerciseRows.length} generated`}
+            detail={exerciseRows.length ? `${publishedExercises} published · ${draftExercises} draft${draftExercises === 1 ? "" : "s"}` : undefined} />
+          <OverviewCard href="#lesson-examples" icon={<Lightbulb size={17} aria-hidden />} tone="text-purple bg-purple/10"
+            label="Worked examples" value={attached.size ? `${examplesReady} / ${attached.size} ready` : "None added"}
+            detail={examplesRunning ? `${examplesRunning} generating` : examplesReady < attached.size ? `${attached.size - examplesReady} still to make` : undefined} />
+        </div>
+      </section>
 
       <div aria-live="polite" className="min-h-0">
         {error && <p role="alert" className="mt-4 text-red t-small">{error}</p>}
         {notice && <p className="mt-4 text-green t-small">{notice}</p>}
       </div>
 
-      {/* Add problems */}
-      <Card className="mt-5 p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="font-medium">Add problems</h2>
-          <span className="t-small text-fg2">From a worksheet, problem sheet or book exercise: PDF, photo, Word or text. Up to 20 problems per file.</span>
-          <span className="flex-1" />
-          <input ref={fileRef} type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt,.md" className="hidden" onChange={(e) => void extract(e.target.files)} />
-          <Button variant="secondary" disabled={!!extracting} onClick={() => fileRef.current?.click()}>{extracting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Upload size={16} aria-hidden />}Upload file</Button>
-        </div>
-        <div className="mt-3 flex gap-2">
-          <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={2} placeholder="…or paste problems here" aria-label="Paste problems" className="flex-1 min-w-0 rounded-[7px] border border-subtle bg-surface p-2 t-small" />
-          <Button variant="secondary" disabled={!paste.trim() || !!extracting} onClick={() => void extract(null, paste)}>Read</Button>
-        </div>
-        {extracting && <p role="status" className="mt-2 t-small text-fg2">Reading {extracting}…</p>}
-        {drafts && (
-          <div className="mt-4 flex flex-col gap-2">
-            <p className="t-small text-fg2" role="status">Found {drafts.length} problem{drafts.length === 1 ? "" : "s"}. Untick any you don&apos;t want, then add them.</p>
-            {drafts.map((d, i) => (
-              <label key={i} className="flex gap-3 items-start rounded-[8px] border border-subtle p-3">
-                <input type="checkbox" checked={d.keep} onChange={() => setDrafts(drafts.map((x, j) => (j === i ? { ...x, keep: !x.keep } : x)))} className="mt-1 size-4" />
-                <span className="flex-1 min-w-0">
-                  <MathText text={d.text} previewLines={3} />
-                  {d.answer && <span className="block t-small text-fg2 mt-1">Answer: {d.answer}</span>}
-                </span>
-              </label>
-            ))}
-            <div className="flex gap-2">
-              <Button disabled={busy || !drafts.some((d) => d.keep)} onClick={() => void act(() => api(`/api/lessons/${id}`, "POST", { problems: drafts.filter((d) => d.keep) }), () => { setNotice(`Added ${drafts.filter((d) => d.keep).length} problems.`); setDrafts(null); })}>
-                Add {drafts.filter((d) => d.keep).length} to lesson
-              </Button>
-              <Button variant="ghost" onClick={() => setDrafts(null)}>Discard</Button>
-            </div>
-          </div>
-        )}
-      </Card>
-
-      {/* Batch bar: sticky on desktop only, so it never covers half a phone screen */}
-      <h2 className="sr-only">Lesson outline</h2>
-      <div className="md:sticky md:top-2 z-10 mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-subtle bg-surface elev-1 p-3">
+      <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="t-h2">Video generation</h2>
+        <a href="#lesson-problems" className="t-small font-medium text-blue hover:underline">Add problems</a>
+      </div>
+      <div className="md:sticky md:top-2 z-10 mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-subtle bg-surface elev-1 p-3">
         <label className="flex items-center gap-2 t-small min-h-9">
-          <input type="checkbox" className="size-4" checked={lesson.items.length > 0 && lesson.items.filter(runnable).every((it) => selected.has(it.id)) && lesson.items.some(runnable)}
-            disabled={!lesson.items.some(runnable)}
-            onChange={(e) => setSelected(e.target.checked ? new Set(lesson.items.filter(runnable).map((i) => i.id)) : new Set())} />
-          Select all not yet made
+          <input type="checkbox" className="size-4" checked={selectAll.length > 0 && selectAll.every((it) => selected.has(it.id))}
+            disabled={!selectAll.length}
+            onChange={(e) => setSelected(e.target.checked ? new Set(selectAll.map((i) => i.id)) : new Set())} />
+          {runnableItems.length > LESSON_BATCH_LIMIT ? `Select first ${LESSON_BATCH_LIMIT} not yet made` : "Select all not yet made"}
         </label>
         <span className="flex-1" />
         <div className="flex flex-wrap items-center gap-2" title="Applies to videos you generate from now on">
@@ -227,86 +481,161 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <span id="gen-hint" className="t-small text-fg2 flex-1 sm:flex-none">
-            {toRun.length > 0 ? `Up to ${money(toRun.length * lesson.costPerVideo)} (reused videos are free)` : lesson.items.some(runnable) ? "Tick items to generate" : "Every item has a video"}
+            {toRun.length > LESSON_BATCH_LIMIT ? `Select up to ${LESSON_BATCH_LIMIT} items per batch` : toRun.length > 0 ? `Up to ${money(toRun.length * lesson.costPerVideo)} (reused videos are free)` : runnableItems.length ? "Tick items to generate" : "No items available to generate"}
           </span>
-          <Button disabled={busy || !toRun.length} aria-describedby="gen-hint" onClick={() => void generate(toRun.map((i) => i.id))}>
+          <Button disabled={busy || !toRun.length || toRun.length > LESSON_BATCH_LIMIT} aria-describedby="gen-hint" onClick={() => void generate(toRun.map((i) => i.id))}>
             {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Sparkles size={16} aria-hidden />}Generate{toRun.length ? ` ${toRun.length}` : ""}
           </Button>
         </div>
       </div>
 
-      {/* Outline */}
-      <ol className="mt-3 flex flex-col gap-2">
-        {lesson.items.map((it, idx) => {
-          const name = it.title || (it.kind === "problem" ? `Problem ${idx + 1}` : conceptName(it));
-          const asking = confirm?.id === it.id ? confirm.kind : null;
-          const actions: MenuAction[] = [
-            ...(it.videoId ? [{ label: "Open video page", icon: <ExternalLink size={15} />, href: `/videos/${it.videoId}?from=${encodeURIComponent(`/lessons/${id}`)}`, onSelect: () => {} }] : []),
-            ...(it.status === "done" ? [{ label: "Make a fresh video", icon: <Sparkles size={15} />, onSelect: () => setConfirm({ id: it.id, kind: "regen" }) }] : []),
-            ...(it.kind === "problem" ? [{ label: "Edit problem", icon: <Pencil size={15} />, disabled: it.status === "running", onSelect: () => setEditing(it.id) }] : []),
-            { label: "Move up", icon: <ArrowUp size={15} />, disabled: idx === 0, onSelect: () => move(idx, -1) },
-            { label: "Move down", icon: <ArrowDown size={15} />, disabled: idx === last, onSelect: () => move(idx, 1) },
-            { label: "Remove from lesson", icon: <Trash2 size={15} />, destructive: true, onSelect: () => setConfirm({ id: it.id, kind: "remove" }) },
-          ];
-          return (
-            <li key={it.id}>
-              <Card className="p-3">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <input type="checkbox" aria-label={`Select ${name}`} checked={selected.has(it.id)} onChange={() => toggle(it.id)} disabled={!runnable(it)}
-                    title={runnable(it) ? undefined : "Already made or in progress"} className="size-4" />
-                  <span className={`t-caption px-2 py-0.5 rounded-full border ${KIND[it.kind].cls}`}>{KIND[it.kind].label}</span>
-                  <span className="t-caption"><Status it={it} /></span>
-                  {it.cost ? <span className="t-caption text-fg2">{money(it.cost)}</span> : null}
-                  <span className="flex-1" />
-                  <div className="flex items-center gap-1">
-                    {it.status === "done" && (
-                      <button onClick={() => setWatching(watching === it.id ? null : it.id)} aria-expanded={watching === it.id} aria-label={`${watching === it.id ? "Close" : "Watch"} ${name}`}
-                        className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-[7px] t-small font-medium text-blue hover:bg-raised">
-                        {watching === it.id ? <X size={15} aria-hidden /> : <PlayCircle size={15} aria-hidden />}{watching === it.id ? "Close" : "Watch"}
-                      </button>
-                    )}
-                    {it.videoId && it.status === "running" && <TextBtn label={`Pause ${name}`} onClick={() => void act(() => api(`/api/videos/${it.videoId}/pause`, "POST"))}><Pause size={15} aria-hidden />Pause</TextBtn>}
-                    {it.videoId && it.status === "paused" && <TextBtn label={`Resume ${name}`} onClick={() => void act(() => api(`/api/videos/${it.videoId}/retry`, "POST"))}><Play size={15} aria-hidden />Resume</TextBtn>}
-                    {it.videoId && it.status === "failed" && <TextBtn label={`Retry ${name} (picks up from finished steps)`} onClick={() => void act(() => api(`/api/videos/${it.videoId}/retry`, "POST"))}><RotateCcw size={15} aria-hidden />Retry</TextBtn>}
-                    <ActionMenu label={`More actions for ${name}`} actions={actions} />
-                  </div>
-                </div>
-                {asking && (
-                  <div role="alertdialog" aria-label={asking === "remove" ? `Remove ${name}?` : `Make a fresh video for ${name}?`} className="mt-2 flex flex-wrap items-center gap-2 rounded-[8px] bg-raised p-2.5 t-small">
-                    <span className="flex-1 min-w-48">{asking === "remove" ? "Remove this item from the lesson? Its video stays in your Library." : `Make a fresh video? It costs another run (about ${money(lesson.costPerVideo)}).`}</span>
-                    <Button variant="secondary" autoFocus onClick={() => setConfirm(null)}>Cancel</Button>
-                    <Button variant={asking === "remove" ? "destructive-solid" : "primary"} onClick={() => {
-                      setConfirm(null);
-                      if (asking === "remove") void act(() => api(`/api/lessons/${id}/items/${it.id}`, "DELETE"), () => setNotice(`Removed “${name}”.`));
-                      else void generate([it.id], true);
-                    }}>{asking === "remove" ? "Remove" : "Make it"}</Button>
-                  </div>
-                )}
-                <div className="mt-2 sm:pl-6">
-                  {editing === it.id ? (
-                    <EditItem it={it} onCancel={() => setEditing(null)} onSave={(b) => act(() => api(`/api/lessons/${id}/items/${it.id}`, "PATCH", b), () => setEditing(null))} />
-                  ) : (
-                    <>
-                      {it.title && <p className="font-medium">{it.title}</p>}
-                      {it.kind !== "problem" ? <p className="text-fg2">{conceptName(it)}{subtopicOf(it) && <span className="text-fg2"> · in {subtopicOf(it)}</span>}</p> : <MathText text={it.text} previewLines={3} className="text-fg2" />}
-                      {it.answer && <p className="t-small text-fg2 mt-1">Answer key: {it.answer}</p>}
-                      {it.status === "failed" && it.error && <p className="t-small text-red mt-1">{it.error}</p>}
-                    </>
-                  )}
-                  {watching === it.id && it.status === "done" && (
-                    <video src={`/api/lessons/${id}/items/${it.id}/file`} controls autoPlay aria-label={name} className="mt-3 w-full rounded-[8px] bg-black aspect-video" />
-                  )}
-                </div>
-              </Card>
-            </li>
-          );
-        })}
-      </ol>
-      {!lesson.items.length && <p className="mt-6 text-fg2 text-center">No items yet. Upload a worksheet above.</p>}
+      <section id="lesson-topics" aria-labelledby="lesson-topics-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
+        <h2 id="lesson-topics-heading" className="t-h2">Topic videos</h2>
+        {topics.length ? (
+          <ol className="mt-3 grid gap-2">
+            {topics.map(({ item }) => itemCard(item, outline.indexOf(item)))}
+          </ol>
+        ) : <p className="mt-2 t-small text-fg2">No topics in this lesson yet.</p>}
+      </section>
+
+      <section id="lesson-exercises" aria-labelledby="lesson-exercises-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="lesson-exercises-heading" className="t-h2">Exercises</h2>
+          {exerciseRows.length > 0 && <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex items-center gap-2 t-small">
+              Status
+              <select value={exerciseFilter} onChange={(event) => setExerciseFilter(event.target.value as typeof exerciseFilter)}
+                className="min-h-9 rounded-[7px] border border-subtle bg-surface px-2">
+                {Object.entries(EXERCISE_STATUS).map(([status, label]) => <option key={status} value={status}>{label}</option>)}
+              </select>
+            </label>
+            {lesson.items.some((it) => it.exerciseFor) && (
+              <Button variant="secondary" onClick={() => setWorksheetOpen(true)}><FileDown size={16} aria-hidden />Download worksheet</Button>
+            )}
+            {missingExercises.length > 0 && (
+              <Button variant="secondary" disabled={busy || suggesting} onClick={() => void generateExercises(missingExercises)}>
+                {generatingExerciseFor ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Sparkles size={15} aria-hidden />}
+                {generatingExerciseFor ? "Generating exercises…" : "Generate missing exercises"}
+              </Button>
+            )}
+          </div>}
+        </div>
+        {!exerciseRows.length ? <p className="mt-2 t-small text-fg2">There are no topics to generate exercises for.</p> : (
+          <>
+            <ol className="mt-3 grid gap-2">{exerciseRows.map(exerciseCard)}</ol>
+            {!exerciseRows.some(({ status }) => matchesExerciseFilter(status)) && <p className="mt-2 t-small text-fg2">No exercises match this status.</p>}
+          </>
+        )}
+      </section>
+
+      <section id="lesson-examples" aria-labelledby="lesson-examples-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="lesson-examples-heading" className="t-h2">Worked examples</h2>
+          {(canSuggest || suggesting) && (
+            <Button variant="secondary" disabled={suggesting || busy} onClick={() => void suggestExamples()}>
+              {suggesting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Sparkles size={16} aria-hidden />}
+              {suggesting ? "Suggesting examples…" : "Suggest worked examples"}
+            </Button>
+          )}
+        </div>
+        {attached.size > 0 ? (
+          <ol className="mt-3 grid gap-2">
+            {groups.map(({ example }, index) => example && itemCard(example, index))}
+          </ol>
+        ) : <p className="mt-2 t-small text-fg2">
+          {topics.length ? "No worked examples yet. You can add one from a topic card." : "No worked examples in this lesson."}
+        </p>}
+      </section>
+
+      <section id="lesson-problems" aria-labelledby="lesson-problems-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
+        <h2 id="lesson-problems-heading" className="t-h2">Additional problems</h2>
+        <Card className="mt-3 p-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <h3 className="font-medium">Add problems</h3>
+            <span className="t-small text-fg2">From a worksheet, problem sheet or book exercise: PDF, photo, Word or text. Up to 20 problems per file.</span>
+            <span className="flex-1" />
+            <input ref={fileRef} type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt,.md" className="hidden" onChange={(e) => void extract(e.target.files)} />
+            <Button variant="secondary" disabled={!!extracting} onClick={() => fileRef.current?.click()}>{extracting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Upload size={16} aria-hidden />}Upload file</Button>
+          </div>
+          <div className="mt-3 flex gap-2">
+            <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={2} placeholder="…or paste problems here" aria-label="Paste problems" className="flex-1 min-w-0 rounded-[7px] border border-subtle bg-surface p-2 t-small" />
+            <Button variant="secondary" disabled={!paste.trim() || !!extracting} onClick={() => void extract(null, paste)}>Read</Button>
+          </div>
+          {extracting && <p role="status" className="mt-2 t-small text-fg2">Reading {extracting}…</p>}
+          {drafts && (
+            <div className="mt-4 flex flex-col gap-2">
+              <p className="t-small text-fg2" role="status">Found {drafts.length} problem{drafts.length === 1 ? "" : "s"}. Untick any you don&apos;t want, then add them.</p>
+              {drafts.map((d, i) => (
+                <label key={i} className="flex gap-3 items-start rounded-[8px] border border-subtle p-3">
+                  <input type="checkbox" checked={d.keep} onChange={() => setDrafts(drafts.map((x, j) => (j === i ? { ...x, keep: !x.keep } : x)))} className="mt-1 size-4" />
+                  <span className="flex-1 min-w-0">
+                    <MathText text={d.text} previewLines={3} />
+                    {d.answer && <span className="block t-small text-fg2 mt-1">Answer: {d.answer}</span>}
+                  </span>
+                </label>
+              ))}
+              <div className="flex gap-2">
+                <Button disabled={busy || !drafts.some((d) => d.keep)} onClick={() => void act(() => api(`/api/lessons/${id}`, "POST", { problems: drafts.filter((d) => d.keep) }), () => { setNotice(`Added ${drafts.filter((d) => d.keep).length} problems.`); setDrafts(null); })}>
+                  Add {drafts.filter((d) => d.keep).length} to lesson
+                </Button>
+                <Button variant="ghost" onClick={() => setDrafts(null)}>Discard</Button>
+              </div>
+            </div>
+          )}
+        </Card>
+        {problems.length > 0 && (
+          <ol className="mt-3 grid gap-2">
+            {problems.map(({ item }) => itemCard(item, outline.indexOf(item)))}
+          </ol>
+        )}
+      </section>
+
+      <section id="lesson-settings" aria-labelledby="lesson-settings-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
+        <h2 id="lesson-settings-heading" className="t-h2">Budget and sharing</h2>
+        <Card className="mt-3 p-4 flex flex-wrap items-center gap-x-6 gap-y-3 t-small">
+          <span>Spent <b>{money(lesson.spent)}</b></span>
+          <span className="text-fg2">About {money(lesson.costPerVideo)} per new video</span>
+          <label className="flex items-center gap-2">Budget (USD)
+            <input type="number" inputMode="decimal" min={0} step={1} defaultValue={lesson.budget ?? ""} placeholder="No limit" aria-describedby="budget-hint"
+              className="w-28 h-9 rounded-[7px] border border-subtle bg-surface px-2"
+              onBlur={(e) => { const v = e.target.value ? Number(e.target.value) : null; if (v !== lesson.budget) void act(() => api(`/api/lessons/${id}`, "PATCH", { budget: v }), () => setNotice(v === null ? "Budget removed." : `Budget set to ${money(v)}.`)); }} />
+          </label>
+          <span id="budget-hint" className="sr-only">Generation stops before spending more than this. Saved when you leave the field.</span>
+          <span className="flex-1" />
+          {lesson.shareToken ? (
+            <span className="flex items-center gap-3 flex-wrap">
+              <button className="h-9 flex items-center gap-1.5 text-blue font-medium" onClick={() => { void navigator.clipboard.writeText(shareUrl); setNotice("Lesson link copied. It includes finished videos and published exercises."); }}><Copy size={14} aria-hidden />Copy playback link</button>
+              <button className="h-9 text-fg2 hover:text-red" onClick={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: false }), () => setNotice("Sharing stopped. The old link no longer works."))}>Stop sharing</button>
+            </span>
+          ) : <button className="h-9 flex items-center gap-1.5 text-blue font-medium" onClick={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: true }), () => setNotice("Sharing is on. Copy the playback link to send it."))}><Share2 size={14} aria-hidden />Share playback link</button>}
+          {notShared > 0 && (
+            <p className="basis-full t-small text-fg2">
+              {notShared} {notShared === 1 ? "video isn't" : "videos aren't"} ready yet. Students and Present mode skip {notShared === 1 ? "it" : "them"} until {notShared === 1 ? "it's" : "they're"} made.
+            </p>
+          )}
+        </Card>
+
+        <StudentInvites key={id} lessonId={id} />
+      </section>
     </div>
   );
 }
 
+function OverviewCard({ href, icon, tone, label, value, detail }: {
+  href: string; icon: ReactNode; tone: string; label: string; value: string; detail?: string;
+}) {
+  return (
+    <a href={href} className="group flex min-w-0 items-start gap-3 rounded-[10px] border border-subtle bg-surface p-3.5 elev-1 hover:border-blue/40 hover:bg-raised">
+      <span className={`grid size-9 shrink-0 place-items-center rounded-[8px] ${tone}`}>{icon}</span>
+      <div className="min-w-0 flex-1">
+        <p className="t-small font-medium">{label}</p>
+        <p className="mt-0.5 t-h2 tabular-nums">{value}</p>
+        {detail && <p className="mt-0.5 t-caption text-fg2">{detail}</p>}
+      </div>
+      <ArrowDown size={14} className="mt-1 shrink-0 text-fg2 group-hover:text-blue" aria-hidden />
+    </a>
+  );
+}
 
 function Status({ it }: { it: Item }) {
   if (it.status === "done") return <span className="flex items-center gap-1 text-green"><Check size={13} />{it.cached ? "Ready (reused)" : "Ready"}</span>;
@@ -320,18 +649,39 @@ function TextBtn({ label, onClick, children }: { label: string; onClick: () => v
   return <button aria-label={label} title={label} onClick={onClick} className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-[7px] t-small font-medium text-fg2 hover:text-fg hover:bg-raised">{children}</button>;
 }
 
-function EditItem({ it, onSave, onCancel }: { it: Item; onSave: (b: { text: string; answer: string; solution: string }) => void; onCancel: () => void }) {
-  const [text, setText] = useState(it.text);
-  const [answer, setAnswer] = useState(it.answer ?? "");
-  const [solution, setSolution] = useState(it.solution ?? "");
+function EditItem({ it, mode, disabled, onSave, onCancel }: { it?: Item; mode: "edit" | "replace" | "add"; disabled: boolean; onSave: (b: ItemEdits) => void; onCancel: () => void }) {
+  const [text, setText] = useState(mode === "edit" ? it?.text ?? "" : "");
+  const [answer, setAnswer] = useState(mode === "edit" ? it?.answer ?? "" : "");
+  const [solution, setSolution] = useState(mode === "edit" ? it?.solution ?? "" : "");
+  const [removeFigure, setRemoveFigure] = useState(false);
+  const [description, setDescription] = useState(it?.exerciseFigure?.description ?? "");
+  const figure = it?.exerciseFigure;
+  const exerciseFigure = removeFigure ? null
+    : figure && description.trim() !== figure.description ? { ...figure, description: description.trim() } : undefined;
   const f = "w-full rounded-[7px] border border-subtle bg-surface p-2 t-small";
   return (
     <div className="mt-2 flex flex-col gap-2">
-      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} className={f} aria-label="Problem" />
-      <input value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Answer key (optional, checked against the solution)" className={`${f} h-9`} />
-      <textarea value={solution} onChange={(e) => setSolution(e.target.value)} rows={2} placeholder="Worked solution to follow (optional)" className={f} />
-      {it.videoId && <p className="t-small text-fg3">Changing the problem unlinks its current video; generate again afterwards.</p>}
-      <div className="flex gap-2"><Button onClick={() => onSave({ text, answer, solution })} disabled={!text.trim()}>Save</Button><Button variant="ghost" onClick={onCancel}>Cancel</Button></div>
+      <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={60000} rows={4} placeholder="Write or paste a question" className={f} aria-label="Problem" />
+      {figure && (
+        <>
+          {!removeFigure && (
+            <>
+              <ExerciseDiagram figure={figure} />
+              <label className="t-small">Figure description
+                <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} maxLength={1000} className={`${f} mt-1`} />
+              </label>
+            </>
+          )}
+          <label className="flex items-center gap-2 t-small">
+            <input type="checkbox" checked={removeFigure} onChange={(e) => setRemoveFigure(e.target.checked)} />
+            Remove figure
+          </label>
+        </>
+      )}
+      <input value={answer} onChange={(e) => setAnswer(e.target.value)} aria-label="Answer key" placeholder="Answer key (optional)" className={`${f} h-9`} />
+      <textarea value={solution} onChange={(e) => setSolution(e.target.value)} aria-label="Worked solution" rows={2} placeholder="Worked solution to follow (optional)" className={f} />
+      {it?.status === "done" && <p className="t-small text-fg3">Generate a new video after changing the question or its solution.</p>}
+      <div className="flex gap-2"><Button onClick={() => onSave({ text, answer, solution, exerciseFigure })} disabled={disabled || !text.trim() || (!!figure && !removeFigure && !description.trim())}>{mode === "add" ? "Add example" : "Save"}</Button><Button variant="ghost" onClick={onCancel}>Cancel</Button></div>
     </div>
   );
 }

@@ -1,0 +1,35 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: notesover, POSTGRES_PASSWORD: notesover, POSTGRES_DB: notesover }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U notesover" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://notesover:notesover@localhost:5432/notesover
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Migrations apply cleanly
+        run: npm run db:migrate
+      - name: Schema and migrations are in sync
+        run: |
+          npm run db:generate -w @notesover/web -- --name ci-drift-check
+          if [ -n "$(git status --porcelain apps/web/drizzle)" ]; then
+            echo "::error::schema.ts changed without a migration. Run npm run db:generate -w @notesover/web and commit apps/web/drizzle/."
+            git status --porcelain apps/web/drizzle; exit 1
+          fi
+      - name: Build
+        run: npm run build

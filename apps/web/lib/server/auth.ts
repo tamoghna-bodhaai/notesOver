@@ -1,28 +1,52 @@
 /**
- * Who is making this request. AUTH_MODE=demo resolves every request to one seeded demo user (local testing).
- * AUTH_MODE=session reads the `nb_session` cookie against the sessions table; login/signup routes that issue
- * that cookie are a later milestone. Data code only ever sees `User`, so switching modes touches nothing else.
+ * Who is making this request.
+ *  - AUTH_MODE=demo: every request resolves to one seeded demo user (local testing; a platform admin so /admin works).
+ *  - AUTH_MODE=session: the `nb_session` cookie (or a Bearer token) is looked up in `sessions` by its SHA-256 hash.
+ * Sessions are issued by /api/auth/session after a Clerk sign-in, see accounts.ts.
+ * Data code only ever sees `User`, so switching modes touches nothing else.
  */
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import { db, schema } from "./db";
 import { env } from "./env";
 
-export type User = { id: string; email: string; name: string | null; isDemo: boolean };
+export type User = {
+  id: string;
+  email: string | null;
+  phone: string | null;
+  name: string | null;
+  avatarUrl: string | null;
+  isDemo: boolean;
+  role: string;
+  platformRole: string | null;
+  status: string;
+};
 export const SESSION_COOKIE = "nb_session";
 
-export class AuthError extends Error { status = 401; }
+export class AuthError extends Error { constructor(msg: string, public status = 401) { super(msg); } }
+
+const userCols = {
+  id: schema.users.id, email: schema.users.email, phone: schema.users.phone, name: schema.users.name, avatarUrl: schema.users.avatarUrl,
+  isDemo: schema.users.isDemo, role: schema.users.role, platformRole: schema.users.platformRole, status: schema.users.status,
+};
 
 let demo: User | null = null;
 
 export async function ensureDemoUser(): Promise<User> {
   if (demo) return demo;
   const email = env().DEMO_USER_EMAIL;
+  // The demo user administers the local demo only; seeding a session-mode database never creates an admin.
+  const platformRole = env().AUTH_MODE === "demo" ? "admin" : null;
   const [row] = await db().insert(schema.users)
-    .values({ email, name: "Demo user", authProvider: "demo", isDemo: true })
-    .onConflictDoUpdate({ target: schema.users.email, set: { isDemo: true } })
-    .returning();
-  demo = { id: row.id, email: row.email, name: row.name, isDemo: true };
+    .values({ email, name: "Demo user", authProvider: "demo", isDemo: true, platformRole })
+    .onConflictDoUpdate({ target: schema.users.email, set: { isDemo: true, ...(platformRole ? { platformRole } : {}) } })
+    .returning(userCols);
+  const [m] = await db().select().from(schema.orgMembers).where(eq(schema.orgMembers.userId, row.id)).limit(1);
+  if (!m) {
+    const [org] = await db().insert(schema.organizations).values({ name: "Demo workspace", kind: "personal", createdBy: row.id }).returning();
+    await db().insert(schema.orgMembers).values({ orgId: org.id, userId: row.id, role: "owner" });
+  }
+  demo = row;
   return demo;
 }
 
@@ -33,27 +57,86 @@ function cookie(req: Request, name: string) {
   return m ? decodeURIComponent(m[1]) : null;
 }
 
-export async function getCurrentUser(req: Request): Promise<User> {
-  if (env().AUTH_MODE === "demo") return ensureDemoUser();
-  const token = cookie(req, SESSION_COOKIE) ?? req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null;
+export function clientIp(req: Request) {
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || null;
+}
+
+const TOUCH_MS = 5 * 60_000;
+
+/** Resolve a raw session token to its user. Refreshes last-seen and slides the expiry at most every few minutes. */
+export async function userForToken(token: string | null): Promise<User> {
   if (!token) throw new AuthError("Sign in to continue.");
-  const [row] = await db().select({ id: schema.users.id, email: schema.users.email, name: schema.users.name, isDemo: schema.users.isDemo })
+  const now = new Date();
+  const [row] = await db().select({ ...userCols, sessionId: schema.sessions.id, lastUsedAt: schema.sessions.lastUsedAt, expiresAt: schema.sessions.expiresAt })
     .from(schema.sessions).innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))
-    .where(and(eq(schema.sessions.tokenHash, hashToken(token)), gt(schema.sessions.expiresAt, new Date())))
+    .where(and(eq(schema.sessions.tokenHash, hashToken(token)), gt(schema.sessions.expiresAt, now)))
     .limit(1);
   if (!row) throw new AuthError("Your session has expired. Sign in again.");
-  return row;
+  if (row.status !== "active") throw new AuthError("This account is suspended. Contact your administrator.", 403);
+  if (!row.lastUsedAt || now.getTime() - row.lastUsedAt.getTime() > TOUCH_MS) {
+    const days = env().SESSION_DAYS;
+    const slide = row.expiresAt.getTime() - now.getTime() < (days * 86_400_000) / 2;
+    await db().update(schema.sessions)
+      .set({ lastUsedAt: now, ...(slide ? { expiresAt: new Date(now.getTime() + days * 86_400_000) } : {}) })
+      .where(eq(schema.sessions.id, row.sessionId)).catch(() => {});
+    await db().update(schema.users).set({ lastSeenAt: now }).where(eq(schema.users.id, row.id)).catch(() => {});
+  }
+  const { sessionId: _s, lastUsedAt: _l, expiresAt: _e, ...user } = row;
+  return user;
+}
+
+export function sessionToken(req: Request) {
+  return cookie(req, SESSION_COOKIE) ?? req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null;
+}
+
+export async function getCurrentUser(req: Request): Promise<User> {
+  if (env().AUTH_MODE === "demo") return ensureDemoUser();
+  return userForToken(sessionToken(req));
+}
+
+/** For server components and layouts: the signed-in user, or null. */
+export async function currentUserFromCookies(): Promise<User | null> {
+  if (env().AUTH_MODE === "demo") return ensureDemoUser();
+  const { cookies } = await import("next/headers");
+  const token = (await cookies()).get(SESSION_COOKIE)?.value ?? null;
+  try { return await userForToken(token); } catch { return null; }
+}
+
+/** Create a session row and return the raw token (only its hash is stored). */
+export async function createSession(userId: string, req: Request, method: string) {
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + env().SESSION_DAYS * 86_400_000);
+  await db().insert(schema.sessions).values({
+    userId, tokenHash: hashToken(token), method, expiresAt, lastUsedAt: new Date(),
+    userAgent: req.headers.get("user-agent")?.slice(0, 300) ?? null, ip: clientIp(req),
+  });
+  await db().update(schema.users).set({ lastSeenAt: new Date() }).where(eq(schema.users.id, userId));
+  return { token, expiresAt };
+}
+
+export function sessionCookie(token: string, expiresAt: Date) {
+  const secure = env().NODE_ENV === "production" ? "; Secure" : "";
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${secure}; Expires=${expiresAt.toUTCString()}`;
+}
+
+export function clearSessionCookie() {
+  const secure = env().NODE_ENV === "production" ? "; Secure" : "";
+  return `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax${secure}; Max-Age=0`;
+}
+
+export async function destroySession(token: string | null) {
+  if (token) await db().delete(schema.sessions).where(eq(schema.sessions.tokenHash, hashToken(token)));
 }
 
 type Handler<C> = (req: Request, user: User, ctx: C) => Promise<Response> | Response;
 
-/** Wrap a route handler so it receives the current user; unauthenticated requests get 401. */
+/** Wrap a route handler so it receives the current user; unauthenticated requests get 401, suspended accounts 403. */
 export function withUser<C = unknown>(handler: Handler<C>) {
   return async (req: Request, ctx: C): Promise<Response> => {
     let user: User;
     try { user = await getCurrentUser(req); }
     catch (e) {
-      if (e instanceof AuthError) return Response.json({ error: e.message }, { status: 401 });
+      if (e instanceof AuthError) return Response.json({ error: e.message }, { status: e.status });
       console.error("[auth] could not resolve user:", e);
       return Response.json({ error: "The server could not reach its database." }, { status: 503 });
     }

@@ -13,6 +13,8 @@ type LessonRow = {
   subject: string;
   items: number;
   ready: number;
+  exercises: number;
+  publishedExercises: number;
   updatedAt: number;
 };
 
@@ -78,6 +80,9 @@ function LessonRows({ rows }: { rows: LessonRow[] }) {
                 {boardLabel(lesson.board)} Class {lesson.grade} · {subjectLabel(lesson.subject)} ·{" "}
                 {lesson.items ? `${lesson.ready} of ${lesson.items} videos ready` : "No videos yet"} · edited {timeAgo(lesson.updatedAt)}
               </p>
+              {lesson.exercises > 0 && (
+                <p className="mt-0.5 t-small text-fg2">{lesson.publishedExercises} of {lesson.exercises} exercises published</p>
+              )}
             </div>
             <span className="inline-flex items-center gap-1.5 t-small font-medium text-blue">
               {isDraft(lesson) ? "Continue" : "Open"} <ArrowRight size={15} aria-hidden />

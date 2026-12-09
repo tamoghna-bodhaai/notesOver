@@ -7,25 +7,26 @@ import { TUTOR_IDLE_MS, TUTOR_TOOLS } from "./tutorTools";
 export type TutorState = "idle" | "connecting" | "listening" | "speaking" | "error";
 export type Line = { who: "you" | "tutor"; text: string; at?: number; math?: { latex: string; caption?: string } };
 export type TutorChat = { at: number; t: number; sceneIdx: number; sceneTitle: string; lines: Line[] };
+export type TutorEndpoints = { session: string; history?: string; usage?: string };
 
 /** Legacy: before history moved to the server it lived in localStorage. Read once, uploaded, then removed. */
 const histKey = (id: string) => `tutor-history:${id}`;
 function legacyHistory(id: string): TutorChat[] {
   try { return JSON.parse(localStorage.getItem(histKey(id)) || "[]"); } catch { return []; }
 }
-const historyUrl = (id: string) => `/api/videos/${id}/tutor/history`;
-async function postHistory(id: string, chats: TutorChat[]): Promise<TutorChat[] | null> {
-  const res = await fetch(historyUrl(id), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chats }) });
+async function postHistory(url: string, chats: TutorChat[]): Promise<TutorChat[] | null> {
+  const body = JSON.stringify({ chats });
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: body.length < 15_000 });
   return res.ok ? (await res.json()).chats : null;
 }
 /** Server history for a video; migrates any chats still in this browser's localStorage first. */
-export async function loadHistory(id: string): Promise<TutorChat[]> {
-  const legacy = legacyHistory(id);
+async function loadHistory(url: string, legacyId?: string): Promise<TutorChat[]> {
+  const legacy = legacyId ? legacyHistory(legacyId) : [];
   if (legacy.length) {
-    const saved = await postHistory(id, legacy).catch(() => null);
-    if (saved) { try { localStorage.removeItem(histKey(id)); } catch {} return saved; }
+    const saved = await postHistory(url, legacy).catch(() => null);
+    if (saved && legacyId) { try { localStorage.removeItem(histKey(legacyId)); } catch {} return saved; }
   }
-  const res = await fetch(historyUrl(id), { cache: "no-store" });
+  const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error(`history ${res.status}`);
   return (await res.json()).chats;
 }
@@ -33,22 +34,36 @@ export async function loadHistory(id: string): Promise<TutorChat[]> {
 const b64 = (buf: ArrayBuffer) => { let s = ""; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
 
 /** onResume: the tutor is done (it called resume_video, or the learner went quiet); the caller closes the chat and resumes playback. */
-export function useLiveTutor(videoId: string, onResume?: () => void) {
+export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?: TutorEndpoints) {
+  const base = `/api/videos/${videoId}/tutor`;
+  const sessionUrl = endpoints?.session ?? `${base}/session`;
+  const historyUrl = endpoints?.history ?? `${base}/history`;
+  const usageUrl = endpoints?.usage ?? `${base}/usage`;
+  const legacyId = endpoints?.history ? undefined : videoId;
   const [state, setState] = useState<TutorState>("idle");
   const [lines, setLines] = useState<Line[]>([]);
   const [error, setError] = useState("");
   const [muted, setMuted] = useState(false);
   const [level, setLevel] = useState(0);
   const [history, setHistory] = useState<TutorChat[]>([]);
+  const [historyError, setHistoryError] = useState("");
+  /** Epoch ms when this pause's doubt time runs out; wrapping: the tutor has been told to wrap up. */
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const [wrapping, setWrapping] = useState(false);
   useEffect(() => {
     let live = true;
     setHistory([]);
-    loadHistory(videoId).then((h) => { if (live) setHistory(h); }, () => { if (live) setHistory(legacyHistory(videoId)); });
+    setHistoryError("");
+    loadHistory(historyUrl, legacyId).then((h) => { if (live) setHistory(h); }, () => {
+      if (!live) return;
+      if (legacyId) setHistory(legacyHistory(legacyId));
+      else setHistoryError("Tutor conversations couldn’t be loaded.");
+    });
     return () => { live = false; };
-  }, [videoId]);
+  }, [historyUrl, legacyId]);
   const linesRef = useRef<Line[]>([]);
   const metaRef = useRef<Omit<TutorChat, "lines"> | null>(null);
-  const r = useRef<{ session?: Session; ctx?: AudioContext; player?: AudioWorkletNode; stream?: MediaStream; timer?: ReturnType<typeof setTimeout>; idle?: ReturnType<typeof setTimeout>; playing?: boolean; resume?: boolean; sid?: string; tin: number; tout: number; closed: boolean }>({ tin: 0, tout: 0, closed: true });
+  const r = useRef<{ session?: Session; ctx?: AudioContext; player?: AudioWorkletNode; stream?: MediaStream; timer?: ReturnType<typeof setTimeout>; idle?: ReturnType<typeof setTimeout>; soft?: ReturnType<typeof setTimeout>; hard?: ReturnType<typeof setTimeout>; fallback?: ReturnType<typeof setTimeout>; timeUp?: boolean; timeUpSent?: boolean; playing?: boolean; resume?: boolean; sid?: string; tin: number; tout: number; closed: boolean }>({ tin: 0, tout: 0, closed: true });
   const mutedRef = useRef(false);
   mutedRef.current = muted;
   const resumeRef = useRef(onResume);
@@ -68,8 +83,15 @@ export function useLiveTutor(videoId: string, onResume?: () => void) {
     const chat: TutorChat = { ...meta, lines: ls };
     setHistory((h) => [...h, chat].slice(-50));
     // If the server is unreachable, keep it in localStorage; the next load uploads it.
-    const keepLocally = () => { try { localStorage.setItem(histKey(videoId), JSON.stringify([...legacyHistory(videoId), chat].slice(-50))); } catch {} };
-    postHistory(videoId, [chat]).then((saved) => { if (saved) setHistory(saved); else keepLocally(); }, keepLocally);
+    const keepLocally = () => {
+      if (!legacyId) { setHistoryError("This conversation couldn’t be saved across devices."); return; }
+      try { localStorage.setItem(histKey(legacyId), JSON.stringify([...legacyHistory(legacyId), chat].slice(-50))); } catch {}
+    };
+    postHistory(historyUrl, [chat]).then((saved) => {
+      if (!saved) { keepLocally(); return; }
+      setHistory(saved);
+      setHistoryError("");
+    }, keepLocally);
   };
 
   const stop = useCallback(() => {
@@ -79,40 +101,64 @@ export function useLiveTutor(videoId: string, onResume?: () => void) {
     save();
     clearTimeout(s.timer);
     clearTimeout(s.idle);
+    clearTimeout(s.soft);
+    clearTimeout(s.hard);
+    clearTimeout(s.fallback);
     try { s.session?.close(); } catch {}
     s.stream?.getTracks().forEach((t) => t.stop());
     void s.ctx?.close();
-    if (s.sid && (s.tin || s.tout)) void fetch(`/api/videos/${videoId}/tutor/usage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sid: s.sid, tokensIn: s.tin, tokensOut: s.tout }), keepalive: true });
+    if (s.sid && (s.tin || s.tout)) void fetch(usageUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sid: s.sid, tokensIn: s.tin, tokensOut: s.tout }), keepalive: true }).catch(() => {});
     r.current = { tin: 0, tout: 0, closed: true };
     setLevel(0);
+    setDeadline(null);
+    setWrapping(false);
     setState((st) => (st === "error" ? st : "idle"));
-  }, [videoId]);
+  }, [historyUrl, legacyId, usageUrl]);
 
   const start = useCallback(async (sceneIdx: number, t: number, sceneTitle = "") => {
     if (!r.current.closed) return;
     const s = (r.current = { tin: 0, tout: 0, closed: false } as typeof r.current);
     setError(""); setLines([]); linesRef.current = []; metaRef.current = { at: Date.now(), t, sceneIdx, sceneTitle }; setState("connecting");
-    const fail = (msg: string) => { setError(msg); setState("error"); stop(); };
+    const fail = (msg: string) => {
+      if (s.closed) return;
+      setError(msg); setState("error"); stop();
+    };
     try {
       // Ask for the mic first so a denied permission fails fast, before we spend a token.
       s.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      if (s.closed) {
+        s.stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       const ctx = (s.ctx = new AudioContext({ sampleRate: 24000 }));
       await Promise.all([ctx.audioWorklet.addModule("/worklets/mic-capture.js"), ctx.audioWorklet.addModule("/worklets/pcm-player.js")]);
+      if (s.closed) return;
       const player = (s.player = new AudioWorkletNode(ctx, "pcm-player"));
       player.connect(ctx.destination);
       // Hand back to the video once the tutor's last words have actually played.
       const done = () => { if (!s.closed) resumeRef.current ? resumeRef.current() : stop(); };
       const armIdle = () => { clearTimeout(s.idle); s.idle = setTimeout(done, TUTOR_IDLE_MS); };
+      // Time's up: ask for one closing line (after the tutor finishes its current sentence), stop listening, then resume.
+      const sendTimeUp = () => {
+        if (s.closed || s.timeUpSent) return;
+        s.timeUpSent = true;
+        s.resume = true;
+        setWrapping(true);
+        setLevel(0);
+        s.session?.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(Time's up for this pause: say one warm closing line like a teacher, e.g. "let's keep going, ask me again at the next pause", then call resume_video.)` }] }], turnComplete: true });
+        s.fallback = setTimeout(done, 12_000);
+      };
       player.port.onmessage = (e) => {
         if (s.closed) return;
         s.playing = e.data.playing;
         setState(e.data.playing ? "speaking" : "listening");
         if (e.data.playing) clearTimeout(s.idle);
+        else if (s.timeUp && !s.timeUpSent) sendTimeUp();
         else if (s.resume) done();
         else armIdle();
       };
 
-      const res = await fetch(`/api/videos/${videoId}/tutor/session`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sceneIdx, t }) });
+      const res = await fetch(sessionUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ videoId, sceneIdx, t }) });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || "Could not start the tutor.");
       s.sid = j.sid;
@@ -124,6 +170,7 @@ export function useLiveTutor(videoId: string, onResume?: () => void) {
         config: { responseModalities: [Modality.AUDIO], tools: TUTOR_TOOLS },
         callbacks: {
           onmessage: (m: LiveServerMessage) => {
+            if (s.closed) return;
             const c = m.serverContent;
             if (c?.interrupted) player.port.postMessage("flush");
             for (const p of c?.modelTurn?.parts ?? []) {
@@ -156,25 +203,49 @@ export function useLiveTutor(videoId: string, onResume?: () => void) {
       const mic = new AudioWorkletNode(ctx, "mic-capture");
       ctx.createMediaStreamSource(s.stream).connect(mic);
       mic.port.onmessage = (e) => {
+        if (s.closed) return;
+        if (s.timeUpSent) return;
         setLevel(mutedRef.current ? 0 : e.data.level);
-        if (mutedRef.current || s.closed) return;
+        if (mutedRef.current) return;
         s.session?.sendRealtimeInput({ audio: { data: b64(e.data.pcm), mimeType: "audio/pcm;rate=16000" } });
       };
-      s.timer = setTimeout(() => fail("Sessions are capped at 10 minutes. Start a new one to keep going."), j.maxSeconds * 1000);
+      // Doubt budget for this pause: nudge at soft, closing line + resume at hard, backstop at max. Running out of time is not an error.
+      const soft = (j.softSeconds ?? 150) * 1000, hard = (j.hardSeconds ?? 180) * 1000;
+      setDeadline(Date.now() + hard);
+      s.soft = setTimeout(() => {
+        if (s.closed) return;
+        setWrapping(true);
+        // turnComplete false: added to context without cutting off the tutor; it shapes the next answer.
+        s.session?.sendClientContent({ turns: [{ role: "user", parts: [{ text: "(Time check: about 30 seconds left for this pause. Finish the current answer in a line or two, then suggest continuing the video and offer to take more doubts at the next pause.)" }] }], turnComplete: false });
+      }, soft);
+      s.hard = setTimeout(() => { if (s.playing) s.timeUp = true; else sendTimeUp(); }, hard);
+      s.timer = setTimeout(done, j.maxSeconds * 1000);
       setState("listening");
       // Greet so the learner knows it's live.
-      s.session.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(The learner paused the video in scene ${sceneIdx + 1}${sceneTitle ? ` "${sceneTitle}"` : ""} and opened the voice chat. Greet them in one short line, mention this part, and ask what's unclear about it.)` }] }], turnComplete: true });
+      s.session.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(The learner paused the video in scene ${sceneIdx + 1}${sceneTitle ? ` "${sceneTitle}"` : ""} and opened the voice chat. Greet them in one short line, mention this part, and invite them to ask what's unclear, or a "why" or "what if" about it.)` }] }], turnComplete: true });
     } catch (e) {
       const msg = e instanceof DOMException && e.name === "NotAllowedError" ? "Microphone access is blocked. Allow it in your browser to talk to the tutor." : e instanceof Error ? e.message : String(e);
       fail(msg);
     }
-  }, [videoId, stop]);
+  }, [videoId, sessionUrl, stop]);
 
-  useEffect(() => stop, [stop]);
+  useEffect(() => {
+    window.addEventListener("pagehide", stop);
+    return () => {
+      window.removeEventListener("pagehide", stop);
+      stop();
+    };
+  }, [stop]);
   const clearHistory = useCallback(() => {
-    try { localStorage.removeItem(histKey(videoId)); } catch {}
-    setHistory([]);
-    void fetch(historyUrl(videoId), { method: "DELETE" }).catch(() => {});
-  }, [videoId]);
-  return { state, lines, error, muted, setMuted, level, start, stop, history, clearHistory };
+    if (legacyId) {
+      try { localStorage.removeItem(histKey(legacyId)); } catch {}
+      setHistory([]);
+    }
+    void fetch(historyUrl, { method: "DELETE" }).then((res) => {
+      if (!res.ok) throw new Error("Could not clear history.");
+      setHistory([]);
+      setHistoryError("");
+    }).catch(() => { if (!legacyId) setHistoryError("Tutor conversations couldn’t be cleared."); });
+  }, [historyUrl, legacyId]);
+  return { state, lines, error, muted, setMuted, level, deadline, wrapping, start, stop, history, historyError, clearHistory };
 }

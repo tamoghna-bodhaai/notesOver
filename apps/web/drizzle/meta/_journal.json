@@ -22,6 +22,48 @@
       "when": 1796714837136,
       "tag": "0002_lessons",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796795743532,
+      "tag": "0003_worked_examples",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796795870053,
+      "tag": "0004_student_invites",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796796442419,
+      "tag": "0005_lesson_exercises",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796799032411,
+      "tag": "0006_exercise_figures",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796802560583,
+      "tag": "0007_auth_tenancy",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796802756393,
+      "tag": "0008_school_branding",
+      "breakpoints": true
     }
   ]
 }

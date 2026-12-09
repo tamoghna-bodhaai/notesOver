@@ -712,6 +712,71 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 30,
+      "chapters": [
+        {
+          "id": "practical-laboratory-techniques",
+          "name": "Chemistry Laboratory Techniques",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Basic glassware skills",
+              "subtopics": [
+                "Glass tubing and rods",
+                "Glass jets and cork boring"
+              ]
+            },
+            {
+              "name": "Characterisation and purification",
+              "subtopics": [
+                "Melting and boiling points",
+                "Crystallisation of impure samples"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-analysis",
+          "name": "Equilibrium and Chemical Analysis Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "pH investigations",
+              "subtopics": [
+                "Indicator-based pH measurement",
+                "Strong and weak acids at equal concentration",
+                "Tracking pH during titration",
+                "Common-ion effect on pH"
+              ]
+            },
+            {
+              "name": "Observable shifts in chemical equilibrium",
+              "subtopics": [
+                "Concentration and colour in iron–thiocyanate equilibrium",
+                "Equilibrium in cobalt complexes"
+              ]
+            },
+            {
+              "name": "Acid–base titrations",
+              "subtopics": [
+                "Preparation of standard solutions",
+                "Sodium hydroxide with oxalic acid",
+                "Hydrochloric acid with sodium carbonate"
+              ]
+            },
+            {
+              "name": "Qualitative chemical analysis",
+              "subtopics": [
+                "Identifying one cation and one anion in a soluble salt",
+                "Detection of nitrogen, sulphur and chlorine in organic compounds"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

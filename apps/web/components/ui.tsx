@@ -24,6 +24,11 @@ export function ButtonLink({ href, variant = "primary", className = "", children
   return <Link href={href} className={`${base} ${variants[variant]} ${className}`}>{children}</Link>;
 }
 
+/** A plain anchor styled as a button, for file downloads and API URLs that client-side navigation must not intercept. */
+export function ButtonAnchor({ variant = "primary", className = "", ...p }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant }) {
+  return <a className={`${base} ${variants[variant]} ${className}`} {...p} />;
+}
+
 export function Card({ className = "", children, ...p }: { className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   return <div className={`bg-surface border border-subtle rounded-[10px] elev-1 ${className}`} {...p}>{children}</div>;
 }

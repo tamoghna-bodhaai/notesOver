@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { conceptsForChapter, chapterRef, getConcept, getSyllabus, subjectsFor, normalizeTopics, type BoardId } from "@notesover/curriculum";
+import { getSyllabus, subjectsFor, normalizeTopics, type BoardId } from "@notesover/curriculum";
 import type { ChapterItem } from "@/app/topics/TopicList";
 import { NewLessonForm } from "./NewLessonForm";
 import { Breadcrumbs } from "@/components/ui";
@@ -16,7 +16,7 @@ import { SUBJECT_LABEL } from "@/lib/labels";
 const ORDER = ["physics", "chemistry", "mathematics", "biology", "science"];
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-/** Lesson builder, step 1: the same syllabus view as /topics, with topics, subtopics and concept visuals to tick. */
+/** Lesson builder, step 1: the same syllabus view as /topics, with topics and subtopics to tick. */
 export default async function NewLesson({ searchParams }: { searchParams: Search }) {
   const q = await searchParams;
   const one = (k: string) => (Array.isArray(q[k]) ? q[k]![0] : q[k]) as string | undefined;
@@ -36,10 +36,6 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
     chapters: u.chapters.map((ch): ChapterItem => ({
       id: ch.id, name: ch.name, discipline: ch.discipline, formative: ch.assessment === "formative",
       topics: normalizeTopics(ch.topics),
-      concepts: conceptsForChapter(chapterRef(syllabus!, ch.id)).map((c) => ({
-        id: c.id, name: c.name, renderer: c.renderer,
-        builtOn: c.prerequisites.map((p) => getConcept(p)?.name).filter((n): n is string => !!n).slice(0, 3),
-      })),
     })),
   }));
   const chapterId = one("chapter");
@@ -47,12 +43,9 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
   const chapter = unit?.chapters.find((ch) => ch.id === chapterId);
   const topic = chapter?.topics.find((item) => item.name === one("topic"));
   const subtopic = topic?.subtopics.find((name) => name === one("subtopic"));
-  const concept = chapter?.concepts.find((item) => item.id === one("concept"));
-  const selected = concept
-    ? { key: `concept:${concept.id}`, title: concept.name }
-    : topic && subtopic
-      ? { key: `sub:${topic.name}\u0000${subtopic}`, title: subtopic, openTopic: topic.name }
-      : topic && !one("subtopic") ? { key: `topic:${topic.name}`, title: topic.name } : undefined;
+  const selected = topic && subtopic
+    ? { key: `sub:${topic.name}\u0000${subtopic}`, title: subtopic, openTopic: topic.name }
+    : topic && !one("subtopic") ? { key: `topic:${topic.name}`, title: topic.name } : undefined;
   const initial = chapter && selected ? { chapterId: chapter.id, ...selected } : undefined;
   const selectedUnits = initial && unit && chapter ? [{ ...unit, chapters: [chapter] }] : units;
   const subjectLabel = SUBJECT_LABEL[subject] ?? subject;

@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/
 COPY packages/ui/package.json packages/ui/
+COPY packages/curriculum/package.json packages/curriculum/
+COPY packages/visual-spec/package.json packages/visual-spec/
 RUN npm ci
 
 FROM deps AS build

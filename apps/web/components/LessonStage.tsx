@@ -1,18 +1,17 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Maximize, Minimize, X } from "lucide-react";
 import { MathText } from "@/components/ui";
+import type { LessonOutlineItem, LessonStep } from "@/lib/lessonOrder";
 
-export type StageItem = { id: string; kind: string; text: string; title?: string; status: string };
+const itemKind = (item: LessonOutlineItem) => item.exampleFor ? "Worked example" : item.kind === "problem" ? "Problem" : item.kind === "topic" ? "Topic" : "Concept";
 
-const GROUPS = [{ kind: "topic", label: "Topics" }, { kind: "concept", label: "Concept visuals" }, { kind: "problem", label: "Problems" }] as const;
-const rank = (k: string) => { const r = GROUPS.findIndex((g) => g.kind === k); return r < 0 ? GROUPS.length : r; };
-/** Lesson order within each kind, kinds in teaching order: topics, concepts, problems. Callers index into this. */
-export const byKind = <T extends { kind: string }>(items: T[]) => items.map((x, n) => ({ x, n })).sort((a, b) => rank(a.x.kind) - rank(b.x.kind) || a.n - b.n).map((e) => e.x);
+const label = (step: LessonStep, i: number) =>
+  step.kind === "exercise" ? step.title : step.item.title || `${itemKind(step.item)} ${i + 1}`;
 
-/** One lesson video at a time with the problem under it and a jump list; used by classroom mode and student links. */
-export function Stage({ title, items, it, i, setI, src, exit, presenting = false }: { title: string; items: StageItem[]; it: StageItem; i: number; setI: (n: number) => void; src: string; exit?: string; presenting?: boolean }) {
+/** One lesson step at a time with a jump list, shared by classroom mode and student links. */
+export function Stage({ title, steps, i, setI, children, exit, presenting = false }: { title: string; steps: LessonStep[]; i: number; setI: (n: number) => void; children: ReactNode; exit?: string; presenting?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   useEffect(() => {
@@ -20,15 +19,41 @@ export function Stage({ title, items, it, i, setI, src, exit, presenting = false
     document.addEventListener("fullscreenchange", on);
     return () => document.removeEventListener("fullscreenchange", on);
   }, []);
-  const label = (x: StageItem, n: number) => x.title || `${x.kind === "problem" ? "Problem" : x.kind === "topic" ? "Topic" : "Concept"} ${n + 1}`;
+  const step = steps[i];
+  const it = step.kind === "video" ? step.item : null;
+  const unit = steps.some((entry) => entry.kind === "exercise") ? "step" : "video";
   const ctl = "h-10 min-w-10 px-2 inline-flex items-center justify-center gap-1.5 rounded-[7px] border border-subtle bg-surface t-small font-medium hover:bg-raised disabled:opacity-40 disabled:pointer-events-none";
+  const description = it && (
+    <div className={`${it.exampleFor ? "mb-4" : "mt-4"} ${presenting ? "present-scale" : ""}`}>
+      <p className="t-caption text-fg2">{itemKind(it)}</p>
+      {it.title && <p className="font-medium mt-1">{it.title}</p>}
+      {it.kind === "problem" && <MathText text={it.text} className="mt-1 text-fg2" />}
+    </div>
+  );
+  const outline = (
+    <section className="mt-5">
+      <h2 className={`${presenting ? "t-small" : "t-caption"} text-fg2 mb-2`}>Lesson outline</h2>
+      <ol className="flex flex-wrap gap-2">
+        {steps.map((entry, index) => {
+          const example = entry.kind === "video" && entry.item.exampleFor ? entry.item : null;
+          return <li key={entry.id}>
+            <button onClick={() => setI(index)} aria-current={index === i ? "step" : undefined}
+              title={label(entry, index)} className={`${presenting ? "min-h-11 px-4" : "min-h-9 px-3 t-small"} rounded-full border ${index === i ? "border-blue bg-blue/10 text-fg" : "border-subtle text-fg2 hover:text-fg"}`}>
+              {index + 1}. {example ? "Worked example" : label(entry, index)}
+              {example?.title && <span className="sr-only"> · {example.title}</span>}
+            </button>
+          </li>;
+        })}
+      </ol>
+    </section>
+  );
   return (
-    <div ref={root} className={`w-full mx-auto ${full ? "max-w-none h-dvh overflow-auto bg-canvas p-6" : "max-w-[1100px]"}`}>
+    <div ref={root} className={`w-full mx-auto ${full ? "max-w-none h-dvh overflow-auto bg-canvas p-6" : presenting ? "max-w-[1600px]" : "max-w-[1100px]"}`}>
       <div className="flex items-center gap-2 mb-3 flex-wrap">
-        <h1 className="t-h2 flex-1 min-w-40 truncate">{title}</h1>
-        <span className="t-small text-fg2" aria-live="polite">Video {i + 1} of {items.length}<span className="sr-only">: {label(it, i)}</span></span>
-        <button aria-label="Previous video" title="Previous (←)" disabled={i === 0} onClick={() => setI(i - 1)} className={ctl}><ChevronLeft size={18} aria-hidden /></button>
-        <button aria-label="Next video" title="Next (→)" disabled={i >= items.length - 1} onClick={() => setI(i + 1)} className={ctl}><ChevronRight size={18} aria-hidden /></button>
+        <h1 className={`${presenting ? "t-h1 md:text-[28px] md:leading-[36px]" : "t-h2"} flex-1 min-w-40 truncate`}>{title}</h1>
+        <span className={`${presenting ? "" : "t-small"} text-fg2`} aria-live="polite">{unit === "step" ? "Step" : "Video"} {i + 1} of {steps.length}<span className="sr-only">: {label(step, i)}</span></span>
+        <button aria-label={`Previous ${unit}`} title="Previous (←)" disabled={i === 0} onClick={() => setI(i - 1)} className={ctl}><ChevronLeft size={18} aria-hidden /></button>
+        <button aria-label={`Next ${unit}`} title="Next (→)" disabled={i >= steps.length - 1} onClick={() => setI(i + 1)} className={ctl}><ChevronRight size={18} aria-hidden /></button>
         {presenting && (
           <button className={ctl} aria-pressed={full} onClick={() => (document.fullscreenElement ? document.exitFullscreen() : root.current?.requestFullscreen())}>
             {full ? <Minimize size={16} aria-hidden /> : <Maximize size={16} aria-hidden />}<span className="hidden sm:inline">{full ? "Exit full screen" : "Full screen"}</span>
@@ -36,32 +61,17 @@ export function Stage({ title, items, it, i, setI, src, exit, presenting = false
         )}
         {exit && <Link href={exit} className={ctl}><X size={16} aria-hidden /><span className="hidden sm:inline">Exit</span><span className="sr-only sm:hidden">Exit presentation</span></Link>}
       </div>
-      <video key={it.id} src={src} controls autoPlay aria-label={label(it, i)} className="w-full rounded-[10px] bg-black aspect-video" />
-      <div className="mt-4">
-        <p className="t-caption text-fg2">{it.kind === "problem" ? "Problem" : it.kind === "topic" ? "Topic" : "Concept"}</p>
-        {it.title && <p className="font-medium mt-1">{it.title}</p>}
-        {it.kind === "problem" && <MathText text={it.text} className="mt-1 text-fg2" />}
+      {it?.exampleFor && description}
+      {/* On a projector the video fills the screen height and leaves the outline in view. */}
+      <div className={presenting && it ? "mx-auto" : presenting ? "present-scale" : undefined}
+        style={presenting && it ? { maxWidth: `min(100%, calc((100dvh - ${full ? 13 : 16}rem) * 16 / 9))` } : undefined}>
+        {children}
       </div>
-      <div className="mt-5 flex flex-col gap-4">
-        {[...GROUPS, { kind: "", label: "Other" }].map((g) => {
-          const group = items.map((x, n) => ({ x, n })).filter(({ x }) => g.kind ? x.kind === g.kind : rank(x.kind) === GROUPS.length);
-          if (!group.length) return null;
-          return (
-            <section key={g.label}>
-              <h2 className="t-caption text-fg2 mb-2">{g.label} · {group.length}</h2>
-              <div className="flex flex-wrap gap-2">
-                {group.map(({ x, n }, k) => (
-                  <button key={x.id} onClick={() => setI(n)} aria-current={n === i ? "true" : undefined}
-                    title={x.title || undefined} className={`min-h-9 px-3 rounded-full border t-small ${n === i ? "border-blue bg-blue/10 text-fg" : "border-subtle text-fg2 hover:text-fg"}`}>
-                    {k + 1}. {(x.title || g.label).slice(0, 28)}
-                  </button>
-                ))}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-      {presenting && <p className="mt-6 t-caption text-fg2 font-normal">Tip: use ← and → (or a presentation clicker) to move between videos.</p>}
+      {/* Presenting, the outline sits right under the player so the next step stays on screen. */}
+      {presenting && outline}
+      {!it?.exampleFor && description}
+      {!presenting && outline}
+      {presenting && <p className="mt-6 t-caption text-fg2 font-normal">Use ← and → or a presentation clicker to move between {unit}s.</p>}
     </div>
   );
 }

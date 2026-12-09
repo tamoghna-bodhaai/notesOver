@@ -1,7 +1,7 @@
 """Render worker: the stages the web app currently simulates (voicing -> animating -> finalizing).
 
 Input is exactly what the app produces:
-  problem.json  one item of POST /api/extract's {"problems": [...]}   ({text, answer?, tags})
+  problem.json  the generation input ({text, answer?, solution?, studyText?})
   script.json   POST /api/script's response                          ({title, scenes:[{idx,title,visual,narration,duration}]})
 usage: uv run python pipeline.py <problem.json> <script.json> <voice_reference_audio> [--out runs/<name>] [--quality l|m|h|k]
 
@@ -9,6 +9,7 @@ Every stage caches its output in the run directory, so re-running only redoes wh
 (delete a file to force that stage again).
 """
 import argparse, base64, json, math, os, re, shutil, subprocess, sys, tempfile, textwrap, time
+from hashlib import sha256
 from pathlib import Path
 
 import httpx
@@ -335,16 +336,22 @@ def key_points(scene: dict) -> list[str]:
     return [textwrap.shorten(p, 48, placeholder="…") for p in parts[:3]] or [scene["goal"]]
 
 
-# ---------- intro card: the extracted problem, shown for the first seconds ----------
+# ---------- intro card: student-facing content shown for the first seconds ----------
 INTRO_SECONDS = 2.0
 IntroBlock = str | tuple[list[list[str]], list[str]]
 
 
-def intro_part(problem_text: str, run: Path, q: str) -> Path:
-    """A silent card at the start of the video: the problem in a white box, so viewers know what is being solved."""
-    blocks = intro_blocks(problem_text)
+def intro_part(content: str, run: Path, q: str, *, study: bool = False) -> Path:
+    """Render the silent opening card with the problem statement or study content."""
+    blocks = intro_blocks(content)
+    heading = "Here's what we are going to study" if study else "Here's what we are going to solve"
     # Older cached intros for this input may contain literal Markdown pipes.
-    out = run / "parts" / ("intro-table.mp4" if any(isinstance(block, tuple) for block in blocks) else "intro.mp4")
+    if study:
+        # A restored run may have the old solve card or an intro with different display text.
+        cache_name = f"intro-study-{sha256(content.encode()).hexdigest()[:16]}.mp4"
+    else:
+        cache_name = "intro-table.mp4" if any(isinstance(block, tuple) for block in blocks) else "intro.mp4"
+    out = run / "parts" / cache_name
     if media_info(out, {"video", "audio"}, INTRO_SECONDS, PROFILES[q]): return out
     code_file = run / "scenes" / "intro.py"; code_file.parent.mkdir(exist_ok=True)
     vid, err = None, None
@@ -354,7 +361,7 @@ def intro_part(problem_text: str, run: Path, q: str) -> Path:
             from manim_kit import *
             class Intro(Scene):
                 def construct(self):
-                    head = Text("Here's what we are going to solve", font_size=36, color=YELLOW_3B)
+                    head = Text({heading!r}, font_size=36, color=YELLOW_3B)
                     body = {body}
                     body.set_color(BLACK)
                     fit(body, 11.2, 4.6)
@@ -581,8 +588,9 @@ def build(a, run: Path):
         scene_status(i, "done", qualityWarnings=warnings)
         parts.append(part)
 
-    save_progress(stage="finalizing", sub="Adding the problem card")
-    parts.insert(0, intro_part(prob["text"], run, a.quality))
+    save_progress(stage="finalizing", sub="Adding the opening card")
+    study_text = prob.get("studyText")
+    parts.insert(0, intro_part(study_text or prob["text"], run, a.quality, study=bool(study_text)))
     # the player derives scene start times from durations; fold the intro into scene 1 so the timeline stays aligned
     if progress["scenes"]: progress["scenes"][0]["duration"] = round(durs[0] + 0.4 + INTRO_SECONDS, 2)
     save_progress(stage="finalizing", sub="Stitching scenes and levelling the audio")

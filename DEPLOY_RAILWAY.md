@@ -1,0 +1,76 @@
+# Deploying the MVP on Railway (with sign-in and the admin panel)
+
+Two services from this repo (web and worker) plus Postgres, Redis and a Bucket. See README for the architecture.
+
+## 1. Clerk sign-in
+
+Clerk verifies Google and phone OTP sign-ins. notesOver exchanges the Clerk session for its own cookie and ends the Clerk session. App sessions, roles, organizations, invitations, and usage live in Postgres.
+
+1. Create a Clerk application and configure its production domain. Copy the publishable and secret keys from the same Clerk instance. See [Clerk production setup](https://clerk.com/docs/guides/development/deployment/production).
+2. Enable Google under **SSO connections**. Production requires your Google OAuth client credentials and the Clerk callback URI. See [Clerk Google setup](https://clerk.com/docs/guides/configure/auth-strategies/social-connections/google).
+3. Enable phone sign-up, verification at sign-up, and sign-in with SMS codes. Keep email and phone optional as individual identifiers so Google-only and phone-only accounts can both sign up. Disable email-code and password sign-in for parity with the existing flow. Enable India in the SMS settings and test delivery to a real `+91` number. See [Clerk authentication settings](https://clerk.com/docs/guides/configure/auth-strategies/sign-up-sign-in-options) and [pricing](https://clerk.com/pricing).
+4. Set Clerk's access mode to **Open**. With `SIGNUP_MODE=invite`, notesOver still checks the verified email or phone against its own invites before creating an app account or issuing a session.
+
+If the app already has Firebase users, import them into Clerk before switching keys. The import sets Clerk's `external_id` to the Firebase UID. On first Clerk sign-in, notesOver uses that UID to link the existing Postgres account. It can also link an unambiguous legacy account by verified email or phone. Existing Postgres sessions continue to work until they expire or are revoked. See [Clerk's Firebase migration guide](https://clerk.com/docs/guides/development/migrating/firebase).
+
+## 2. Railway services
+
+| Service | Source | Notes |
+|---|---|---|
+| Postgres | Railway plugin | Turn on **Backups** in the service settings (daily) |
+| Redis | Railway plugin | |
+| Bucket | Railway Bucket (or R2/S3) | |
+| web | `Dockerfile.web` | migrations run pre-deploy; health check `/api/health` |
+| worker | `Dockerfile.worker` | health check `/healthz` |
+
+Create both services from the repository root. In each service's settings choose the Dockerfile builder and set its Dockerfile path to the filename above. Configure the web pre-deploy command as `npx tsx scripts/migrate.mts`, its health check as `/api/health` with a 120-second timeout, and its restart policy as on-failure with five retries. Configure the worker health check as `/healthz` with a 180-second timeout, its restart policy as always, and its draining period as 60 seconds. Generate a public domain for web. The worker does not need a public domain.
+
+Railway no longer accepts the legacy `railway/*.json` configuration for new services. Configure these settings in the dashboard or use Railway infrastructure as code. Existing services using the legacy files need migration before January 1, 2027.
+
+### Web service variables
+
+```
+AUTH_MODE=session
+CLERK_PUBLISHABLE_KEY=<pk_live_...>
+CLERK_SECRET_KEY=<sk_live_...>
+SIGNUP_MODE=invite
+PLATFORM_ADMINS=<your Google email>,<+91 your phone>
+APP_ORIGINS=https://<your-domain>
+DEFAULT_MONTHLY_VIDEOS=40
+SENTRY_DSN=<optional>
+DATABASE_URL=${{Postgres.DATABASE_URL}}
+REDIS_URL=${{Redis.REDIS_URL}}
+OPENROUTER_API_KEY, GEMINI_API_KEY
+```
+
+Map the Railway Bucket credentials into each service as `S3_ENDPOINT=${{Bucket.ENDPOINT}}`, `S3_REGION=${{Bucket.REGION}}`, `S3_BUCKET=${{Bucket.BUCKET}}`, `S3_ACCESS_KEY=${{Bucket.ACCESS_KEY_ID}}`, and `S3_SECRET_KEY=${{Bucket.SECRET_ACCESS_KEY}}`. Replace `Bucket` with the actual Railway bucket service name. Use the bucket's indicated URL style, setting `S3_FORCE_PATH_STYLE=true` only for a path-style bucket.
+
+Never set `DEV_LOGIN` or `ALLOW_DEMO_IN_PROD` here. The server refuses to start with `DEV_LOGIN=1` in production.
+
+### Worker variables
+
+Set `AUTH_MODE=session`, `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, `S3_*`, AI keys and optionally `SENTRY_DSN` on the worker as well. The renderer probes Bubblewrap by default and falls back to reduced isolation if the host cannot start it. In reduced isolation generated Python executes with the worker's filesystem and network access. Use a host with working Bubblewrap and set `RENDER_SANDBOX=bwrap` when this isolation is required.
+
+## 3. First sign-in
+
+1. Open `https://<your-domain>/login` and sign in with an account listed in `PLATFORM_ADMINS`. It becomes a platform admin.
+2. Go to **Admin → Organizations**, create the school, then **Invite** its admin (role Admin) by email or phone.
+3. Invited people sign in with that Google account or number and land in the organization. Nobody else can create an account while `SIGNUP_MODE=invite`.
+
+## What the admin panel covers
+
+- **Overview:** users, 7-day actives, videos and AI spend this month, 30-day charts, top spenders.
+- **Users:** search, filter and sort by spend, videos or last active; CSV export. Per user: monthly usage against caps, 6-month history, spend by pipeline stage, recent videos with failures, signed-in devices, activity log. Actions: monthly limits, suspend or reactivate, platform admin, sign out everywhere, delete the account and its data.
+- **Organizations:** members with roles (owner, admin, teacher, student), per-member caps, invites.
+- **Invites:** bulk invite by email or +91 number, revoke.
+- **Audit log:** every sign-in, sign-out and admin action, with IP.
+
+School admins (owner or admin of a school or institute) see the same pages, limited to their own members. Account-wide actions stay with platform admins.
+
+## Local testing of session mode
+
+```
+NEXT_DIST_DIR=.next-session AUTH_MODE=session DEV_LOGIN=1 PLATFORM_ADMINS=admin@test.local npm run dev -w @notesover/web -- -p 3100
+```
+
+Then sign in on `/login` with the dev box (localhost only). `NEXT_DIST_DIR` lets this run beside your normal demo-mode dev server.

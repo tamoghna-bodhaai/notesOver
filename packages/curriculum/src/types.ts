@@ -9,10 +9,10 @@ export type Chapter = {
   name: string;
   /** Set on combined-science chapters (e.g. CBSE 9–10 Science) to say which discipline they belong to. */
   discipline?: Discipline;
-  /** "formative": in the syllabus but not assessed in the board exam. */
-  assessment?: "formative";
+  /** "formative" is outside the theory exam. "practical" belongs to the lab syllabus. */
+  assessment?: "formative" | "practical";
   periods?: number;
-  /** CBSE entries are objects with subtopics; other boards may still use plain strings. */
+  /** A topic can be a title or a structured list of subtopics. */
   topics: TopicEntry[];
 };
 export type Topic = { name: string; subtopics?: string[] };

@@ -1,5 +1,7 @@
 import { withUser } from "@/lib/server/auth";
+import { env } from "@/lib/server/env";
 import { deleteJob, listJobs } from "@/lib/server/jobs";
+import { deleteAllBranding } from "@/lib/server/exports";
 import { deleteAllLessons } from "@/lib/server/lessons";
 import { clearSnapshot, loadSnapshot, saveSnapshot } from "@/lib/server/state";
 import * as storage from "@/lib/server/storage";
@@ -8,7 +10,7 @@ import { changeVoice, purgeVoice } from "@/lib/server/voice";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export const GET = withUser(async (_req, user) => Response.json({ state: await loadSnapshot(user.id) }));
+export const GET = withUser(async (_req, user) => Response.json({ state: await loadSnapshot(user.id), userId: user.id, authMode: env().AUTH_MODE }));
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
@@ -25,10 +27,11 @@ const save = withUser(async (req, user) => {
 export const PUT = save;
 export const POST = save; // navigator.sendBeacon on page hide
 
-/** DELETE /api/state — erase everything this user has: lessons (and their student links), jobs, videos, voice, records and stored files. */
+/** DELETE /api/state — erase everything this user has: lessons (and their student links), school branding, worksheet files, jobs, videos, voice, records and stored files. */
 export const DELETE = withUser(async (_req, user) => {
   // Lessons first, so shared student links stop working before their videos go.
   await deleteAllLessons(user.id);
+  await deleteAllBranding(user.id);
   for (const job of await listJobs(user.id)) await deleteJob(user.id, job.videoId);
   return changeVoice(user.id, async () => {
     await purgeVoice(user.id);

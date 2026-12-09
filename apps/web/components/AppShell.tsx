@@ -3,8 +3,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useDialog } from "@/components/ui";
-import { BookOpen, GraduationCap, House, Library, Mic, Settings, PanelLeftClose, PanelLeftOpen, Sigma, SquarePen, MessageSquare, Trash2, Menu, X, Loader2, Pause, Plus } from "lucide-react";
-import { deleteThread, scripts, startSync, useHydrated, useStore } from "@/lib/store";
+import { BookOpen, GraduationCap, House, Library, Mic, Settings, PanelLeftClose, PanelLeftOpen, Sigma, SquarePen, MessageSquare, Trash2, Menu, X, Loader2, Pause, Plus, ShieldCheck, LogOut, Stamp } from "lucide-react";
+import { clearLocalCache, deleteThread, scripts, startSync, useHydrated, useStore } from "@/lib/store";
 
 type NavLink = { href: string; label: string; icon: typeof House };
 
@@ -18,6 +18,7 @@ const MAIN_LINKS: NavLink[] = [
 
 const PREFERENCE_LINKS: NavLink[] = [
   { href: "/voice", label: "Voice & narrators", icon: Mic },
+  { href: "/branding", label: "School branding", icon: Stamp },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -133,25 +134,62 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
   );
 }
 
-type Me = { user: { email: string; name: string | null; isDemo: boolean }; authMode: "demo" | "session" };
+type Me = {
+  user: { email: string | null; phone: string | null; name: string | null; avatarUrl: string | null; isDemo: boolean };
+  authMode: "demo" | "session"; canAdmin: boolean;
+  usage: { videos: number; usd: number }; limits: { monthlyVideos: number | null; monthlyUsd: number | null };
+};
 
-/** Who is signed in. In demo mode this is the local demo user; login/signup will hang off this slot. */
+export async function signOut() {
+  await fetch("/api/auth/session", { method: "DELETE" }).catch(() => {});
+  await clearLocalCache();
+  window.location.assign("/login");
+}
+
+/** Who is signed in, this month's video usage against the cap, and the way to the admin panel and sign-out. */
 function AccountChip({ collapsed }: { collapsed: boolean }) {
   const [me, setMe] = useState<Me | null>(null);
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let live = true;
     fetch("/api/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (live) setMe(d); }).catch(() => {});
     return () => { live = false; };
   }, []);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", down); document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
+  }, [open]);
   if (!me) return null;
-  const label = me.user.name || me.user.email;
+  const label = me.user.name || me.user.email || me.user.phone || "Account";
+  const cap = me.limits.monthlyVideos;
   return (
-    <div className="px-3 pt-2" title={collapsed ? label : undefined}>
-      <div className="flex items-center gap-3 h-9 px-3 rounded-[7px] text-fg2">
-        <span className="grid place-items-center size-[19px] rounded-full bg-raised text-[11px] font-semibold text-fg">{label.slice(0, 1).toUpperCase()}</span>
+    <div ref={wrap} className="relative px-3 pt-2">
+      {open && (
+        <div role="menu" aria-label="Account" className="absolute z-30 bottom-full mb-1 left-3 right-3 min-w-56 rounded-[10px] border border-subtle bg-surface elev-2 p-1 fade-up">
+          <div className="px-3 py-2">
+            <p className="t-small font-medium truncate">{label}</p>
+            {(me.user.email || me.user.phone) && me.user.name && <p className="t-caption text-fg3 truncate">{me.user.email || me.user.phone}</p>}
+            <p className="t-caption text-fg2 mt-1.5">{me.usage.videos}{cap != null ? ` of ${cap}` : ""} videos this month</p>
+            {cap != null && <div className="mt-1 h-1 rounded-full bg-raised overflow-hidden" aria-hidden><div className={`h-full ${me.usage.videos >= cap ? "bg-red" : "bg-blue"}`} style={{ width: `${Math.min(100, (me.usage.videos / Math.max(cap, 1)) * 100)}%` }} /></div>}
+          </div>
+          {me.canAdmin && <Link role="menuitem" href="/admin" onClick={() => setOpen(false)} className="w-full flex items-center gap-2.5 h-10 px-3 rounded-[7px] t-small text-fg hover:bg-raised"><ShieldCheck size={16} aria-hidden />Admin panel</Link>}
+          <Link role="menuitem" href="/settings" onClick={() => setOpen(false)} className="w-full flex items-center gap-2.5 h-10 px-3 rounded-[7px] t-small text-fg hover:bg-raised"><Settings size={16} aria-hidden />Settings</Link>
+          {me.authMode === "session" && <button role="menuitem" type="button" onClick={() => void signOut()} className="w-full flex items-center gap-2.5 h-10 px-3 rounded-[7px] t-small text-fg hover:bg-raised"><LogOut size={16} aria-hidden />Sign out</button>}
+        </div>
+      )}
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label={collapsed ? `Account: ${label}` : undefined} title={collapsed ? label : undefined}
+        className={`w-full flex items-center gap-3 h-9 px-3 rounded-[7px] text-fg2 hover:bg-surface hover:text-fg ${open ? "bg-surface text-fg" : ""}`}>
+        {me.user.avatarUrl
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={me.user.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-[19px] rounded-full" />
+          : <span className="grid place-items-center size-[19px] rounded-full bg-raised text-[11px] font-semibold text-fg" aria-hidden>{label.slice(0, 1).toUpperCase()}</span>}
         {!collapsed && <span className="t-small truncate">{label}</span>}
         {!collapsed && me.user.isDemo && <span className="ml-auto t-caption px-1.5 rounded-[5px] border border-subtle text-fg3">Demo</span>}
-      </div>
+      </button>
     </div>
   );
 }
@@ -176,13 +214,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem("notesover-theme", theme); } catch {} // read by the inline script in layout.tsx
   }, [theme]);
-  useEffect(() => { startSync(); }, []);
+  // Public pages (landing, sign-in, student links) don't load the teacher's workspace. startSync runs once.
+  useEffect(() => { if (path !== "/" && path !== "/login" && !path.startsWith("/l/")) startSync(); }, [path]);
   useEffect(() => {
     // Shared video links open straight away; anything else returns to where it was headed after onboarding.
     const next = path === "/app" && window.location.hash === "#explain"
       ? "/explain"
       : path + window.location.search + window.location.hash;
-    if (hydrated && !onboarded && path !== "/onboarding" && path !== "/" && !path.startsWith("/videos/") && !path.startsWith("/l/")) {
+    if (hydrated && !onboarded && path !== "/onboarding" && path !== "/" && path !== "/login" && !path.startsWith("/admin") && !path.startsWith("/videos/") && !path.startsWith("/l/")) {
       router.replace(next === "/app" ? "/onboarding" : `/onboarding?next=${encodeURIComponent(next)}`);
     } else if (hydrated && path === "/app" && next === "/explain") {
       router.replace(next);
@@ -195,6 +234,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Shared lesson links are for students: no app chrome, no onboarding.
   if (path.startsWith("/l/")) return <main className="min-h-dvh">{children}</main>;
   if (path === "/onboarding") return <main className="min-h-dvh">{children}</main>;
+  // Sign-in and the admin panel bring their own layout.
+  if (path === "/login" || path.startsWith("/admin")) return <>{children}</>;
   // Classroom mode is projected: no sidebar, just the lesson.
   if (/^\/lessons\/[^/]+\/present$/.test(path)) return <main id="main" className="min-h-dvh bg-canvas">{children}</main>;
 

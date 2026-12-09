@@ -829,6 +829,71 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 30,
+      "chapters": [
+        {
+          "id": "practical-reproduction-and-genetics",
+          "name": "Reproduction and Genetics Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Pollen, pollination and fertilisation",
+              "subtopics": [
+                "Pollen germination and pollen tubes",
+                "Flower adaptations for wind, insect and bird pollination",
+                "Recognising controlled pollination techniques"
+              ]
+            },
+            {
+              "name": "Cell division and development from slides",
+              "subtopics": [
+                "Mitosis in onion root tips",
+                "Meiosis in prepared sections",
+                "Gamete development and blastula stages"
+              ]
+            },
+            {
+              "name": "Inheritance and plant DNA",
+              "subtopics": [
+                "Mendelian segregation using seed traits",
+                "Reading prepared pedigrees",
+                "DNA isolation from fruit or other plant material"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-ecology-and-evolution",
+          "name": "Ecology and Evolution Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Plant population sampling with quadrats",
+              "subtopics": [
+                "Population density",
+                "Population frequency"
+              ]
+            },
+            {
+              "name": "Ecology and evolution spotting",
+              "subtopics": [
+                "Lichens, root nodules and Cuscuta on a host",
+                "Homologous and analogous organs"
+              ]
+            },
+            {
+              "name": "Disease identification from prepared material",
+              "subtopics": [
+                "Interpreting microscopy, models or images of common parasites",
+                "Matching disease signs to examples"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

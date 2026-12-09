@@ -971,6 +971,80 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 30,
+      "chapters": [
+        {
+          "id": "practical-botany",
+          "name": "Botany Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Comparing flowering plant structures",
+              "subtopics": [
+                "Solanaceae and permitted substitute families",
+                "Floral whorls, formulae and diagrams",
+                "Roots, stems and leaf morphology"
+              ]
+            },
+            {
+              "name": "Comparing monocot and dicot sections",
+              "subtopics": [
+                "Primary roots and stems in transverse section"
+              ]
+            },
+            {
+              "name": "Osmosis and plasmolysis",
+              "subtopics": [
+                "Potato osmometer",
+                "Plasmolysis in plant epidermis"
+              ]
+            },
+            {
+              "name": "Stomata and transpiration",
+              "subtopics": [
+                "Stomatal distribution on both leaf surfaces",
+                "Comparing rates of water loss"
+              ]
+            },
+            {
+              "name": "Plant metabolism investigations",
+              "subtopics": [
+                "Paper chromatography of leaf pigments",
+                "Respiration in germinating seeds and plant tissues"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-microscopy-and-physiology",
+          "name": "Microscopy and Physiology Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Microscope and spotting",
+              "subtopics": [
+                "Compound microscope parts",
+                "Identifying representative plant, fungal and animal specimens or models"
+              ]
+            },
+            {
+              "name": "Nutrient identification",
+              "subtopics": [
+                "Tests for sugars, starch, proteins and fats"
+              ]
+            },
+            {
+              "name": "Urine analysis in physiology",
+              "subtopics": [
+                "Urea, glucose, albumin and bile salts as sample constituents"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

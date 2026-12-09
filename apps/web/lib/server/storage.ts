@@ -37,6 +37,7 @@ export const keys = {
   final: (uid: string, vid: string) => `users/${uid}/videos/${vid}/final.mp4`,
   run: (uid: string, vid: string) => `users/${uid}/videos/${vid}/run.tar.gz`,
   jobVoice: (uid: string, vid: string) => `users/${uid}/videos/${vid}/voice.mp3`,
+  worksheet: (uid: string, hash: string, ext: string) => `users/${uid}/exports/${hash}.${ext}`,
   preset: (file: string) => `shared/presets/${file}`,
 };
 
@@ -57,6 +58,17 @@ export async function getBuffer(key: string): Promise<Buffer | null> {
   try {
     const r = await s3().send(new GetObjectCommand({ Bucket: bucket(), Key: key }));
     return Buffer.from(await r.Body!.transformToByteArray());
+  } catch (e) {
+    if (isMissing(e)) return null;
+    throw e;
+  }
+}
+
+/** The object's bytes as a Node stream, or null if it doesn't exist. */
+export async function getStream(key: string): Promise<Readable | null> {
+  try {
+    const r = await s3().send(new GetObjectCommand({ Bucket: bucket(), Key: key }));
+    return r.Body as Readable;
   } catch (e) {
     if (isMissing(e)) return null;
     throw e;
@@ -85,7 +97,9 @@ export async function presignGet(key: string, opts: { download?: string; content
   return getSignedUrl(s3(), new GetObjectCommand({
     Bucket: bucket(), Key: key,
     ResponseContentType: opts.contentType,
-    ResponseContentDisposition: opts.download ? `attachment; filename="${opts.download.replace(/[^\w.-]+/g, "_")}"` : undefined,
+    ResponseContentDisposition: opts.download
+      ? `attachment; filename="${opts.download.replace(/[^\w.-]+/g, "_")}"; filename*=UTF-8''${encodeURIComponent(opts.download)}`
+      : undefined,
     ResponseCacheControl: "no-store",
   }), { expiresIn: opts.expiresIn ?? 3600 });
 }

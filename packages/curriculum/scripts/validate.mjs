@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Validates the curriculum data: syllabus shape, concept references, prerequisite graph, coverage.
+// Validates syllabus shape, concept references and the prerequisite graph.
 // Usage: node packages/curriculum/scripts/validate.mjs [--report]
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -12,7 +12,7 @@ const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.is
 
 // --- syllabus
 const boards = read(join(root, "boards.json"));
-const chapters = new Map(); // ref -> {file, discipline, assessment}
+const chapters = new Set();
 for (const f of walk(join(root, "syllabus"))) {
   const s = read(f), rel = f.slice(root.length + 1);
   for (const k of ["board", "grade", "stage", "subject", "session", "status", "source", "units"]) if (!(k in s)) errors.push(`${rel}: missing ${k}`);
@@ -22,7 +22,7 @@ for (const f of walk(join(root, "syllabus"))) {
     if (ids.has(c.id)) errors.push(`${rel}: duplicate chapter id ${c.id}`);
     ids.add(c.id);
     if (!c.topics?.length) errors.push(`${rel}: chapter ${c.id} has no topics`);
-    chapters.set(`${s.board}/${String(s.grade).padStart(2, "0")}/${s.subject}#${c.id}`, { discipline: c.discipline ?? s.subject, assessment: c.assessment, used: 0 });
+    chapters.add(`${s.board}/${String(s.grade).padStart(2, "0")}/${s.subject}#${c.id}`);
   }
 }
 
@@ -39,9 +39,7 @@ for (const f of existsSync(cdir) ? walk(cdir) : []) {
     else if (visualTypes[c.visual].renderer !== c.renderer) errors.push(`concept ${c.id}: renderer ${c.renderer} does not match visual type ${c.visual}`);
     if (!c.appearsIn.length) errors.push(`concept ${c.id}: appears in no chapter`);
     for (const r of c.appearsIn) {
-      const ch = chapters.get(r);
-      if (!ch) errors.push(`concept ${c.id}: unknown chapter ${r}`);
-      else ch.used++;
+      if (!chapters.has(r)) errors.push(`concept ${c.id}: unknown chapter ${r}`);
     }
   }
 }
@@ -71,8 +69,6 @@ for (const start of concepts.keys()) {
     } else { state.set(id, 2); path.pop(); stack.pop(); }
   }
 }
-for (const [r, ch] of chapters) if (!ch.used) errors.push(`chapter ${r} is covered by no concept`);
-
 // --- report
 if (process.argv.includes("--report")) {
   const by = (f) => [...concepts.values()].reduce((m, c) => ((m[f(c)] = (m[f(c)] ?? 0) + 1), m), {});

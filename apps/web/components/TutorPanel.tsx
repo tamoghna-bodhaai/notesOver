@@ -1,13 +1,22 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, PhoneOff, Loader2, GraduationCap } from "lucide-react";
 import type { Line, TutorChat, TutorState } from "@/lib/useLiveTutor";
 import { MathText } from "@/components/ui";
 
 const LABEL: Record<TutorState, string> = { idle: "Ended", connecting: "Connecting…", listening: "Listening — ask anything", speaking: "Tutor is speaking — talk to interrupt", error: "Something went wrong" };
 
-export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, sceneTitle }: { state: TutorState; lines: Line[]; error: string; muted: boolean; level: number; onMute: () => void; onEnd: () => void; sceneTitle: string }) {
+export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, sceneTitle, deadline, wrapping }: { state: TutorState; lines: Line[]; error: string; muted: boolean; level: number; onMute: () => void; onEnd: () => void; sceneTitle: string; deadline?: number | null; wrapping?: boolean }) {
   const log = useRef<HTMLDivElement>(null);
+  // Coarse clock for the "time left" hint; no ticking countdown.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!deadline) return;
+    const id = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(id);
+  }, [deadline]);
+  const left = deadline ? deadline - now : Infinity;
+  const timeHint = wrapping ? "Wrapping up, back to the video soon" : left < 60_000 ? "About 1 min left for questions" : "";
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [lines]);
   const scale = 1 + Math.min(0.5, level * 4);
   return (
@@ -21,7 +30,7 @@ export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, s
         </span>
         <div className="flex-1 min-w-0">
           <p className="font-medium" aria-live="polite">{muted && state === "listening" ? "Muted" : LABEL[state]}</p>
-          <p className="t-caption text-fg3 truncate">Paused at: {sceneTitle}</p>
+          <p className="t-caption text-fg3 truncate">Paused at: {sceneTitle}{timeHint && <span className="text-yellow"> · {timeHint}</span>}</p>
         </div>
         <button onClick={onMute} disabled={state === "connecting" || state === "error"} aria-pressed={muted} aria-label={muted ? "Unmute" : "Mute"} className="size-11 grid place-items-center rounded-full bg-raised hover:bg-subtle disabled:opacity-50">{muted ? <MicOff size={18} /> : <Mic size={18} />}</button>
         <button onClick={onEnd} aria-label="End and resume video" className="h-11 px-3 inline-flex items-center gap-2 rounded-full bg-red text-on-accent"><PhoneOff size={18} /><span className="hidden sm:inline">End</span></button>

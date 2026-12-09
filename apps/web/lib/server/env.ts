@@ -14,6 +14,17 @@ const schema = z.object({
   AUTH_MODE: z.enum(["demo", "session"]).default("demo"),
   ALLOW_DEMO_IN_PROD: z.string().optional(),
   DEMO_USER_EMAIL: z.string().default("demo@local"),
+  // Clerk proves the identity. notesOver issues its own session.
+  CLERK_PUBLISHABLE_KEY: z.string().optional(),
+  CLERK_SECRET_KEY: z.string().optional(),
+  APP_ORIGINS: z.string().default(""),
+  SIGNUP_MODE: z.enum(["open", "invite"]).default("invite"),
+  PLATFORM_ADMINS: z.string().default(""), // comma-separated emails / E.164 phones that become platform admins
+  DEV_LOGIN: z.string().optional(), // "1": email-only sign-in for local testing; refused in production
+  SESSION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  // Default monthly caps per account (an admin can override per user or per organization). 0 = no cap.
+  DEFAULT_MONTHLY_VIDEOS: z.coerce.number().min(0).default(40),
+  DEFAULT_MONTHLY_USD: z.coerce.number().min(0).default(0),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -28,6 +39,10 @@ export function env(): Env {
   const e = parsed.data;
   if (e.NODE_ENV === "production" && e.AUTH_MODE === "demo" && e.ALLOW_DEMO_IN_PROD !== "1") {
     throw new Error("AUTH_MODE=demo is refused in production. Set AUTH_MODE=session, or ALLOW_DEMO_IN_PROD=1 for a private demo.");
+  }
+  if (e.NODE_ENV === "production" && e.DEV_LOGIN === "1") throw new Error("DEV_LOGIN=1 is refused in production.");
+  if (e.AUTH_MODE === "session" && e.DEV_LOGIN !== "1" && (!e.CLERK_PUBLISHABLE_KEY || !e.CLERK_SECRET_KEY)) {
+    throw new Error("AUTH_MODE=session needs CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY (or DEV_LOGIN=1 locally).");
   }
   cached = e;
   return e;

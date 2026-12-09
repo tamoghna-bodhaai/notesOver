@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-session",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["NEXT_DIST_DIR=.next-session", "AUTH_MODE=session", "DEV_LOGIN=1", "SIGNUP_MODE=invite", "PLATFORM_ADMINS=admin@test.local", "npm", "run", "dev", "-w", "@notesover/web", "--", "-p", "3100"],
+      "port": 3100
+    }
+  ]
+}

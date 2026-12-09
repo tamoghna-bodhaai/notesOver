@@ -14,7 +14,7 @@ import { PRESET_TTS_MODEL } from "./tts";
 import type { Usage } from "./openrouter";
 import type { Solution } from "./solver";
 
-export type JobRequest = { problem: string; answer?: string; solution?: string; length: string; style: string; narrator?: string; instructions?: string; review?: boolean; presolved?: Solution };
+export type JobRequest = { problem: string; studyText?: string | null; answer?: string; solution?: string; length: string; style: string; narrator?: string; instructions?: string; review?: boolean; presolved?: Solution };
 export type JobRow = typeof schema.renderJobs.$inferSelect;
 export type JobVoice = { kind: "clone"; key: string } | { kind: "preset"; model: string; voice: string; instructions: string };
 type Progress = { stage?: string; sub?: string; error?: string | null; scenes?: { idx?: number; status: string; duration: number | null; qualityWarnings?: string[] }[] };
@@ -82,7 +82,7 @@ export async function createJob(userId: string, id: string, req: JobRequest, opt
   return out;
 }
 
-function scenesOf(row: JobRow, done: boolean) {
+export function scenesOf(row: JobRow, done: boolean) {
   const script = row.script as Script | null;
   const prog = (row.state === "planning" ? null : row.progress) as Progress | null;
   return script?.scenes.map((s, i) => {
@@ -167,6 +167,18 @@ export async function regenerateScene(userId: string, id: string, idx: number, f
     const scene = script.scenes[idx] as Script["scenes"][number] & { feedback?: string };
     scene.feedback = feedback?.trim() || undefined;
     await startRender(userId, id, { script }, [`s${(scene.idx ?? idx) + 1}`]);
+  });
+}
+
+/**
+ * Re-render a finished video's opening card with `studyText`. The run archive keeps the narration and scene
+ * renders, so this only redraws the card and re-stitches the video: no model or voice calls.
+ */
+export async function refreshIntro(userId: string, id: string, studyText: string) {
+  await withLock(lockKey(userId, id), async () => {
+    const row = await getJob(userId, id);
+    if (!row?.finalKey || row.state !== "done" || !row.runKey) throw new Error("Only a finished video with a saved run can be refreshed.");
+    await startRender(userId, id, { request: { ...(row.request as JobRequest), studyText } });
   });
 }
 

@@ -870,6 +870,107 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 30,
+      "chapters": [
+        {
+          "id": "practical-mechanics",
+          "name": "Mechanics and Measurement Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Measuring dimensions and mass",
+              "subtopics": [
+                "Vernier callipers and vessel volume",
+                "Screw gauge readings for a wire, sheet and irregular lamina",
+                "Spherometer and radius of curvature",
+                "Beam balance and principle of moments"
+              ]
+            },
+            {
+              "name": "Vectors, friction and inclined planes",
+              "subtopics": [
+                "Weight from the parallelogram rule",
+                "Limiting friction and coefficient of friction",
+                "Down-slope force versus sin θ"
+              ]
+            },
+            {
+              "name": "Pendulum and projectile investigations",
+              "subtopics": [
+                "Period–length graph and seconds pendulum",
+                "Effect of bob mass on period",
+                "Damping from amplitude data",
+                "Projectile range versus launch angle"
+              ]
+            },
+            {
+              "name": "Measurement and graphing activities",
+              "subtopics": [
+                "Paper scale and least count",
+                "Graph scales and error bars",
+                "Rolling friction and energy on a double incline"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-matter",
+          "name": "Properties of Matter and Heat Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Elasticity measurements",
+              "subtopics": [
+                "Young’s modulus of a wire",
+                "Spring constant from load and extension",
+                "Deflection of a clamped scale"
+              ]
+            },
+            {
+              "name": "Fluid and gas measurements",
+              "subtopics": [
+                "Pressure–volume graphs for air",
+                "Capillary rise, surface tension and detergent",
+                "Viscosity from terminal speed",
+                "Pressure changes in flowing fluids"
+              ]
+            },
+            {
+              "name": "Thermal measurements",
+              "subtopics": [
+                "Temperature–time cooling curves",
+                "Specific heat capacity by the method of mixtures",
+                "Cooling of molten wax",
+                "Thermal expansion of liquids and bimetallic strips",
+                "Factors influencing heat loss"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-waves",
+          "name": "Waves and Sound Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Standing waves with a sonometer",
+              "subtopics": [
+                "Frequency versus vibrating length at fixed tension",
+                "Length versus tension at fixed frequency"
+              ]
+            },
+            {
+              "name": "Speed of sound with a resonance tube",
+              "subtopics": [
+                "Using two successive resonance positions"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

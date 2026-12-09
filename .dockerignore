@@ -2,9 +2,17 @@
 **/.next
 **/.venv
 **/__pycache__
+.git
+.claude
+**/.pytest_cache
+services/worker/media
 data
 samples
 voice-samples
 services/worker/runs
 .env
+**/.env
+**/.env.*
+!**/.env.example
+**/.next-*
 **/*.tsbuildinfo

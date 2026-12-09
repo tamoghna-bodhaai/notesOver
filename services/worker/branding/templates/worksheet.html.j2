@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ paper.title }} – {{ variant_title }}</title>
+<link rel="stylesheet" href="{{ katex }}/katex.min.css">
+<style>
+  @page { size: A4; margin: 14mm 14mm 14mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Times New Roman", "Liberation Serif", "DejaVu Serif", serif; font-size: 11.5pt;
+         line-height: 1.45; color: #111; margin: 0; }
+  .masthead { text-align: center; border-bottom: 1px solid #222; padding: 4px 0 6px; margin-bottom: 6px; }
+  .masthead h1 { font-size: 15pt; margin: 0; font-weight: bold; }
+  .masthead .sub { font-size: 10pt; margin-top: 2px; }
+  .masthead .ver { font-size: 10pt; margin-top: 1px; font-style: italic; }
+  .student { display: grid; grid-template-columns: 3fr 1.2fr 1.2fr 1.6fr; gap: 6mm; font-size: 10pt;
+             margin: 8px 0 12px; }
+  .student span { display: flex; gap: 2mm; align-items: flex-end; white-space: nowrap; }
+  .student i { flex: 1; border-bottom: 0.6pt solid #444; height: 1em; }
+  .section-h { font-weight: bold; font-size: 12pt; margin: 14px 0 8px; padding-bottom: 2px; border-bottom: 0.6pt solid #666;
+               break-after: avoid; }
+  .q { break-inside: avoid; margin: 0 0 14px 0; }
+  .q.long { break-inside: auto; }
+  .qhead { display: flex; gap: 8px; }
+  .qnum { font-weight: bold; min-width: 1.8em; text-align: right; flex: none; }
+  .qbody { flex: 1; min-width: 0; overflow-wrap: break-word; }
+  .qbody p { margin: 0 0 5px 0; }
+  .qbody table, .sol table { border-collapse: collapse; margin: 4px 0; font-size: 10.5pt; }
+  .qbody th, .qbody td, .sol th, .sol td { border: 1px solid #555; padding: 2px 6px; vertical-align: top; }
+  .figure { margin: 6px 0; }
+  .figure svg { width: 82mm; max-width: 100%; height: auto; border: 0.5pt solid #bbb; }
+  .lines { margin: 8px 0 0 2.6em; }
+  .lines i { display: block; height: 8.5mm; border-bottom: 0.5pt solid #9a9a9a; }
+  .ans { margin: 6px 0 2px 2.6em; }
+  .ans b { margin-right: 4px; }
+  .pending { color: #666; font-style: italic; }
+  .solh { font-weight: bold; margin: 4px 0 2px 2.6em; }
+  .sol { margin: 0 0 0 2.6em; padding-left: 1.2em; font-size: 10.8pt; }
+  .sol li { margin: 0 0 3px; }
+  .katex { font-size: 1.04em; }
+  .katex-display { margin: 3px 0; }
+  table.key { width: 100%; border-collapse: collapse; font-size: 11pt; margin: 4px 0 10px; }
+  table.key td { border: 1px solid #555; padding: 4px 8px; vertical-align: top; }
+  table.key td.n { width: 3.2em; text-align: center; font-weight: bold; }
+  /* school branding */
+  .bm { display: flex; align-items: center; gap: 4mm; padding: 0 0 3mm; margin-bottom: 3mm;
+        border-bottom: 1.5px solid var(--accent); color: var(--accent); }
+  .bm-logo { height: 16mm; width: auto; max-width: 45mm; object-fit: contain; flex: none; }
+  .bm-inst { font-size: 16pt; font-weight: bold; line-height: 1.15; }
+  .bm-tag { font-size: 9.5pt; color: #333; margin-top: 1px; }
+  .bm-logo_left { text-align: left; }
+  .bm-logo_right { flex-direction: row-reverse; text-align: right; }
+  .bm-logo_center { flex-direction: column; text-align: center; gap: 2mm; }
+  .bm-text_only { justify-content: center; text-align: center; }
+  .wm { position: fixed; inset: 0; z-index: -1; pointer-events: none; display: flex; align-items: center;
+        justify-content: center; }
+  .wm svg { width: 100%; height: 100%; }
+  .brand-band { font-size: 7.5pt; color: #444; }
+  .brand-band img { max-height: 7mm; }
+  .brand-header { margin-bottom: 4mm; }
+  .brand-footer { margin-top: 6mm; }
+</style>
+</head>
+<body>
+{% if brand.watermark %}<div class="wm" aria-hidden="true">{{ brand.watermark | safe }}</div>{% endif %}
+{% if brand.header %}{{ brand.header | safe }}{% endif %}
+{% if brand.masthead %}{{ brand.masthead | safe }}{% endif %}
+<div class="masthead">
+  <h1>{{ paper.title }}</h1>
+  {% if paper.subtitle %}<div class="sub">{{ paper.subtitle }}</div>{% endif %}
+  {% if variant != "worksheet" %}<div class="ver">{{ variant_title }}</div>{% endif %}
+</div>
+{% if paper.student_line and variant == "worksheet" %}
+<div class="student"><span>Name <i></i></span><span>Class <i></i></span><span>Roll no. <i></i></span><span>Date <i></i></span></div>
+{% endif %}
+
+{% for s in sections %}
+  {% if show_headings and s.heading %}<div class="section-h">{{ s.heading }}</div>{% endif %}
+  {% if variant == "answer_key" %}
+    <table class="key">
+    {% for it in s.questions %}
+      <tr><td class="n">{{ it.n }}</td><td>{% if it.answer %}{{ it.answer | safe }}{% else %}<span class="pending">Not solved yet</span>{% endif %}</td></tr>
+    {% endfor %}
+    </table>
+  {% else %}
+    {% for it in s.questions %}
+    <div class="q{% if variant == 'solutions' and it.steps|length > 6 %} long{% endif %}">
+      <div class="qhead"><div class="qnum">{{ it.n }}.</div>
+        <div class="qbody">
+          {{ it.text | safe }}
+          {% if it.figure %}<div class="figure">{{ it.figure | safe }}</div>{% endif %}
+        </div>
+      </div>
+      {% if variant == "worksheet" and paper.answer_space and it.lines %}
+        <div class="lines" aria-hidden="true">{% for _ in range(it.lines) %}<i></i>{% endfor %}</div>
+      {% endif %}
+      {% if variant == "solutions" %}
+        {% if it.answer %}
+          <div class="ans"><b>Answer:</b>{{ it.answer | safe }}</div>
+          {% if it.steps %}<div class="solh">Solution:</div>
+          <ol class="sol">{% for step in it.steps %}<li>{{ step | safe }}</li>{% endfor %}</ol>{% endif %}
+        {% else %}
+          <div class="ans pending">Solution not ready yet.</div>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% endif %}
+{% endfor %}
+{% if brand.footer %}{{ brand.footer | safe }}{% endif %}
+
+<script src="{{ katex }}/katex.min.js"></script>
+<script src="{{ katex }}/contrib/mhchem.min.js"></script>
+<script>
+  (function () {
+    var errors = 0;
+    document.querySelectorAll(".math").forEach(function (el) {
+      var display = el.classList.contains("block");
+      try {
+        katex.render(el.textContent, el, { displayMode: display, throwOnError: true, strict: "ignore" });
+      } catch (e) {
+        errors += 1;
+        try { katex.render(el.textContent, el, { displayMode: display, throwOnError: false, strict: "ignore" }); } catch (e2) {}
+      }
+    });
+    window.__katexErrors = errors;
+    window.__ready = true;
+  })();
+</script>
+</body>
+</html>

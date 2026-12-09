@@ -441,6 +441,54 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 20,
+      "chapters": [
+        {
+          "id": "practical-chemistry",
+          "name": "Chemistry Practicals and Fieldwork",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Changes on heating common compounds",
+              "subtopics": [
+                "Carbonates and nitrates",
+                "Hydrated salts",
+                "Recognising sublimation and decomposition"
+              ]
+            },
+            {
+              "name": "Observations in reactions with dilute acid",
+              "subtopics": [
+                "Comparing metals, carbonates, sulphides and sulphites",
+                "Interpreting evidence of gas evolution"
+              ]
+            },
+            {
+              "name": "Flame tests",
+              "subtopics": [
+                "Distinguishing sodium, potassium and calcium compounds"
+              ]
+            },
+            {
+              "name": "Identifying and softening hard water",
+              "subtopics": [
+                "Temporary hardness",
+                "Washing soda and water softening",
+                "Soap and detergent in hard water"
+              ]
+            },
+            {
+              "name": "Local water pollution survey",
+              "subtopics": [
+                "Sources of pollution and possible control measures"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

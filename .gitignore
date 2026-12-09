@@ -4,3 +4,17 @@ node_modules
 next-env.d.ts
 data/
 .env
+**/.env
+!.env.example
+.venv/
+__pycache__/
+services/worker/runs/
+services/worker/media/
+samples/
+voice-samples/
+*.db
+*.db-wal
+*.db-shm
+.claude/settings.local.json
+.next-session
+.next-build

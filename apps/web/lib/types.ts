@@ -10,6 +10,8 @@ export type Material = {
   error?: string;
   /** Pasted text (re-extracted as text rather than as an uploaded file). */
   pasted?: boolean;
+  /** Student-facing title of a syllabus topic opened as a quick explanation. */
+  studyText?: string;
 };
 
 export type Problem = {
@@ -77,7 +79,7 @@ export type VideoCost = { total: number; pending: number; calls: number; byStage
 export type Caps = { openrouter: boolean; ffmpeg: boolean; worker: boolean; voice: boolean };
 
 /** narrator: "clone" (the user's own voice) or a preset id from lib/presets.ts. */
-export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; onboarded: boolean; narrator?: string; length?: Video["length"]; style?: Video["style"] };
+export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; onboarded: boolean; narrator?: string; length?: Video["length"]; style?: Video["style"]; /** Branding picked first for worksheet downloads. */ brandId?: string | null };
 
 export type Attachment = { name: string; kind: Material["kind"]; materialId: string };
 
@@ -96,6 +98,6 @@ export type Message = {
   instructions?: string;
 };
 
-export type SendOpts = { length: Video["length"]; style: Video["style"]; narrator: string };
+export type SendOpts = { length: Video["length"]; style: Video["style"]; narrator: string; studyText?: string };
 
 export type Thread = { id: string; title: string; createdAt: number; messages: Message[] };

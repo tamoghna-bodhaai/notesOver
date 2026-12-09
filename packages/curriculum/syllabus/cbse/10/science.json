@@ -823,6 +823,129 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Practical Work",
+      "marks": 5,
+      "chapters": [
+        {
+          "id": "practical-chemistry",
+          "name": "Chemistry Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Measuring pH with indicators",
+              "subtopics": [
+                "pH paper and universal indicator",
+                "Comparing acidic, basic and neutral samples"
+              ]
+            },
+            {
+              "name": "Properties of acids and bases",
+              "subtopics": [
+                "Litmus tests",
+                "Comparison of reactions with zinc and sodium carbonate"
+              ]
+            },
+            {
+              "name": "Observing and classifying chemical reactions",
+              "subtopics": [
+                "Combination and decomposition",
+                "Displacement and double displacement"
+              ]
+            },
+            {
+              "name": "Reactivity of metals and their salt solutions",
+              "subtopics": [
+                "Comparing zinc, iron, copper and aluminium using displacement observations"
+              ]
+            },
+            {
+              "name": "Properties of ethanoic acid",
+              "subtopics": [
+                "Odour and solubility",
+                "Litmus response and reaction with sodium hydrogen carbonate"
+              ]
+            },
+            {
+              "name": "Soap in hard and soft water",
+              "subtopics": [
+                "Comparing cleaning ability and lather"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-biology",
+          "name": "Biology Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Stomata in a leaf peel",
+              "subtopics": [
+                "Recognising guard cells and stomatal pores"
+              ]
+            },
+            {
+              "name": "Carbon dioxide released in respiration",
+              "subtopics": [
+                "Interpreting evidence of carbon dioxide"
+              ]
+            },
+            {
+              "name": "Binary fission and budding on prepared slides",
+              "subtopics": [
+                "Binary fission in Amoeba",
+                "Budding in Hydra and yeast"
+              ]
+            },
+            {
+              "name": "Dicot seed embryo",
+              "subtopics": [
+                "Cotyledons, plumule and radicle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "practical-physics",
+          "name": "Physics Practicals",
+          "assessment": "practical",
+          "topics": [
+            {
+              "name": "Potential difference and current across a resistor",
+              "subtopics": [
+                "Plotting a voltage–current graph",
+                "Calculating resistance from the slope"
+              ]
+            },
+            {
+              "name": "Equivalent resistance of two resistors",
+              "subtopics": [
+                "Measuring series and parallel combinations"
+              ]
+            },
+            {
+              "name": "Focal length of a concave mirror and convex lens",
+              "subtopics": [
+                "Distant-object method"
+              ]
+            },
+            {
+              "name": "Refraction through a rectangular glass slab",
+              "subtopics": [
+                "Angles of incidence, refraction and emergence"
+              ]
+            },
+            {
+              "name": "Ray path through a glass prism",
+              "subtopics": [
+                "Direction of deviation"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,6 +1,6 @@
 # @notesover/curriculum
 
-Syllabus catalogue and concept graph behind the "pick a topic → instant visual" flow.
+Syllabus catalogue for topic-based lesson creation and concept references for saved lessons.
 
 ## Coverage
 
@@ -24,7 +24,7 @@ syllabus/<board>/<grade>/<subject>.json   official structure: units -> chapters 
 concepts/<subject>.json  shared concept graph (one concept ≈ one 1–3 minute visual)
 sources/manifest.json    every source PDF: URL, sha256, retrieval date, which files use it
 src/                     typed loader: getSyllabus, conceptsForChapter, chaptersForConcept, prerequisitesOf…
-scripts/validate.mjs     schema, references, prerequisite cycles, coverage
+scripts/validate.mjs     schema, references, prerequisite cycles
 ```
 
 A concept points at chapters with refs like `cbse/10/science#electricity`. One concept can appear in several boards and grades, so one rendered visual can serve all of them. For example, `ohms-law` is shared by CBSE 10, ICSE 10, CBSE 12 and ISC 12.
@@ -41,5 +41,6 @@ npm run build:index -w @notesover/curriculum   # after adding or removing a JSON
 - Every syllabus has `review.state: "pending"`. CBSE PDFs extract cleanly. The CISCE PDFs use a two-column layout that scrambles the text order, so their topic wording is partly normalised (checked against the source text, but a subject teacher should spot-check).
 - Some topic lists add a sub-point named in the matching NCERT chapter where the syllabus line is terse (e.g. CBSE 12 "Genetic Engineering" → restriction enzymes, vectors, PCR).
 - CBSE chapters marked `assessment: "formative"` are taught but not examined in the board exam.
+- CBSE science practicals for Classes 9–12 and ICSE Biology and Chemistry practicals for Classes 9–10 are grouped under Practical Work. Chapters with `assessment: "practical"` cover laboratory concepts and skills.
 - ISC Mathematics Section B (pure) and Section C (applied) are both included, tagged by `section`.
 - CBSE and CISCE topics are `{ name, subtopics[] }`. Topic names follow the official syllabus. CBSE subtopics follow the matching NCERT (rationalised) chapter sections; CISCE subtopics expand the syllabus detail lines and were written by hand, so a subject teacher should review them. Use `normalizeTopics()` to read topics from any board in one shape.

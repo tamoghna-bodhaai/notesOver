@@ -149,19 +149,35 @@ async function resumeNow(materials: string[], turns: { tid: string; mid: string 
 }
 
 type Snapshot = Record<string, unknown>;
-type CachedState = { format: 2; state: Snapshot; base: Snapshot | null; pending: boolean };
+/** `owner` is the user id the cache belongs to, so a shared browser never shows or uploads someone else's data. */
+type CachedState = { format: 2; state: Snapshot; base: Snapshot | null; pending: boolean; owner?: string };
 let base: Snapshot | null = null;
+let owner: string | undefined;
 let writeTimer: ReturnType<typeof setTimeout> | null = null;
 let saving: Promise<void> | null = null;
 let dirtyServer = false;
 let deleting = false;
 let again = false;
 const snapshot = (): Snapshot => JSON.parse(JSON.stringify(state));
-const cached = (data: Snapshot, pending: boolean): CachedState => ({ format: 2, state: data, base, pending });
+const cached = (data: Snapshot, pending: boolean): CachedState => ({ format: 2, state: data, base, pending, owner });
 
 async function saveServer(data: Snapshot) {
   const r = await fetch("/api/state", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ base, state: data }) });
   if (!r.ok) throw new Error(`Database save failed (${r.status})`);
+}
+
+/** Forget this browser's cached copy (on sign-out), so the next person on this device starts clean. */
+export async function clearLocalCache() {
+  deleting = true;
+  try { await idbPut(null); } catch {}
+  try { localStorage.removeItem(KEY); } catch {}
+}
+
+/** Session ended or never started: go to sign-in, then come back here. */
+function toLogin() {
+  const p = window.location.pathname;
+  if (p === "/login" || p === "/" || p.startsWith("/l/")) return;
+  window.location.assign(`/login?next=${encodeURIComponent(p + window.location.search)}`);
 }
 
 function load() {
@@ -173,19 +189,29 @@ function load() {
     if (!local) {
       try { const old = localStorage.getItem(KEY); if (old) local = JSON.parse(old); } catch {}
     }
-    const cache = local?.format === 2 ? local as unknown as CachedState : null;
+    let cache = local?.format === 2 ? local as unknown as CachedState : null;
     let saved = cache?.state ?? local;
-    base = cache?.base ?? (cache ? null : local);
     try {
-      // Replay an interrupted/offline write against its original baseline before adopting the server copy.
-      if (cache?.pending) { await saveServer(cache.state); base = cache.state; }
       const r = await fetch("/api/state", { cache: "no-store" });
+      if (r.status === 401) { toLogin(); return; }
       if (!r.ok) throw new Error("Database is unavailable");
-      const remote = (await r.json()).state as Snapshot | null;
+      const body = (await r.json()) as { state: Snapshot | null; userId?: string; authMode?: string };
+      owner = body.userId;
+      // Drop a cache that belongs to another account (ownerless caches predate sign-in and only carry over in demo mode).
+      const theirs = cache ? (cache.owner ? cache.owner !== owner : body.authMode !== "demo") : (!!local && body.authMode !== "demo");
+      if (theirs) { cache = null; saved = null; local = null; void idbPut(null).catch(() => {}); try { localStorage.removeItem(KEY); } catch {} }
+      base = cache?.base ?? (cache ? null : local);
+      let remote = body.state;
+      // Replay an interrupted/offline write against its original baseline before adopting the server copy.
+      if (cache?.pending) {
+        await saveServer(cache.state); base = cache.state;
+        const again = await fetch("/api/state", { cache: "no-store" });
+        if (again.ok) remote = ((await again.json()) as { state: Snapshot | null }).state;
+      }
       base = remote;
       if (remote) saved = remote;
       else if (saved) dirtyServer = true;
-    } catch { dirtyServer = !!saved; }
+    } catch { base = cache?.base ?? (cache ? null : local); dirtyServer = !!saved && !!owner; }
     hydrate(saved);
   })();
 }
@@ -376,10 +402,10 @@ async function extractText(id: string, text: string) {
   }
 }
 
-export function addTextMaterial(title: string, text: string): string {
+export function addTextMaterial(title: string, text: string, studyText?: string): string {
   const id = uid();
   putSourceFile(id, new File([text], "pasted.txt", { type: "text/plain" }));
-  set((s) => ({ ...s, materials: [{ id, name: title || "Pasted notes", kind: "text", pasted: true, createdAt: Date.now(), status: "extracting", problemIds: [] }, ...s.materials] }));
+  set((s) => ({ ...s, materials: [{ id, name: title || "Pasted notes", kind: "text", pasted: true, studyText, createdAt: Date.now(), status: "extracting", problemIds: [] }, ...s.materials] }));
   void extractText(id, text);
   return id;
 }
@@ -564,8 +590,8 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
       if (!materialIds.length && (!previousProblems.length || (!numbered && !isRevision))) {
         // On a retry, reuse the question material the first attempt made instead of adding a copy.
         const name = text.slice(0, 60) || "Question";
-        const earlier = state.materials.find((m) => m.pasted && m.name === name && m.createdAt >= user.createdAt && m.status !== "failed");
-        materialIds.push(earlier?.id ?? addTextMaterial(name, text));
+        const earlier = state.materials.find((m) => m.pasted && m.name === name && m.studyText === opts.studyText && m.createdAt >= user.createdAt && m.status !== "failed");
+        materialIds.push(earlier?.id ?? addTextMaterial(name, text, opts.studyText));
       }
       await waitForMaterials(materialIds);
       const unavailable = materialIds.map((id) => state.materials.find((m) => m.id === id)).filter((m) => !m || m.status !== "ready");
@@ -696,7 +722,8 @@ function patchVideo(id: string, patch: Partial<Video>) {
 
 async function startServerVideo(id: string, p: Problem, length: Video["length"], style: Video["style"], narrator: string, instructions?: string) {
   try {
-    const res = await fetch("/api/videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, review: true, problem: p.text, answer: p.answer, solution: p.solution, length, style, narrator, instructions }) });
+    const studyText = state.materials.find((m) => m.id === p.materialId)?.studyText;
+    const res = await fetch("/api/videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, review: true, problem: p.text, studyText, answer: p.answer, solution: p.solution, length, style, narrator, instructions }) });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Couldn't start the video (${res.status})`);
   } catch (e) {
     patchVideo(id, { status: "failed", error: e instanceof Error ? e.message : String(e) });
