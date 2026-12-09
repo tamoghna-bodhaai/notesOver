@@ -6,6 +6,7 @@
 import { sql } from "drizzle-orm";
 import { bigint, bigserial, boolean, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { ExerciseFigure } from "../../exerciseFigure";
+import type { ExerciseType } from "../../exerciseSettings";
 import type { Brand } from "../../brand";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
@@ -257,8 +258,10 @@ export const lessonItems = pgTable("lesson_items", {
   conceptId: text("concept_id"),
   exampleFor: uuid("example_for").references((): AnyPgColumn => lessonItems.id, { onDelete: "cascade" }),
   exampleSkipped: boolean("example_skipped").notNull().default(false),
+  exampleType: text("example_type").$type<ExerciseType>(),
   exerciseFor: uuid("exercise_for").references((): AnyPgColumn => lessonItems.id, { onDelete: "cascade" }),
   exercisePublishedAt: ts("exercise_published_at"),
+  exerciseType: text("exercise_type").$type<ExerciseType>(),
   exerciseFigure: jsonb("exercise_figure").$type<ExerciseFigure>(),
   text: text("text").notNull(),
   answer: text("answer"),
@@ -269,7 +272,7 @@ export const lessonItems = pgTable("lesson_items", {
   createdAt: created(), updatedAt: updated(),
 }, (t) => [
   index("lesson_items_lesson_idx").on(t.lessonId, t.pos),
-  uniqueIndex("lesson_items_example_for_idx").on(t.exampleFor),
+  uniqueIndex("lesson_items_example_for_pos_idx").on(t.exampleFor, t.pos),
   uniqueIndex("lesson_items_exercise_for_pos_idx").on(t.exerciseFor, t.pos),
 ]);
 

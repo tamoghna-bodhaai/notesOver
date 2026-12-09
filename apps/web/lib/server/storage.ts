@@ -98,7 +98,7 @@ export async function presignGet(key: string, opts: { download?: string; content
     Bucket: bucket(), Key: key,
     ResponseContentType: opts.contentType,
     ResponseContentDisposition: opts.download
-      ? `attachment; filename="${opts.download.replace(/[^\w.-]+/g, "_")}"; filename*=UTF-8''${encodeURIComponent(opts.download)}`
+      ? `attachment; filename="${opts.download.replace(/[^\w.-]+/g, "_")}"; filename*=UTF-8''${encodeURIComponent(opts.download).replace(/['()*]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`)}`
       : undefined,
     ResponseCacheControl: "no-store",
   }), { expiresIn: opts.expiresIn ?? 3600 });

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Loader2, Plus, Sparkles } from "lucide-react";
 import { sendMessage, useStore } from "@/lib/store";
+import { subtopicKey, topicKey, topicKeys } from "@/lib/lessonOrder";
 import type { Video } from "@/lib/types";
 
 export type TopicItem = { name: string; subtopics: string[] };
@@ -15,8 +16,8 @@ type Context = { board: string; boardLabel: string; grade: number; subject: stri
  * Pick mode replaces the action buttons with checkboxes. Selection keys are
  * "topic:<name>" or "sub:<topic>\u0000<subtopic>", always within one chapter.
  */
-export type Picker = { chapterId: string | null; picked: Set<string>; toggle: (chapter: ChapterItem, key: string) => void; toggleChapter: (chapter: ChapterItem) => void };
-export const chapterKeys = (ch: ChapterItem) => ch.topics.map((t) => `topic:${t.name}`);
+export type Picker = { chapterId: string | null; picked: Set<string>; toggle: (chapter: ChapterItem, keys: string[]) => void };
+const chapterKeys = (chapter: ChapterItem) => chapter.topics.flatMap(topicKeys);
 
 export function TopicList({ units, context, picker, initialTopic }: { units: Unit[]; context: Context; picker?: Picker; initialTopic?: string }) {
   const [open, setOpen] = useState<string | null>(picker?.chapterId ?? null);
@@ -29,9 +30,9 @@ export function TopicList({ units, context, picker, initialTopic }: { units: Uni
     chapters: unit.chapters.flatMap((chapter) => {
       const chapterMatches = matches(unit.name) || matches(chapter.name);
       const topics = chapter.topics.flatMap((topic) => {
-        if (chapterMatches || matches(topic.name)) return [{ topic, reveal: false }];
+        if (chapterMatches || matches(topic.name)) return [{ topic, subtopics: topic.subtopics, reveal: false }];
         const subtopics = topic.subtopics.filter(matches);
-        return subtopics.length ? [{ topic: { ...topic, subtopics }, reveal: true }] : [];
+        return subtopics.length ? [{ topic, subtopics, reveal: true }] : [];
       });
       return topics.length ? [{ chapter, topics }] : [];
     }),
@@ -52,13 +53,11 @@ export function TopicList({ units, context, picker, initialTopic }: { units: Uni
                 const isOpen = q ? !closedResults.includes(ch.id) : open === ch.id;
                 const mine = picker?.chapterId === ch.id;
                 const count = mine ? picker!.picked.size : 0;
-                const all = mine && chapterKeys(ch).every((k) => picker!.picked.has(k));
                 return (
                   <li key={ch.id} className={`rounded-[10px] border bg-surface elev-1 ${count ? "border-blue" : "border-subtle"}`}>
                     <div className="flex items-center">
                     {picker && (
-                      <input type="checkbox" aria-label={`Select all of ${ch.name}`} checked={all} ref={(el) => { if (el) el.indeterminate = count > 0 && !all; }}
-                        onChange={() => picker.toggleChapter(ch)} className="ml-4 size-4 shrink-0" />
+                      <Check picker={picker} chapter={ch} keys={chapterKeys(ch)} label={`Add all topics and subtopics in ${ch.name} to the lesson`} className="ml-4" />
                     )}
                     <button onClick={() => {
                       if (q) setClosedResults((closed) => isOpen ? [...closed, ch.id] : closed.filter((id) => id !== ch.id));
@@ -79,7 +78,7 @@ export function TopicList({ units, context, picker, initialTopic }: { units: Uni
                       <div className="px-4 pb-4">
                         <p className="t-caption text-fg3 uppercase tracking-wide">Topics &amp; subtopics</p>
                         <ul className="mt-1.5 flex flex-col divide-y divide-subtle rounded-[8px] border border-subtle bg-canvas">
-                          {topics.map(({ topic, reveal }) => <TopicRow key={topic.name} topic={topic} chapter={ch} context={context} reveal={reveal ? q : undefined} picker={picker} initiallyOpen={topic.name === initialTopic} />)}
+                          {topics.map(({ topic, subtopics, reveal }) => <TopicRow key={topic.name} topic={topic} subtopics={subtopics} chapter={ch} context={context} reveal={reveal ? q : undefined} picker={picker} initiallyOpen={topic.name === initialTopic} />)}
                         </ul>
                       </div>
                     )}
@@ -112,11 +111,15 @@ function useCreateVideo(context: Context, chapter: ChapterItem) {
   return { busy, create };
 }
 
-function Check({ picker, chapter, k, label }: { picker: Picker; chapter: ChapterItem; k: string; label: string }) {
-  return <input type="checkbox" aria-label={`Add ${label} to the lesson`} checked={picker.chapterId === chapter.id && picker.picked.has(k)} onChange={() => picker.toggle(chapter, k)} className="size-4 shrink-0" />;
+function Check({ picker, chapter, keys, label, className = "" }: { picker: Picker; chapter: ChapterItem; keys: string[]; label: string; className?: string }) {
+  const count = picker.chapterId === chapter.id ? keys.filter((key) => picker.picked.has(key)).length : 0;
+  const all = keys.length > 0 && count === keys.length;
+  return <input type="checkbox" aria-label={label} checked={all}
+    ref={(el) => { if (el) el.indeterminate = count > 0 && !all; }}
+    onChange={() => picker.toggle(chapter, keys)} className={`size-4 shrink-0 ${className}`} />;
 }
 
-function TopicRow({ topic, chapter, context, reveal, picker, initiallyOpen }: { topic: TopicItem; chapter: ChapterItem; context: Context; reveal?: string; picker?: Picker; initiallyOpen: boolean }) {
+function TopicRow({ topic, subtopics, chapter, context, reveal, picker, initiallyOpen }: { topic: TopicItem; subtopics: string[]; chapter: ChapterItem; context: Context; reveal?: string; picker?: Picker; initiallyOpen: boolean }) {
   const [open, setOpen] = useState({ reveal, value: initiallyOpen || !!reveal });
   const { busy, create } = useCreateVideo(context, chapter);
   const shown = open.reveal === reveal ? open.value : initiallyOpen || !!reveal;
@@ -129,7 +132,9 @@ function TopicRow({ topic, chapter, context, reveal, picker, initiallyOpen }: { 
           {topic.subtopics.length ? <ChevronRight size={14} className={`shrink-0 text-fg3 transition-transform ${shown ? "rotate-90" : ""}`} /> : <span className="w-3.5 shrink-0" />}
           <span className="min-w-0">{topic.name}{topic.subtopics.length ? <span className="ml-1.5 t-caption text-fg3">{topic.subtopics.length}</span> : null}</span>
         </button>
-        {picker ? <Check picker={picker} chapter={chapter} k={`topic:${topic.name}`} label={topic.name} /> : (
+        {picker ? <Check picker={picker} chapter={chapter}
+          keys={topicKeys(topic)}
+          label={`Add ${topic.name}${topic.subtopics.length ? " and its subtopics" : ""} to the lesson`} /> : (
           <div className="flex gap-1.5">
             <StartLesson context={context} chapter={chapter} item={{ topic: topic.name }} name={topic.name} />
             <button disabled={busy} onClick={() => create(topic.name)} className={btn} aria-label={`Quick video for ${topic.name}`} title="One-off video, not part of a lesson">
@@ -138,12 +143,18 @@ function TopicRow({ topic, chapter, context, reveal, picker, initiallyOpen }: { 
           </div>
         )}
       </div>
-      {shown && (
+      {shown && subtopics.length > 0 && (
         <ul className="mt-1.5 ml-5 flex flex-col gap-1">
-          {topic.subtopics.map((x) => (
+          {picker && (
+            <li className="flex items-center gap-2 t-small text-fg2">
+              <span className="flex-1">Topic overview</span>
+              <Check picker={picker} chapter={chapter} keys={[topicKey(topic.name)]} label={`Add an overview of ${topic.name} to the lesson`} />
+            </li>
+          )}
+          {subtopics.map((x) => (
             <li key={x} className="flex flex-wrap items-center gap-x-2 gap-y-1 t-small text-fg2">
               <span className={`min-w-0 ${picker ? "flex-1" : "w-full sm:flex-1"}`}>• {x}</span>
-              {picker ? <Check picker={picker} chapter={chapter} k={`sub:${topic.name}\u0000${x}`} label={x} /> : (
+              {picker ? <Check picker={picker} chapter={chapter} keys={[subtopicKey(topic.name, x)]} label={`Add ${x} under ${topic.name} to the lesson`} /> : (
                 <div className="flex gap-1.5">
                   <StartLesson context={context} chapter={chapter} item={{ topic: topic.name, subtopic: x }} name={x} />
                   <button disabled={busy} onClick={() => create(x, topic.name)} className={btn} aria-label={`Quick video for ${x}`} title="One-off video, not part of a lesson">

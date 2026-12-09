@@ -143,6 +143,18 @@ def _docx_parts(path):
         return read("word/document.xml"), read("word/header"), read("word/footer"), [n for n in names if n.startswith("word/media/")]
 
 
+def test_solutions_export_includes_steps_without_a_separate_answer(tmp_path):
+    sheet = sample(make_brand())
+    question = sheet.sections[0].questions[0]
+    question.answer = None
+    question.steps = ["Subtract two from both sides."]
+    assert "Subtract two from both sides." in render_html(sheet, "solutions")
+    path = tmp_path / "steps.docx"
+    write_docx(sheet, "solutions", path)
+    doc, _, _, _ = _docx_parts(path)
+    assert "Subtract two from both sides." in doc
+
+
 def test_docx_branding(tmp_path):
     b = make_brand("split_band", watermark=Watermark(kind="text", text="DRAFT"))
     write_docx(sample(b), "worksheet", tmp_path / "q.docx")

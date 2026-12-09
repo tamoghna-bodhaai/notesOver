@@ -1,15 +1,19 @@
 import type { ExerciseFigure } from "./exerciseFigure";
 
-export const EXERCISE_STYLES = ["Concept check", "Apply", "Explain", "Transfer"] as const;
-export const EXERCISE_SIZE = EXERCISE_STYLES.length;
 export const LESSON_ITEM_LIMIT = 80;
 export const LESSON_BATCH_LIMIT = 30;
+export const PROBLEM_SOLVE_BATCH_LIMIT = 4;
+
+export const topicKey = (name: string) => `topic:${name}`;
+export const subtopicKey = (topic: string, name: string) => `sub:${topic}\u0000${name}`;
+export const topicKeys = (topic: { name: string; subtopics: string[] }) =>
+  [topicKey(topic.name), ...topic.subtopics.map((name) => subtopicKey(topic.name, name))];
 
 type AttachedItem = { id: string; exampleFor?: string | null; exerciseFor?: string | null; exercisePosition?: number | null };
 
 /** Keep attachments after their explainer, irrespective of the explainer's position in the lesson. */
 export function lessonOutline<T extends AttachedItem>(items: T[]) {
-  const examples = new Map<string, T>();
+  const examples = new Map<string, T[]>();
   const exercises = new Map<string, T[]>();
   const topLevel: T[] = [];
   for (const item of items) {
@@ -18,19 +22,22 @@ export function lessonOutline<T extends AttachedItem>(items: T[]) {
       questions.push(item);
       exercises.set(item.exerciseFor, questions);
     } else if (item.exampleFor) {
-      examples.set(item.exampleFor, item);
+      const worked = examples.get(item.exampleFor) ?? [];
+      worked.push(item);
+      examples.set(item.exampleFor, worked);
     } else {
       topLevel.push(item);
     }
   }
   return topLevel.map((item) => ({
     item,
-    example: examples.get(item.id),
+    examples: examples.get(item.id) ?? [],
     questions: (exercises.get(item.id) ?? []).sort((a, b) => (a.exercisePosition ?? 0) - (b.exercisePosition ?? 0)),
   }));
 }
 
 export const topicName = (text: string) => text.match(/^Explain "(.*?)" for a /)?.[1] ?? text;
+export const topicParentName = (text: string) => text.match(/, topic: (.+)\)\.$/)?.[1];
 
 export type LessonOutlineItem = AttachedItem & {
   kind: string;
@@ -50,10 +57,12 @@ export type LessonStep =
 /** Published worksheets can stand on their own while any of the surrounding videos are pending. */
 export function lessonSteps(items: LessonOutlineItem[]): LessonStep[] {
   const steps: LessonStep[] = [];
-  for (const { item, example, questions } of lessonOutline(items)) {
+  for (const { item, examples, questions } of lessonOutline(items)) {
     if (item.status === "done") {
       steps.push({ id: item.id, kind: "video", item });
-      if (example?.status === "done") steps.push({ id: example.id, kind: "video", item: example });
+      for (const example of examples) {
+        if (example.status === "done") steps.push({ id: example.id, kind: "video", item: example });
+      }
     }
     if (item.exercisePublished && questions.length) {
       steps.push({

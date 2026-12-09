@@ -97,9 +97,12 @@
       {% if variant == "solutions" %}
         {% if it.answer %}
           <div class="ans"><b>Answer:</b>{{ it.answer | safe }}</div>
-          {% if it.steps %}<div class="solh">Solution:</div>
-          <ol class="sol">{% for step in it.steps %}<li>{{ step | safe }}</li>{% endfor %}</ol>{% endif %}
-        {% else %}
+        {% endif %}
+        {% if it.steps %}
+          <div class="solh">Solution:</div>
+          <ol class="sol">{% for step in it.steps %}<li>{{ step | safe }}</li>{% endfor %}</ol>
+        {% endif %}
+        {% if not it.answer and not it.steps %}
           <div class="ans pending">Solution not ready yet.</div>
         {% endif %}
       {% endif %}

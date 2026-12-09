@@ -3,6 +3,7 @@ import { getSyllabus, subjectsFor, normalizeTopics, type BoardId } from "@noteso
 import type { ChapterItem } from "@/app/topics/TopicList";
 import { NewLessonForm } from "./NewLessonForm";
 import { Breadcrumbs } from "@/components/ui";
+import { subtopicKey, topicKeys } from "@/lib/lessonOrder";
 
 export const metadata = { title: "Create lesson" };
 
@@ -44,8 +45,12 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
   const topic = chapter?.topics.find((item) => item.name === one("topic"));
   const subtopic = topic?.subtopics.find((name) => name === one("subtopic"));
   const selected = topic && subtopic
-    ? { key: `sub:${topic.name}\u0000${subtopic}`, title: subtopic, openTopic: topic.name }
-    : topic && !one("subtopic") ? { key: `topic:${topic.name}`, title: topic.name } : undefined;
+    ? { keys: [subtopicKey(topic.name, subtopic)], title: subtopic, openTopic: topic.name }
+    : topic && !one("subtopic") ? {
+      keys: topicKeys(topic),
+      title: topic.name,
+      openTopic: topic.name,
+    } : undefined;
   const initial = chapter && selected ? { chapterId: chapter.id, ...selected } : undefined;
   const selectedUnits = initial && unit && chapter ? [{ ...unit, chapters: [chapter] }] : units;
   const subjectLabel = SUBJECT_LABEL[subject] ?? subject;
@@ -63,7 +68,7 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
       ) : (
         <ol className="mt-3 flex flex-wrap gap-x-6 gap-y-1 t-small text-fg2" aria-label="How it works">
           <li><span className="font-medium text-fg">1.</span> Choose board, class and subject</li>
-          <li><span className="font-medium text-fg">2.</span> Tick what to cover, from one chapter</li>
+          <li><span className="font-medium text-fg">2.</span> Pick topics and subtopics from one chapter. Each gets a video.</li>
           <li><span className="font-medium text-fg">3.</span> Add worksheet problems on the next page</li>
         </ol>
       )}
@@ -87,7 +92,7 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
             <a href={syllabus.source.url} target="_blank" rel="noreferrer" className="underline hover:text-fg2">official source</a>
             {syllabus.review.state === "pending" && <> · topic list awaiting teacher review</>}
           </p>
-          <NewLessonForm key={`${board}-${grade}-${subject}-${initial?.chapterId ?? ""}-${initial?.key ?? ""}`}
+          <NewLessonForm key={`${board}-${grade}-${subject}-${initial?.chapterId ?? ""}-${initial?.keys[0] ?? ""}`}
             board={board} grade={grade} subject={subject} units={selectedUnits} initial={initial}
             context={{ board, boardLabel: certificate, grade, subject: subjectLabel, subjectId: subject }} />
         </>

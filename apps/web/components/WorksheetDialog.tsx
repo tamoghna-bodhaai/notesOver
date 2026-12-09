@@ -10,12 +10,15 @@ import { Button, MathText, useDialog } from "@/components/ui";
 import { FORMATS, VARIANTS, type FormatId, type VariantId } from "@/lib/brand";
 import { api, useBrands, waitForExport, type ExportStatus } from "@/lib/brandClient";
 import { useStore } from "@/lib/store";
+import { defaultWorksheetName, type WorksheetKind } from "@/lib/worksheetExport";
 
-type Group = { id: string; heading: string; kind: "exercise" | "problems"; published: boolean; questions: { id: string; text: string; solved: boolean }[] };
-type Source = { brandId: string | null; groups: Group[] };
+type Group = { id: string; heading: string; kind: "exercise" | "problems" | "examples"; published: boolean; questions: { id: string; text: string; hasAnswer: boolean; hasSteps: boolean }[] };
+type Source = { title: string; brandId: string | null; groups: Group[] };
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
-export function WorksheetDialog({ lessonId, onClose }: { lessonId: string; onClose: () => void }) {
+export function WorksheetDialog({ lessonId, kind = "practice", onClose }: { lessonId: string; kind?: WorksheetKind; onClose: () => void }) {
+  const worked = kind === "examples";
+  const title = worked ? "Download worked solutions" : kind === "problems" ? "Download additional problems" : "Download worksheet";
   const ref = useRef<HTMLDivElement>(null);
   useDialog(ref, true, onClose);
   const defaultBrand = useStore((s) => s.settings.brandId); // undefined: never chosen; null: "No branding"
@@ -24,20 +27,21 @@ export function WorksheetDialog({ lessonId, onClose }: { lessonId: string; onClo
   const [loadError, setLoadError] = useState<string | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [brandId, setBrandId] = useState<string>("");
-  const [variant, setVariant] = useState<VariantId>("worksheet");
+  const [variant, setVariant] = useState<VariantId>(kind === "practice" ? "worksheet" : "solutions");
   const [format, setFormat] = useState<FormatId>("pdf");
-  const [studentLine, setStudentLine] = useState(true);
+  const [name, setName] = useState<string | null>(null);
+  const [studentLine, setStudentLine] = useState(!worked);
   const [answerSpace, setAnswerSpace] = useState(true);
   const [preview, setPreview] = useState<{ url?: string; busy: boolean; error?: string }>({ busy: false });
   const [download, setDownload] = useState<{ busy: boolean; error?: string; done?: string }>({ busy: false });
 
   useEffect(() => {
-    api<Source>(`/api/lessons/${lessonId}/worksheet`).then((s) => {
+    api<Source>(`/api/lessons/${lessonId}/worksheet?kind=${kind}`).then((s) => {
       setSource(s);
       // Published exercises and every worksheet problem start ticked; drafts are there to add.
       setPicked(new Set(s.groups.filter((g) => g.published).flatMap((g) => g.questions.map((q) => q.id))));
     }, (e: Error) => setLoadError(e.message));
-  }, [lessonId]);
+  }, [kind, lessonId]);
 
   // Branding: the one this lesson last used, else the teacher's default, else (no default chosen yet) their most
   // recently edited one. Skip any that were deleted.
@@ -48,10 +52,12 @@ export function WorksheetDialog({ lessonId, onClose }: { lessonId: string; onClo
   }, [source, brands, defaultBrand]);
 
   const ordered = useMemo(() => source?.groups.flatMap((g) => g.questions).filter((q) => picked.has(q.id)) ?? [], [source, picked]);
-  const unsolved = ordered.filter((q) => !q.solved).length;
+  const standardName = source ? defaultWorksheetName(source.title, kind, variant) : "";
+  const needsSteps = variant === "solutions";
+  const unsolved = ordered.filter((q) => !q.hasAnswer || (needsSteps && !q.hasSteps)).length;
   const request = useMemo(() => ({
-    brandId: brandId || null, variant, itemIds: ordered.map((q) => q.id), options: { studentLine, answerSpace: variant === "worksheet" && answerSpace },
-  }), [brandId, variant, ordered, studentLine, answerSpace]);
+    kind, brandId: brandId || null, variant, itemIds: ordered.map((q) => q.id), options: { studentLine, answerSpace: variant === "worksheet" && answerSpace },
+  }), [kind, brandId, variant, ordered, studentLine, answerSpace]);
 
   // Preview: the PDF twin of what will download, made a moment after the last change.
   useEffect(() => {
@@ -69,7 +75,7 @@ export function WorksheetDialog({ lessonId, onClose }: { lessonId: string; onClo
   async function save() {
     setDownload({ busy: true });
     try {
-      const s = await api<ExportStatus>(`/api/lessons/${lessonId}/exports`, { method: "POST", json: { ...request, format } });
+      const s = await api<ExportStatus>(`/api/lessons/${lessonId}/exports`, { method: "POST", json: { ...request, format, name } });
       const url = await waitForExport(s);
       const a = document.createElement("a");
       a.href = url;
@@ -77,7 +83,7 @@ export function WorksheetDialog({ lessonId, onClose }: { lessonId: string; onClo
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setDownload({ busy: false, done: `${VARIANTS.find((v) => v.id === variant)!.label} downloaded as ${format === "pdf" ? "PDF" : "Word"}.` });
+      setDownload({ busy: false, done: `${worked ? "Worked solutions" : VARIANTS.find((v) => v.id === variant)!.label} downloaded as ${format === "pdf" ? "PDF" : "Word"}.` });
     } catch (e) { setDownload({ busy: false, error: (e as Error).message }); }
   }
 
@@ -93,8 +99,8 @@ export function WorksheetDialog({ lessonId, onClose }: { lessonId: string; onClo
       <div className="relative flex w-full md:max-w-6xl h-[94dvh] md:h-[90dvh] flex-col bg-surface border border-subtle rounded-t-[20px] md:rounded-[20px] fade-up overflow-hidden">
         <div className="flex items-start justify-between gap-4 px-5 md:px-6 pt-5 pb-3 border-b border-subtle">
           <div>
-            <h2 id="ws-title" className="t-h2">Download worksheet</h2>
-            <p className="t-small text-fg2 mt-0.5">Print it for class or homework, with your school&apos;s branding.</p>
+            <h2 id="ws-title" className="t-h2">{title}</h2>
+            <p className="t-small text-fg2 mt-0.5">{worked ? "Print or share the questions, answers, and steps with students." : "Print it for class or homework, with your school’s branding."}</p>
           </div>
           <button onClick={onClose} className="size-11 -m-2 grid place-items-center text-fg2 hover:text-fg" aria-label="Close"><X size={20} aria-hidden /></button>
         </div>
@@ -103,8 +109,8 @@ export function WorksheetDialog({ lessonId, onClose }: { lessonId: string; onClo
           <div className="p-6 t-small text-fg2 inline-flex items-center gap-2" role="status"><Loader2 size={16} className="animate-spin" aria-hidden />Loading questions…</div>
         ) : !source.groups.length ? (
           <div className="p-6 grid gap-2 max-w-lg">
-            <p className="font-medium">Nothing to put on a worksheet yet</p>
-            <p className="t-small text-fg2">Generate exercises for this lesson&apos;s topics, or upload a worksheet of problems. They&apos;ll show up here to download.</p>
+            <p className="font-medium">{worked ? "No worked examples yet" : "Nothing to put on a worksheet yet"}</p>
+            <p className="t-small text-fg2">{worked ? "Generate worked examples from the lesson to include them here." : "Generate exercises for the lesson or upload a worksheet of problems."}</p>
           </div>
         ) : (
           <div className="grid flex-1 min-h-0 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
@@ -133,7 +139,9 @@ export function WorksheetDialog({ lessonId, onClose }: { lessonId: string; onClo
                             <label className="flex items-start gap-3 px-3 py-2.5 cursor-pointer hover:bg-raised">
                               <input type="checkbox" className="mt-1 size-4 shrink-0 accent-[var(--accent-blue)]" checked={picked.has(q.id)} onChange={(e) => toggle([q.id], e.target.checked)} />
                               <span className="min-w-0 flex-1 t-small"><MathText text={q.text} previewLines={2} /></span>
-                              {!q.solved && <span className="t-caption text-fg3 shrink-0 mt-0.5">No solution yet</span>}
+                              {((needsSteps && !q.hasSteps) || !q.hasAnswer) && (
+                                <span className="t-caption text-fg3 shrink-0 mt-0.5">{needsSteps && !q.hasSteps ? "Missing steps" : "Missing answer"}</span>
+                              )}
                             </label>
                           </li>
                         ))}
@@ -157,16 +165,27 @@ export function WorksheetDialog({ lessonId, onClose }: { lessonId: string; onClo
                 </div>
               </div>
 
-              <Choice label="Version" value={variant} onChange={setVariant} options={VARIANTS.map((v) => ({ id: v.id, label: v.label, hint: v.hint }))} />
+              {!worked && <Choice label="Version" value={variant} onChange={setVariant} options={VARIANTS.map((v) => ({ id: v.id, label: v.label, hint: v.hint }))} />}
               {variant !== "worksheet" && unsolved > 0 && (
                 <p className="flex items-start gap-2 rounded-[8px] bg-yellow/10 p-3 t-small" role="status">
                   <AlertTriangle size={16} className="text-yellow mt-0.5 shrink-0" aria-hidden />
-                  <span>{unsolved} question{unsolved === 1 ? " has" : "s have"} no solution yet, so {unsolved === 1 ? "it prints" : "they print"} without one. Solutions appear once their videos are made.</span>
+                  <span>{unsolved} question{unsolved === 1 ? " has" : "s have"} {needsSteps ? "an incomplete worked solution" : "no answer yet"}.</span>
                 </p>
               )}
               <Choice label="File type" value={format} onChange={setFormat} options={FORMATS.map((f) => ({ id: f.id, label: f.label, hint: f.id === "pdf" ? "Ready to print" : "Edit before printing" }))} />
+              <div className="grid gap-2">
+                <label htmlFor="ws-name" className="font-medium">Name</label>
+                <div className="flex items-center gap-2">
+                  <input id="ws-name" value={name ?? standardName} placeholder={standardName} maxLength={120}
+                    onChange={(e) => setName(e.target.value)}
+                    onBlur={() => { if (!name?.trim() || name.trim() === standardName) setName(null); }}
+                    aria-describedby="ws-extension"
+                    className="h-11 md:h-10 w-full min-w-0 rounded-[7px] border border-subtle bg-surface px-2" />
+                  <span id="ws-extension" className="t-small text-fg2">.{format}</span>
+                </div>
+              </div>
 
-              <fieldset className="min-w-0 grid gap-2">
+              {!worked && <fieldset className="min-w-0 grid gap-2">
                 <legend className="font-medium mb-1">On the page</legend>
                 <label className="flex items-center gap-3 t-small min-h-9">
                   <input type="checkbox" className="size-4 accent-[var(--accent-blue)]" checked={studentLine} onChange={(e) => setStudentLine(e.target.checked)} />
@@ -176,7 +195,7 @@ export function WorksheetDialog({ lessonId, onClose }: { lessonId: string; onClo
                   <input type="checkbox" className="size-4 accent-[var(--accent-blue)]" checked={variant === "worksheet" && answerSpace} disabled={variant !== "worksheet"} onChange={(e) => setAnswerSpace(e.target.checked)} />
                   Ruled lines to write answers{variant !== "worksheet" ? " (worksheet only)" : ""}
                 </label>
-              </fieldset>
+              </fieldset>}
             </div>
 
             <div className="hidden md:flex min-h-0 flex-col border-l border-subtle bg-raised p-4 gap-2">

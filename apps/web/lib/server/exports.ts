@@ -1,13 +1,14 @@
 /**
- * Branded worksheet files. A lesson's exercises and problems become a Worksheet (services/worker/branding/models.py),
+ * Branded worksheet files. A lesson's exercises, problems, or worked examples become a Worksheet (services/worker/branding/models.py),
  * rendered as PDF or Word by the worker. Answers and steps come from each question's saved solution: no model calls.
- * Files are content-addressed: the same questions, solutions, branding and options give the same file.
+ * Files are content-addressed: identical content, export settings and custom names reuse the same file.
  */
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { lessonOutline, topicName } from "../lessonOrder";
+import { lessonOutline, topicName, topicParentName } from "../lessonOrder";
 import { VARIANTS, type Brand, type FormatId, type VariantId } from "../brand";
 import type { ExerciseFigure } from "../exerciseFigure";
+import { customWorksheetName, defaultWorksheetName, worksheetKind, worksheetTitle, type WorksheetKind } from "../worksheetExport";
 import { getBrand, parseBrand } from "./brands";
 import { db, schema } from "./db";
 import { getJob } from "./jobs";
@@ -17,7 +18,7 @@ import * as storage from "./storage";
 import type { Script } from "./script";
 
 /** Bump when the renderer's output changes, so cached files are made again. */
-const RENDERER_VERSION = 2;
+const RENDERER_VERSION = 3;
 const MAX_QUESTIONS = 200;
 /** A queued or rendering file older than this is treated as lost (worker restarted) and made again. */
 const STALE_MS = 3 * 60_000;
@@ -28,36 +29,52 @@ type Worksheet = { title: string; subtitle: string; sections: { heading: string;
 export type ExportOptions = { studentLine: boolean; answerSpace: boolean };
 type Item = typeof schema.lessonItems.$inferSelect;
 
-/** The question's verified solution, from its video's script (own or cached), else what the teacher supplied. */
+const solutionSteps = (text: string | null) => text?.split(/\n+/).map((step) => step.trim()).filter(Boolean) ?? [];
+
+/** Prefer the verified video solution when available, then use the saved written work. */
 async function solutionOf(it: Item): Promise<{ answer: string | null; steps: string[] }> {
+  const steps = solutionSteps(it.solution);
   const job = it.videoId && it.videoUserId ? await getJob(it.videoUserId, it.videoId) : null;
   const sol = (job?.script as Script | null)?.solution;
-  if (sol?.finalAnswer) return { answer: sol.finalAnswer, steps: sol.steps ?? [] };
-  if (it.answer) return { answer: it.answer, steps: it.solution ? it.solution.split(/\n+/).map((s) => s.trim()).filter(Boolean) : [] };
-  return { answer: null, steps: [] };
+  if (sol?.finalAnswer) return { answer: sol.finalAnswer, steps: sol.steps?.length ? sol.steps : steps };
+  return { answer: it.answer, steps };
 }
 
-/** What can go on a worksheet, grouped the way the lesson page shows it: each topic's exercise, then the problems. */
-export async function worksheetSource(userId: string, lessonId: string) {
-  const lesson = await ownLesson(userId, lessonId);
-  const rows = await lessonItemRows(lessonId);
+type WorksheetGroup = { id: string; heading: string; kind: "exercise" | "problems" | "examples"; published: boolean; items: Item[] };
+
+function worksheetGroups(rows: Item[], kind: WorksheetKind): WorksheetGroup[] {
   const outline = lessonOutline(rows.map((it) => ({ ...it, exercisePosition: it.exerciseFor ? it.pos : null })));
-  const groups: { id: string; heading: string; kind: "exercise" | "problems"; published: boolean; questions: { id: string; text: string; solved: boolean }[] }[] = [];
+  const groups: WorksheetGroup[] = [];
   const problems: Item[] = [];
-  for (const { item, questions } of outline) {
-    if (item.kind === "problem") problems.push(item);
-    else if (questions.length) groups.push({ id: item.id, heading: `${topicName(item.text)}`, kind: "exercise", published: !!item.exercisePublishedAt, questions: [] });
+  for (const { item, examples, questions } of outline) {
+    if (kind === "examples") {
+      if (!examples.length) continue;
+      const parent = item.kind === "topic" ? topicParentName(item.text) : undefined;
+      const heading = [topicName(item.text), parent].filter(Boolean).join(" · ");
+      groups.push({ id: item.id, heading, kind: "examples", published: true, items: examples });
+    } else if (item.kind === "problem") {
+      problems.push(item);
+    } else if (kind === "practice" && questions.length) {
+      groups.push({ id: item.id, heading: topicName(item.text), kind: "exercise", published: !!item.exercisePublishedAt, items: questions });
+    }
   }
-  const solved = async (it: Item) => Boolean((await solutionOf(it)).answer);
-  for (const g of groups) {
-    const qs = outline.find((o) => o.item.id === g.id)!.questions;
-    g.questions = await Promise.all(qs.map(async (q) => ({ id: q.id, text: q.text, solved: await solved(q) })));
-  }
-  if (problems.length) {
-    groups.push({ id: "problems", heading: "Worksheet problems", kind: "problems", published: true,
-      questions: await Promise.all(problems.map(async (p) => ({ id: p.id, text: p.text, solved: await solved(p) }))) });
-  }
-  return { brandId: lesson.brandId, groups };
+  if (problems.length) groups.push({ id: "problems", heading: kind === "problems" ? "Additional problems" : "Worksheet problems", kind: "problems", published: true, items: problems });
+  return groups;
+}
+
+export async function worksheetSource(userId: string, lessonId: string, kind: WorksheetKind = "practice") {
+  const lesson = await ownLesson(userId, lessonId);
+  const groups = await Promise.all(worksheetGroups(await lessonItemRows(lessonId), kind).map(async ({ items, ...group }) => ({
+    ...group,
+    questions: await Promise.all(items.map(async (item) => {
+      const { answer, steps } = await solutionOf(item);
+      return {
+        id: item.id, text: item.text, hasAnswer: Boolean(answer), hasSteps: steps.length > 0,
+        solved: Boolean(answer && (kind === "practice" || steps.length)),
+      };
+    })),
+  })));
+  return { title: lesson.title, brandId: lesson.brandId, groups };
 }
 
 function parseOptions(b: Record<string, unknown>) {
@@ -70,19 +87,12 @@ function parseOptions(b: Record<string, unknown>) {
 }
 
 /** Build the lesson's worksheet from the picked items, in lesson order, numbered 1…n. */
-async function buildWorksheet(userId: string, lessonId: string, itemIds: string[], options: ExportOptions, brand: Brand | null): Promise<Worksheet> {
-  const lesson = await ownLesson(userId, lessonId);
-  const rows = await lessonItemRows(lessonId);
+async function buildWorksheet(lesson: Awaited<ReturnType<typeof ownLesson>>, itemIds: string[], options: ExportOptions, brand: Brand | null, kind: WorksheetKind): Promise<Worksheet> {
+  const rows = await lessonItemRows(lesson.id);
   const picked = new Set(itemIds);
-  const outline = lessonOutline(rows.map((it) => ({ ...it, exercisePosition: it.exerciseFor ? it.pos : null })));
-  const plan: { heading: string; items: Item[] }[] = [];
-  const problems: Item[] = [];
-  for (const { item, questions } of outline) {
-    if (item.kind === "problem") { if (picked.has(item.id)) problems.push(item); continue; }
-    const chosen = questions.filter((q) => picked.has(q.id));
-    if (chosen.length) plan.push({ heading: topicName(item.text), items: chosen });
-  }
-  if (problems.length) plan.push({ heading: "Worksheet problems", items: problems });
+  const plan = worksheetGroups(rows, kind)
+    .map(({ heading, items }) => ({ heading, items: items.filter((item) => picked.has(item.id)) }))
+    .filter(({ items }) => items.length > 0);
   if (!plan.length) throw new LessonError("Tick at least one question to put on the worksheet.");
   let n = 0;
   const sections = await Promise.all(plan.map(async (s) => ({
@@ -95,14 +105,12 @@ async function buildWorksheet(userId: string, lessonId: string, itemIds: string[
   const subtitle = [`${BOARD_LABEL[lesson.board] ?? lesson.board} Class ${lesson.grade}`, SUBJECT_LABEL[lesson.subject] ?? lesson.subject,
     found?.chapter.name && found.chapter.name.toLowerCase() !== lesson.title.trim().toLowerCase() ? found.chapter.name : null]
     .filter(Boolean).join(" · ");
-  return { title: lesson.title, subtitle, sections, student_line: options.studentLine, answer_space: options.answerSpace, brand };
+  return { title: worksheetTitle(lesson.title, kind), subtitle, sections, student_line: options.studentLine, answer_space: options.answerSpace, brand };
 }
 
-const safeName = (s: string) => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90) || "Worksheet";
-
 /** Find or create the file for this request; enqueue it unless it's already made or on its way. */
-async function ensureExport(userId: string, lessonId: string | null, request: Record<string, unknown>, variant: VariantId, format: FormatId, filename: string) {
-  const hash = createHash("sha256").update(JSON.stringify({ v: RENDERER_VERSION, request })).digest("hex");
+async function ensureExport(userId: string, lessonId: string | null, request: Record<string, unknown>, variant: VariantId, format: FormatId, filename: string, customName?: string) {
+  const hash = createHash("sha256").update(JSON.stringify({ v: RENDERER_VERSION, request, customName })).digest("hex");
   const t = schema.worksheetExports;
   const [existing] = await db().select().from(t).where(and(eq(t.userId, userId), eq(t.hash, hash))).limit(1);
   if (existing) {
@@ -125,16 +133,19 @@ async function ensureExport(userId: string, lessonId: string | null, request: Re
 /** POST /api/lessons/:id/exports */
 export async function createLessonExport(userId: string, lessonId: string, body: unknown) {
   const b = (body ?? {}) as Record<string, unknown>;
-  const { variant, format, options } = parseOptions(b);
+  const kind = worksheetKind(b.kind);
+  const { variant, format, options } = parseOptions(kind === "examples" ? { ...b, variant: "solutions", options: { studentLine: false, answerSpace: false } } : b);
   const itemIds = Array.isArray(b.itemIds) ? b.itemIds.filter((x): x is string => typeof x === "string" && UUID.test(x)).slice(0, MAX_QUESTIONS * 2) : [];
   const brandId = typeof b.brandId === "string" && b.brandId ? b.brandId : null;
   const brand = brandId ? await getBrand(userId, brandId) : null;
-  const worksheet = await buildWorksheet(userId, lessonId, itemIds, options, brand);
+  const lesson = await ownLesson(userId, lessonId);
+  const worksheet = await buildWorksheet(lesson, itemIds, options, brand, kind);
   await db().update(schema.lessons).set({ brandId }).where(and(eq(schema.lessons.id, lessonId), eq(schema.lessons.userId, userId)));
-  const label = VARIANTS.find((v) => v.id === variant)!.label;
-  const filename = `${safeName(worksheet.title)} - ${variant === "solutions" ? "Worksheet with solutions" : label}.${format}`;
-  const unsolved = worksheet.sections.flatMap((s) => s.questions).filter((q) => !q.answer).length;
-  return { ...(await ensureExport(userId, lessonId, { worksheet, variant, format }, variant, format, filename)), unsolved };
+  const standardName = defaultWorksheetName(lesson.title, kind, variant);
+  const name = customWorksheetName(b.name);
+  const filename = `${name || standardName}.${format}`;
+  const unsolved = worksheet.sections.flatMap((s) => s.questions).filter((q) => !q.answer || (variant === "solutions" && !q.steps.length)).length;
+  return { ...(await ensureExport(userId, lessonId, { worksheet, variant, format }, variant, format, filename, name && name !== standardName ? name : undefined)), unsolved };
 }
 
 /** POST /api/brands/preview: the sample worksheet in an unsaved branding (brand editor's "Sample PDF"). */

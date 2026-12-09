@@ -81,9 +81,9 @@ def build_markdown(paper: Worksheet, variant: str, media: _Media) -> tuple[str, 
             if variant == "solutions":
                 if q.answer:
                     out += [f"**Answer:** {_text(q.answer)}", ""]
-                    if q.steps:
-                        out += ["**Solution:**", ""] + [f"{i}. {_text(st)}" for i, st in enumerate(q.steps, 1)] + [""]
-                else:
+                if q.steps:
+                    out += ["**Solution:**", ""] + [f"{i}. {_text(st)}" for i, st in enumerate(q.steps, 1)] + [""]
+                if not q.answer and not q.steps:
                     out += ["*Solution not ready yet.*", ""]
             out.append("")
     return "\n".join(out), title_paras

@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * POST /api/lessons/:id/exports {brandId, variant, format, itemIds, options:{studentLine, answerSpace}}
+ * POST /api/lessons/:id/exports {kind?, name?, brandId, variant, format, itemIds, options:{studentLine, answerSpace}}
  * → {id, status, unsolved}. An identical earlier request returns its file at once; otherwise poll /api/exports/:id.
  */
 export const POST = withUser<{ params: Promise<{ id: string }> }>(async (req, user, { params }) => {

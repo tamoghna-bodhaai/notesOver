@@ -9,15 +9,21 @@ import { presetById } from "@/lib/presets";
 import { VideoOptions } from "@/components/Composer";
 import { StudentInvites } from "@/components/StudentInvites";
 import { WorksheetDialog } from "@/components/WorksheetDialog";
+import { WorkedExampleCounts } from "@/components/WorkedExampleCounts";
 import { LessonVideo } from "@/components/LessonVideo";
 import { ExerciseDiagram } from "@/components/ExerciseDiagram";
 import type { ExerciseFigure } from "@/lib/exerciseFigure";
-import { EXERCISE_SIZE, EXERCISE_STYLES, LESSON_BATCH_LIMIT, LESSON_ITEM_LIMIT, lessonOutline, lessonSteps, topicName } from "@/lib/lessonOrder";
+import { LESSON_BATCH_LIMIT, LESSON_ITEM_LIMIT, PROBLEM_SOLVE_BATCH_LIMIT, lessonOutline, lessonSteps, topicName, topicParentName } from "@/lib/lessonOrder";
+import type { WorksheetKind } from "@/lib/worksheetExport";
+import {
+  DEFAULT_EXERCISE_COUNTS, DEFAULT_WORKED_EXAMPLE_COUNTS, EXERCISE_TYPES, EXERCISE_TYPE_LABELS,
+  LESSON_WORKED_EXAMPLE_LIMIT, MAX_EXERCISE_QUESTIONS, exerciseSize, missingWorkedExampleCounts, type ExerciseCounts, type ExerciseType,
+} from "@/lib/exerciseSettings";
 import type { Video } from "@/lib/types";
 
 type Item = {
-  id: string; kind: "topic" | "concept" | "problem"; exampleFor: string | null; exampleSkipped: boolean; text: string; answer: string | null; solution: string | null;
-  exerciseFor: string | null; exercisePosition: number | null; exercisePublished: boolean; exerciseFigure?: ExerciseFigure | null;
+  id: string; kind: "topic" | "concept" | "problem"; exampleFor: string | null; exampleSkipped: boolean; exampleType: ExerciseType | null; text: string; answer: string | null; solution: string | null;
+  exerciseFor: string | null; exercisePosition: number | null; exercisePublished: boolean; exerciseType: ExerciseType | null; exerciseFigure?: ExerciseFigure | null;
   videoId: string | null; status: "idle" | "running" | "paused" | "failed" | "done"; stage?: string; subStatus?: string; error?: string; title?: string; cost?: number; cached?: boolean;
 };
 type Lesson = {
@@ -31,7 +37,6 @@ type ExerciseStatus = Exclude<keyof typeof EXERCISE_STATUS, "all">;
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 const KIND = { topic: { label: "Topic", cls: "border-teal/40 text-teal" }, concept: { label: "Concept visual", cls: "border-purple/40 text-purple" }, problem: { label: "Problem", cls: "border-blue/40 text-blue" } } as const;
-const subtopicOf = (it: Item) => it.text.match(/, topic: ([^)]+)\)\.$/)?.[1];
 const conceptName = (it: Item) => topicName(it.text);
 
 async function api<T = unknown>(url: string, method = "GET", body?: unknown): Promise<T> {
@@ -52,33 +57,39 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const [watching, setWatching] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; mode: "edit" | "replace" | "add" } | null>(null);
   const [suggesting, setSuggesting] = useState(false);
+  const [exampleCustomization, setExampleCustomization] = useState<{ topicId: string | null; counts: ExerciseCounts } | null>(null);
   const [generatingExerciseFor, setGeneratingExerciseFor] = useState<string | null>(null);
+  const [exerciseCustomization, setExerciseCustomization] = useState<{ topicId: string | null; counts: ExerciseCounts } | null>(null);
   const [discardingExercise, setDiscardingExercise] = useState<string | null>(null);
   const [exerciseFilter, setExerciseFilter] = useState<keyof typeof EXERCISE_STATUS>("all");
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
+  const [solvingProblems, setSolvingProblems] = useState(false);
   const [extracting, setExtracting] = useState("");
   const [paste, setPaste] = useState("");
   const [streamKey, setStreamKey] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirm, setConfirm] = useState<{ id: string; kind: "remove" | "regen" } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [worksheetOpen, setWorksheetOpen] = useState(false);
+  const [worksheetOpen, setWorksheetOpen] = useState<WorksheetKind | null>(null);
 
   const load = useCallback(() => api<Lesson>(`/api/lessons/${id}`).then(setLesson).catch((e) => setError(e.message)), [id]);
   useEffect(() => { void load(); }, [load]);
 
-  const suggestExamples = useCallback(async (exampleFor?: string) => {
+  const suggestExamples = useCallback(async (exampleFor?: string, counts?: ExerciseCounts) => {
     setSuggesting(true); setError(""); setNotice("");
     let added = 0;
     try {
       let batch: { added: number; requested: number; hasMore: boolean };
       do {
-        batch = await api<typeof batch>(`/api/lessons/${id}/examples`, "POST", { suggest: true, exampleFor });
+        batch = await api<typeof batch>(`/api/lessons/${id}/examples`, "POST", { suggest: true, exampleFor, counts });
         added += batch.added;
+        if (added) setNotice(`Added ${added} worked example${added === 1 ? "" : "s"} with solutions.`);
       } while (batch.hasMore && batch.added === batch.requested);
-      setNotice(added ? `Added ${added} worked example${added === 1 ? "" : "s"}. Review the questions before generating.` : "There are no open slots for worked examples in this lesson.");
-    } catch {
-      setError("Suggestions couldn't be finished. You can try again or add a question under any explainer.");
+      if (!added) setNotice(batch.requested ? "The lesson changed during generation. Review the examples and try again." : "The selected topics already have the requested examples.");
+      if (batch.added < batch.requested) setError("Some examples were already present or could not be added. Review the examples and try again for the remaining questions.");
+      else setExampleCustomization(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Worked examples couldn't be finished. Try again.");
     } finally {
       await load();
       setSuggesting(false);
@@ -88,9 +99,13 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get("suggestExamples") !== "1") return;
+    const raw = url.searchParams.get("exampleCounts");
     url.searchParams.delete("suggestExamples");
+    url.searchParams.delete("exampleCounts");
     window.history.replaceState(null, "", url);
-    void suggestExamples();
+    let counts: ExerciseCounts | undefined;
+    try { if (raw) counts = JSON.parse(raw); } catch { /* Use defaults for an invalid link. */ }
+    void suggestExamples(undefined, counts);
   }, [suggestExamples]);
 
   // Live progress for every video in the lesson; reopened after a batch so new videos are included at once.
@@ -143,13 +158,17 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const outline = groups.map(({ item }) => item);
   const topics = groups.filter(({ item }) => item.kind !== "problem");
   const problems = groups.filter(({ item }) => item.kind === "problem");
-  const attached = new Set(groups.filter(({ example }) => example).map(({ item }) => item.id));
+  const missingSolutions = problems.filter(({ item }) => !item.solution?.trim()).map(({ item }) => item.id);
+  const examples = groups.flatMap((group) => group.examples);
+  const examplesByTopic = new Map(topics.map(({ item, examples }) => [item.id, examples]));
   const exerciseTopics = new Set(groups.filter(({ questions }) => questions.length).map(({ item }) => item.id));
   const topicsReady = topics.filter(({ item }) => item.status === "done").length;
   const topicsRunning = topics.filter(({ item }) => item.status === "running").length;
-  const examplesReady = groups.filter(({ example }) => example?.status === "done").length;
-  const examplesRunning = groups.filter(({ example }) => example?.status === "running").length;
-  const canSuggest = topics.some(({ item, example }) => !example && !item.exampleSkipped);
+  const examplesReady = examples.filter((example) => example.status === "done").length;
+  const examplesRunning = examples.filter((example) => example.status === "running").length;
+  const missingDefaultExamples = (examples: Item[]) => exerciseSize(missingWorkedExampleCounts(examples, DEFAULT_WORKED_EXAMPLE_COUNTS));
+  const canSuggest = topics.some(({ item, examples }) => !item.exampleSkipped && missingDefaultExamples(examples) > 0);
+  const exampleRoom = LESSON_WORKED_EXAMPLE_LIMIT - examples.length;
   const exerciseRows = groups.filter(({ item }) => item.kind === "topic").map(({ item, questions }) => {
     const status: ExerciseStatus = !questions.length ? "missing" : item.exercisePublished ? "published" : "draft";
     return { item, status, questions };
@@ -161,22 +180,53 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const exerciseUrl = (topicId: string) => `/api/lessons/${id}/items/${topicId}/exercise`;
   const canPresent = lessonSteps(lesson.items).length > 0;
 
-  const generateExercises = async (topics: Item[]) => {
+  const availableQuestionSlots = Math.max(0, LESSON_ITEM_LIMIT - lesson.items.filter((item) => !item.exampleFor).length);
+  const toggleExampleCustomization = (topicId: string | null) => {
+    setExampleCustomization((current) => current?.topicId === topicId ? null : { topicId, counts: DEFAULT_WORKED_EXAMPLE_COUNTS });
+  };
+  const exampleOptions = (topicId: string | null) => {
+    if (exampleCustomization?.topicId !== topicId) return null;
+    const { counts } = exampleCustomization;
+    const total = exerciseSize(counts);
+    const targets = topics.filter(({ item }) => topicId ? item.id === topicId : !item.exampleSkipped);
+    const added = targets.reduce((sum, { examples }) => sum + exerciseSize(missingWorkedExampleCounts(examples, counts)), 0);
+    const canGenerate = total > 0 && total <= MAX_EXERCISE_QUESTIONS && added > 0 && added <= exampleRoom;
+    return (
+      <form className="mt-3 rounded-[8px] border border-subtle bg-raised p-3" onSubmit={(event) => {
+        event.preventDefault();
+        if (!busy && !suggesting && canGenerate) void suggestExamples(topicId ?? undefined, counts);
+      }}>
+        <WorkedExampleCounts counts={counts} disabled={busy || suggesting} onChange={(next) => setExampleCustomization({ topicId, counts: next })} />
+        <p className="mt-2 t-small text-fg2">Existing examples count toward these totals and stay in the lesson.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={busy || suggesting || !canGenerate}><Sparkles size={15} aria-hidden />Generate custom examples</Button>
+          <span role="status" className="t-small text-fg2">
+            {total < 1 || total > MAX_EXERCISE_QUESTIONS ? `Choose 1–${MAX_EXERCISE_QUESTIONS} examples per item`
+              : added > exampleRoom ? `Room for ${exampleRoom} more examples` : `${added} new example${added === 1 ? "" : "s"}`}
+          </span>
+        </div>
+      </form>
+    );
+  };
+  const generateExercises = async (topics: Item[], counts?: ExerciseCounts) => {
     setBusy(true);
     setError("");
     setNotice("");
     let created = 0;
     let topicCount = 0;
-    const capacity = Math.floor((LESSON_ITEM_LIMIT - lesson.items.length) / EXERCISE_SIZE);
+    const questionCount = exerciseSize(counts ?? DEFAULT_EXERCISE_COUNTS);
+    const capacity = Math.floor(availableQuestionSlots / questionCount);
     try {
-      for (const topic of topics.slice(0, Math.max(0, capacity))) {
+      for (const topic of topics.slice(0, capacity)) {
         setGeneratingExerciseFor(topic.id);
-        const result = await api<{ created: boolean }>(exerciseUrl(topic.id), "POST");
+        const result = await api<{ created: boolean }>(exerciseUrl(topic.id), "POST", counts && { counts });
         if (result.created) created++;
         topicCount++;
       }
       if (topicCount < topics.length) {
-        setError(`Stopped before ${conceptName(topics[topicCount])}. There is room for fewer than ${EXERCISE_SIZE} more items in this lesson.`);
+        setError(`Stopped before ${conceptName(topics[topicCount])}. There is room for fewer than ${questionCount} more questions in this lesson.`);
+      } else {
+        setExerciseCustomization(null);
       }
     } catch (e) {
       setError(`Stopped at ${conceptName(topics[topicCount])}. ${e instanceof Error ? e.message : "Try again."}`);
@@ -187,6 +237,53 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
       setGeneratingExerciseFor(null);
       setBusy(false);
     }
+  };
+
+  const toggleExerciseCustomization = (topicId: string | null) => {
+    setExerciseCustomization((current) => current?.topicId === topicId ? null : { topicId, counts: DEFAULT_EXERCISE_COUNTS });
+  };
+
+  const exerciseOptions = (targets: Item[], topicId: string | null) => {
+    if (exerciseCustomization?.topicId !== topicId) return null;
+    const { counts } = exerciseCustomization;
+    const total = exerciseSize(counts);
+    const limit = Math.min(MAX_EXERCISE_QUESTIONS, availableQuestionSlots);
+    const panelId = topicId ? `exercise-options-${topicId}` : "exercise-options-all";
+    return (
+      <form id={panelId} className="mt-3 rounded-[8px] border border-subtle bg-raised p-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!busy && !suggesting && total > 0 && total <= limit) void generateExercises(targets, counts);
+        }}>
+        <fieldset disabled={busy || suggesting}>
+          <legend className="t-small font-medium">Questions per exercise</legend>
+          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {EXERCISE_TYPES.map((type) => (
+              <label key={type} className="flex flex-col justify-end gap-1 t-small">
+                {EXERCISE_TYPE_LABELS[type]}
+                <select className="min-h-9 rounded-[7px] border border-subtle bg-surface px-2"
+                  value={counts[type]} onChange={(event) => {
+                    const count = Number(event.target.value);
+                    setExerciseCustomization({ topicId, counts: { ...counts, [type]: count } });
+                  }}>
+                  {Array.from({ length: MAX_EXERCISE_QUESTIONS + 1 }, (_, count) => <option key={count}>{count}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button type="submit" disabled={!total || total > limit}>
+              <Sparkles size={15} aria-hidden />{topicId ? "Generate custom exercise" : "Generate custom exercises"}
+            </Button>
+            <span role="status" className="t-small text-fg2">
+              {total} selected · {limit ? `Choose 1–${limit}` : "No question slots available"}
+              {topicId === null && total > 0 && total <= limit && total * targets.length > availableQuestionSlots
+                && ` · Room for ${Math.floor(availableQuestionSlots / total)} of ${targets.length} exercises`}
+            </span>
+          </div>
+        </fieldset>
+      </form>
+    );
   };
 
   const move = (itemId: string, dir: -1 | 1) => {
@@ -215,6 +312,37 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
     finally { setExtracting(""); if (fileRef.current) fileRef.current.value = ""; }
   };
 
+  const solveMissing = async (itemIds: string[]) => {
+    if (!itemIds.length) return;
+    setSolvingProblems(true);
+    let solved = 0;
+    let failed = 0;
+    try {
+      for (let i = 0; i < itemIds.length; i += PROBLEM_SOLVE_BATCH_LIMIT) {
+        const result = await api<{ solved: number; failed: number }>(`/api/lessons/${id}/problems/solve`, "POST", {
+          itemIds: itemIds.slice(i, i + PROBLEM_SOLVE_BATCH_LIMIT),
+        });
+        solved += result.solved;
+        failed += result.failed;
+      }
+      if (failed) setError(`Could not save a verified solution for ${failed} problem${failed === 1 ? "" : "s"}. Check that each question has all the information it needs, then try again.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not finish solving the additional problems. Try again.");
+    } finally {
+      setSolvingProblems(false);
+      if (solved) setNotice(`Saved ${solved} step-by-step solution${solved === 1 ? "" : "s"}.`);
+    }
+  };
+
+  const addDrafts = () => void act(async () => {
+    const { added, missingSolutionIds } = await api<{ added: number; missingSolutionIds: string[] }>(
+      `/api/lessons/${id}`, "POST", { problems: drafts?.filter((draft) => draft.keep) },
+    );
+    setDrafts(null);
+    setNotice(`Added ${added} problem${added === 1 ? "" : "s"}.`);
+    await solveMissing(missingSolutionIds);
+  });
+
   const voice = presetById(lesson.settings.narrator)?.label ?? (lesson.settings.narrator === "clone" ? "your voice" : lesson.settings.narrator);
   const shareUrl = lesson.shareToken ? `${typeof window !== "undefined" ? window.location.origin : ""}/l/${lesson.shareToken}` : "";
 
@@ -228,12 +356,18 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
     const example = !!it.exampleFor;
     const canEdit = !busy && !exercise?.exercisePublished && it.status !== "running" && it.status !== "paused";
     const explainer = it.kind !== "problem";
+    const stepByStep = !explainer && !exercise;
     const anchor = example ? outline.find((item) => item.id === it.exampleFor) : undefined;
-    const name = exercise ? `Question ${idx + 1} for ${conceptName(exercise)}` : it.title || (anchor ? `Worked example for ${conceptName(anchor)}` : explainer ? conceptName(it) : `Problem ${idx + 1}`);
+    const name = exercise ? `Question ${idx + 1} for ${conceptName(exercise)}` : it.title || (anchor ? `Worked example ${idx + 1} for ${conceptName(anchor)}` : explainer ? conceptName(it) : `Problem ${idx + 1}`);
     const position = outline.findIndex((item) => item.id === it.id);
-    const kind = exercise ? { label: `${idx + 1}. ${EXERCISE_STYLES[idx]}`, cls: "border-teal/40 text-teal" }
-      : example ? { label: "Worked example", cls: "border-blue/40 text-blue" } : KIND[it.kind];
-    const attachments = [attached.has(it.id) ? "worked example" : "", exerciseTopics.has(it.id) ? "exercise" : ""].filter(Boolean);
+    const parentTopic = it.kind === "topic" ? topicParentName(it.text) : undefined;
+    // Older exercises always used the four default types in this order.
+    const exerciseType = it.exerciseType ?? EXERCISE_TYPES[idx];
+    const kind = exercise ? { label: `${idx + 1}. ${exerciseType ? EXERCISE_TYPE_LABELS[exerciseType] : "Question"}`, cls: "border-teal/40 text-teal" }
+      : example ? { label: it.exampleType ? EXERCISE_TYPE_LABELS[it.exampleType] : "Worked example", cls: "border-blue/40 text-blue" }
+      : parentTopic ? { ...KIND.topic, label: "Subtopic" } : KIND[it.kind];
+    const topicExamples = examplesByTopic.get(it.id) ?? [];
+    const attachments = [topicExamples.length ? "worked examples" : "", exerciseTopics.has(it.id) ? "exercise" : ""].filter(Boolean);
     const removeMessage = attachments.length
       ? `Remove this topic and its ${attachments.join(" and ")}? Their videos stay in your Library.`
       : "Remove this item from the lesson? Its video stays in your Library.";
@@ -255,7 +389,9 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
             <input type="checkbox" aria-label={`Select ${name}`} checked={selected.has(it.id)} onChange={() => toggle(it.id)} disabled={!runnable(it)}
               title={runnable(it) ? undefined : "Already made or in progress"} className="size-4" />
             <span className={`t-caption px-2 py-0.5 rounded-full border ${kind.cls}`}>{kind.label}</span>
-            <span className="t-caption"><Status it={it} /></span>
+            <span className="inline-flex items-center gap-1 t-caption">
+              {example && <span className="text-fg2">Video</span>}<Status it={it} />
+            </span>
             {it.cost ? <span className="t-caption text-fg2">{money(it.cost)}</span> : null}
             <span className="flex-1" />
             <div className="flex items-center gap-1">
@@ -290,9 +426,26 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
               <>
                 {anchor && <p className="mb-1 t-caption text-fg2">Topic <a href={`#item-${anchor.id}`} className="font-medium text-blue hover:underline">{conceptName(anchor)}</a></p>}
                 {it.title && !exercise && <p className="font-medium">{it.title}</p>}
-                {it.kind !== "problem" ? <p className="text-fg2">{conceptName(it)}{subtopicOf(it) && <span className="text-fg2"> · in {subtopicOf(it)}</span>}</p> : <MathText text={it.text} previewLines={exercise ? undefined : 3} className={exercise ? "text-fg2 whitespace-pre-wrap break-words" : "text-fg2"} />}
+                {it.kind !== "problem" ? <p className="text-fg2">{conceptName(it)}{parentTopic && <span className="text-fg2"> · in {parentTopic}</span>}</p> : <MathText text={it.text} previewLines={exercise || example ? undefined : 3} className="text-fg2 whitespace-pre-wrap break-words" />}
                 {it.exerciseFigure && <ExerciseDiagram figure={it.exerciseFigure} />}
-                {it.answer && <p className="t-small text-fg2 mt-1">Answer key: {it.answer}</p>}
+                {it.solution ? (
+                  <details className="mt-2 rounded-[7px] border border-subtle p-2">
+                    <summary className="cursor-pointer t-small font-medium text-blue">{stepByStep ? "Step-by-step solution" : "Text solution"}</summary>
+                    <div className="mt-2 text-fg2">
+                      {stepByStep ? (
+                        <ol className="list-decimal space-y-1 pl-5">
+                          {it.solution.split(/\n+/).map((step) => step.trim()).filter(Boolean).map((step, index) => <li key={index}><MathText text={step} className="t-small break-words" /></li>)}
+                        </ol>
+                      ) : <MathText text={it.solution} className="t-small whitespace-pre-wrap break-words" />}
+                      {it.answer && (
+                        <div className="mt-2">
+                          <span className="t-small font-medium">Final answer</span>
+                          <MathText text={it.answer} className="t-small whitespace-pre-wrap break-words" />
+                        </div>
+                      )}
+                    </div>
+                  </details>
+                ) : it.answer && <p className="t-small text-fg2 mt-1">Answer key: {it.answer}</p>}
                 {it.status === "failed" && it.error && <p className="t-small text-red mt-1">{it.error}</p>}
               </>
             )}
@@ -305,21 +458,25 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
               <div className="mt-2 flex flex-wrap gap-1">
                 <Button variant="ghost" disabled={!canEdit} onClick={() => setEditing({ id: it.id, mode: "edit" })}>Edit example</Button>
                 <Button variant="ghost" disabled={!canEdit} onClick={() => setEditing({ id: it.id, mode: "replace" })}>Replace</Button>
-                <Button variant="ghost" disabled={!canEdit} onClick={() => void act(() => api(`/api/lessons/${id}/items/${it.id}`, "DELETE"), () => setNotice("Worked example skipped."))}>Skip example</Button>
+                <Button variant="ghost" disabled={!canEdit} onClick={() => void act(() => api(`/api/lessons/${id}/items/${it.id}`, "DELETE"), () => setNotice("Worked example removed."))}>Remove example</Button>
               </div>
             )}
-            {explainer && !attached.has(it.id) && (
+            {explainer && (
               <div className="mt-2 border-t border-subtle pt-2">
                 {editing?.id === it.id && editing.mode === "add" ? (
                   <EditItem mode="add" disabled={busy} onCancel={() => setEditing(null)}
                     onSave={(b) => act(() => api(`/api/lessons/${id}/examples`, "POST", { ...b, exampleFor: it.id }), () => setEditing(null))} />
                 ) : (
                   <div className="flex flex-wrap gap-1">
-                    {it.exampleSkipped && <span className="self-center t-small text-fg2">Example skipped</span>}
-                    <Button variant="ghost" disabled={busy || suggesting} onClick={() => setEditing({ id: it.id, mode: "add" })}><Plus size={15} aria-hidden />Add worked example</Button>
-                    <Button variant="ghost" disabled={busy || suggesting} onClick={() => void suggestExamples(it.id)}>Suggest example</Button>
+                    <Button variant="ghost" disabled={busy || suggesting || !exampleRoom} onClick={() => setEditing({ id: it.id, mode: "add" })}><Plus size={15} aria-hidden />Add worked example</Button>
+                    {missingDefaultExamples(topicExamples) > 0 && (
+                      <Button variant="ghost" disabled={busy || suggesting || !exampleRoom} onClick={() => void suggestExamples(it.id)}>Generate worked examples</Button>
+                    )}
+                    <Button variant="ghost" disabled={busy || suggesting || !exampleRoom} aria-expanded={exampleCustomization?.topicId === it.id}
+                      onClick={() => toggleExampleCustomization(it.id)}>Customize examples</Button>
                   </div>
                 )}
+                {exampleOptions(it.id)}
               </div>
             )}
             {watching === it.id && it.status === "done" && (
@@ -333,6 +490,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
 
   const exerciseCard = ({ item: topic, status, questions }: (typeof exerciseRows)[number]) => {
     const published = topic.exercisePublished;
+    const textReady = questions.filter((question) => question.solution).length;
     const ready = questions.filter((question) => question.status === "done").length;
     const generating = questions.filter((question) => question.status === "running").length;
     const solutionIds = questions.filter(runnable).map((question) => question.id);
@@ -348,17 +506,24 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
                 <h3 id={headingId} className="font-medium">{conceptName(topic)} exercise</h3>
                 <p className="t-small text-fg2 mt-1">
                   <span className={published ? "font-medium text-green" : status === "draft" ? "font-medium text-teal" : undefined}>{EXERCISE_STATUS[status]}</span>
+                  {textReady > 0 && ` · ${textReady} of ${questions.length} text solutions ready`}
                   {questions.length > 0 && ` · ${ready} of ${questions.length} video solutions ready`}
                   {generating > 0 && ` · ${generating} generating`}
                 </p>
               </div>
               {status === "missing" && (
-                <Button variant="secondary" disabled={busy || suggesting} onClick={() => void generateExercises([topic])}>
-                  {generatingExerciseFor === topic.id ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Sparkles size={15} aria-hidden />}
-                  {generatingExerciseFor === topic.id ? "Generating exercise…" : "Generate exercise"}
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="secondary" disabled={busy || suggesting} onClick={() => void generateExercises([topic])}>
+                    {generatingExerciseFor === topic.id ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Sparkles size={15} aria-hidden />}
+                    {generatingExerciseFor === topic.id ? "Generating exercise…" : "Generate exercise"}
+                  </Button>
+                  <Button variant="ghost" disabled={busy || suggesting} aria-expanded={exerciseCustomization?.topicId === topic.id}
+                    aria-controls={exerciseCustomization?.topicId === topic.id ? `exercise-options-${topic.id}` : undefined}
+                    aria-label={`Customize exercise for ${conceptName(topic)}`} onClick={() => toggleExerciseCustomization(topic.id)}>Customize</Button>
+                </div>
               )}
             </div>
+            {status === "missing" && exerciseOptions([topic], topic.id)}
             {questions.length > 0 && (
               <details className="group mt-3 border-t border-subtle pt-2">
                 <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-2 rounded-[7px] px-2 t-small font-medium text-blue hover:bg-raised [&::-webkit-details-marker]:hidden">
@@ -391,9 +556,9 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
                 {solutionIds.length > 0 && (
                   <div className="mt-3 flex flex-wrap items-center gap-3">
                     <Button variant="secondary" disabled={busy || hasUnsavedEdit} aria-describedby={`exercise-cost-${topic.id}`} onClick={() => void generate(solutionIds)}>
-                      <Sparkles size={15} aria-hidden />Generate solutions
+                      <Sparkles size={15} aria-hidden />Generate video solutions
                     </Button>
-                    <span id={`exercise-cost-${topic.id}`} className="t-small text-fg2">Up to {estimatedCost} for {solutionIds.length} solution{solutionIds.length === 1 ? "" : "s"}</span>
+                    <span id={`exercise-cost-${topic.id}`} className="t-small text-fg2">Up to {estimatedCost} for {solutionIds.length} video solution{solutionIds.length === 1 ? "" : "s"}</span>
                   </div>
                 )}
               </details>
@@ -406,7 +571,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
 
   return (
     <div className="w-full max-w-[920px] mx-auto pb-24">
-      {worksheetOpen && <WorksheetDialog lessonId={id} onClose={() => setWorksheetOpen(false)} />}
+      {worksheetOpen && <WorksheetDialog lessonId={id} kind={worksheetOpen} onClose={() => setWorksheetOpen(null)} />}
       <Breadcrumbs items={[{ label: "Lessons", href: "/lessons" }, { label: lesson.title }]} />
       <div className="mt-2 flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
@@ -426,7 +591,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
             </ButtonAnchor>
           )}
           {hasWorksheet && (
-            <Button variant="secondary" onClick={() => setWorksheetOpen(true)} title="Download exercises and problems as a branded PDF or Word worksheet">
+            <Button variant="secondary" onClick={() => setWorksheetOpen("practice")} title="Download exercises and problems as a branded PDF or Word worksheet">
               <FileDown size={16} aria-hidden />Worksheet
             </Button>
           )}
@@ -447,14 +612,14 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
         <h2 id="lesson-overview" className="t-h2">Lesson overview</h2>
         <div className="mt-3 grid gap-3 lg:grid-cols-3">
           <OverviewCard href="#lesson-topics" icon={<BookOpen size={17} aria-hidden />} tone="text-blue bg-blue/10"
-            label="Topic videos" value={`${topicsReady} / ${topics.length} ready`}
+            label="Explainer videos" value={`${topicsReady} / ${topics.length} ready`}
             detail={topicsRunning ? `${topicsRunning} generating` : topicsReady < topics.length ? `${topics.length - topicsReady} still to make` : undefined} />
           <OverviewCard href="#lesson-exercises" icon={<ClipboardList size={17} aria-hidden />} tone="text-teal bg-teal/10"
             label="Exercises" value={`${publishedExercises + draftExercises} / ${exerciseRows.length} generated`}
             detail={exerciseRows.length ? `${publishedExercises} published · ${draftExercises} draft${draftExercises === 1 ? "" : "s"}` : undefined} />
           <OverviewCard href="#lesson-examples" icon={<Lightbulb size={17} aria-hidden />} tone="text-purple bg-purple/10"
-            label="Worked examples" value={attached.size ? `${examplesReady} / ${attached.size} ready` : "None added"}
-            detail={examplesRunning ? `${examplesRunning} generating` : examplesReady < attached.size ? `${attached.size - examplesReady} still to make` : undefined} />
+            label="Worked examples" value={examples.length ? `${examples.length} added` : "None added"}
+            detail={examplesRunning ? `${examplesRunning} videos generating` : examplesReady ? `${examplesReady} video${examplesReady === 1 ? "" : "s"} ready` : undefined} />
         </div>
       </section>
 
@@ -490,7 +655,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
       </div>
 
       <section id="lesson-topics" aria-labelledby="lesson-topics-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
-        <h2 id="lesson-topics-heading" className="t-h2">Topic videos</h2>
+        <h2 id="lesson-topics-heading" className="t-h2">Explainer videos</h2>
         {topics.length ? (
           <ol className="mt-3 grid gap-2">
             {topics.map(({ item }) => itemCard(item, outline.indexOf(item)))}
@@ -510,16 +675,22 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
               </select>
             </label>
             {lesson.items.some((it) => it.exerciseFor) && (
-              <Button variant="secondary" onClick={() => setWorksheetOpen(true)}><FileDown size={16} aria-hidden />Download worksheet</Button>
+              <Button variant="secondary" onClick={() => setWorksheetOpen("practice")}><FileDown size={16} aria-hidden />Download worksheet</Button>
             )}
             {missingExercises.length > 0 && (
-              <Button variant="secondary" disabled={busy || suggesting} onClick={() => void generateExercises(missingExercises)}>
-                {generatingExerciseFor ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Sparkles size={15} aria-hidden />}
-                {generatingExerciseFor ? "Generating exercises…" : "Generate missing exercises"}
-              </Button>
+              <>
+                <Button variant="secondary" disabled={busy || suggesting} onClick={() => void generateExercises(missingExercises)}>
+                  {generatingExerciseFor ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Sparkles size={15} aria-hidden />}
+                  {generatingExerciseFor ? "Generating exercises…" : "Generate missing exercises"}
+                </Button>
+                <Button variant="ghost" disabled={busy || suggesting} aria-expanded={exerciseCustomization?.topicId === null}
+                  aria-controls={exerciseCustomization?.topicId === null ? "exercise-options-all" : undefined}
+                  onClick={() => toggleExerciseCustomization(null)}>Customize missing exercises</Button>
+              </>
             )}
           </div>}
         </div>
+        {missingExercises.length > 0 && exerciseOptions(missingExercises, null)}
         {!exerciseRows.length ? <p className="mt-2 t-small text-fg2">There are no topics to generate exercises for.</p> : (
           <>
             <ol className="mt-3 grid gap-2">{exerciseRows.map(exerciseCard)}</ol>
@@ -531,16 +702,26 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
       <section id="lesson-examples" aria-labelledby="lesson-examples-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="lesson-examples-heading" className="t-h2">Worked examples</h2>
-          {(canSuggest || suggesting) && (
-            <Button variant="secondary" disabled={suggesting || busy} onClick={() => void suggestExamples()}>
-              {suggesting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Sparkles size={16} aria-hidden />}
-              {suggesting ? "Suggesting examples…" : "Suggest worked examples"}
-            </Button>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {examples.length > 0 && (
+              <Button variant="secondary" onClick={() => setWorksheetOpen("examples")}><FileDown size={16} aria-hidden />Download worked solutions</Button>
+            )}
+            {(canSuggest || suggesting) && (
+              <Button variant="secondary" disabled={suggesting || busy || !exampleRoom} onClick={() => void suggestExamples()}>
+                {suggesting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Sparkles size={16} aria-hidden />}
+                {suggesting ? "Generating examples…" : "Generate worked examples"}
+              </Button>
+            )}
+            {topics.some(({ item }) => !item.exampleSkipped) && (
+              <Button variant="ghost" disabled={suggesting || busy || !exampleRoom} aria-expanded={exampleCustomization?.topicId === null}
+                onClick={() => toggleExampleCustomization(null)}>Customize for the lesson</Button>
+            )}
+          </div>
         </div>
-        {attached.size > 0 ? (
+        {exampleOptions(null)}
+        {examples.length > 0 ? (
           <ol className="mt-3 grid gap-2">
-            {groups.map(({ example }, index) => example && itemCard(example, index))}
+            {topics.flatMap(({ examples }) => examples.map((example, index) => itemCard(example, index)))}
           </ol>
         ) : <p className="mt-2 t-small text-fg2">
           {topics.length ? "No worked examples yet. You can add one from a topic card." : "No worked examples in this lesson."}
@@ -548,7 +729,24 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
       </section>
 
       <section id="lesson-problems" aria-labelledby="lesson-problems-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
-        <h2 id="lesson-problems-heading" className="t-h2">Additional problems</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="lesson-problems-heading" className="t-h2">Additional problems</h2>
+          {problems.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {(missingSolutions.length > 0 || solvingProblems) && (
+                <Button variant="secondary" disabled={busy} onClick={() => void act(() => solveMissing(missingSolutions))}>
+                  <Sparkles size={16} aria-hidden />Solve missing problems
+                </Button>
+              )}
+              <Button variant="secondary" disabled={busy} onClick={() => setWorksheetOpen("problems")}>
+                <FileDown size={16} aria-hidden />Download additional problems
+              </Button>
+            </div>
+          )}
+        </div>
+        {solvingProblems && (
+          <p role="status" className="mt-2 flex items-center gap-2 t-small text-fg2"><Loader2 size={16} className="animate-spin" aria-hidden />Generating step-by-step solutions…</p>
+        )}
         <Card className="mt-3 p-4">
           <div className="flex flex-wrap items-center gap-3">
             <h3 className="font-medium">Add problems</h3>
@@ -575,7 +773,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
                 </label>
               ))}
               <div className="flex gap-2">
-                <Button disabled={busy || !drafts.some((d) => d.keep)} onClick={() => void act(() => api(`/api/lessons/${id}`, "POST", { problems: drafts.filter((d) => d.keep) }), () => { setNotice(`Added ${drafts.filter((d) => d.keep).length} problems.`); setDrafts(null); })}>
+                <Button disabled={busy || !drafts.some((d) => d.keep)} onClick={addDrafts}>
                   Add {drafts.filter((d) => d.keep).length} to lesson
                 </Button>
                 <Button variant="ghost" onClick={() => setDrafts(null)}>Discard</Button>

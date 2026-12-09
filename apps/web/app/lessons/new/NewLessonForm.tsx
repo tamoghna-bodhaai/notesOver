@@ -3,12 +3,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui";
+import { WorkedExampleCounts } from "@/components/WorkedExampleCounts";
+import { DEFAULT_WORKED_EXAMPLE_COUNTS, LESSON_WORKED_EXAMPLE_LIMIT, MAX_EXERCISE_QUESTIONS, exerciseSize } from "@/lib/exerciseSettings";
 import { PRESETS } from "@/lib/presets";
 import { useStore } from "@/lib/store";
-import { TopicList, chapterKeys, type ChapterItem, type Picker } from "@/app/topics/TopicList";
+import { TopicList, type ChapterItem, type Picker } from "@/app/topics/TopicList";
 
 type Unit = { name: string; marks?: number; chapters: ChapterItem[] };
-type InitialSelection = { chapterId: string; key: string; title: string; openTopic?: string };
+type InitialSelection = { chapterId: string; keys: string[]; title: string; openTopic: string };
 
 export function NewLessonForm({ board, grade, subject, units, context, initial }: {
   board: string;
@@ -22,9 +24,10 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
   const settings = useStore((s) => s.settings);
   const cloneReady = useStore((s) => s.voice.status === "ready");
   const [chapter, setChapter] = useState(initial?.chapterId ?? "");
-  const [picked, setPicked] = useState(() => new Set(initial ? [initial.key] : []));
+  const [picked, setPicked] = useState(() => new Set(initial?.keys));
   const [title, setTitle] = useState(initial?.title ?? "");
   const [includeExamples, setIncludeExamples] = useState(true);
+  const [exampleCounts, setExampleCounts] = useState(DEFAULT_WORKED_EXAMPLE_COUNTS);
   const [length, setLength] = useState<string>(settings.length ?? "medium");
   const [style, setStyle] = useState<string>(settings.style ?? "intuitive");
   const [narrator, setNarrator] = useState<string>(settings.narrator && (settings.narrator !== "clone" || cloneReady) ? settings.narrator : "hinglish-f");
@@ -42,17 +45,15 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
   };
   const picker: Picker = {
     chapterId: chapter || null, picked,
-    toggle: (ch, key) => guard(ch, () => {
+    toggle: (ch, keys) => guard(ch, () => {
       const base = ch.id === chapter ? new Set(picked) : new Set<string>();
-      if (base.has(key)) base.delete(key); else base.add(key);
+      const all = keys.every((key) => base.has(key));
+      for (const key of keys) {
+        if (all) base.delete(key);
+        else base.add(key);
+      }
       setChapter(ch.id); setPicked(base);
       setAnnounce(`${base.size} selected from ${ch.name}.`);
-    }),
-    toggleChapter: (ch) => guard(ch, () => {
-      const keys = chapterKeys(ch);
-      const everything = ch.id === chapter && keys.every((k) => picked.has(k));
-      setChapter(ch.id); setPicked(everything ? new Set() : new Set(keys));
-      setAnnounce(`${everything ? 0 : keys.length} selected from ${ch.name}.`);
     }),
   };
   const selection = [...picked].map((k) => {
@@ -60,6 +61,9 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
     const [within, name] = k.slice(4).split("\u0000");
     return { kind: "topic" as const, name, within };
   });
+  const examplesPerItem = exerciseSize(exampleCounts);
+  const tooManyExamples = examplesPerItem * picked.size > LESSON_WORKED_EXAMPLE_LIMIT;
+  const invalidExampleCounts = examplesPerItem < 1 || examplesPerItem > MAX_EXERCISE_QUESTIONS || tooManyExamples;
 
   const create = async () => {
     setBusy(true); setError("");
@@ -67,7 +71,8 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
       const r = await fetch("/api/lessons", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ board, grade, subject, chapterId: chapter, title: title || undefined, settings: { length, style, narrator }, selection }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Couldn't create the lesson");
-      router.push(`/lessons/${d.id}${includeExamples ? "?suggestExamples=1" : ""}`);
+      const next = includeExamples ? new URLSearchParams({ suggestExamples: "1", exampleCounts: JSON.stringify(exampleCounts) }) : null;
+      router.push(`/lessons/${d.id}${next ? `?${next}` : ""}`);
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); setBusy(false); }
   };
 
@@ -101,13 +106,23 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
               {cloneReady && <option value="clone">My voice</option>}
               {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label} · {p.languageLabel}</option>)}
             </select>
-            <span className="t-small text-fg2">{picked.size} item{picked.size === 1 ? "" : "s"} from {current.name}</span>
+            <span className="t-small text-fg2">{picked.size} explainer video{picked.size === 1 ? "" : "s"} from {current.name}</span>
             <label className="flex items-center gap-2 t-small text-fg2">
               <input type="checkbox" checked={includeExamples} onChange={(e) => setIncludeExamples(e.target.checked)} className="size-4" />
-              Include worked examples
+              Include worked examples with solutions
             </label>
-            <Button onClick={create} disabled={busy}>{busy && <Loader2 size={16} className="animate-spin" aria-hidden />}{busy ? "Creating…" : "Create lesson"}</Button>
+            <Button onClick={create} disabled={busy || (includeExamples && invalidExampleCounts)}>{busy && <Loader2 size={16} className="animate-spin" aria-hidden />}{busy ? "Creating…" : "Create lesson"}</Button>
           </div>
+          {includeExamples && (
+            <details className="rounded-[7px] border border-subtle p-2.5">
+              <summary className="cursor-pointer t-small font-medium">Customize worked examples · {examplesPerItem} per item</summary>
+              <div className="mt-3"><WorkedExampleCounts counts={exampleCounts} onChange={setExampleCounts} disabled={busy} /></div>
+            </details>
+          )}
+          {includeExamples && invalidExampleCounts && <p role="status" className="t-small text-red">
+            {tooManyExamples ? `A lesson holds up to ${LESSON_WORKED_EXAMPLE_LIMIT} worked examples. Reduce the counts or select fewer topics.`
+              : `Choose 1–${MAX_EXERCISE_QUESTIONS} worked examples per item.`}
+          </p>}
           {error && <p role="alert" className="text-red t-small">{error}</p>}
         </section>
       )}

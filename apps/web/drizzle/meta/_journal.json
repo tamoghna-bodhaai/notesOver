@@ -64,6 +64,20 @@
       "when": 1796802756393,
       "tag": "0008_school_branding",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796808167541,
+      "tag": "0009_exercise_question_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796808343572,
+      "tag": "0010_worked_example_sets",
+      "breakpoints": true
     }
   ]
 }
