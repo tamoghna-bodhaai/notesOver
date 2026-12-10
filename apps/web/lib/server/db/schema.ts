@@ -8,6 +8,7 @@ import { bigint, bigserial, boolean, doublePrecision, index, integer, jsonb, pgT
 import type { ExerciseFigure } from "../../exerciseFigure";
 import type { ExerciseType } from "../../exerciseSettings";
 import type { Brand } from "../../brand";
+import type { StudentProgress } from "../../studentPractice";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 const created = () => ts("created_at").notNull().defaultNow();
@@ -32,6 +33,7 @@ export const users = pgTable("users", {
   lastSeenAt: ts("last_seen_at"),
   inviteLessonId: uuid("invite_lesson_id").references((): AnyPgColumn => lessons.id, { onDelete: "cascade" }),
   inviteTokenHash: text("invite_token_hash").unique(),
+  claimedBy: uuid("claimed_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }), // invite rows: the student account that claimed it
   createdAt: created(),
   updatedAt: updated(),
 }, (t) => [
@@ -275,6 +277,21 @@ export const lessonItems = pgTable("lesson_items", {
   uniqueIndex("lesson_items_example_for_pos_idx").on(t.exampleFor, t.pos),
   uniqueIndex("lesson_items_exercise_for_pos_idx").on(t.exerciseFor, t.pos),
 ]);
+
+/** Progress follows the invited student even if the invite link is replaced. */
+export const studentLessonProgress = pgTable("student_lesson_progress", {
+  lessonId: uuid("lesson_id").notNull().references(() => lessons.id, { onDelete: "cascade" }),
+  studentId: uuid("student_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  progress: jsonb("progress").$type<StudentProgress>().notNull(),
+}, (t) => [primaryKey({ columns: [t.lessonId, t.studentId] })]);
+
+/** Lessons a signed-in student account can open from /s. source: invite (claimed link) | demo | teacher. */
+export const studentLessons = pgTable("student_lessons", {
+  studentId: uuid("student_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  lessonId: uuid("lesson_id").notNull().references(() => lessons.id, { onDelete: "cascade" }),
+  source: text("source").notNull().default("invite"),
+  assignedAt: ts("assigned_at").notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.studentId, t.lessonId] }), index("student_lessons_lesson_idx").on(t.lessonId)]);
 
 /** Cross-user reuse: one finished video per cache key (concept+board+language or normalized problem text + settings). */
 export const videoCache = pgTable("video_cache", {

@@ -7,14 +7,14 @@ import { problemBlocks } from "@/lib/problem-tables";
 
 type Variant = "primary" | "secondary" | "ghost" | "destructive" | "destructive-solid";
 const variants: Record<Variant, string> = {
-  primary: "bg-blue text-on-accent elev-1 hover:brightness-110",
+  primary: "bg-cta text-on-cta elev-1 hover:brightness-125",
   secondary: "bg-surface border border-subtle text-fg elev-1 hover:bg-raised",
   ghost: "text-blue hover:bg-raised",
   destructive: "border border-red text-red hover:bg-red/10",
   "destructive-solid": "bg-red text-on-accent hover:brightness-110",
 };
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-[7px] px-3.5 h-11 md:h-9 min-w-11 font-medium text-[13.5px] transition-[transform,filter,background-color] duration-[120ms] ease-smooth active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-2 rounded-full px-4 h-11 md:h-9 min-w-11 font-medium text-[13.5px] transition-[transform,filter,background-color] duration-[120ms] ease-smooth active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none";
 
 export function Button({ variant = "primary", className = "", ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return <button className={`${base} ${variants[variant]} ${className}`} {...p} />;
@@ -30,7 +30,7 @@ export function ButtonAnchor({ variant = "primary", className = "", ...p }: Reac
 }
 
 export function Card({ className = "", children, ...p }: { className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={`bg-surface border border-subtle rounded-[10px] elev-1 ${className}`} {...p}>{children}</div>;
+  return <div className={`bg-surface border border-subtle rounded-[20px] elev-1 ${className}`} {...p}>{children}</div>;
 }
 
 const TAG_ACCENT: Record<string, string> = {
@@ -45,7 +45,7 @@ const TAG_ACCENT: Record<string, string> = {
   probability: "text-red border-red/40",
 };
 export function Chip({ label }: { label: string }) {
-  return <span className={`t-caption inline-flex items-center rounded-[6px] border px-2 py-0.5 ${TAG_ACCENT[label] ?? "text-fg2 border-subtle"}`}>{label}</span>;
+  return <span className={`t-caption inline-flex items-center rounded-full border px-2.5 py-0.5 ${TAG_ACCENT[label] ?? "text-fg2 border-subtle"}`}>{label}</span>;
 }
 
 /** Spoken-ish aria-label from LaTeX source. */
@@ -149,10 +149,29 @@ export function SineArt({ className = "", color = "var(--accent-blue)" }: { clas
   );
 }
 
+/** Signature empty state art: a seedling that draws its stem, then unfurls two leaves. */
+export function SproutArt({ className = "" }: { className?: string }) {
+  const leaf = (d: string, origin: string, delay: string, fill: string) => (
+    <path d={d} className="sprout-leaf" style={{ transformOrigin: origin, animationDelay: delay }}
+      fill={fill} stroke="var(--accent-blue)" strokeWidth="1.5" strokeLinejoin="round" />
+  );
+  return (
+    <svg viewBox="0 0 200 110" className={className} aria-hidden>
+      <line x1="30" y1="97" x2="170" y2="97" stroke="var(--border-subtle)" strokeWidth="1.5" strokeLinecap="round" />
+      <ellipse cx="100" cy="98" rx="30" ry="4.5" fill="var(--bg-raised)" />
+      <path d="M100 97 C100 84 97 72 100 60 C102 50 101 40 101 30" pathLength={1} className="write-path"
+        fill="none" stroke="var(--accent-blue)" strokeWidth="2.5" strokeLinecap="round" />
+      {leaf("M100 66 C87 67 75 59 70 46 C85 45 97 53 100 66 Z", "100px 66px", "0.9s", "var(--chip)")}
+      {leaf("M101 46 C113 46 125 38 130 25 C115 24 104 33 101 46 Z", "101px 46px", "1.2s", "var(--marker)")}
+      <circle cx="101" cy="28" r="3.5" className="sprout-leaf" style={{ transformOrigin: "101px 28px", animationDelay: "1.5s" }} fill="var(--accent-blue)" />
+    </svg>
+  );
+}
+
 export function EmptyState({ title, body, cta }: { title: string; body?: string; cta?: ReactNode }) {
   return (
     <div className="flex flex-col items-center text-center py-16 px-6 gap-4">
-      <SineArt className="w-56 h-20" />
+      <SproutArt className="w-44 h-24" />
       <p className="text-fg2 max-w-sm">{title}</p>
       {body && <p className="t-small text-fg3 max-w-md break-words">{body}</p>}
       {cta}
@@ -180,10 +199,10 @@ export function timeAgo(t: number) {
   return new Date(t).toLocaleDateString();
 }
 
-/** Sets the tab title ("Real Numbers · notesOver") so tabs, history and screen readers can tell pages apart. */
+/** Sets the tab title ("Real Numbers · xplAIn") so tabs, history and screen readers can tell pages apart. */
 export function usePageTitle(title: string | null | undefined) {
   useEffect(() => {
-    if (title) document.title = `${title} · notesOver`;
+    if (title) document.title = `${title} · xplAIn`;
   }, [title]);
 }
 

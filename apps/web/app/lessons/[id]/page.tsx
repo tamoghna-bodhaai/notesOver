@@ -1,13 +1,17 @@
 "use client";
+import { VineNode, VineSummary, vineListClass } from "@/components/ChapterVine";
 import Link from "next/link";
 import { use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, BookOpen, FileDown, Check, ChevronDown, ClipboardList, Copy, Download, ExternalLink, Lightbulb, Loader2, MonitorPlay, Pause, Pencil, Play, PlayCircle, Plus, RotateCcw, Share2, Sparkles, Trash2, Upload, X } from "lucide-react";
+import { ArrowDown, ArrowUp, FileDown, Check, ChevronDown, Copy, Download, ExternalLink, Loader2, MonitorPlay, Pause, Pencil, Play, PlayCircle, Plus, RotateCcw, Clapperboard, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import { ActionMenu, Breadcrumbs, Button, ButtonAnchor, ButtonLink, Card, EmptyState, MathText, usePageTitle, type MenuAction } from "@/components/ui";
 import { boardLabel, lengthLabel, styleLabel, subjectLabel } from "@/lib/labels";
 import { presetById } from "@/lib/presets";
 import { VideoOptions } from "@/components/Composer";
 import { StudentInvites } from "@/components/StudentInvites";
+import { StudentTicket } from "@/components/StudentTicket";
+import { LessonGarden } from "@/components/LessonGarden";
+import { showBloom } from "@/lib/toasts";
 import { WorksheetDialog } from "@/components/WorksheetDialog";
 import { WorkedExampleCounts } from "@/components/WorkedExampleCounts";
 import { LessonVideo } from "@/components/LessonVideo";
@@ -24,18 +28,17 @@ import type { Video } from "@/lib/types";
 type Item = {
   id: string; kind: "topic" | "concept" | "problem"; exampleFor: string | null; exampleSkipped: boolean; exampleType: ExerciseType | null; text: string; answer: string | null; solution: string | null;
   exerciseFor: string | null; exercisePosition: number | null; exercisePublished: boolean; exerciseType: ExerciseType | null; exerciseFigure?: ExerciseFigure | null;
-  videoId: string | null; status: "idle" | "running" | "paused" | "failed" | "done"; stage?: string; subStatus?: string; error?: string; title?: string; cost?: number; cached?: boolean;
+  videoId: string | null; status: "idle" | "running" | "paused" | "failed" | "done"; stage?: string; subStatus?: string; error?: string; title?: string; cached?: boolean;
 };
 type Lesson = {
   id: string; title: string; board: string; grade: number; subject: string; chapterName: string;
-  settings: { length: string; style: string; narrator: string }; budget: number | null; shareToken: string | null; spent: number; costPerVideo: number; items: Item[];
+  settings: { length: string; style: string; narrator: string }; shareToken: string | null; items: Item[];
 };
 type Draft = { text: string; answer?: string; solution?: string; keep: boolean };
 type ItemEdits = { text: string; answer: string; solution: string; exerciseFigure?: ExerciseFigure | null };
 const EXERCISE_STATUS = { all: "All statuses", missing: "Not generated", draft: "Draft", published: "Published" } as const;
 type ExerciseStatus = Exclude<keyof typeof EXERCISE_STATUS, "all">;
 
-const money = (n: number) => `$${n.toFixed(2)}`;
 const KIND = { topic: { label: "Topic", cls: "border-teal/40 text-teal" }, concept: { label: "Concept visual", cls: "border-purple/40 text-purple" }, problem: { label: "Problem", cls: "border-blue/40 text-blue" } } as const;
 const conceptName = (it: Item) => topicName(it.text);
 
@@ -115,6 +118,39 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
     return () => es.close();
   }, [id, streamKey]);
 
+  // Bloom toasts when a video in this lesson finishes or fails while the page is open.
+  const statusRef = useRef<Map<string, Item["status"]> | null>(null);
+  useEffect(() => {
+    if (!lesson) return;
+    const prev = statusRef.current;
+    statusRef.current = new Map(lesson.items.map((it) => [it.id, it.status]));
+    if (!prev) return;
+    const changed = (to: Item["status"]) => lesson.items.filter((it) => {
+      const was = prev.get(it.id);
+      return it.status === to && (was === "running" || was === "paused");
+    });
+    const label = (it: Item) => { const name = it.title || topicName(it.text); return name.length > 60 ? `${name.slice(0, 57)}…` : name; };
+    const ready = lesson.items.filter((it) => it.status === "done").length;
+    const grown = changed("done");
+    if (grown.length) showBloom({
+      kind: "ready",
+      title: grown.length === 1 ? `${label(grown[0])} is ready` : `${grown.length} videos are ready`,
+      detail: `${lesson.title} · ${ready} of ${lesson.items.length} grown`,
+      href: `/lessons/${lesson.id}#item-${grown[0].id}`,
+      action: grown.length === 1 ? "Watch" : "Show",
+      videoIds: grown.flatMap((it) => it.videoId ?? []),
+    });
+    const failed = changed("failed");
+    if (failed.length) showBloom({
+      kind: "failed",
+      title: failed.length === 1 ? `“${label(failed[0])}” stopped` : `${failed.length} videos stopped`,
+      detail: failed.length === 1 ? failed[0].error || "Open it to try again." : "Open the lesson to retry them.",
+      href: `/lessons/${lesson.id}#item-${failed[0].id}`,
+      action: "Show",
+      videoIds: failed.flatMap((it) => it.videoId ?? []),
+    });
+  }, [lesson]);
+
   usePageTitle(lesson?.title);
 
   if (error && !lesson) return (
@@ -166,6 +202,8 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const topicsRunning = topics.filter(({ item }) => item.status === "running").length;
   const examplesReady = examples.filter((example) => example.status === "done").length;
   const examplesRunning = examples.filter((example) => example.status === "running").length;
+  // A worked example with a saved text solution is usable in class already; its video finishes it.
+  const examplesTextOnly = examples.filter((example) => example.status !== "done" && example.solution?.trim()).length;
   const missingDefaultExamples = (examples: Item[]) => exerciseSize(missingWorkedExampleCounts(examples, DEFAULT_WORKED_EXAMPLE_COUNTS));
   const canSuggest = topics.some(({ item, examples }) => !item.exampleSkipped && missingDefaultExamples(examples) > 0);
   const exampleRoom = LESSON_WORKED_EXAMPLE_LIMIT - examples.length;
@@ -179,6 +217,14 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const matchesExerciseFilter = (status: ExerciseStatus) => exerciseFilter === "all" || exerciseFilter === status;
   const exerciseUrl = (topicId: string) => `/api/lessons/${id}/items/${topicId}/exercise`;
   const canPresent = lessonSteps(lesson.items).length > 0;
+  const gardenLeft = [
+    topics.length - topicsReady && `${topics.length - topicsReady} explainer video${topics.length - topicsReady === 1 ? "" : "s"} to make`,
+    exerciseRows.length - publishedExercises && `${exerciseRows.length - publishedExercises} exercise${exerciseRows.length - publishedExercises === 1 ? "" : "s"} to publish`,
+    examples.length - examplesReady && `${examples.length - examplesReady} worked example video${examples.length - examplesReady === 1 ? "" : "s"} to make`,
+  ].filter(Boolean);
+  const gardenRemaining = gardenLeft.length
+    ? `Before the whole lesson is ready for class: ${gardenLeft.join(", ")}.`
+    : "Everything is ready. Present it, or share the playback link with your class.";
 
   const availableQuestionSlots = Math.max(0, LESSON_ITEM_LIMIT - lesson.items.filter((item) => !item.exampleFor).length);
   const toggleExampleCustomization = (topicId: string | null) => {
@@ -199,7 +245,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
         <WorkedExampleCounts counts={counts} disabled={busy || suggesting} onChange={(next) => setExampleCustomization({ topicId, counts: next })} />
         <p className="mt-2 t-small text-fg2">Existing examples count toward these totals and stay in the lesson.</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={busy || suggesting || !canGenerate}><Sparkles size={15} aria-hidden />Generate custom examples</Button>
+          <Button type="submit" disabled={busy || suggesting || !canGenerate}>Generate custom examples</Button>
           <span role="status" className="t-small text-fg2">
             {total < 1 || total > MAX_EXERCISE_QUESTIONS ? `Choose 1–${MAX_EXERCISE_QUESTIONS} examples per item`
               : added > exampleRoom ? `Room for ${exampleRoom} more examples` : `${added} new example${added === 1 ? "" : "s"}`}
@@ -273,7 +319,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={!total || total > limit}>
-              <Sparkles size={15} aria-hidden />{topicId ? "Generate custom exercise" : "Generate custom exercises"}
+              {topicId ? "Generate custom exercise" : "Generate custom exercises"}
             </Button>
             <span role="status" className="t-small text-fg2">
               {total} selected · {limit ? `Choose 1–${limit}` : "No question slots available"}
@@ -350,9 +396,10 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   // What students won't see yet: unfinished videos, and unfinished solutions on published exercises.
   const published = new Set(lesson.items.filter((it) => it.exercisePublished).map((it) => it.id));
   const hasWorksheet = lesson.items.some((it) => it.exerciseFor || (it.kind === "problem" && !it.exampleFor));
+  const sharedTotal = lesson.items.filter((it) => !it.exerciseFor || published.has(it.exerciseFor)).length;
   const notShared = lesson.items.filter((it) => it.status !== "done" && (!it.exerciseFor || published.has(it.exerciseFor))).length;
 
-  const itemCard = (it: Item, idx: number, exercise?: Item) => {
+  const itemCard = (it: Item, idx: number, exercise?: Item, vine?: { last: boolean }) => {
     const example = !!it.exampleFor;
     const canEdit = !busy && !exercise?.exercisePublished && it.status !== "running" && it.status !== "paused";
     const explainer = it.kind !== "problem";
@@ -374,7 +421,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
     const asking = confirm?.id === it.id ? confirm.kind : null;
     const actions: MenuAction[] = [
       ...(it.videoId ? [{ label: "Open video page", icon: <ExternalLink size={15} />, href: `/videos/${it.videoId}?from=${encodeURIComponent(`/lessons/${id}`)}`, onSelect: () => {} }] : []),
-      ...(it.status === "done" ? [{ label: "Make a fresh video", icon: <Sparkles size={15} />, onSelect: () => setConfirm({ id: it.id, kind: "regen" }) }] : []),
+      ...(it.status === "done" ? [{ label: "Make a fresh video", icon: <RefreshCw size={15} />, onSelect: () => setConfirm({ id: it.id, kind: "regen" }) }] : []),
       ...(!explainer && !example && !exercise ? [{ label: "Edit problem", icon: <Pencil size={15} />, disabled: !canEdit, onSelect: () => setEditing({ id: it.id, mode: "edit" }) }] : []),
       ...(!example && !exercise ? [
         { label: "Move up", icon: <ArrowUp size={15} />, disabled: busy || position === 0, onSelect: () => move(it.id, -1) },
@@ -383,7 +430,8 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
       ] : []),
     ];
     return (
-      <li key={it.id} id={`item-${it.id}`} className="scroll-mt-20 md:scroll-mt-32">
+      <li key={it.id} id={`item-${it.id}`} className={`scroll-mt-20 md:scroll-mt-32 ${vine ? "relative" : ""}`}>
+        {vine && <VineNode status={it.status} last={vine.last} />}
         <Card className="p-3">
           <div className="flex items-center gap-2 flex-wrap">
             <input type="checkbox" aria-label={`Select ${name}`} checked={selected.has(it.id)} onChange={() => toggle(it.id)} disabled={!runnable(it)}
@@ -392,7 +440,6 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
             <span className="inline-flex items-center gap-1 t-caption">
               {example && <span className="text-fg2">Video</span>}<Status it={it} />
             </span>
-            {it.cost ? <span className="t-caption text-fg2">{money(it.cost)}</span> : null}
             <span className="flex-1" />
             <div className="flex items-center gap-1">
               {it.status === "done" && (
@@ -409,7 +456,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
           </div>
           {asking && (
             <div role="alertdialog" aria-label={asking === "remove" ? `Remove ${name}?` : `Make a fresh video for ${name}?`} className="mt-2 flex flex-wrap items-center gap-2 rounded-[8px] bg-raised p-2.5 t-small">
-              <span className="flex-1 min-w-48">{asking === "remove" ? removeMessage : `Make a fresh video? It costs another run (about ${money(lesson.costPerVideo)}).`}</span>
+              <span className="flex-1 min-w-48">{asking === "remove" ? removeMessage : "Make a fresh video? It counts as a new video this month."}</span>
               <Button variant="secondary" autoFocus onClick={() => setConfirm(null)}>Cancel</Button>
               <Button disabled={busy} variant={asking === "remove" ? "destructive-solid" : "primary"} onClick={() => {
                 setConfirm(null);
@@ -495,7 +542,6 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
     const generating = questions.filter((question) => question.status === "running").length;
     const solutionIds = questions.filter(runnable).map((question) => question.id);
     const hasUnsavedEdit = questions.some((question) => question.id === editing?.id);
-    const estimatedCost = money(solutionIds.length * lesson.costPerVideo);
     const headingId = `exercise-heading-${topic.id}`;
     return (
       <li key={topic.id} id={`exercise-${topic.id}`} hidden={!matchesExerciseFilter(status)} className="scroll-mt-20 md:scroll-mt-32">
@@ -514,7 +560,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
               {status === "missing" && (
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" disabled={busy || suggesting} onClick={() => void generateExercises([topic])}>
-                    {generatingExerciseFor === topic.id ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Sparkles size={15} aria-hidden />}
+                    {generatingExerciseFor === topic.id ? <Loader2 size={15} className="animate-spin" aria-hidden /> : null}
                     {generatingExerciseFor === topic.id ? "Generating exercise…" : "Generate exercise"}
                   </Button>
                   <Button variant="ghost" disabled={busy || suggesting} aria-expanded={exerciseCustomization?.topicId === topic.id}
@@ -556,9 +602,9 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
                 {solutionIds.length > 0 && (
                   <div className="mt-3 flex flex-wrap items-center gap-3">
                     <Button variant="secondary" disabled={busy || hasUnsavedEdit} aria-describedby={`exercise-cost-${topic.id}`} onClick={() => void generate(solutionIds)}>
-                      <Sparkles size={15} aria-hidden />Generate video solutions
+                      <MonitorPlay size={15} aria-hidden />Generate video solutions
                     </Button>
-                    <span id={`exercise-cost-${topic.id}`} className="t-small text-fg2">Up to {estimatedCost} for {solutionIds.length} video solution{solutionIds.length === 1 ? "" : "s"}</span>
+                    <span id={`exercise-cost-${topic.id}`} className="t-small text-fg2">{solutionIds.length} video solution{solutionIds.length === 1 ? "" : "s"}</span>
                   </div>
                 )}
               </details>
@@ -583,7 +629,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ButtonLink href="#lesson-settings" variant="ghost">Budget and sharing</ButtonLink>
+          <ButtonLink href="#lesson-settings" variant="ghost">Sharing</ButtonLink>
           {lesson.items.some((it) => it.status === "done") && (
             <ButtonAnchor variant="secondary" href={`/api/lessons/${id}/download`} download
               title="Download every finished video, numbered in teaching order, to play without internet">
@@ -610,17 +656,19 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
 
       <section className="mt-6" aria-labelledby="lesson-overview">
         <h2 id="lesson-overview" className="t-h2">Lesson overview</h2>
-        <div className="mt-3 grid gap-3 lg:grid-cols-3">
-          <OverviewCard href="#lesson-topics" icon={<BookOpen size={17} aria-hidden />} tone="text-blue bg-blue/10"
-            label="Explainer videos" value={`${topicsReady} / ${topics.length} ready`}
-            detail={topicsRunning ? `${topicsRunning} generating` : topicsReady < topics.length ? `${topics.length - topicsReady} still to make` : undefined} />
-          <OverviewCard href="#lesson-exercises" icon={<ClipboardList size={17} aria-hidden />} tone="text-teal bg-teal/10"
-            label="Exercises" value={`${publishedExercises + draftExercises} / ${exerciseRows.length} generated`}
-            detail={exerciseRows.length ? `${publishedExercises} published · ${draftExercises} draft${draftExercises === 1 ? "" : "s"}` : undefined} />
-          <OverviewCard href="#lesson-examples" icon={<Lightbulb size={17} aria-hidden />} tone="text-purple bg-purple/10"
-            label="Worked examples" value={examples.length ? `${examples.length} added` : "None added"}
-            detail={examplesRunning ? `${examplesRunning} videos generating` : examplesReady ? `${examplesReady} video${examplesReady === 1 ? "" : "s"} ready` : undefined} />
-        </div>
+        <LessonGarden remaining={gardenRemaining} rings={[
+          { key: "videos", label: "Explainer videos", href: "#lesson-topics", color: "var(--accent-blue)",
+            done: topicsReady, partial: topicsRunning, total: topics.length, value: `${topicsReady} / ${topics.length}`,
+            detail: topicsRunning ? `${topicsRunning} growing` : topicsReady < topics.length ? `${topics.length - topicsReady} to make` : "all ready" },
+          { key: "exercises", label: "Exercises published", href: "#lesson-exercises", color: "#5fae5a",
+            done: publishedExercises, partial: draftExercises, total: exerciseRows.length, value: `${publishedExercises} / ${exerciseRows.length}`,
+            progress: exerciseRows.length ? (publishedExercises + draftExercises * 0.5) / exerciseRows.length : 0,
+            detail: draftExercises ? `${draftExercises} draft${draftExercises === 1 ? "" : "s"}` : exerciseRows.length && publishedExercises === exerciseRows.length ? "all published" : undefined },
+          { key: "examples", label: "Worked example videos", href: "#lesson-examples", color: "#a9d96b",
+            done: examplesReady, partial: examplesRunning, total: examples.length, value: examples.length ? `${examplesReady} / ${examples.length}` : "None",
+            progress: examples.length ? (examplesReady + examplesTextOnly * 0.5) / examples.length : 0,
+            detail: examplesRunning ? `${examplesRunning} growing` : examplesTextOnly ? `${examplesTextOnly} with text solution` : examples.length ? undefined : "none added" },
+        ]} />
       </section>
 
       <div aria-live="polite" className="min-h-0">
@@ -646,19 +694,22 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <span id="gen-hint" className="t-small text-fg2 flex-1 sm:flex-none">
-            {toRun.length > LESSON_BATCH_LIMIT ? `Select up to ${LESSON_BATCH_LIMIT} items per batch` : toRun.length > 0 ? `Up to ${money(toRun.length * lesson.costPerVideo)} (reused videos are free)` : runnableItems.length ? "Tick items to generate" : "No items available to generate"}
+            {toRun.length > LESSON_BATCH_LIMIT ? `Select up to ${LESSON_BATCH_LIMIT} items per batch` : toRun.length > 0 ? `${toRun.length} selected (reused videos don't count toward your limit)` : runnableItems.length ? "Tick items to generate" : "No items available to generate"}
           </span>
           <Button disabled={busy || !toRun.length || toRun.length > LESSON_BATCH_LIMIT} aria-describedby="gen-hint" onClick={() => void generate(toRun.map((i) => i.id))}>
-            {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Sparkles size={16} aria-hidden />}Generate{toRun.length ? ` ${toRun.length}` : ""}
+            {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Clapperboard size={16} aria-hidden />}Generate{toRun.length ? ` ${toRun.length}` : ""}
           </Button>
         </div>
       </div>
 
       <section id="lesson-topics" aria-labelledby="lesson-topics-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
-        <h2 id="lesson-topics-heading" className="t-h2">Explainer videos</h2>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 id="lesson-topics-heading" className="t-h2">Explainer videos</h2>
+          <VineSummary done={topicsReady} total={topics.length} running={topicsRunning} />
+        </div>
         {topics.length ? (
-          <ol className="mt-3 grid gap-2">
-            {topics.map(({ item }) => itemCard(item, outline.indexOf(item)))}
+          <ol className={`mt-3 grid gap-2 ${vineListClass}`}>
+            {topics.map(({ item }, i) => itemCard(item, outline.indexOf(item), undefined, { last: i === topics.length - 1 }))}
           </ol>
         ) : <p className="mt-2 t-small text-fg2">No topics in this lesson yet.</p>}
       </section>
@@ -680,7 +731,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
             {missingExercises.length > 0 && (
               <>
                 <Button variant="secondary" disabled={busy || suggesting} onClick={() => void generateExercises(missingExercises)}>
-                  {generatingExerciseFor ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Sparkles size={15} aria-hidden />}
+                  {generatingExerciseFor ? <Loader2 size={15} className="animate-spin" aria-hidden /> : null}
                   {generatingExerciseFor ? "Generating exercises…" : "Generate missing exercises"}
                 </Button>
                 <Button variant="ghost" disabled={busy || suggesting} aria-expanded={exerciseCustomization?.topicId === null}
@@ -708,7 +759,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
             )}
             {(canSuggest || suggesting) && (
               <Button variant="secondary" disabled={suggesting || busy || !exampleRoom} onClick={() => void suggestExamples()}>
-                {suggesting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Sparkles size={16} aria-hidden />}
+                {suggesting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}
                 {suggesting ? "Generating examples…" : "Generate worked examples"}
               </Button>
             )}
@@ -720,9 +771,15 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
         </div>
         {exampleOptions(null)}
         {examples.length > 0 ? (
-          <ol className="mt-3 grid gap-2">
-            {topics.flatMap(({ examples }) => examples.map((example, index) => itemCard(example, index)))}
-          </ol>
+<Card className="mt-3 p-4"><details className="group">
+            <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-2 rounded-[7px] px-2 t-small font-medium text-blue hover:bg-raised [&::-webkit-details-marker]:hidden">
+              <ChevronDown size={15} className="group-open:rotate-180" aria-hidden />
+              Review {examples.length} worked example{examples.length === 1 ? "" : "s"}
+            </summary>
+            <ol className="mt-2 grid gap-2">
+              {topics.flatMap(({ examples }) => examples.map((example, index) => itemCard(example, index)))}
+            </ol>
+          </details></Card>
         ) : <p className="mt-2 t-small text-fg2">
           {topics.length ? "No worked examples yet. You can add one from a topic card." : "No worked examples in this lesson."}
         </p>}
@@ -735,7 +792,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
             <div className="flex flex-wrap items-center gap-2">
               {(missingSolutions.length > 0 || solvingProblems) && (
                 <Button variant="secondary" disabled={busy} onClick={() => void act(() => solveMissing(missingSolutions))}>
-                  <Sparkles size={16} aria-hidden />Solve missing problems
+                  Solve missing problems
                 </Button>
               )}
               <Button variant="secondary" disabled={busy} onClick={() => setWorksheetOpen("problems")}>
@@ -782,56 +839,34 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
           )}
         </Card>
         {problems.length > 0 && (
-          <ol className="mt-3 grid gap-2">
-            {problems.map(({ item }) => itemCard(item, outline.indexOf(item)))}
-          </ol>
+<Card className="mt-3 p-4"><details className="group">
+            <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-2 rounded-[7px] px-2 t-small font-medium text-blue hover:bg-raised [&::-webkit-details-marker]:hidden">
+              <ChevronDown size={15} className="group-open:rotate-180" aria-hidden />
+              Review {problems.length} problem{problems.length === 1 ? "" : "s"}
+            </summary>
+            <ol className="mt-2 grid gap-2">
+              {problems.map(({ item }) => itemCard(item, outline.indexOf(item)))}
+            </ol>
+          </details></Card>
         )}
       </section>
 
       <section id="lesson-settings" aria-labelledby="lesson-settings-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
-        <h2 id="lesson-settings-heading" className="t-h2">Budget and sharing</h2>
-        <Card className="mt-3 p-4 flex flex-wrap items-center gap-x-6 gap-y-3 t-small">
-          <span>Spent <b>{money(lesson.spent)}</b></span>
-          <span className="text-fg2">About {money(lesson.costPerVideo)} per new video</span>
-          <label className="flex items-center gap-2">Budget (USD)
-            <input type="number" inputMode="decimal" min={0} step={1} defaultValue={lesson.budget ?? ""} placeholder="No limit" aria-describedby="budget-hint"
-              className="w-28 h-9 rounded-[7px] border border-subtle bg-surface px-2"
-              onBlur={(e) => { const v = e.target.value ? Number(e.target.value) : null; if (v !== lesson.budget) void act(() => api(`/api/lessons/${id}`, "PATCH", { budget: v }), () => setNotice(v === null ? "Budget removed." : `Budget set to ${money(v)}.`)); }} />
-          </label>
-          <span id="budget-hint" className="sr-only">Generation stops before spending more than this. Saved when you leave the field.</span>
-          <span className="flex-1" />
-          {lesson.shareToken ? (
-            <span className="flex items-center gap-3 flex-wrap">
-              <button className="h-9 flex items-center gap-1.5 text-blue font-medium" onClick={() => { void navigator.clipboard.writeText(shareUrl); setNotice("Lesson link copied. It includes finished videos and published exercises."); }}><Copy size={14} aria-hidden />Copy playback link</button>
-              <button className="h-9 text-fg2 hover:text-red" onClick={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: false }), () => setNotice("Sharing stopped. The old link no longer works."))}>Stop sharing</button>
-            </span>
-          ) : <button className="h-9 flex items-center gap-1.5 text-blue font-medium" onClick={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: true }), () => setNotice("Sharing is on. Copy the playback link to send it."))}><Share2 size={14} aria-hidden />Share playback link</button>}
-          {notShared > 0 && (
-            <p className="basis-full t-small text-fg2">
-              {notShared} {notShared === 1 ? "video isn't" : "videos aren't"} ready yet. Students and Present mode skip {notShared === 1 ? "it" : "them"} until {notShared === 1 ? "it's" : "they're"} made.
-            </p>
-          )}
-        </Card>
+        <h2 id="lesson-settings-heading" className="t-h2">Sharing</h2>
+        <StudentTicket title={lesson.title} meta={`${boardLabel(lesson.board)} Class ${lesson.grade} · ${subjectLabel(lesson.subject)}`}
+          url={shareUrl} ready={sharedTotal - notShared} total={sharedTotal} busy={busy}
+          onCopy={() => { void navigator.clipboard.writeText(shareUrl); setNotice("Lesson link copied. It includes finished videos and published exercises."); }}
+          onStop={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: false }), () => setNotice("Sharing stopped. The old link no longer works."))}
+          onShare={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: true }), () => setNotice("Sharing is on. Copy the playback link to send it."))} />
+        {notShared > 0 && (
+          <p className="mt-2 t-small text-fg2">
+            {notShared} {notShared === 1 ? "video isn't" : "videos aren't"} ready yet. Students and Present mode skip {notShared === 1 ? "it" : "them"} until {notShared === 1 ? "it's" : "they're"} made.
+          </p>
+        )}
 
         <StudentInvites key={id} lessonId={id} />
       </section>
     </div>
-  );
-}
-
-function OverviewCard({ href, icon, tone, label, value, detail }: {
-  href: string; icon: ReactNode; tone: string; label: string; value: string; detail?: string;
-}) {
-  return (
-    <a href={href} className="group flex min-w-0 items-start gap-3 rounded-[10px] border border-subtle bg-surface p-3.5 elev-1 hover:border-blue/40 hover:bg-raised">
-      <span className={`grid size-9 shrink-0 place-items-center rounded-[8px] ${tone}`}>{icon}</span>
-      <div className="min-w-0 flex-1">
-        <p className="t-small font-medium">{label}</p>
-        <p className="mt-0.5 t-h2 tabular-nums">{value}</p>
-        {detail && <p className="mt-0.5 t-caption text-fg2">{detail}</p>}
-      </div>
-      <ArrowDown size={14} className="mt-1 shrink-0 text-fg2 group-hover:text-blue" aria-hidden />
-    </a>
   );
 }
 

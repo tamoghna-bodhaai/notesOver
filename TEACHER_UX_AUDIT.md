@@ -1,9 +1,9 @@
-# notesOver teacher UX audit: classroom readiness and SaaS gaps
+# xplAIn teacher UX audit: classroom readiness and SaaS gaps
 
 _Date: 2026-12-09. Method: walked the running app (`localhost:3001`) in the built-in browser at 1366×768 (a typical classroom laptop or projector) and 768×1024 (a tablet). Read the code behind each step. The persona is a CBSE or ICSE teacher who has never seen a demo, preparing tonight and teaching tomorrow. This builds on `UX_AUDIT.md` (2026-12-08) and `UI_AUDIT.md` (2026-12-01) and doesn't repeat what they fixed._
 
 **Status (2026-12-09, same day): the four "before any classroom pilot" items are fixed.** `tsc` passes; checked in the browser at 1366×768. `next build` was not run, because the dev server was using `.next`.
-- **#1 prompt on screen:** new lesson videos already got the "study" card. 6 older videos still had the prompt card, and `npm run db:refresh-intros -w @notesover/web -- --apply` re-rendered just their opening card from the saved run (no model or voice calls, $0 logged). A dry run now finds 0. The worker and the script share `jobStudyText()` in `lib/server/lessons.ts`.
+- **#1 prompt on screen:** new lesson videos already got the "study" card. 6 older videos still had the prompt card, and `npm run db:refresh-intros -w @xplain/web -- --apply` re-rendered just their opening card from the saved run (no model or voice calls, $0 logged). A dry run now finds 0. The worker and the script share `jobStudyText()` in `lib/server/lessons.ts`.
 - **#2 projector:** present mode has its own type scale (`.present-scale`, about 22px on a 1366px screen), the video fits the screen height, the outline sits under the player and stays on screen at 768px, the counter is in sentence case, and diagrams scale up.
 - **#3 unfinished state:** "Solution pending" and "Check for solutions" are gone from present mode and the student link. Finished solutions appear on their own (checked every 30 s). Steps open paused with a large Play button. Budget and sharing says how many videos students won't see yet.
 - **Offline:** "Save offline" on the lesson page downloads every finished video, numbered in teaching order, as one zip streamed from storage (`/api/lessons/[id]/download`, `lib/server/zip.ts`). Checked with `unzip -t` on a 13-video lesson.
@@ -59,7 +59,7 @@ Works. The persona is consistent now, and three onboarding panels then "Create y
 ### E. After class (student links)
 - **P1** Student invites are created one name at a time, for each lesson (`StudentInvites.tsx`, `lessonInvites.ts`). For 3 sections × 40 students × 10 lessons, that is 1,200 manual entries. See *Class and roster* below.
 - **P1** The shared practice sheet is read-only: students can't choose an MCQ option or submit an answer, so the teacher learns nothing.
-- **P2** The student page title is the generic "Lesson · notesOver"; use the lesson title. A WhatsApp share preview (Open Graph title/image) matters more in India than email.
+- **P2** The student page title is the generic "Lesson · xplAIn"; use the lesson title. A WhatsApp share preview (Open Graph title/image) matters more in India than email.
 
 ### F. Library, voice, settings
 - **P1** Library cards are named after the uploaded file: "image.png" (×10), "Screenshot from 2026-12-08…", "hellow". Failed uploads ("Couldn't read this file") stay mixed in. Name materials from their content ("Ch 1 Ex 1.2 · 6 problems"), add rename, search and a filter by lesson, and group failures with a retry option.

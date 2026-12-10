@@ -1,8 +1,9 @@
 "use client";
+import { isImageName, useImageUrl } from "@/components/AttachmentThumb";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUp, Check, ChevronDown, FileText, FileType, Gauge, Image as ImageIcon, Loader2, Mic2, Paperclip, Camera, X } from "lucide-react";
 import { PRESETS, presetById } from "@/lib/presets";
-import { useStore } from "@/lib/store";
+import { resolveNarrator, useCanClone, useStore } from "@/lib/store";
 import type { SendOpts, Video } from "@/lib/types";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.heic,.docx,.txt,.md,application/pdf,image/*,text/plain";
@@ -89,6 +90,7 @@ export function VideoOptions({ narrator: n, length: len, style: sty, onChange, p
   placement?: "up" | "down";
 }) {
   const cloneReady = useStore((s) => s.voice.status === "ready");
+  const canClone = useCanClone();
   const preset = presetById(n);
   const depth = DEPTHS.find((d) => d.v === len) ?? DEPTHS[1];
   return (
@@ -96,8 +98,10 @@ export function VideoOptions({ narrator: n, length: len, style: sty, onChange, p
           <Menu placement={placement} label="Narrator" trigger={<><Mic2 size={15} className="text-purple shrink-0" aria-hidden /><span className="max-w-[9rem] truncate">{preset ? `${preset.label} · ${preset.languageLabel === "English (Indian)" ? "English" : preset.languageLabel}` : "My voice"}</span></>}>
             {(close) => (
               <>
-                <Section>Your voice</Section>
-                <Item selected={n === "clone"} onClick={() => { onChange({ narrator: "clone" }); close(); }} title="My voice" hint={cloneReady ? "Your cloned narrator" : "Not set up yet: you'll get a preview only"} />
+                {canClone && <>
+                  <Section>Your voice</Section>
+                  <Item selected={n === "clone"} onClick={() => { onChange({ narrator: "clone" }); close(); }} title="My voice" hint={cloneReady ? "Your cloned narrator" : "Not set up yet: you'll get a preview only"} />
+                </>}
                 {LANG_ORDER.map((lang) => {
                   const group = PRESETS.filter((p) => p.language === lang);
                   return (
@@ -137,6 +141,7 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
   const settings = useStore((s) => s.settings);
   const caps = useStore((s) => s.caps);
   const cloneReady = useStore((s) => s.voice.status === "ready");
+  const canClone = useCanClone();
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [drag, setDrag] = useState(false);
@@ -148,8 +153,8 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
 
-  // Defaults come from the last request (persisted in settings) until the user changes them here.
-  const defNarr = settings.narrator && (settings.narrator !== "clone" || cloneReady) ? settings.narrator : "hinglish-f";
+  // The narrator defaults to the one chosen on the Narrators page; depth and style to the last request. Any of them can be changed here per video.
+  const defNarr = resolveNarrator(settings.narrator, canClone && cloneReady);
   const n = narrator ?? defNarr;
   const len = length ?? settings.length ?? "medium";
   const sty = style ?? settings.style ?? "intuitive";
@@ -185,7 +190,7 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
 
   return (
     <div className="w-full">
-      {(!caps?.openrouter || !caps.worker || (n === "clone" && !caps.voice)) && <p className="t-small text-fg2 mb-2 w-fit rounded-md bg-canvas px-2 py-0.5" role="status">{caps ? "Preview mode. An MP4 requires a configured renderer and available narrator." : "Checking renderer availability…"}</p>}
+      {(!caps?.openrouter || !caps.worker || (n === "clone" && !caps.voice)) && <p className="t-caption text-fg3 mb-2 w-fit inline-flex items-center gap-1.5 rounded-full border border-subtle bg-surface px-2.5 py-0.5" role="status"><span className="size-1.5 rounded-full bg-yellow" aria-hidden />{caps ? "Preview only: videos can’t be rendered right now" : "Checking video rendering…"}</p>}
       <div
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false); }}
@@ -198,6 +203,7 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
           <div className="flex flex-wrap gap-2 px-4 pt-4">
             {files.map((f, i) => {
               const Icon = kindIcon(f.name);
+              if (f.type.startsWith("image/") || isImageName(f.name)) return <ImageChip key={i} file={f} onRemove={() => setFiles((p) => p.filter((_, j) => j !== i))} />;
               return (
                 <span key={i} className="flex items-center gap-2 h-10 pl-2 pr-1 rounded-[10px] bg-raised border border-subtle max-w-[260px] fade-up">
                   <span className="grid place-items-center size-7 rounded-[6px] bg-blue/15 text-blue shrink-0"><Icon size={15} /></span>
@@ -233,7 +239,7 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
           <button type="button" onClick={() => camRef.current?.click()} aria-label="Take a photo" className="md:hidden size-10 grid place-items-center rounded-full text-fg2 hover:text-fg hover:bg-raised"><Camera size={19} strokeWidth={1.75} /></button>
           <button type="button" onClick={() => fileRef.current?.click()} aria-label="Attach files" title="Attach PDF, image, DOCX or text" className="size-10 grid place-items-center rounded-full text-fg2 hover:text-fg hover:bg-raised"><Paperclip size={19} strokeWidth={1.75} /></button>
           <button type="button" onClick={send} disabled={!canSend} aria-label={busy ? "Working on your last request" : "Send"}
-            className="size-10 grid place-items-center rounded-full bg-blue text-on-accent transition-[filter,transform,opacity] hover:brightness-110 active:scale-95 disabled:opacity-30">
+            className="size-10 grid place-items-center rounded-full bg-blue text-on-accent transition-[filter,transform,opacity] hover:brightness-110 active:scale-95 disabled:bg-raised disabled:text-fg3 disabled:hover:brightness-100 disabled:active:scale-100">
             {busy ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <ArrowUp size={19} strokeWidth={2.25} aria-hidden />}
           </button>
           </div>
@@ -241,5 +247,16 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
       </div>
       {error && <p role="alert" className="mt-2 px-2 t-small text-red">{error}</p>}
     </div>
+  );
+}
+
+function ImageChip({ file, onRemove }: { file: File; onRemove: () => void }) {
+  const url = useImageUrl(file);
+  return (
+    <span className="relative flex flex-col w-[120px] rounded-[10px] bg-raised border border-subtle overflow-hidden fade-up" title={file.name}>
+      <span className="h-[80px] bg-subtle">{url && <img src={url} alt="" className="size-full object-cover" />}</span>
+      <span className="t-caption truncate px-2 py-1">{file.name}</span>
+      <button type="button" onClick={onRemove} aria-label={`Remove ${file.name}`} className="absolute top-1 right-1 size-6 grid place-items-center rounded-full bg-canvas/90 text-fg3 hover:text-fg shadow"><X size={12} /></button>
+    </span>
   );
 }

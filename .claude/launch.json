@@ -4,8 +4,33 @@
     {
       "name": "web-session",
       "runtimeExecutable": "env",
-      "runtimeArgs": ["NEXT_DIST_DIR=.next-session", "AUTH_MODE=session", "DEV_LOGIN=1", "SIGNUP_MODE=invite", "PLATFORM_ADMINS=admin@test.local", "npm", "run", "dev", "-w", "@notesover/web", "--", "-p", "3100"],
+      "runtimeArgs": [
+        "NEXT_DIST_DIR=.next-session",
+        "AUTH_MODE=session",
+        "DEV_LOGIN=1",
+        "SIGNUP_MODE=invite",
+        "PLATFORM_ADMINS=admin@test.local",
+        "npm",
+        "run",
+        "dev",
+        "-w",
+        "@xplain/web",
+        "--",
+        "-p",
+        "3100",
+        "-H",
+        "127.0.0.1"
+      ],
       "port": 3100
+    },
+    {
+      "name": "web-local",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:local"
+      ],
+      "port": 3000
     }
   ]
 }

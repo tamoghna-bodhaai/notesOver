@@ -38,7 +38,7 @@ async function chatJSONOnce<T>(model: string, messages: Msg[], opts: Opts): Prom
   const res = await fetch(`${BASE}/chat/completions`, {
     method: "POST",
     signal: opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(opts.timeoutMs ?? 240_000)]) : AbortSignal.timeout(opts.timeoutMs ?? 90_000),
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "notesOver" },
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "xplAIn" },
     body: JSON.stringify({ model, messages, response_format: { type: "json_object" }, max_tokens: opts.maxTokens ?? 4000, temperature: 0.4, usage: { include: true } }),
   });
   if (!res.ok) {

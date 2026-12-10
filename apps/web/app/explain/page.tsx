@@ -18,7 +18,7 @@ export default function ExplainQuestion() {
   const [seed, setSeed] = useState<{ text: string; n: number }>();
 
   return (
-    <section className="mx-auto w-full max-w-[820px] pt-6 md:pt-14">
+    <section className="mx-auto w-full max-w-[920px] pt-6 md:pt-14">
       <h1 className="t-hero">Quick explanation</h1>
       <p className="mt-3 text-fg2 md:text-[17px]">A one-off video for a single question, outside any lesson. Type the question or attach a worksheet, photo or PDF.</p>
       <p className="mt-1 t-small text-fg2">Preparing a whole chapter? <Link href="/lessons/new" className="text-blue font-medium hover:underline underline-offset-4">Create a lesson</Link> instead.</p>

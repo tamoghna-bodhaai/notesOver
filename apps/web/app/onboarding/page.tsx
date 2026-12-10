@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Sigma } from "lucide-react";
+import { BrandTile, Wordmark } from "@/components/Logo";
 import { Button } from "@/components/ui";
 import { updateSettings } from "@/lib/store";
 import { safePath } from "@/lib/labels";
@@ -9,7 +9,7 @@ import { safePath } from "@/lib/labels";
 /** The teacher's path through the app, in the order they'll do it. */
 const PANELS = [
   { color: "var(--accent-blue)", title: "Start from your syllabus", body: "Pick your board, class and chapter, then choose the topics and subtopics you want in your lesson." },
-  { color: "var(--accent-purple)", title: "Add your worksheet problems", body: "Upload a worksheet, book exercise or photo. Each problem gets its own step-by-step solution video, narrated in your voice or a Hindi, Hinglish or English narrator." },
+  { color: "var(--accent-purple)", title: "Add your worksheet problems", body: "Upload a worksheet, book exercise or photo. Each problem gets its own step-by-step solution video, narrated by a Hindi, Hinglish, Bengali or English narrator." },
   { color: "var(--accent-yellow)", title: "Teach with it", body: "Present the videos in class, one at a time, or send students a link to watch at home." },
 ];
 
@@ -41,8 +41,8 @@ export default function Onboarding() {
   return (
     <div className="min-h-dvh flex flex-col items-center px-6 py-8 md:py-16">
       <div className="flex items-center gap-2 self-start md:self-center">
-        <Sigma className="text-fg" size={20} strokeWidth={1.75} />
-        <span className="font-display font-semibold text-lg">notesOver</span>
+        <BrandTile size={28} />
+        <Wordmark className="font-display text-lg" />
       </div>
       <div key={i} className="flex-1 flex flex-col items-center justify-center text-center max-w-md gap-6 fade-up" aria-live="polite">
         <PanelArt i={i} color={p.color} />

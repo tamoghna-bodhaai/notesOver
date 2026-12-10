@@ -8,7 +8,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { and, asc, desc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { chapterRef, getConcept, getSyllabus, normalizeTopics, type BoardId } from "@notesover/curriculum";
+import { chapterRef, getConcept, getSyllabus, normalizeTopics, type BoardId } from "@xplain/curriculum";
 import { LESSON_BATCH_LIMIT, LESSON_ITEM_LIMIT, PROBLEM_SOLVE_BATCH_LIMIT, lessonOutline, lessonSteps, topicName } from "../lessonOrder";
 import { parseExerciseDraft } from "../exerciseDraft";
 import {
@@ -16,13 +16,17 @@ import {
   exerciseSize, missingWorkedExampleCounts, type ExerciseCounts, type ExerciseType,
 } from "../exerciseSettings";
 import { exerciseFigureSchema, FIGURE_HEIGHT, FIGURE_WIDTH, type ExerciseFigure } from "../exerciseFigure";
+import { DEMO_ACCOUNTS, DEMO_STUDENT_SLUG } from "../demoAccounts";
 import { db, schema, type Tx } from "./db";
+import { ACCOUNT_LESSON_TOKEN } from "../studentLinks";
+import { devLoginEnabled } from "./env";
 import { createJob, deleteJob, getJob, jobState, type JobRequest } from "./jobs";
 import { chatJSON, hasKey, MODELS } from "./openrouter";
 import { enqueue, rateLimit, type JobData } from "./queue";
-import { hashToken } from "./auth";
+import { currentUserFromCookies, hashToken } from "./auth";
 import type { Script } from "./script";
 import { solveProblem } from "./solver";
+import { describeStudentQuestion } from "./studentAnswers";
 
 export type LessonSettings = { length: "short" | "medium" | "deep"; style: "intuitive" | "rigorous"; narrator: string };
 type ItemRow = typeof schema.lessonItems.$inferSelect;
@@ -79,7 +83,7 @@ export async function jobStudyText(row: { userId: string; videoId: string; batch
 }
 
 /** Cache key: the same request with the same settings gives the same video. A cloned voice is personal, so it's keyed per user. */
-function cacheKey(userId: string, l: Pick<LessonRow, "board" | "chapterRef">, s: LessonSettings, item: LessonVideoInput) {
+export function cacheKey(userId: string, l: Pick<LessonRow, "board" | "chapterRef">, s: LessonSettings, item: LessonVideoInput) {
   const voice = s.narrator === "clone" ? `clone:${userId}` : s.narrator;
   const what = item.kind === "concept" ? `concept:${item.conceptId}:${l.board}` : item.kind === "topic" ? `topic:${l.chapterRef}:${item.text}` : `problem:${item.text.toLowerCase().replace(/\s+/g, " ").trim()}|${(item.answer ?? "").trim()}`;
   const attachment = item.exerciseFor ? "exercise" : item.exampleFor ? "worked-example" : null;
@@ -95,7 +99,7 @@ function cacheKey(userId: string, l: Pick<LessonRow, "board" | "chapterRef">, s:
 const generationKey = (userId: string, lesson: LessonRow, settings: LessonSettings, item: ItemRow) =>
   item.exerciseFor || lessonStudyText(item) !== null ? cacheKey(userId, lesson, settings, item) : item.cacheKey;
 
-/** Same wording as the "Video" buttons on /topics, so a lesson topic and a topic video are the same request. */
+/** Same wording as the Quick video buttons in Create lesson, so a lesson topic and a topic video are the same request. */
 const topicPrompt = (name: string, within: string | undefined, l: Pick<LessonRow, "board" | "grade" | "subject">, chapterName: string) =>
   `Explain "${name}" for a ${BOARD_LABEL[l.board] ?? l.board} Class ${l.grade} ${SUBJECT_LABEL[l.subject] ?? l.subject} student (chapter: ${chapterName}${within ? `, topic: ${within}` : ""}).`;
 
@@ -130,7 +134,7 @@ export async function listLessons(userId: string) {
 
 export type Selection = { kind: "topic"; name: string; within?: string };
 
-export async function createLesson(userId: string, b: { board: string; grade: number; subject: string; chapterId: string; title?: string; settings?: Partial<LessonSettings>; selection?: Selection[] }) {
+export async function createLesson(userId: string, b: { board: string; grade: number; subject: string; chapterId: string; title?: string; settings?: Partial<LessonSettings>; selection?: Selection[] }, tx?: Tx) {
   const found = findChapter(b.board, b.grade, b.subject, b.chapterId);
   if (!found) throw new LessonError("Pick a chapter from the syllabus.");
   const ref = chapterRef(found.syl, found.chapter.id);
@@ -148,14 +152,15 @@ export async function createLesson(userId: string, b: { board: string; grade: nu
   if (!rows.length) throw new LessonError("Tick at least one topic or subtopic from this chapter.");
   if (rows.length > MAX_ITEMS) throw new LessonError(`A lesson holds up to ${MAX_ITEMS} items. Tick fewer topics.`);
 
-  return db().transaction(async (tx) => {
+  const insert = async (tx: Tx) => {
     const [lesson] = await tx.insert(schema.lessons).values({
       userId, board: b.board, grade: b.grade, subject: b.subject, chapterId: b.chapterId, chapterRef: ref,
       title: (b.title?.trim() || found.chapter.name).slice(0, 120), settings,
     }).returning();
     await tx.insert(schema.lessonItems).values(rows.map((r, pos) => ({ lessonId: lesson.id, userId, pos, ...r, cacheKey: cacheKey(userId, lesson, settings, r) })));
     return lesson.id;
-  });
+  };
+  return tx ? insert(tx) : db().transaction(insert);
 }
 
 export async function ownLesson(userId: string, id: string, tx?: Tx) {
@@ -534,7 +539,7 @@ async function stateOf(userId: string, it: ItemRow): Promise<ItemState> {
   if (!it.videoId || !it.videoUserId) return { status: "idle" };
   if (it.videoUserId !== userId) {
     const job = await getJob(it.videoUserId, it.videoId);
-    return job?.finalKey ? { status: "done", cached: true, title: (job.script as { title?: string } | null)?.title, cost: 0 } : { status: "idle" };
+    return job?.finalKey ? { status: "done", cached: true, title: (job.script as { title?: string } | null)?.title } : { status: "idle" };
   }
   const st = await jobState(userId, it.videoId);
   if (!st) return { status: "idle" };
@@ -542,7 +547,7 @@ async function stateOf(userId: string, it: ItemRow): Promise<ItemState> {
     // Publish finished videos to the shared cache (first one wins).
     await db().insert(schema.videoCache).values({ cacheKey: it.cacheKey, userId, videoId: it.videoId }).onConflictDoNothing().catch(() => {});
   }
-  return { status: st.status as ItemState["status"], stage: st.stage, subStatus: st.subStatus, error: st.error, title: st.title, cost: st.cost.total };
+  return { status: st.status as ItemState["status"], stage: st.stage, subStatus: st.subStatus, error: st.error, title: st.title };
 }
 
 export async function lessonState(userId: string, id: string) {
@@ -557,12 +562,19 @@ export async function lessonState(userId: string, id: string) {
     text: it.text, answer: it.answer, solution: it.solution, exerciseFigure: it.exerciseFigure, pos,
     videoId: it.videoUserId === userId ? it.videoId : null, ...(await stateOf(userId, it)),
   })));
-  const spent = out.reduce((a, x) => a + (x.cost ?? 0), 0);
   return {
     id: l.id, title: l.title, board: l.board, grade: l.grade, subject: l.subject, chapterId: l.chapterId,
-    chapterName: found?.chapter.name ?? l.chapterId, settings: l.settings as LessonSettings, budget: l.budget, shareToken: l.shareToken,
-    spent, costPerVideo: await costPerVideo(userId), items: out,
+    chapterName: found?.chapter.name ?? l.chapterId, settings: l.settings as LessonSettings, shareToken: l.shareToken,
+    items: out,
   };
+}
+
+/** AI spend on this lesson's own videos (for budgets; never shown to teachers). */
+async function lessonSpent(userId: string, id: string) {
+  const r = (await db().execute(sql`
+    select coalesce(sum(c.cost), 0)::float8 as total from video_costs c
+    where c.user_id = ${userId} and c.video_id in (select video_id from lesson_items where lesson_id = ${id} and video_user_id = ${userId})`)).rows[0] as { total: number } | undefined;
+  return Number(r?.total ?? 0);
 }
 
 /** The user's average cost per finished video, for estimates. */
@@ -648,9 +660,9 @@ export async function generateBatch(userId: string, id: string, itemIds: string[
   catch (e) { if (e instanceof QuotaError) throw new LessonError(e.message, 402); throw e; }
 
   if (l.budget) {
-    const spent = (await lessonState(userId, id)).spent;
+    const spent = await lessonSpent(userId, id);
     const est = todo.length * (await costPerVideo(userId));
-    if (spent + est > l.budget) throw new LessonError(`This batch is estimated at $${est.toFixed(2)}, which would take the lesson past its $${l.budget.toFixed(2)} budget ($${spent.toFixed(2)} spent). Raise the budget or select fewer items.`, 402);
+    if (spent + est > l.budget) throw new LessonError("This lesson has reached its usage limit. Select fewer items or ask your admin.", 402);
   }
 
   const batchId = randomUUID().replace(/-/g, "").slice(0, 16);
@@ -692,12 +704,25 @@ export async function setSharing(userId: string, id: string, on: boolean) {
   return token;
 }
 
-export async function sharedLessonAccess(token: string) {
+export async function sharedLessonAccess(token: string): Promise<{ lesson: typeof schema.lessons.$inferSelect; studentId: string | null } | null> {
+  const account = ACCOUNT_LESSON_TOKEN.exec(token);
+  if (account || (token === DEMO_STUDENT_SLUG && devLoginEnabled())) {
+    // A signed-in student account opening a lesson it was given (claimed invite, demo seed).
+    const user = await currentUserFromCookies();
+    if (!user || user.role !== "student") return null;
+    if (!account && user.email !== DEMO_ACCOUNTS.student.email) return null;
+    const [row] = await db().select({ lesson: schema.lessons, studentId: schema.studentLessons.studentId })
+      .from(schema.studentLessons).innerJoin(schema.lessons, eq(schema.studentLessons.lessonId, schema.lessons.id))
+      .where(and(eq(schema.studentLessons.studentId, user.id), account ? eq(schema.lessons.id, account[1]) : undefined))
+      .orderBy(asc(schema.studentLessons.assignedAt)).limit(1);
+    return row ?? null;
+  }
   if (/^[A-Za-z0-9_-]{43}$/.test(token)) {
-    const [row] = await db().select({ lesson: schema.lessons, studentId: schema.users.id })
+    const [row] = await db().select({ lesson: schema.lessons, inviteId: schema.users.id, claimedBy: schema.users.claimedBy })
       .from(schema.users).innerJoin(schema.lessons, eq(schema.users.inviteLessonId, schema.lessons.id))
       .where(and(eq(schema.users.inviteTokenHash, hashToken(token)), eq(schema.users.authProvider, "lesson-invite"))).limit(1);
-    return row ?? null;
+    // Once claimed, the link and the account share one progress record.
+    return row ? { lesson: row.lesson, studentId: row.claimedBy ?? row.inviteId } : null;
   }
   if (!/^[A-Za-z0-9_-]{20,40}$/.test(token)) return null;
   const [lesson] = await db().select().from(schema.lessons).where(eq(schema.lessons.shareToken, token)).limit(1);
@@ -707,21 +732,26 @@ export async function sharedLessonAccess(token: string) {
 /** Published worksheets and finished videos for a public share or an individual student invite. */
 export async function sharedLesson(token: string) {
   const access = await sharedLessonAccess(token);
-  if (!access) return null;
-  const { lesson: l, studentId } = access;
+  return access ? lessonForStudent(access) : null;
+}
+
+/** Call after authorizing access to the lesson. */
+export async function lessonForStudent({ lesson: l, studentId }: { lesson: typeof schema.lessons.$inferSelect; studentId: string | null }) {
   const rows = await items(l.id);
-  const published = new Set(rows.filter((row) => row.exercisePublishedAt).map((row) => row.id));
+  const published = new Map(rows.flatMap((row) => row.exercisePublishedAt ? [[row.id, row.exercisePublishedAt] as const] : []));
   const out = await Promise.all(rows.filter((row) => !row.exerciseFor || published.has(row.exerciseFor)).map(async (it) => {
     const job = it.videoId && it.videoUserId ? await getJob(it.videoUserId, it.videoId) : null;
+    const publishedAt = it.exerciseFor ? published.get(it.exerciseFor) : undefined;
     return {
       id: it.id, kind: it.kind, exampleFor: it.exampleFor,
       exerciseFor: it.exerciseFor, exercisePosition: it.exerciseFor ? it.pos : null, exercisePublished: published.has(it.id),
       text: it.text, exerciseFigure: it.exerciseFigure, title: it.exerciseFor ? undefined : (job?.script as { title?: string } | null)?.title,
       status: job?.finalKey ? "done" : "idle",
+      ...(publishedAt && describeStudentQuestion(it, publishedAt)),
     };
   }));
   const found = findChapter(l.board, l.grade, l.subject, l.chapterId);
-  return { title: l.title, board: l.board, grade: l.grade, subject: l.subject, chapterName: found?.chapter.name ?? "", steps: lessonSteps(out), hasTutor: studentId !== null };
+  return { id: l.id, title: l.title, board: l.board, grade: l.grade, subject: l.subject, chapterName: found?.chapter.name ?? "", steps: lessonSteps(out), hasTutor: studentId !== null, studentId };
 }
 
 /** Resolve an item's finished render, including a cache hit owned by a different teacher. */

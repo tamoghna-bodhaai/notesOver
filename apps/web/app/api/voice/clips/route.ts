@@ -1,4 +1,4 @@
-import { withUser } from "@/lib/server/auth";
+import { withCloneAccess } from "@/lib/server/auth";
 import { db, schema } from "@/lib/server/db";
 import { levels } from "@/lib/server/media";
 import { safeId } from "@/lib/server/paths";
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 const EXT: Record<string, string> = { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/mpeg": "mp3", "audio/wav": "wav" };
 
 /** POST /api/voice/clips — multipart {promptId, file}. Stores a push-to-talk take after server QC (silence/level). */
-export const POST = withUser(async (req, user) => {
+export const POST = withCloneAccess(async (req, user) => {
   const fd = await req.formData();
   const id = safeId(fd.get("promptId"));
   const file = fd.get("file");

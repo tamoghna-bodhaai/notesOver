@@ -8,7 +8,10 @@ import { ago, dateTime, date, num, usd, who } from "../../format";
 export const metadata = { title: "User" };
 
 const STATE_TONE: Record<string, string> = { done: "text-teal", failed: "text-red", rendering: "text-blue", planning: "text-blue", review: "text-yellow", paused: "text-fg3" };
-const SOURCE: Record<string, string> = { user: "set for this user", organization: "from organization", default: "default" };
+const SOURCE: Record<string, string> = {
+  user: "set for this user", organization: "from organization", default: "default",
+  "platform-admin": "platform admin", "local-testing": "local testing",
+};
 
 function device(ua: string | null) {
   if (!ua) return "Unknown device";
@@ -101,7 +104,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
         </Panel>
       )}
 
-      <Panel title="Recent videos" className="overflow-hidden">
+      <Panel title="Recent videos" className="overflow-hidden" action={<Link href={`/admin/videos?user=${u.id}`} className="t-caption text-blue hover:underline">All videos</Link>}>
         {d.jobs.length === 0 ? <p className="t-small text-fg3">No videos yet.</p> : (
           <div className="overflow-x-auto -m-4">
             <table className="w-full t-small min-w-[700px]">
@@ -109,7 +112,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
               <tbody>
                 {d.jobs.map((j) => (
                   <tr key={j.video_id} className="border-b border-subtle last:border-0 align-top">
-                    <td className="px-4 py-2.5 max-w-[420px]"><p className="truncate">{j.problem || j.video_id}</p>{j.state === "failed" && j.error && <p className="t-caption text-red truncate" title={j.error}>{j.error}</p>}</td>
+                    <td className="px-4 py-2.5 max-w-[420px]"><Link href={`/admin/videos/${u.id}/${encodeURIComponent(j.video_id)}`} className="truncate block hover:underline">{j.problem || j.video_id}</Link>{j.state === "failed" && j.error && <p className="t-caption text-red truncate" title={j.error}>{j.error}</p>}</td>
                     <td className={`px-4 py-2.5 t-caption capitalize ${STATE_TONE[j.state] ?? "text-fg2"}`}>{j.state === "done" ? "finished" : j.state}</td>
                     <td className="px-4 py-2.5 t-caption text-fg2 whitespace-nowrap">{dateTime(j.created_at)}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{usd(j.usd)}</td>

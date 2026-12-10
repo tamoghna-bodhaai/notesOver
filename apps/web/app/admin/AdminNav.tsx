@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Building2, LayoutDashboard, MailPlus, ScrollText, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, Building2, LayoutDashboard, MailPlus, ScrollText, ShieldCheck, Users, Video } from "lucide-react";
 
 const LINKS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/videos", label: "Videos", icon: Video },
   { href: "/admin/orgs", label: "Organizations", icon: Building2 },
   { href: "/admin/invites", label: "Invites", icon: MailPlus },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },

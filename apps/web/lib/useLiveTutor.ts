@@ -247,5 +247,15 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
       setHistoryError("");
     }).catch(() => { if (!legacyId) setHistoryError("Tutor conversations couldn’t be cleared."); });
   }, [historyUrl, legacyId]);
-  return { state, lines, error, muted, setMuted, level, deadline, wrapping, start, stop, history, historyError, clearHistory };
+  /** Typed doubt: for quiet rooms, no microphone, or maths that is easier to write than say. */
+  const sendText = useCallback((text: string) => {
+    const s = r.current, clean = text.trim().slice(0, 1000);
+    if (s.closed || !s.session || !clean) return false;
+    clearTimeout(s.idle);
+    append("you", clean);
+    // Typed turns read differently from transcripts: ask for a reply that also works on screen.
+    s.session.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(Typed by the learner) ${clean}` }] }], turnComplete: true });
+    return true;
+  }, []);
+  return { state, lines, error, muted, setMuted, level, deadline, wrapping, start, stop, sendText, history, historyError, clearHistory };
 }

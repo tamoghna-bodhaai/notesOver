@@ -1,5 +1,5 @@
 {
-  "name": "@notesover/curriculum",
+  "name": "@xplain/curriculum",
   "version": "0.0.0",
   "private": true,
   "main": "src/index.ts",

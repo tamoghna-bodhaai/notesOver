@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AlertTriangle, ArrowUpRight, FileText, FileType, Image as ImageIcon, Loader2, Pause, RotateCcw, Sigma, Sparkles } from "lucide-react";
+import { SparkMark } from "@/components/Logo";
+import { AlertTriangle, ArrowUpRight, FileText, FileType, Image as ImageIcon, Loader2, Pause, RotateCcw } from "lucide-react";
+import { useImageUrl } from "@/components/AttachmentThumb";
 import { ProblemReview } from "@/components/ProblemReview";
 import { MathText } from "@/components/ui";
 import { Player } from "@/components/Player";
@@ -11,12 +13,26 @@ import type { Material, Message, Thread } from "@/lib/types";
 
 const KIND_ICON: Record<Material["kind"], typeof FileText> = { pdf: FileType, image: ImageIcon, docx: FileText, text: FileText };
 
+function ImageAttachment({ id, name }: { id: string; name: string }) {
+  const url = useImageUrl(id);
+  return (
+    <Link href={`/materials/${id}`} title={name} className="flex flex-col w-[180px] rounded-[12px] bg-surface border border-subtle hover:border-fg3 overflow-hidden">
+      <span className="grid place-items-center h-[120px] bg-raised text-fg3">
+        {url ? <img src={url} alt="" className="size-full object-cover" /> : <ImageIcon size={20} aria-hidden />}
+      </span>
+      <span className="t-caption truncate px-2.5 py-1.5">{name}</span>
+    </Link>
+  );
+}
+
 function UserBubble({ m }: { m: Message }) {
   return (
     <div className="flex flex-col items-end gap-2 fade-up">
       {!!m.attachments?.length && (
         <div className="flex flex-wrap justify-end gap-2">
-          {m.attachments.map((a) => {
+          {m.attachments.map((a) => a.kind === "image"
+            ? <ImageAttachment key={a.materialId} id={a.materialId} name={a.name} />
+            : (() => {
             const Icon = KIND_ICON[a.kind];
             return (
               <Link key={a.materialId} href={`/materials/${a.materialId}`} className="flex items-center gap-2 h-10 pl-2 pr-3 rounded-[10px] bg-surface border border-subtle hover:border-fg3 max-w-[260px]">
@@ -24,7 +40,7 @@ function UserBubble({ m }: { m: Message }) {
                 <span className="t-small truncate">{a.name}</span>
               </Link>
             );
-          })}
+          })())}
         </div>
       )}
       {m.text && <p className="max-w-[85%] rounded-[18px] rounded-br-[6px] bg-raised px-4 py-2.5 whitespace-pre-wrap break-words">{m.text}</p>}
@@ -92,7 +108,7 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
   const narr = m.opts ? presetById(m.opts.narrator)?.label ?? "My voice" : null;
   return (
     <div className="flex gap-3 fade-up">
-      <span className="grid place-items-center size-8 rounded-full bg-blue/15 text-blue shrink-0 mt-0.5"><Sigma size={17} strokeWidth={2} /></span>
+      <span className="grid place-items-center size-8 rounded-full bg-blue/15 text-blue shrink-0 mt-0.5"><SparkMark size={18} /></span>
       <div className="flex-1 min-w-0 flex flex-col gap-3">
         <p className={`pt-1 flex items-center gap-2 ${m.status === "failed" ? "text-red" : ""}`}>
           {m.status === "thinking" && <Loader2 size={16} className="animate-spin text-blue shrink-0" />}
@@ -116,7 +132,7 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
                   <span className="t-caption text-fg3">Problem {i + 1}</span>
                   <ProblemReview problem={p}>
                   <button onClick={() => pickProblem(thread.id, m.id, p.id)} className={`mt-auto self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium transition-colors ${started ? "bg-raised text-fg hover:bg-subtle" : "bg-blue text-on-accent hover:brightness-110"}`}>
-                    <Sparkles size={15} />Explain this
+                    Explain this
                   </button>
                   </ProblemReview>
                 </div>

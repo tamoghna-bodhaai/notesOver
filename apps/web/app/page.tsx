@@ -11,18 +11,18 @@ import {
   Play,
   PlayCircle,
   Presentation,
-  Sigma,
   Upload,
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { SparkMark } from "@/components/Logo";
 import type { Metadata } from "next";
 import { LandingVideo } from "./LandingVideo";
 import { TutorDemo } from "./TutorDemo";
 import "./welcome.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "notesOver — On-demand video lessons with a live AI tutor" },
+  title: { absolute: "xplAIn — On-demand video lessons with a live AI tutor" },
   description:
     "Turn any CBSE or ICSE / ISC chapter or worksheet into an animated, step-by-step video lesson, explained in Hindi, Hinglish, Bengali or English, with a live AI voice tutor for students.",
 };
@@ -62,8 +62,8 @@ const FAQS = [
 function Brand() {
   return (
     <Link href="/" className="wl-logo">
-      <span className="wl-mark"><Sigma size={18} aria-hidden="true" /></span>
-      notesOver
+      <span className="wl-mark"><SparkMark size={22} /></span>
+      <span>xpl<span className="wl-ai">AI</span>n</span>
     </Link>
   );
 }
@@ -309,7 +309,7 @@ export default function Landing() {
               <p>Pick a chapter, add a worksheet, and have the videos ready before the bell.</p>
               <div className="wl-actions">
                 <Link href="/lessons/new" className="wl-btn wl-btn-marker">Create your first lesson</Link>
-                <Link href="/topics" className="wl-ghost">Browse the syllabus <ArrowRight size={17} aria-hidden="true" /></Link>
+                <Link href="/lessons/new" className="wl-ghost">Browse the syllabus <ArrowRight size={17} aria-hidden="true" /></Link>
               </div>
             </div>
           </div>
@@ -321,7 +321,7 @@ export default function Landing() {
           <Brand />
           <nav aria-label="Footer">
             <a href="#sample">Sample lesson</a>
-            <Link href="/topics">Syllabus</Link>
+            <Link href="/lessons/new">Syllabus</Link>
             <Link href="/login">Sign in</Link>
           </nav>
         </div>

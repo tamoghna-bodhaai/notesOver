@@ -1,4 +1,4 @@
-# @notesover/visual-spec (v0 draft)
+# @xplain/visual-spec (v0 draft)
 
 The structured description of one lesson visual. It replaces today's free-text `Scene.visual` string.
 

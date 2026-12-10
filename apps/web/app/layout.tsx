@@ -7,7 +7,7 @@ const body = Geist({ subsets: ["latin"], variable: "--font-body" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
-  title: { default: "notesOver", template: "%s · notesOver" },
+  title: { default: "xplAIn", template: "%s · xplAIn" },
   description: "Build video lessons for your class from the syllabus and your own worksheets.",
 };
 export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#fafafa" }, { media: "(prefers-color-scheme: dark)", color: "#0f1115" }], width: "device-width", initialScale: 1, viewportFit: "cover" };

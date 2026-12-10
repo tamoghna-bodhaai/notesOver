@@ -1,4 +1,4 @@
-# notesOver: Architecture Plan
+# xplAIn: Architecture Plan
 
 ## Context
 Greenfield app (empty `/home/excel/Desktop/notesOver`). Users upload notes, questions and Q&A material. They clone their own voice by holding push-to-talk and reading prompted sentences aloud. They then get a 3Blue1Brown-style Manim video explaining the problem (graphs, simulations, derivations), narrated in their cloned voice with natural, expressive delivery.

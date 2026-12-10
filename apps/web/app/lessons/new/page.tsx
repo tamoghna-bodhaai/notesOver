@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getSyllabus, subjectsFor, normalizeTopics, type BoardId } from "@notesover/curriculum";
+import { Check, Zap } from "lucide-react";
+import { getSyllabus, subjectsFor, normalizeTopics, type BoardId } from "@xplain/curriculum";
 import type { ChapterItem } from "@/app/topics/TopicList";
 import { NewLessonForm } from "./NewLessonForm";
 import { Breadcrumbs } from "@/components/ui";
@@ -17,7 +18,7 @@ import { SUBJECT_LABEL } from "@/lib/labels";
 const ORDER = ["physics", "chemistry", "mathematics", "biology", "science"];
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-/** Lesson builder, step 1: the same syllabus view as /topics, with topics and subtopics to tick. */
+/** Lesson builder, step 1: the syllabus browser (/topics redirects here), with topics to tick and Quick video per topic. */
 export default async function NewLesson({ searchParams }: { searchParams: Search }) {
   const q = await searchParams;
   const one = (k: string) => (Array.isArray(q[k]) ? q[k]![0] : q[k]) as string | undefined;
@@ -57,18 +58,18 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
 
   return (
     <div className="w-full max-w-[920px] mx-auto pt-6 md:pt-10 pb-20">
-      {initial && <Breadcrumbs className="mb-2" items={[{ label: "Syllabus", href: `/topics?${new URLSearchParams({ board, grade: String(grade), subject })}` }, { label: "Create lesson" }]} />}
+      {initial && <Breadcrumbs className="mb-2" items={[{ label: "All chapters", href: href({}) }, { label: "Create lesson" }]} />}
       <h1 className="t-h1">Create lesson</h1>
       {initial ? (
         <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <p className="text-fg2">{certificate} Class {grade} · {subjectLabel} · {chapter?.name}</p>
-          <Link href={`/topics?${new URLSearchParams({ board, grade: String(grade), subject })}`}
-            className="t-small text-blue hover:underline">Browse syllabus</Link>
+          <Link href={href({})}
+            className="t-small text-blue hover:underline">Choose another chapter</Link>
         </div>
       ) : (
         <ol className="mt-3 flex flex-wrap gap-x-6 gap-y-1 t-small text-fg2" aria-label="How it works">
           <li><span className="font-medium text-fg">1.</span> Choose board, class and subject</li>
-          <li><span className="font-medium text-fg">2.</span> Pick topics and subtopics from one chapter. Each gets a video.</li>
+          <li><span className="font-medium text-fg">2.</span> Tick topics from one chapter. Each gets a video. Use <Zap size={13} className="inline -mt-0.5 text-blue" aria-label="Quick video" /> for a one-off explanation.</li>
           <li><span className="font-medium text-fg">3.</span> Add worksheet problems on the next page</li>
         </ol>
       )}
@@ -90,7 +91,6 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
           <p className="mt-6 t-small text-fg3">
             {certificate} Class {grade} · {syllabus.session} syllabus ·{" "}
             <a href={syllabus.source.url} target="_blank" rel="noreferrer" className="underline hover:text-fg2">official source</a>
-            {syllabus.review.state === "pending" && <> · topic list awaiting teacher review</>}
           </p>
           <NewLessonForm key={`${board}-${grade}-${subject}-${initial?.chapterId ?? ""}-${initial?.keys[0] ?? ""}`}
             board={board} grade={grade} subject={subject} units={selectedUnits} initial={initial}
@@ -112,10 +112,11 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 function Chip({ href, active, disabled, title, children }: { href?: string; active?: boolean; disabled?: boolean; title?: string; children: React.ReactNode }) {
   const cls = "h-9 px-3.5 rounded-full border t-small flex items-center transition-colors";
-  if (disabled || !href) return <span title={title} aria-disabled className={`${cls} border-subtle text-fg3 cursor-not-allowed`}>{children}</span>;
+  if (disabled || !href) return <span title={title} aria-disabled className={`${cls} border-dashed border-subtle text-fg3 cursor-not-allowed`}>{children}</span>;
   return (
     <Link href={href} scroll={false} aria-current={active ? "true" : undefined}
-      className={`${cls} ${active ? "border-blue bg-blue/10 text-fg font-medium" : "border-subtle bg-surface text-fg2 hover:text-fg hover:border-fg3"}`}>
+      className={`${cls} ${active ? "border-blue border-2 px-[13px] bg-blue/10 text-fg font-medium" : "border-subtle bg-surface text-fg2 hover:text-fg hover:border-fg3"}`}>
+      {active && <Check size={14} strokeWidth={2.5} className="mr-1.5 -ml-0.5 text-blue" aria-hidden />}
       {children}
     </Link>
   );

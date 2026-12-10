@@ -4,14 +4,14 @@ Two services from this repo (web and worker) plus Postgres, Redis and a Bucket. 
 
 ## 1. Clerk sign-in
 
-Clerk verifies Google and phone OTP sign-ins. notesOver exchanges the Clerk session for its own cookie and ends the Clerk session. App sessions, roles, organizations, invitations, and usage live in Postgres.
+Clerk verifies Google and phone OTP sign-ins. xplAIn exchanges the Clerk session for its own cookie and ends the Clerk session. App sessions, roles, organizations, invitations, and usage live in Postgres.
 
 1. Create a Clerk application and configure its production domain. Copy the publishable and secret keys from the same Clerk instance. See [Clerk production setup](https://clerk.com/docs/guides/development/deployment/production).
 2. Enable Google under **SSO connections**. Production requires your Google OAuth client credentials and the Clerk callback URI. See [Clerk Google setup](https://clerk.com/docs/guides/configure/auth-strategies/social-connections/google).
 3. Enable phone sign-up, verification at sign-up, and sign-in with SMS codes. Keep email and phone optional as individual identifiers so Google-only and phone-only accounts can both sign up. Disable email-code and password sign-in for parity with the existing flow. Enable India in the SMS settings and test delivery to a real `+91` number. See [Clerk authentication settings](https://clerk.com/docs/guides/configure/auth-strategies/sign-up-sign-in-options) and [pricing](https://clerk.com/pricing).
-4. Set Clerk's access mode to **Open**. With `SIGNUP_MODE=invite`, notesOver still checks the verified email or phone against its own invites before creating an app account or issuing a session.
+4. Set Clerk's access mode to **Open**. With `SIGNUP_MODE=invite`, xplAIn still checks the verified email or phone against its own invites before creating an app account or issuing a session.
 
-If the app already has Firebase users, import them into Clerk before switching keys. The import sets Clerk's `external_id` to the Firebase UID. On first Clerk sign-in, notesOver uses that UID to link the existing Postgres account. It can also link an unambiguous legacy account by verified email or phone. Existing Postgres sessions continue to work until they expire or are revoked. See [Clerk's Firebase migration guide](https://clerk.com/docs/guides/development/migrating/firebase).
+If the app already has Firebase users, import them into Clerk before switching keys. The import sets Clerk's `external_id` to the Firebase UID. On first Clerk sign-in, xplAIn uses that UID to link the existing Postgres account. It can also link an unambiguous legacy account by verified email or phone. Existing Postgres sessions continue to work until they expire or are revoked. See [Clerk's Firebase migration guide](https://clerk.com/docs/guides/development/migrating/firebase).
 
 ## 2. Railway services
 
@@ -70,7 +70,7 @@ School admins (owner or admin of a school or institute) see the same pages, limi
 ## Local testing of session mode
 
 ```
-NEXT_DIST_DIR=.next-session AUTH_MODE=session DEV_LOGIN=1 PLATFORM_ADMINS=admin@test.local npm run dev -w @notesover/web -- -p 3100
+NEXT_DIST_DIR=.next-session AUTH_MODE=session DEV_LOGIN=1 PLATFORM_ADMINS=admin@test.local npm run dev -w @xplain/web -- -p 3100
 ```
 
 Then sign in on `/login` with the dev box (localhost only). `NEXT_DIST_DIR` lets this run beside your normal demo-mode dev server.

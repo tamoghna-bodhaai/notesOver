@@ -24,9 +24,9 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
 # Chromium (and its system libraries) typesets branded worksheet PDFs; pandoc ships inside pypandoc-binary.
 RUN cd services/worker && uv sync --frozen --no-dev && uv run --no-sync playwright install --with-deps chromium \
     && rm -rf /var/lib/apt/lists/* && chmod -R a+rX /opt/uv-python /opt/ms-playwright /app/services/worker/.venv
-RUN mkdir -p /tmp/notesover-runs && chown node:node /tmp/notesover-runs
+RUN mkdir -p /tmp/xplain-runs && chown node:node /tmp/xplain-runs
 USER node
 WORKDIR /app/apps/web
-ENV WORK_DIR=/tmp/notesover-runs
+ENV WORK_DIR=/tmp/xplain-runs
 EXPOSE 8081
 CMD ["npx", "tsx", "worker/index.mts"]

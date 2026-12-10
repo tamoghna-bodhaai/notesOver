@@ -9,7 +9,7 @@ Every stage caches its output in the run directory, so re-running only redoes wh
 (delete a file to force that stage again).
 """
 import argparse, base64, json, math, os, re, shutil, subprocess, sys, tempfile, textwrap, time
-from hashlib import sha256
+from hashlib import file_digest, sha256
 from pathlib import Path
 
 import httpx
@@ -234,10 +234,12 @@ def extract_code(s):
     return "\n".join(l for l in code.splitlines() if not l.strip().startswith("```")) + "\n"
 
 
-def render(code_file: Path, cls: str, run: Path, q: str, check_layout: bool = False):
+def render(code_file: Path, cls: str, run: Path, q: str, check_layout: bool = False, *, intro_source: Path | None = None):
     quality_dir = {"l": "480p15", "m": "720p30", "h": "1080p60", "k": "2160p60"}[q]
     with tempfile.TemporaryDirectory(prefix="manim-render-") as tmp:
         scratch = Path(tmp)
+        if intro_source is not None:
+            shutil.copyfile(intro_source, scratch / "intro-source")
         ok, diagnostics = render_scene(code_file, cls, q, scratch)
         if not ok:
             return None, diagnostics.strip() or "Renderer exited without diagnostics"
@@ -338,53 +340,66 @@ def key_points(scene: dict) -> list[str]:
 
 # ---------- intro card: student-facing content shown for the first seconds ----------
 INTRO_SECONDS = 2.0
+FIGURE_INTRO_SECONDS = 5.0
+INTRO_CACHE_VERSION = 3
 IntroBlock = str | tuple[list[list[str]], list[str]]
 
 
-def intro_part(content: str, run: Path, q: str, *, study: bool = False) -> Path:
+def intro_part(content: str, run: Path, q: str, *, study: bool = False, figures: dict | None = None) -> Path:
     """Render the silent opening card with the problem statement or study content."""
     blocks = intro_blocks(content)
     heading = "Here's what we are going to study" if study else "Here's what we are going to solve"
-    # Older cached intros for this input may contain literal Markdown pipes.
-    if study:
-        # A restored run may have the old solve card or an intro with different display text.
-        cache_name = f"intro-study-{sha256(content.encode()).hexdigest()[:16]}.mp4"
-    else:
-        cache_name = "intro-table.mp4" if any(isinstance(block, tuple) for block in blocks) else "intro.mp4"
-    out = run / "parts" / cache_name
-    if media_info(out, {"video", "audio"}, INTRO_SECONDS, PROFILES[q]): return out
+    seconds = FIGURE_INTRO_SECONDS if figures else INTRO_SECONDS
+    digest = sha256(f"{heading}\n{content}".encode())
+    source = run / "intro-source" if figures else None
+    if source is not None:
+        with source.open("rb") as file:
+            digest.update(file_digest(file, "sha256").digest())
+        digest.update(json.dumps(figures, sort_keys=True).encode())
+    out = run / "parts" / f"intro-v{INTRO_CACHE_VERSION}-{digest.hexdigest()[:16]}.mp4"
+    out.parent.mkdir(exist_ok=True)
+    if media_info(out, {"video", "audio"}, seconds, PROFILES[q]): return out
     code_file = run / "scenes" / "intro.py"; code_file.parent.mkdir(exist_ok=True)
     vid, err = None, None
-    bodies = [intro_body(blocks, latex=latex) for latex in (True, False)]
-    for body in filter(None, bodies):
+    for latex in (True, False):
+        body = intro_body(blocks, latex=latex, narrow=bool(figures))
+        if body is None:
+            continue
+        figure_import = "from manim_kit.source_figures import source_figure_panel" if figures else ""
+        panel = (f"Group(fit(body, 6.1, 4.6), source_figure_panel({figures['kind']!r}, {figures['crops']!r}))"
+                 ".arrange(RIGHT, buff=0.4)" if figures else "body")
         code_file.write_text(textwrap.dedent(f"""\
             from manim_kit import *
+            {figure_import}
             class Intro(Scene):
                 def construct(self):
                     head = Text({heading!r}, font_size=36, color=YELLOW_3B)
                     body = {body}
                     body.set_color(BLACK)
-                    fit(body, 11.2, 4.6)
-                    box = RoundedRectangle(corner_radius=0.2, width=body.width + 0.8, height=body.height + 0.7,
+                    content = fit({panel}, 11.2, 4.6)
+                    box = RoundedRectangle(corner_radius=0.2, width=content.width + 0.8, height=content.height + 0.7,
                                            fill_color=WHITE, fill_opacity=1, stroke_color=GREY_B, stroke_width=2)
-                    body.move_to(box)
-                    card_g = VGroup(box, body)
-                    VGroup(head, card_g).arrange(DOWN, buff=0.45).move_to(UP * 0.2)
+                    content.move_to(box)
+                    card_g = Group(box, content)
+                    Group(head, card_g).arrange(DOWN, buff=0.45).move_to(UP * 0.2)
                     self.play(FadeIn(head, shift=DOWN * 0.2), FadeIn(card_g, scale=0.96), run_time=0.5)
-                    self.wait({INTRO_SECONDS - 0.5:.2f})
+                    self.wait({seconds - 0.5:.2f})
             """))
-        vid, err = render(code_file, "Intro", run, q)
+        vid, err = render(code_file, "Intro", run, q, intro_source=source)
         if vid: break
-        log(f"intro: render failed, retrying with plain text: {(err or '').strip().splitlines()[-1:]}")
+        if latex:
+            lines = (err or "").strip().splitlines()
+            reason = next((line for line in lines if line.startswith("Errors:")), lines[-1] if lines else "unknown error")
+            log(f"intro: TeX render failed, retrying with plain text: {reason}")
     if not vid: raise RuntimeError(f"Intro card failed to render:\n{err}")
     width, height, fps = PROFILES[q]
     pending = out.with_suffix(".tmp.mp4")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-protocol_whitelist", "file,lavfi", "-f", "mov", "-i", str(vid),
                     "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-filter_complex",
                     f"[0:v]fps={fps},scale={width}:{height},setsar=1,tpad=stop_mode=clone:stop=-1[v]",
-                    "-map", "[v]", "-map", "1:a", "-t", f"{INTRO_SECONDS:.2f}", "-crf", "18", "-preset", "medium",
+                    "-map", "[v]", "-map", "1:a", "-t", f"{seconds:.2f}", "-crf", "18", "-preset", "medium",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-ac", "1", str(pending)], check=True)
-    if not media_info(pending, {"video", "audio"}, INTRO_SECONDS):
+    if not media_info(pending, {"video", "audio"}, seconds):
         raise RuntimeError("Intro card failed its media check")
     pending.replace(out)
     return out
@@ -434,11 +449,11 @@ def intro_blocks(text: str) -> list[IntroBlock]:
     return blocks
 
 
-def intro_body(blocks: list[IntroBlock], *, latex: bool) -> str | None:
+def intro_body(blocks: list[IntroBlock], *, latex: bool, narrow: bool = False) -> str | None:
     objects = []
     for block in blocks:
         if isinstance(block, str):
-            obj = intro_latex(block) if latex else intro_plain(block)
+            obj = intro_latex(block, narrow=narrow) if latex else intro_plain(block, narrow=narrow)
             if obj is None:
                 return None
             objects.append(obj)
@@ -459,11 +474,30 @@ def intro_body(blocks: list[IntroBlock], *, latex: bool) -> str | None:
     return objects[0] if objects else intro_plain("")
 
 
-def intro_latex(text: str, *, cell: bool = False) -> str | None:
+INTRO_TEX_ESCAPES = {
+    "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}",
+    "~": r"\~{}", "^": r"\^{}", "$": r"\$", "\\": r"\textbackslash{}",
+}
+INTRO_TEX_SPACES = {r"\,": "\u2009", r"\:": "\u2005", r"\;": "\u2004", r"\!": "", r"\ ": " "}
+INTRO_EXPONENT = r"(?:\{([+-]?\d+)\}|([+-]?\d+)(?!\d|\.\d))"
+# Outside delimited math, recognize only literal escapes, spacing, and numeric powers.
+INTRO_PROSE_TEX = re.compile(r"\\([$%&#_{} ,:;!])|(?<=\w)\^" + INTRO_EXPONENT + r"|[\\&%#_{}~^$]")
+INTRO_SUPERSCRIPTS = str.maketrans("+-0123456789", "⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def intro_prose_tex(match: re.Match) -> str:
+    escaped, braced_power, power = match.groups()
+    if escaped is not None:
+        return match[0]
+    if exponent := braced_power or power:
+        return f"$^{{{exponent}}}$"
+    return INTRO_TEX_ESCAPES[match[0]]
+
+
+def intro_latex(text: str, *, cell: bool = False, narrow: bool = False) -> str | None:
     """Tex body that lets LaTeX wrap the paragraph; $...$ and $$...$$ math are kept, specials outside math are escaped."""
     if UNSAFE_TEX.search(text):
         return None
-    esc = {"&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\~{}", "^": r"\^{}", "$": r"\$"}
     pieces, size = [], 0
     for c in re.split(r"(\$\$[\s\S]+?\$\$|\$[^$]+\$)", text.strip()):
         if c.startswith("$$") and c.endswith("$$") and len(c) > 4:  # display math: centred on its own line
@@ -471,27 +505,31 @@ def intro_latex(text: str, *, cell: bool = False) -> str | None:
         elif c.startswith("$") and c.endswith("$") and len(c) > 2:
             piece = "$" + " ".join(c[1:-1].split()) + "$"
         else:
-            piece = "".join(esc.get(ch, ch) for ch in c)
-            piece = re.sub(r"\n\s*\n", lambda _: r"\par\medskip ", piece.strip("\n")).replace("\n", " ")
+            piece = INTRO_PROSE_TEX.sub(intro_prose_tex, c)
+            piece = re.sub(r"\n\s*\n", lambda _: r"\par\medskip ", piece)
+            piece = re.sub(r"\n[ \t]*(?=\([A-E]\))", lambda _: r"\par ", piece).replace("\n", " ")
         if size + len(piece) > 900:  # cut only between pieces, never inside math
             pieces.append(r" \ldots"); break
         pieces.append(piece); size += len(piece)
     tex = "".join(pieces)
     if not cell:
-        tex = r"\parbox{12cm}{\raggedright " + tex + "}"
+        tex = (r"\parbox{6.7cm}" if narrow else r"\parbox{12cm}") + r"{\raggedright " + tex + "}"
     return f"Tex({tex!r}, font_size=30)"
 
 
-def intro_plain(text: str, *, cell: bool = False) -> str:
+def intro_plain(text: str, *, cell: bool = False, narrow: bool = False) -> str:
     t = re.sub(r"\\(to|rightarrow)\b", "→", text)
     t = re.sub(r"\\(ln|sin|cos|tan|log)\b", r"\1", t)
-    t = re.sub(r"\\[a-zA-Z]+", "", t).replace("$", "").replace("{", "").replace("}", "")
+    t = re.sub(r"\^" + INTRO_EXPONENT, lambda m: (m[1] or m[2]).translate(INTRO_SUPERSCRIPTS), t)
+    t = re.sub(r"\\(?:[a-zA-Z]+|([$%&#_{} ,:;!]))|[${}]",
+               lambda m: INTRO_TEX_SPACES.get(m[0], m[1] or ""), t)
     if cell:
         return f"Text({t!r}, font_size=28)" if t else "VMobject()"
     lines = []
+    width = 36 if narrow else 60
     for para in t.strip().splitlines():
-        lines += textwrap.wrap(para, 60) or [""]
-    if len(lines) > 9: lines = lines[:8] + [textwrap.shorten(lines[8], 56, placeholder="") + " …"]
+        lines += textwrap.wrap(para, width) or [""]
+    if len(lines) > 9: lines = lines[:8] + [textwrap.shorten(lines[8], width - 4, placeholder="") + " …"]
     return f"Text({chr(10).join(lines)!r}, font_size=28, line_spacing=0.9)"
 
 
@@ -590,9 +628,11 @@ def build(a, run: Path):
 
     save_progress(stage="finalizing", sub="Adding the opening card")
     study_text = prob.get("studyText")
-    parts.insert(0, intro_part(study_text or prob["text"], run, a.quality, study=bool(study_text)))
+    figures = prob.get("introFigures")
+    intro_seconds = FIGURE_INTRO_SECONDS if figures else INTRO_SECONDS
+    parts.insert(0, intro_part(study_text or prob.get("introText") or prob["text"], run, a.quality, study=bool(study_text), figures=figures))
     # the player derives scene start times from durations; fold the intro into scene 1 so the timeline stays aligned
-    if progress["scenes"]: progress["scenes"][0]["duration"] = round(durs[0] + 0.4 + INTRO_SECONDS, 2)
+    if progress["scenes"]: progress["scenes"][0]["duration"] = round(durs[0] + 0.4 + intro_seconds, 2)
     save_progress(stage="finalizing", sub="Stitching scenes and levelling the audio")
     lst = run / "parts" / "list.txt"
     lst.write_text("".join(f"file '{x}'\n" for x in parts))
@@ -600,7 +640,7 @@ def build(a, run: Path):
     tmp = run / "final.tmp.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
                     "-af", "loudnorm=I=-16:TP=-1.5", "-c:v", "copy", "-c:a", "aac", "-movflags", "+faststart", str(tmp)], check=True)
-    if not media_info(tmp, {"video", "audio"}, sum(durs) + 0.4 * len(durs) + INTRO_SECONDS):
+    if not media_info(tmp, {"video", "audio"}, sum(durs) + 0.4 * len(durs) + intro_seconds):
         raise RuntimeError("Final export failed its media check")
     tmp.replace(final)
     resolve_costs()

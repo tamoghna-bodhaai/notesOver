@@ -37,6 +37,7 @@ export const keys = {
   final: (uid: string, vid: string) => `users/${uid}/videos/${vid}/final.mp4`,
   run: (uid: string, vid: string) => `users/${uid}/videos/${vid}/run.tar.gz`,
   jobVoice: (uid: string, vid: string) => `users/${uid}/videos/${vid}/voice.mp3`,
+  introSource: (uid: string, vid: string) => `users/${uid}/videos/${vid}/intro-source`,
   worksheet: (uid: string, hash: string, ext: string) => `users/${uid}/exports/${hash}.${ext}`,
   preset: (file: string) => `shared/presets/${file}`,
 };

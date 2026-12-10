@@ -1,6 +1,6 @@
 import path from "node:path";
 import { eq } from "drizzle-orm";
-import { withUser } from "@/lib/server/auth";
+import { withCloneAccess } from "@/lib/server/auth";
 import { db, schema } from "@/lib/server/db";
 import { buildReference } from "@/lib/server/media";
 import { errorResponse, hasKey } from "@/lib/server/openrouter";
@@ -15,7 +15,7 @@ export const maxDuration = 180;
 const PREVIEW_TEXT = "Let's see why this actually works. Notice how the area grows... as we stretch the rectangle.";
 
 /** POST /api/voice/clone — {source:"clips"|"upload"}. Builds reference.mp3 and (with a key) a cloned preview sample. */
-export const POST = withUser(async (req, user) => {
+export const POST = withCloneAccess(async (req, user) => {
   if (!(await rateLimit(user.id, "clone", 10, 3600))) return Response.json({ error: "Too many voice builds this hour. Try again later." }, { status: 429 });
   return changeVoice(user.id, () => build(req, user.id));
 });

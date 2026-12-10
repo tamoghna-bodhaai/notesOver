@@ -23,6 +23,16 @@ export type User = {
 };
 export const SESSION_COOKIE = "nb_session";
 
+/** Voice cloning is held back from end users for now: only platform admins can record, build or narrate with a cloned voice. */
+export const canCloneVoice = (user: Pick<User, "platformRole">) => user.platformRole === "admin";
+
+/** Route wrapper for the voice-cloning endpoints: signed in and allowed to clone. */
+export function withCloneAccess<C = unknown>(handler: Handler<C>) {
+  return withUser<C>((req, user, ctx) => canCloneVoice(user)
+    ? handler(req, user, ctx)
+    : Response.json({ ok: false, error: "Voice cloning isn't available on your account.", reason: "Voice cloning isn't available on your account." }, { status: 403 }));
+}
+
 export class AuthError extends Error { constructor(msg: string, public status = 401) { super(msg); } }
 
 const userCols = {
@@ -52,7 +62,7 @@ export async function ensureDemoUser(): Promise<User> {
 
 export const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 
-function cookie(req: Request, name: string) {
+export function cookie(req: Request, name: string) {
   const m = req.headers.get("cookie")?.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
   return m ? decodeURIComponent(m[1]) : null;
 }
@@ -117,6 +127,14 @@ export async function createSession(userId: string, req: Request, method: string
 export function sessionCookie(token: string, expiresAt: Date) {
   const secure = env().NODE_ENV === "production" ? "; Secure" : "";
   return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${secure}; Expires=${expiresAt.toUTCString()}`;
+}
+
+/** Carries a student invite token through sign-in so the new account claims that lesson. 30 minutes. */
+export const CLAIM_COOKIE = "nb_claim";
+export function claimCookie(token: string | null) {
+  const secure = env().NODE_ENV === "production" ? "; Secure" : "";
+  return token ? `${CLAIM_COOKIE}=${token}; Path=/api/auth; HttpOnly; SameSite=Lax${secure}; Max-Age=1800`
+    : `${CLAIM_COOKIE}=; Path=/api/auth; HttpOnly; SameSite=Lax${secure}; Max-Age=0`;
 }
 
 export function clearSessionCookie() {

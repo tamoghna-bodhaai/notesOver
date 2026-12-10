@@ -1,4 +1,4 @@
-# notesOver UX audit: usability, routing, accessibility, ease of use
+# xplAIn UX audit: usability, routing, accessibility, ease of use
 
 _Date: 2026-12-08. Method: read every route and shared component in `apps/web`, then tested the running app (`localhost:3001`) in Chrome at 1280px and at a 390px phone width, with an automated pass over 19 routes (page titles, headings, landmarks, unlabelled controls, WCAG text contrast). Complements `UI_AUDIT.md` (2026-12-01, state bugs, all fixed); nothing here repeats it._
 
@@ -70,9 +70,9 @@ The core teacher flow works and the basics are in place: landmarks, `aria-curren
 
 ## Medium: routing and navigation
 
-### 7. Page titles: 12 of 19 routes are just "notesOver"
-- **Seen:** only `/`, `/app`, `/topics` and `/lessons/new` set a title. `/explain`, `/lessons`, `/lessons/[id]`, `/library`, `/voice`, `/settings`, chats, videos and materials all show "notesOver", so tabs, history and screen-reader page announcements are indistinguishable.
-- **Fix:** add a `metadata` export where the page is a server component (`/lessons`). For client pages, set `document.title` in an effect, or split each page into a server wrapper with `generateMetadata`. Use the pattern "Real Numbers · Lessons · notesOver".
+### 7. Page titles: 12 of 19 routes are just "xplAIn"
+- **Seen:** only `/`, `/app`, `/topics` and `/lessons/new` set a title. `/explain`, `/lessons`, `/lessons/[id]`, `/library`, `/voice`, `/settings`, chats, videos and materials all show "xplAIn", so tabs, history and screen-reader page announcements are indistinguishable.
+- **Fix:** add a `metadata` export where the page is a server component (`/lessons`). For client pages, set `document.title` in an effect, or split each page into a server wrapper with `generateMetadata`. Use the pattern "Real Numbers · Lessons · xplAIn".
 
 ### 8. Navigation targets that don't match where the user came from or what they expect
 - **Present mode keeps the full app sidebar** (`/lessons/[id]/present`). For projecting in class, hide the chrome as `/l/` does, and add a fullscreen button.

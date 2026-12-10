@@ -4,7 +4,7 @@ import { currentUserFromCookies } from "@/lib/server/auth";
 import { adminScope } from "@/lib/server/admin";
 import { AdminNav } from "./AdminNav";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · notesOver" } };
+export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · xplAIn" } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

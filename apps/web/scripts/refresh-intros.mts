@@ -2,8 +2,8 @@
  * Find finished topic/concept videos whose opening card shows the prompt sent to the model
  * ("Explain "X" for a CBSE Class 10 … student"), and re-render just that card.
  *
- *   npm run db:refresh-intros -w @notesover/web            # list affected videos
- *   npm run db:refresh-intros -w @notesover/web -- --apply # queue the re-renders (worker must be running)
+ *   npm run db:refresh-intros -w @xplain/web            # list affected videos
+ *   npm run db:refresh-intros -w @xplain/web -- --apply # queue the re-renders (worker must be running)
  *
  * A re-render reuses the narration and scenes saved in the run archive, so it makes no model or voice calls.
  */

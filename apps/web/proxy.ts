@@ -39,7 +39,7 @@ export function proxy(req: NextRequest) {
 /** API paths reachable without a session. /api/share/* (student lesson links) is public too. */
 const PUBLIC = new Set(["/api/health", "/api/auth/config", "/api/auth/session", "/api/auth/dev"]);
 /** Pages reachable without a session (plus /l/* student lesson links). */
-const PUBLIC_PAGES = new Set(["/", "/login", "/privacy", "/terms"]);
+const PUBLIC_PAGES = new Set(["/", "/login", "/privacy", "/terms", "/apple-icon"]); // apple-icon: generated PNG, no extension in its URL
 
 function forbidden() {
   return NextResponse.json({ error: "Cross-site requests are not allowed." }, { status: 403 });

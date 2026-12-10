@@ -1,11 +1,15 @@
 "use client";
 
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk } from "@clerk/react";
-import { Loader2, Sigma } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { BrandTile, Wordmark } from "@/components/Logo";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
+import { DEMO_ACCOUNTS } from "@/lib/demoAccounts";
+import { STUDENT_HOME } from "@/lib/studentLinks";
+import { clearLocalCache } from "@/lib/store";
 
 type Config = {
   authMode: "demo" | "session";
@@ -16,7 +20,7 @@ type Config = {
 
 function safeNext(path: string | null) {
   if (!path?.startsWith("/")) return "/app";
-  const base = "https://notesover.invalid";
+  const base = "https://xplain.invalid";
   try {
     const target = new URL(path, base);
     if (target.origin === base && !target.pathname.startsWith("//") && !target.pathname.startsWith("/login")) {
@@ -32,6 +36,7 @@ export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
+  const switching = params.get("switch") === "1";
   const [config, setConfig] = useState<Config | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,18 +46,20 @@ export function LoginForm() {
     void (async () => {
       try {
         const [me, settings] = await Promise.all([fetch("/api/me", options), fetch("/api/auth/config", options)]);
-        if (me.ok) {
-          router.replace(next);
+        if (!settings.ok) throw new Error("Could not load sign-in settings.");
+        const config: Config = await settings.json();
+        if (me.ok && !(switching && config.devLogin)) {
+          const student = (await me.json()).user?.role === "student";
+          router.replace(student && next === "/app" ? STUDENT_HOME : next);
           return;
         }
-        if (!settings.ok) throw new Error("Could not load sign-in settings.");
-        setConfig(await settings.json());
+        setConfig(config);
       } catch {
         if (!controller.signal.aborted) setError("Could not load sign-in settings. Refresh the page to try again.");
       }
     })();
     return () => controller.abort();
-  }, [next, router]);
+  }, [next, router, switching]);
 
   const signInUrl = `/login?next=${encodeURIComponent(next)}`;
   const signUpUrl = `${signInUrl}&mode=signup`;
@@ -60,17 +67,17 @@ export function LoginForm() {
 
   return (
     <div className="w-full max-w-[420px]">
-      <Link href="/" className="mb-8 flex items-center justify-center gap-2" aria-label="notesOver home">
-        <span className="grid size-9 place-items-center rounded-[9px] bg-fg text-canvas"><Sigma size={20} strokeWidth={2} /></span>
-        <span className="text-[18px] font-semibold tracking-[-0.02em]">notesOver</span>
+      <Link href="/" className="mb-8 flex items-center justify-center gap-2" aria-label="xplAIn home">
+        <BrandTile size={36} />
+        <Wordmark className="text-[18px]" />
       </Link>
-      {config?.signupMode === "invite" && config.authMode === "session" && (
+      {config?.signupMode === "invite" && config.clerk && (
         <p className="mb-4 text-center t-small text-fg2">Use the Google account or phone number your invite was sent to.</p>
       )}
       {error && <p role="alert" className="text-center t-small text-red">{error}</p>}
       {!config && !error && <Loading label="Loading sign-in" />}
       {config?.authMode === "demo" && <Button className="w-full" onClick={() => router.replace(next)}>Open the app</Button>}
-      {config?.clerk && (
+      {config?.clerk && !(switching && config.devLogin) && (
         <ClerkProvider
           publishableKey={config.clerk.publishableKey}
           signInUrl={signInUrl}
@@ -109,11 +116,9 @@ function FinishSignIn({ next }: { next: string }) {
         method: "POST",
         headers: { authorization: `Bearer ${token}` },
       });
-      if (!response.ok) {
-        const result = await response.json().catch(() => ({}));
-        throw new Error(result.error || "Could not finish signing in. Try again.");
-      }
-      window.location.assign(next);
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not finish signing in. Try again.");
+      window.location.assign(result.destination ?? next);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Could not finish signing in. Try again.");
     }
@@ -153,10 +158,14 @@ function DevSignIn({ next }: { next: string }) {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    await signIn(value.trim());
+  }
+
+  async function signIn(identity: string) {
     setBusy(true);
     setError(null);
-    const identity = value.trim();
     try {
+      await clearLocalCache();
       const response = await fetch("/api/auth/dev", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -164,7 +173,7 @@ function DevSignIn({ next }: { next: string }) {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Dev sign-in failed.");
-      window.location.assign(next);
+      window.location.assign(result.destination ?? next);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Dev sign-in failed.");
       setBusy(false);
@@ -177,6 +186,12 @@ function DevSignIn({ next }: { next: string }) {
       <div className="flex gap-2">
         <input id="dev" className="min-w-0 flex-1 rounded-[8px] border border-subtle bg-raised px-3 t-small" placeholder="Email or +91 phone" value={value} onChange={(event) => setValue(event.target.value)} required />
         <Button type="submit" variant="secondary" disabled={busy}>Go</Button>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-2 t-caption text-fg3">
+        {Object.values(DEMO_ACCOUNTS).map((a) => (
+          <button key={a.email} type="button" disabled={busy} onClick={() => void signIn(a.email)} title={a.email}
+            className="h-8 px-2.5 rounded-[6px] border border-subtle text-fg2 hover:text-fg hover:border-fg3 disabled:opacity-60">{a.label}</button>
+        ))}
       </div>
       {error && <p role="alert" className="t-small text-red">{error}</p>}
     </form>

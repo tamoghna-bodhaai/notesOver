@@ -5,12 +5,38 @@ import { PresetPicker } from "@/components/PresetPicker";
 import { presetById } from "@/lib/presets";
 import { Button, ButtonLink, Card } from "@/components/ui";
 import { PTTButton, type Take } from "@/components/PTTButton";
-import { CONSENT_TEXT, VOICE_PROMPTS, cloneVoice, resetVoice, setConsent, submitClip, updateSettings, uploadVoiceFile, useHydrated, useStore } from "@/lib/store";
+import { CONSENT_TEXT, VOICE_PROMPTS, cloneVoice, resetVoice, resolveNarrator, setConsent, submitClip, updateSettings, uploadVoiceFile, useCanClone, useHydrated, useStore } from "@/lib/store";
 
 const EMOTION_COLOR: Record<string, string> = { Curious: "text-blue", Excited: "text-yellow", Calm: "text-teal", Emphatic: "text-purple", Questioning: "text-green" };
 const SAMPLE = "Let's see why this actually works. Notice how the area grows as we stretch the rectangle.";
 
+/** Everyone picks a preset narrator here; recording or uploading a cloned voice is admin-only for now. */
 export default function VoicePage() {
+  const hydrated = useHydrated();
+  const canClone = useCanClone();
+  if (!hydrated) return null;
+  return canClone ? <VoiceSetup /> : <PickNarrator />;
+}
+
+function PickNarrator() {
+  const narrator = resolveNarrator(useStore((s) => s.settings.narrator), false);
+  const chosen = presetById(narrator);
+  return (
+    <div className="max-w-3xl mx-auto flex flex-col gap-5 py-6 md:py-10">
+      <div>
+        <h1 className="t-display">Default narrator</h1>
+        <p className="text-fg2 mt-2">The voice new videos and lessons start with. You can still pick a different narrator for any single video when you make it. Press play to hear each one; the script is written in the narrator&apos;s language automatically.</p>
+      </div>
+      {chosen && <p className="t-small text-fg2" role="status">Current default: <strong className="text-fg">{chosen.label}</strong> ({chosen.languageLabel})</p>}
+      <PresetPicker value={narrator} onChange={(id) => updateSettings({ narrator: id })} />
+      <div className="flex gap-2 flex-wrap items-center">
+        <ButtonLink href="/lessons">Go to lessons</ButtonLink>
+      </div>
+    </div>
+  );
+}
+
+function VoiceSetup() {
   const hydrated = useHydrated();
   const voice = useStore((s) => s.voice);
   const mode = useStore((s) => s.settings.pttMode);
@@ -254,7 +280,7 @@ function UploadVoice({ onBack, build, cloning, buildError, uploaded }: { onBack:
           {url && <audio controls src={url} className="w-full" aria-label="Listen to your file" />}
           <label className="flex gap-3 items-start t-small cursor-pointer">
             <input type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} className="mt-0.5 size-5 accent-[var(--accent-purple)]" />
-            <span>This is a recording of <strong>my own voice</strong>, and I agree to notesOver creating a copy of it for my videos.</span>
+            <span>This is a recording of <strong>my own voice</strong>, and I agree to xplAIn creating a copy of it for my videos.</span>
           </label>
         </>
       )}

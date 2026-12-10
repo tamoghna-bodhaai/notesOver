@@ -9,10 +9,18 @@ import { StoryboardReview } from "@/components/StoryboardReview";
 import { SceneThumb } from "@/components/SceneThumb";
 import { Stepper } from "@/components/Stepper";
 import { Player } from "@/components/Player";
-import { CostCard, fmtUSD } from "@/components/CostCard";
 import { presetById } from "@/lib/presets";
+import { formatProblemStatement } from "@/lib/problem-text";
 import { deleteVideo, liveVideo, pauseVideo, persistIfDone, regenerateScene, retryVideo, useHydrated, useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
+
+function ProblemStatement({ text }: { text: string }) {
+  return (
+    <section aria-label="Problem statement" className="rounded-[10px] border border-subtle bg-surface p-4 text-left">
+      <MathText text={formatProblemStatement(text)} className="block t-small leading-6 whitespace-pre-line break-words" />
+    </section>
+  );
+}
 
 export default function VideoPage() {
   const { id } = useParams<{ id: string }>();
@@ -58,7 +66,7 @@ export default function VideoPage() {
           <span className="grid place-items-center size-14 rounded-full bg-red/15 text-red"><AlertTriangle size={28} strokeWidth={1.75} /></span>
           <h1 className="t-h1">This video hit a problem</h1>
           {video.url && <div className="w-full"><p>Previous export</p><video controls src={video.url} className="w-full" /></div>}
-          {problem && <div className="text-fg2 w-full max-h-48 overflow-auto"><MathText text={problem.text} /></div>}
+          {problem && <div className="w-full"><ProblemStatement text={problem.text} /></div>}
           <div className="t-small text-fg2 bg-surface border border-subtle rounded-[8px] p-3 w-full overflow-x-auto text-left leading-6"><MathText text={video.error || "Something went wrong while rendering."} /></div>
           <p role="alert" className="t-small text-red min-h-5">{actionError}</p>
           <div className="flex gap-2 flex-wrap justify-center">
@@ -74,7 +82,7 @@ export default function VideoPage() {
   if (video.status === "running" && video.stage === "review") {
     return <div className="max-w-3xl mx-auto">
       <Link href={back} className="inline-flex items-center gap-1 t-small text-fg2 mb-4"><ArrowLeft size={16} aria-hidden />{backLabel}</Link>
-      {problem && <div className="mb-4"><MathText text={problem.text} /></div>}
+      {problem && <div className="mb-4"><ProblemStatement text={problem.text} /></div>}
       <StoryboardReview key={video.id} video={video} />
     </div>;
   }
@@ -86,12 +94,12 @@ export default function VideoPage() {
       <div className="max-w-5xl mx-auto">
         <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} aria-hidden />{backLabel}</Link>
         <h1 className="t-h1">{video.title}</h1>
-        {problem && <div className="text-fg2 mt-1"><MathText text={problem.text} previewLines={2} /></div>}
+        {problem && <div className="mt-3"><ProblemStatement text={problem.text} /></div>}
         <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6 md:gap-10 mt-8">
           <div>
             <Stepper video={video} />
             {video.url && <details className="my-3"><summary>Watch previous export</summary><video controls preload="metadata" src={video.url} className="w-full" /></details>}
-            <p className="t-small text-fg2 mt-2" aria-live="polite">{paused ? "Paused. Finished steps are saved, so resuming picks up where it stopped." : remaining <= 0 ? "Almost there…" : `About ${remaining < 60 ? `${remaining} s` : `${Math.ceil(remaining / 60)} min`} left`}{video.cost?.calls ? ` · ${fmtUSD(video.cost.total)} spent so far` : ""}</p>
+            <p className="t-small text-fg2 mt-2" aria-live="polite">{paused ? "Paused. Finished steps are saved, so resuming picks up where it stopped." : remaining <= 0 ? "Almost there…" : `About ${remaining < 60 ? `${remaining} s` : `${Math.ceil(remaining / 60)} min`} left`}</p>
             {video.mode === "server" && (
               <div className="mt-4 flex flex-col gap-2">
                 <div className="flex gap-2 flex-wrap">
@@ -105,7 +113,7 @@ export default function VideoPage() {
             )}
             {!paused && <Card className="mt-4 p-4 flex items-center gap-3">
               <Bell size={20} strokeWidth={1.75} className="text-fg2 shrink-0" />
-              <p className="t-small text-fg2 flex-1">You can leave this page; the video keeps rendering. Keep notesOver open in a tab to get a notification when it&apos;s ready.</p>
+              <p className="t-small text-fg2 flex-1">You can leave this page; the video keeps rendering. Keep xplAIn open in a tab to get a notification when it&apos;s ready.</p>
               <ButtonLink href={back} variant="ghost">{backLabel}</ButtonLink>
             </Card>}
           </div>
@@ -139,7 +147,7 @@ export default function VideoPage() {
     try {
       const res = await fetch(video.url);
       if (!res.ok) throw new Error("Could not open the export. Try Download.");
-      const fileName = video.title.replace(/[\\/:*?"<>|]/g, "_").slice(0, 80) || "notesover";
+      const fileName = video.title.replace(/[\\/:*?"<>|]/g, "_").slice(0, 80) || "xplain";
       const file = new File([await res.blob()], `${fileName}.mp4`, { type: "video/mp4" });
       if (!navigator.canShare?.({ files: [file] })) throw new Error("File sharing is unavailable in this browser. Use Download to share the MP4.");
       await navigator.share({ title: video.title, files: [file] });
@@ -158,18 +166,17 @@ export default function VideoPage() {
       <div className="flex flex-col sm:flex-row sm:items-start gap-4 mt-6">
         <div className="flex-1 min-w-0">
           <h1 className="t-h1">{video.title}</h1>
-          <p className="t-small text-fg2 mt-1">{lengthLabel(video.length)} · {styleLabel(video.style)} · {video.scenes.length} scenes{presetById(video.narrator) ? ` · narrated by ${presetById(video.narrator)!.label} (${presetById(video.narrator)!.languageLabel})` : ""}{video.cost?.calls ? ` · ${fmtUSD(video.cost.total)}${video.cost.pending ? "+" : ""}` : ""}</p>
+          <p className="t-small text-fg2 mt-1">{lengthLabel(video.length)} · {styleLabel(video.style)} · {video.scenes.length} scenes{presetById(video.narrator) ? ` · narrated by ${presetById(video.narrator)!.label} (${presetById(video.narrator)!.languageLabel})` : ""}</p>
         </div>
         <div className="flex gap-2">
           {video.url && <Button variant="secondary" disabled={busy} onClick={share}><Share2 size={18} />{busy ? "Preparing…" : "Share MP4"}</Button>}
           {video.url ? (
-            <a href={`${video.url}?download=${encodeURIComponent(video.title.slice(0, 50) || "notesover")}`} className="inline-flex items-center justify-center gap-2 rounded-[8px] px-4 h-12 md:h-10 font-medium text-[15px] bg-raised text-fg hover:bg-subtle"><Download size={18} />Download</a>
+            <a href={`${video.url}?download=${encodeURIComponent(video.title.slice(0, 50) || "xplain")}`} className="inline-flex items-center justify-center gap-2 rounded-[8px] px-4 h-12 md:h-10 font-medium text-[15px] bg-raised text-fg hover:bg-subtle"><Download size={18} />Download</a>
           ) : (
-            <Button variant="secondary" disabled title="Previews can't be downloaded. Set up your voice to render real videos."><Download size={18} />Download</Button>
+            <Button variant="secondary" disabled title="Previews can't be downloaded. Only rendered videos can."><Download size={18} />Download</Button>
           )}
         </div>
       </div>
-      <CostCard video={video} />
     </div>
   );
 }

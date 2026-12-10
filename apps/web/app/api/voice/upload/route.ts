@@ -1,4 +1,4 @@
-import { withUser } from "@/lib/server/auth";
+import { withCloneAccess } from "@/lib/server/auth";
 import { levels } from "@/lib/server/media";
 import * as storage from "@/lib/server/storage";
 import { changeVoice, getProfile, saveProfile, stageTake } from "@/lib/server/voice";
@@ -9,7 +9,7 @@ const MAX = 20 * 1024 * 1024;
 const OK_EXT = /\.(mp3|m4a|wav|ogg|webm|aac|flac)$/i;
 
 /** POST /api/voice/upload — multipart {file, attest="yes"}. Stores an uploaded recording of the user's own voice. */
-export const POST = withUser(async (req, user) => {
+export const POST = withCloneAccess(async (req, user) => {
   const fd = await req.formData();
   const file = fd.get("file");
   if (fd.get("attest") !== "yes") return Response.json({ error: "Please confirm this is your own voice." }, { status: 400 });

@@ -59,7 +59,7 @@ export default function Present({ params }: { params: Promise<{ id: string }> })
           <ExerciseWorksheet key={step.id} title={step.title} questions={step.questions}
             renderSolution={(question, label) => <LessonVideo lessonId={id} itemId={question.id} title={label} />}
             poll={poll} />
-        ) : <LessonVideo key={step.id} lessonId={id} itemId={step.id} title={step.item.title || `Video ${i + 1}`} />}
+        ) : <LessonVideo key={step.id} ink lessonId={id} itemId={step.id} title={step.item.title || `Video ${i + 1}`} />}
       </Stage>
     </div>
   );

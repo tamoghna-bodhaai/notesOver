@@ -78,6 +78,20 @@
       "when": 1796808343572,
       "tag": "0010_worked_example_sets",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796892223374,
+      "tag": "0011_student_lesson_progress",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796892986411,
+      "tag": "0012_student_accounts",
+      "breakpoints": true
     }
   ]
 }

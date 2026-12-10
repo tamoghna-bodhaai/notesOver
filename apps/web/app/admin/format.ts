@@ -14,3 +14,11 @@ export function ago(d: string | Date | null | undefined) {
   return date(d);
 }
 export const who = (u: { name?: string | null; email?: string | null; phone?: string | null }) => u.name || u.email || u.phone || "Unknown";
+export function dur(s: number | null | undefined) {
+  if (s == null || !isFinite(s) || s < 0) return "—";
+  if (s < 60) return `${Math.round(s)} s`;
+  if (s < 3600) return `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
+  return `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`;
+}
+export const STATE_TONE: Record<string, string> = { done: "text-teal", failed: "text-red", rendering: "text-blue", planning: "text-blue", review: "text-yellow", paused: "text-fg3" };
+export const stateLabel = (s: string) => (s === "done" ? "finished" : s);

@@ -6,7 +6,8 @@ import { MathText } from "@/components/ui";
 
 const LABEL: Record<TutorState, string> = { idle: "Ended", connecting: "Connecting…", listening: "Listening — ask anything", speaking: "Tutor is speaking — talk to interrupt", error: "Something went wrong" };
 
-export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, sceneTitle, deadline, wrapping }: { state: TutorState; lines: Line[]; error: string; muted: boolean; level: number; onMute: () => void; onEnd: () => void; sceneTitle: string; deadline?: number | null; wrapping?: boolean }) {
+export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, sceneTitle, deadline, wrapping, onSend }: { state: TutorState; lines: Line[]; error: string; muted: boolean; level: number; onMute: () => void; onEnd: () => void; sceneTitle: string; deadline?: number | null; wrapping?: boolean; onSend?: (text: string) => boolean }) {
+  const [draft, setDraft] = useState("");
   const log = useRef<HTMLDivElement>(null);
   // Coarse clock for the "time left" hint; no ticking countdown.
   const [now, setNow] = useState(() => Date.now());
@@ -40,6 +41,16 @@ export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, s
         <div ref={log} className="max-h-72 overflow-y-auto">
           <Bubbles lines={lines} />
         </div>
+      )}
+      {onSend && (
+        <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (onSend(draft)) setDraft(""); }}>
+          <label htmlFor="tutor-typed" className="sr-only">Type your doubt</label>
+          <input id="tutor-typed" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} autoComplete="off"
+            disabled={state === "connecting" || state === "error" || wrapping} placeholder="Or type your doubt…"
+            className="h-11 min-w-0 flex-1 rounded-full border border-subtle bg-canvas px-4 t-small text-fg placeholder:text-fg3 disabled:opacity-50" />
+          <button type="submit" disabled={!draft.trim() || state === "connecting" || state === "error" || wrapping}
+            className="h-11 px-4 rounded-full bg-blue text-on-accent t-small font-medium disabled:opacity-50">Send</button>
+        </form>
       )}
     </section>
   );

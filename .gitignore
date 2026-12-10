@@ -18,3 +18,4 @@ voice-samples/
 .claude/settings.local.json
 .next-session
 .next-build
+.backups/

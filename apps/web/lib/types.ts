@@ -1,3 +1,5 @@
+import type { ProblemFigure } from "./problem-figures";
+
 // Mirrors the API data model (ARCHITECTURE.md §5). Will be generated from OpenAPI into packages/shared.
 
 export type Material = {
@@ -21,6 +23,7 @@ export type Problem = {
   answer?: string;
   solution?: string; // worked steps supplied with the problem, if any
   tags: string[];
+  figures?: ProblemFigure[];
 };
 
 export type VideoStage = "understanding" | "planning" | "review" | "script" | "voicing" | "animating" | "finalizing" | "done";
@@ -76,10 +79,12 @@ export type CostEntry = { at: number; stage: string; kind: "llm" | "tts"; model:
 export type VideoCost = { total: number; pending: number; calls: number; byStage: Record<string, number>; entries: CostEntry[] };
 
 /** What the local server can do (GET /api/health). */
-export type Caps = { openrouter: boolean; ffmpeg: boolean; worker: boolean; voice: boolean };
+export type Caps = { openrouter: boolean; ffmpeg: boolean; worker: boolean; voice: boolean; clone: boolean };
 
 /** narrator: "clone" (the user's own voice) or a preset id from lib/presets.ts. */
-export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; onboarded: boolean; narrator?: string; length?: Video["length"]; style?: Video["style"]; /** Branding picked first for worksheet downloads. */ brandId?: string | null };
+export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; onboarded: boolean; narrator?: string; length?: Video["length"]; style?: Video["style"]; /** Branding picked first for worksheet downloads. */ brandId?: string | null;
+  /** Where the teacher last was in Create lesson, for Home's "Continue" card. */
+  lastSyllabus?: { board: string; grade: number; subject: string; chapterName?: string; at: number } };
 
 export type Attachment = { name: string; kind: Material["kind"]; materialId: string };
 

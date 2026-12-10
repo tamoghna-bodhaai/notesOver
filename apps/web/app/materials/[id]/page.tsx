@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { RotateCcw, Trash2, X, Sparkles } from "lucide-react";
+import { RotateCcw, Trash2, X } from "lucide-react";
 import { Breadcrumbs, Button, ButtonLink, Card, Chip, EmptyState, MathText, PageHeader, SineArt, useDialog, usePageTitle } from "@/components/ui";
-import { canRender, createVideo, deleteMaterial, linkVideoToChat, requestNotifications, retryMaterial, useHydrated, useStore, videosForMaterial } from "@/lib/store";
+import { canRender, createVideo, resolveNarrator, useCanClone, deleteMaterial, linkVideoToChat, requestNotifications, retryMaterial, useHydrated, useStore, videosForMaterial } from "@/lib/store";
 import type { Problem, Video } from "@/lib/types";
 import { ProblemReview } from "@/components/ProblemReview";
 import { NarratorSelect } from "@/components/PresetPicker";
@@ -73,7 +73,7 @@ export default function MaterialDetail() {
               <h2 className="t-caption text-fg2">Problem {i + 1}</h2>
               <div className="flex flex-wrap gap-1.5">{p.tags.map((t) => <Chip key={t} label={t} />)}</div>
               <ProblemReview problem={p}>
-                <Button onClick={() => setPicked(p)}><Sparkles size={18} />Explain this</Button>
+                <Button onClick={() => setPicked(p)}>Explain this</Button>
               </ProblemReview>
             </Card>
           ))}
@@ -112,9 +112,10 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
 function OptionsSheet({ problem, onClose, onGo }: { problem: Problem; onClose: () => void; onGo: (l: Video["length"], s: Video["style"], n: string) => void }) {
   const [length, setLength] = useState<Video["length"]>("medium");
   const [style, setStyle] = useState<Video["style"]>("intuitive");
-  const defaultNarrator = useStore((s) => s.settings.narrator ?? "clone");
+  const defaultNarrator = useStore((s) => s.settings.narrator);
+  const canClone = useCanClone();
   const cloneReady = useStore((s) => s.voice.status === "ready");
-  const [narrator, setNarrator] = useState(defaultNarrator === "clone" && !cloneReady ? "hinglish-f" : defaultNarrator);
+  const [narrator, setNarrator] = useState(() => resolveNarrator(defaultNarrator, canClone && cloneReady));
   const [going, setGoing] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useDialog(ref, true, onClose);
@@ -137,7 +138,7 @@ function OptionsSheet({ problem, onClose, onGo }: { problem: Problem; onClose: (
             { v: "intuitive", label: "Intuitive", hint: "Pictures first" },
             { v: "rigorous", label: "Rigorous", hint: "Every step" },
           ]} />
-          <NarratorSelect value={narrator} onChange={setNarrator} cloneReady={cloneReady} />
+          <NarratorSelect value={narrator} onChange={setNarrator} cloneReady={cloneReady} canClone={canClone} />
         </div>
         <RenderNote narrator={narrator} />
         <Button className="w-full mt-4 mb-2" disabled={going} onClick={() => { setGoing(true); onGo(length, style, narrator); }}>{going ? "Starting…" : "Make the video"}</Button>

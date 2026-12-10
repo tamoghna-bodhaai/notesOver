@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Loader2, Plus, Sparkles } from "lucide-react";
-import { sendMessage, useStore } from "@/lib/store";
+import { ChevronDown, ChevronRight, Loader2, Plus, Zap } from "lucide-react";
+import { resolveNarrator, sendMessage, useCanClone, useStore } from "@/lib/store";
 import { subtopicKey, topicKey, topicKeys } from "@/lib/lessonOrder";
 import type { Video } from "@/lib/types";
 
@@ -24,6 +24,7 @@ export function TopicList({ units, context, picker, initialTopic }: { units: Uni
   const [query, setQuery] = useState("");
   const [closedResults, setClosedResults] = useState<string[]>([]);
   const q = query.trim().toLowerCase();
+  const paperMarks = units.reduce((sum, unit) => sum + (unit.marks ?? 0), 0);
   const matches = (name: string) => name.toLowerCase().includes(q);
   const results = units.map((unit) => ({
     ...unit,
@@ -47,7 +48,10 @@ export function TopicList({ units, context, picker, initialTopic }: { units: Uni
         if (!chapters.length) return null;
         return (
           <section key={u.name} className="mt-7">
-            <h2 className="t-caption text-fg3 uppercase tracking-wide flex gap-2">{u.name}{u.marks ? <span>· {u.marks} marks</span> : null}</h2>
+            <h2 className="t-caption text-fg3 uppercase tracking-wide flex flex-wrap items-center gap-x-2 gap-y-1">
+              {u.name}
+              {u.marks ? <MarksWeight marks={u.marks} paper={paperMarks} /> : null}
+            </h2>
             <ul className="mt-2 flex flex-col gap-2">
               {chapters.map(({ chapter: ch, topics }) => {
                 const isOpen = q ? !closedResults.includes(ch.id) : open === ch.id;
@@ -98,10 +102,11 @@ function useCreateVideo(context: Context, chapter: ChapterItem) {
   const router = useRouter();
   const settings = useStore((s) => s.settings);
   const cloneReady = useStore((s) => s.voice.status === "ready");
+  const canClone = useCanClone();
   const [busy, setBusy] = useState(false);
   const create = (subject: string, within?: string) => {
     setBusy(true);
-    const narrator = settings.narrator && (settings.narrator !== "clone" || cloneReady) ? settings.narrator : "hinglish-f";
+    const narrator = resolveNarrator(settings.narrator, canClone && cloneReady);
     const length: Video["length"] = settings.length ?? "medium";
     const style: Video["style"] = settings.style ?? "intuitive";
     const where = within ? `chapter: ${chapter.name}, topic: ${within}` : `chapter: ${chapter.name}`;
@@ -132,13 +137,16 @@ function TopicRow({ topic, subtopics, chapter, context, reveal, picker, initiall
           {topic.subtopics.length ? <ChevronRight size={14} className={`shrink-0 text-fg3 transition-transform ${shown ? "rotate-90" : ""}`} /> : <span className="w-3.5 shrink-0" />}
           <span className="min-w-0">{topic.name}{topic.subtopics.length ? <span className="ml-1.5 t-caption text-fg3">{topic.subtopics.length}</span> : null}</span>
         </button>
-        {picker ? <Check picker={picker} chapter={chapter}
-          keys={topicKeys(topic)}
-          label={`Add ${topic.name}${topic.subtopics.length ? " and its subtopics" : ""} to the lesson`} /> : (
+        {picker ? <div className="flex items-center gap-1.5">
+          <QuickIcon busy={busy} onClick={() => create(topic.name)} name={topic.name} />
+          <Check picker={picker} chapter={chapter}
+            keys={topicKeys(topic)}
+            label={`Add ${topic.name}${topic.subtopics.length ? " and its subtopics" : ""} to the lesson`} />
+        </div> : (
           <div className="flex gap-1.5">
             <StartLesson context={context} chapter={chapter} item={{ topic: topic.name }} name={topic.name} />
             <button disabled={busy} onClick={() => create(topic.name)} className={btn} aria-label={`Quick video for ${topic.name}`} title="One-off video, not part of a lesson">
-              {busy ? <Loader2 size={12} className="animate-spin" aria-hidden /> : <Sparkles size={12} aria-hidden />}Quick video
+              {busy ? <Loader2 size={12} className="animate-spin" aria-hidden /> : <Zap size={12} aria-hidden />}Quick video
             </button>
           </div>
         )}
@@ -154,11 +162,14 @@ function TopicRow({ topic, subtopics, chapter, context, reveal, picker, initiall
           {subtopics.map((x) => (
             <li key={x} className="flex flex-wrap items-center gap-x-2 gap-y-1 t-small text-fg2">
               <span className={`min-w-0 ${picker ? "flex-1" : "w-full sm:flex-1"}`}>• {x}</span>
-              {picker ? <Check picker={picker} chapter={chapter} keys={[subtopicKey(topic.name, x)]} label={`Add ${x} under ${topic.name} to the lesson`} /> : (
+              {picker ? <div className="flex items-center gap-1.5">
+                <QuickIcon busy={busy} onClick={() => create(x, topic.name)} name={x} />
+                <Check picker={picker} chapter={chapter} keys={[subtopicKey(topic.name, x)]} label={`Add ${x} under ${topic.name} to the lesson`} />
+              </div> : (
                 <div className="flex gap-1.5">
                   <StartLesson context={context} chapter={chapter} item={{ topic: topic.name, subtopic: x }} name={x} />
                   <button disabled={busy} onClick={() => create(x, topic.name)} className={btn} aria-label={`Quick video for ${x}`} title="One-off video, not part of a lesson">
-                    <Sparkles size={12} aria-hidden />Quick video
+                    <Zap size={12} aria-hidden />Quick video
                   </button>
                 </div>
               )}
@@ -177,5 +188,32 @@ function StartLesson({ context, chapter, item, name }: { context: Context; chapt
       className="inline-flex min-h-8 items-center gap-1 rounded-[6px] px-2 t-small font-medium text-blue hover:bg-blue/10">
       <Plus size={14} aria-hidden />Start lesson
     </Link>
+  );
+}
+
+/** One-off video for a single topic, without adding it to the lesson. */
+function QuickIcon({ busy, onClick, name }: { busy: boolean; onClick: () => void; name: string }) {
+  return (
+    <button type="button" disabled={busy} onClick={onClick} aria-label={`Quick video for ${name}`} title="Quick video: a one-off explanation, not part of a lesson"
+      className="shrink-0 size-8 grid place-items-center rounded-[6px] text-fg3 hover:text-blue hover:bg-blue/10 disabled:opacity-60">
+      {busy ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Zap size={14} aria-hidden />}
+    </button>
+  );
+}
+
+/** Signature: how much of the board paper a unit carries, as a mint pill with a weight bar. */
+function MarksWeight({ marks, paper }: { marks: number; paper: number }) {
+  const share = paper ? Math.round((marks / paper) * 100) : 0;
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full bg-chip pl-1.5 pr-2.5 py-0.5 normal-case tracking-normal text-on-chip"
+      title={paper ? `${marks} of ${paper} marks in the board paper` : undefined}>
+      {paper > 0 && (
+        <span aria-hidden className="relative h-1.5 w-14 overflow-hidden rounded-full bg-surface/80">
+          <span className="absolute inset-y-0 left-0 rounded-full bg-blue" style={{ width: `${Math.max(share, 4)}%` }} />
+        </span>
+      )}
+      <span className="font-medium tabular-nums">{marks} marks</span>
+      {paper > 0 && <span className="tabular-nums opacity-75">· {share}% of paper</span>}
+    </span>
   );
 }

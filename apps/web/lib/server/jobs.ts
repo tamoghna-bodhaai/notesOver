@@ -9,12 +9,14 @@ import { db, schema, withLock } from "./db";
 import { verifyScript, type Script } from "./script";
 import { enqueue, publishProgress, queuedJobState, signalCancel } from "./queue";
 import * as storage from "./storage";
-import { presetById } from "../presets";
+import { DEFAULT_PRESET, presetById } from "../presets";
+import { canCloneVoice } from "./auth";
 import { PRESET_TTS_MODEL } from "./tts";
 import type { Usage } from "./openrouter";
 import type { Solution } from "./solver";
+import type { FigureSourceKind, ProblemFigure } from "../problem-figures";
 
-export type JobRequest = { problem: string; studyText?: string | null; answer?: string; solution?: string; length: string; style: string; narrator?: string; instructions?: string; review?: boolean; presolved?: Solution };
+export type JobRequest = { problem: string; studyText?: string | null; answer?: string; solution?: string; length: string; style: string; narrator?: string; instructions?: string; review?: boolean; presolved?: Solution; introFigures?: { kind: FigureSourceKind; crops: ProblemFigure[] } };
 export type JobRow = typeof schema.renderJobs.$inferSelect;
 export type JobVoice = { kind: "clone"; key: string } | { kind: "preset"; model: string; voice: string; instructions: string };
 type Progress = { stage?: string; sub?: string; error?: string | null; scenes?: { idx?: number; status: string; duration: number | null; qualityWarnings?: string[] }[] };
@@ -46,12 +48,17 @@ export async function recordCost(userId: string, videoId: string, u: Usage, stag
  * opts.batchId tags the job as part of a lesson batch. opts.defer inserts the row without enqueueing
  * its plan job (the batch-solve job enqueues it); the attempt is returned so the caller can do that.
  */
-export async function createJob(userId: string, id: string, req: JobRequest, opts: { batchId?: string; defer?: boolean } = {}): Promise<string> {
+export async function createJob(userId: string, id: string, req: JobRequest, opts: { batchId?: string; defer?: boolean; introSource?: File } = {}): Promise<string> {
   let out = "";
   await withLock(lockKey(userId, id), async () => {
     if (await getJob(userId, id)) throw new Error("A video with this id already exists.");
+    if (req.narrator && req.narrator !== "clone" && !presetById(req.narrator)) throw new Error("Unknown voice preset.");
+    // Cloned narration is admin-only for now; anyone else (stale settings, old lessons) gets the default preset.
+    if (!presetById(req.narrator)) {
+      const [u] = await db().select({ platformRole: schema.users.platformRole }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
+      if (!u || !canCloneVoice(u)) req = { ...req, narrator: DEFAULT_PRESET };
+    }
     const preset = presetById(req.narrator);
-    if (req.narrator && req.narrator !== "clone" && !preset) throw new Error("Unknown voice preset.");
     let voice: JobVoice;
     if (preset) voice = { kind: "preset", model: PRESET_TTS_MODEL, voice: preset.voice, instructions: preset.instructions };
     else {
@@ -65,17 +72,22 @@ export async function createJob(userId: string, id: string, req: JobRequest, opt
       voice = { kind: "clone", key };
     }
     const attempt = randomUUID();
-    await db().insert(schema.renderJobs).values({
-      userId, videoId: id, state: "planning", stage: "planning", attempt,
-      sub: req.solution ? "Checking the supplied solution" : "Solving and verifying the problem",
-      request: req, voice, problem: { text: req.problem, answer: req.answer ?? null }, startedAt: new Date(), batchId: opts.batchId ?? null,
-    });
-    out = attempt;
-    if (opts.defer) return;
-    try { await enqueue({ kind: "plan", userId, videoId: id, attempt }); }
+    const sourceKey = opts.introSource ? storage.keys.introSource(userId, id) : undefined;
+    let inserted = false;
+    try {
+      if (sourceKey && opts.introSource) await storage.put(sourceKey, Buffer.from(await opts.introSource.arrayBuffer()));
+      await db().insert(schema.renderJobs).values({
+        userId, videoId: id, state: "planning", stage: "planning", attempt,
+        sub: req.solution ? "Checking the supplied solution" : "Solving and verifying the problem",
+        request: req, voice, problem: { text: req.problem, answer: req.answer ?? null }, startedAt: new Date(), batchId: opts.batchId ?? null,
+      });
+      inserted = true;
+      if (!opts.defer) await enqueue({ kind: "plan", userId, videoId: id, attempt });
+      out = attempt;
+    }
     catch (e) {
-      await db().delete(schema.renderJobs).where(where(userId, id));
-      if (voice.kind === "clone") await storage.remove(voice.key).catch(() => {});
+      if (inserted) await db().delete(schema.renderJobs).where(where(userId, id));
+      await storage.remove(...[sourceKey, voice.kind === "clone" ? voice.key : undefined].filter((key): key is string => Boolean(key))).catch(() => {});
       throw e;
     }
   });
@@ -111,7 +123,8 @@ export async function jobState(userId: string, id: string) {
   const queued = (row.state === "planning" || row.state === "rendering") && (!row.heartbeatAt || requeued);
   const script = row.script as Script | null;
   return {
-    cost: await costSummary(userId, id, !done && !failed),
+    // Costs are admin-only; still resolve late TTS prices here so the ledger fills in while users poll.
+    ...(done || failed ? await costSummary(userId, id, false).then(() => ({})).catch(() => ({})) : {}),
     status: done ? "done" : failed ? "failed" : row.state === "paused" ? "paused" : "running",
     stage: stage === "failed" ? "planning" : stage,
     subStatus: (queued ? (requeued ? "Renderer restarted, waiting to resume" : "Waiting for a renderer") : row.state === "rendering" ? prog.sub || row.sub : row.sub) || undefined,

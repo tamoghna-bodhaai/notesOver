@@ -1,25 +1,26 @@
 "use client";
 import Link from "next/link";
+import { BloomToaster } from "@/components/BloomToast";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useDialog } from "@/components/ui";
-import { BookOpen, GraduationCap, House, Library, Mic, Settings, PanelLeftClose, PanelLeftOpen, Sigma, SquarePen, MessageSquare, Trash2, Menu, X, Loader2, Pause, Plus, ShieldCheck, LogOut, Stamp } from "lucide-react";
-import { clearLocalCache, deleteThread, scripts, startSync, useHydrated, useStore } from "@/lib/store";
+import { BrandTile, Wordmark } from "@/components/Logo";
+import { ChevronsUpDown, House, Library, Mic, Settings, PanelLeftClose, PanelLeftOpen, SquarePen, MessageSquare, Trash2, Menu, X, Loader2, Pause, ShieldCheck, LogOut, Stamp } from "lucide-react";
+import { Generate, Lesson, type SproutIcon } from "@/components/icons/sprout";
+import { clearLocalCache, deleteThread, scripts, startSync, useCanClone, useHydrated, useStore } from "@/lib/store";
 
-type NavLink = { href: string; label: string; icon: typeof House };
+type NavLink = { href: string; label: string; icon: typeof House | SproutIcon };
 
 /** Teaching comes first: home, lessons, the syllabus to build from, and the library of everything made. */
 const MAIN_LINKS: NavLink[] = [
   { href: "/app", label: "Home", icon: House },
-  { href: "/lessons", label: "Lessons", icon: GraduationCap },
-  { href: "/topics", label: "Syllabus", icon: BookOpen },
+  { href: "/lessons", label: "Lessons", icon: Lesson },
   { href: "/library", label: "Library", icon: Library },
 ];
 
 const PREFERENCE_LINKS: NavLink[] = [
   { href: "/voice", label: "Voice & narrators", icon: Mic },
   { href: "/branding", label: "School branding", icon: Stamp },
-  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 /** Which sidebar entry owns the current page. Lesson pages belong to Lessons; materials and videos to the Library. */
@@ -38,6 +39,7 @@ function isActive(path: string, href: string) {
 const chatTitle = (t: string) => scripts(t).replace(/\\?\b(?:begin|end)\s*\{?(?:cases|aligned|align\*?|array|matrix|[pbv]matrix)\}?/g, " ").replace(/\s+/g, " ").trim() || "Quick explanation";
 
 function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed: boolean; onNavigate?: () => void }) {
+  const canClone = useCanClone();
   const threads = useStore((s) => s.threads);
   const videos = useStore((s) => s.videos);
   const router = useRouter();
@@ -55,7 +57,7 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
     return (
       <Link key={href} href={href} onClick={onNavigate} title={collapsed ? label : undefined}
         aria-label={collapsed ? label : undefined} aria-current={active ? "page" : undefined}
-        className={`relative flex items-center gap-3 h-10 md:h-9 rounded-[7px] transition-colors ${collapsed ? "justify-center" : "px-3"} ${active ? "bg-raised text-fg font-medium before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-blue" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
+        className={`relative flex items-center gap-3 h-10 md:h-9 rounded-full transition-colors ${collapsed ? "justify-center" : "px-3"} ${active ? "bg-chip text-on-chip font-medium" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
         <Icon size={18} strokeWidth={1.75} className="shrink-0" aria-hidden />
         {!collapsed && <span className="t-small font-medium">{label}</span>}
       </Link>
@@ -68,8 +70,8 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
     <>
       <div className={`shrink-0 px-3 mb-3 ${collapsed ? "flex justify-center" : ""}`}>
         <Link href="/lessons/new" onClick={onNavigate} aria-current={createActive ? "page" : undefined} aria-label={collapsed ? "Create lesson" : undefined} title={collapsed ? "Create lesson" : undefined}
-          className={`flex items-center justify-center gap-2 h-10 rounded-[8px] bg-blue text-on-accent font-medium t-small elev-1 hover:brightness-110 ${collapsed ? "w-10" : "w-full"} ${createActive ? "ring-2 ring-offset-2 ring-offset-canvas ring-blue/40" : ""}`}>
-          <Plus size={18} strokeWidth={2} aria-hidden />{!collapsed && "Create lesson"}
+          className={`flex items-center justify-center gap-2 h-10 rounded-full bg-cta text-on-cta font-medium t-small elev-1 hover:brightness-125 ${collapsed ? "w-10" : "w-full"} ${createActive ? "ring-2 ring-offset-2 ring-offset-canvas ring-cta/30" : ""}`}>
+          <Generate size={18} aria-hidden />{!collapsed && "Create lesson"}
         </Link>
       </div>
       <nav className="shrink-0 px-3 flex flex-col gap-0.5" aria-label="Main">
@@ -84,7 +86,10 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
           </Link>
         </div>
         {!collapsed && hydrated && threads.length === 0 && (
-          <p className="px-6 mt-1 t-caption text-fg3 font-normal">Explain one question without building a lesson.</p>
+          <Link href="/explain" onClick={onNavigate} className="mx-3 mt-2 flex items-start gap-2.5 rounded-[8px] border border-dashed border-subtle px-3 py-2.5 text-fg2 hover:text-fg hover:bg-raised transition-colors">
+            <SquarePen size={15} strokeWidth={1.75} className="mt-0.5 shrink-0 text-blue" aria-hidden />
+            <span className="t-caption">Explain one question in a short video, no lesson needed.</span>
+          </Link>
         )}
         {!collapsed && hydrated && threads.length > 0 && (
           <ul className="flex flex-col gap-0.5 min-h-0 overflow-y-auto px-3 mt-1">
@@ -126,8 +131,9 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
           </ul>
         )}
       </section>
-      <nav className="shrink-0 px-3 pt-3 mt-2 border-t border-subtle flex flex-col gap-0.5" aria-label="Preferences">
-        {PREFERENCE_LINKS.map(renderLink)}
+      <nav className="shrink-0 px-3 pt-3 mt-2 border-t border-subtle flex flex-col gap-0.5" aria-label="School setup">
+        {!collapsed && <h2 className={groupLabel}>School setup</h2>}
+        {PREFERENCE_LINKS.map((l) => renderLink(l.href === "/voice" && !canClone ? { ...l, label: "Default narrator" } : l))}
       </nav>
       <AccountChip collapsed={collapsed} />
     </>
@@ -137,7 +143,7 @@ function SidebarBody({ path, collapsed, onNavigate }: { path: string; collapsed:
 type Me = {
   user: { email: string | null; phone: string | null; name: string | null; avatarUrl: string | null; isDemo: boolean };
   authMode: "demo" | "session"; canAdmin: boolean;
-  usage: { videos: number; usd: number }; limits: { monthlyVideos: number | null; monthlyUsd: number | null };
+  usage: { videos: number }; limits: { monthlyVideos: number | null };
 };
 
 export async function signOut() {
@@ -181,7 +187,7 @@ function AccountChip({ collapsed }: { collapsed: boolean }) {
           {me.authMode === "session" && <button role="menuitem" type="button" onClick={() => void signOut()} className="w-full flex items-center gap-2.5 h-10 px-3 rounded-[7px] t-small text-fg hover:bg-raised"><LogOut size={16} aria-hidden />Sign out</button>}
         </div>
       )}
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label={collapsed ? `Account: ${label}` : undefined} title={collapsed ? label : undefined}
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label={`Account and settings: ${label}`} title={collapsed ? label : undefined}
         className={`w-full flex items-center gap-3 h-9 px-3 rounded-[7px] text-fg2 hover:bg-surface hover:text-fg ${open ? "bg-surface text-fg" : ""}`}>
         {me.user.avatarUrl
           // eslint-disable-next-line @next/next/no-img-element
@@ -189,17 +195,20 @@ function AccountChip({ collapsed }: { collapsed: boolean }) {
           : <span className="grid place-items-center size-[19px] rounded-full bg-raised text-[11px] font-semibold text-fg" aria-hidden>{label.slice(0, 1).toUpperCase()}</span>}
         {!collapsed && <span className="t-small truncate">{label}</span>}
         {!collapsed && me.user.isDemo && <span className="ml-auto t-caption px-1.5 rounded-[5px] border border-subtle text-fg3">Demo</span>}
+        {!collapsed && <ChevronsUpDown size={14} className={`shrink-0 text-fg3 ${me.user.isDemo ? "" : "ml-auto"}`} aria-hidden />}
       </button>
     </div>
   );
 }
 
 const Logo = ({ collapsed = false }: { collapsed?: boolean }) => (
-  <Link href="/app" className="flex items-center gap-2" aria-label="notesOver home">
-    <span className="grid place-items-center size-7 rounded-[7px] bg-fg text-canvas"><Sigma size={16} strokeWidth={2} /></span>
-    {!collapsed && <span className="font-semibold text-[15px] tracking-[-0.02em]">notesOver</span>}
+  <Link href="/app" className="flex items-center gap-2" aria-label="xplAIn home">
+    <BrandTile size={28} />
+    {!collapsed && <Wordmark className="text-[15px]" />}
   </Link>
 );
+
+const isStudentPath = (path: string) => path === "/s" || path.startsWith("/s/");
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
@@ -215,24 +224,35 @@ export function AppShell({ children }: { children: ReactNode }) {
     try { localStorage.setItem("notesover-theme", theme); } catch {} // read by the inline script in layout.tsx
   }, [theme]);
   // Public pages (landing, sign-in, student links) don't load the teacher's workspace. startSync runs once.
-  useEffect(() => { if (path !== "/" && path !== "/login" && !path.startsWith("/l/")) startSync(); }, [path]);
+  useEffect(() => { if (path !== "/" && path !== "/login" && !path.startsWith("/l/") && !isStudentPath(path)) startSync(); }, [path]);
   useEffect(() => {
     // Shared video links open straight away; anything else returns to where it was headed after onboarding.
     const next = path === "/app" && window.location.hash === "#explain"
       ? "/explain"
       : path + window.location.search + window.location.hash;
-    if (hydrated && !onboarded && path !== "/onboarding" && path !== "/" && path !== "/login" && !path.startsWith("/admin") && !path.startsWith("/videos/") && !path.startsWith("/l/")) {
+    if (hydrated && !onboarded && path !== "/onboarding" && path !== "/" && path !== "/login" && !path.startsWith("/admin") && !path.startsWith("/videos/") && !path.startsWith("/l/") && !isStudentPath(path)) {
       router.replace(next === "/app" ? "/onboarding" : `/onboarding?next=${encodeURIComponent(next)}`);
     } else if (hydrated && path === "/app" && next === "/explain") {
       router.replace(next);
     }
   }, [hydrated, onboarded, path, router]);
   useEffect(() => { setDrawer(false); }, [path]);
+  // Student accounts belong in /s; the teacher workspace would only show them errors.
+  const teacherArea = path !== "/" && path !== "/login" && !path.startsWith("/l/") && !isStudentPath(path);
+  useEffect(() => {
+    if (!teacherArea) return;
+    let live = true;
+    fetch("/api/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (live && d?.user?.role === "student") router.replace("/s"); }).catch(() => {});
+    return () => { live = false; };
+  }, [teacherArea, router]);
 
   // Focused screens hide chrome entirely (UI §7: onboarding, voice recording).
   if (path === "/") return <>{children}</>;
   // Shared lesson links are for students: no app chrome, no onboarding.
   if (path.startsWith("/l/")) return <main className="min-h-dvh">{children}</main>;
+  // Signed-in students get their own shell (app/s/layout.tsx).
+  if (isStudentPath(path)) return <>{children}</>;
   if (path === "/onboarding") return <main className="min-h-dvh">{children}</main>;
   // Sign-in and the admin panel bring their own layout.
   if (path === "/login" || path.startsWith("/admin")) return <>{children}</>;
@@ -241,7 +261,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // On phones the header's quick action follows what the teacher is doing.
   const inQuick = path === "/explain" || path.startsWith("/chat/");
-  const quick = inQuick ? { href: "/explain", label: "New quick explanation", Icon: SquarePen } : { href: "/lessons/new", label: "Create lesson", Icon: Plus };
+  const quick = inQuick ? { href: "/explain", label: "New quick explanation", Icon: SquarePen } : { href: "/lessons/new", label: "Create lesson", Icon: Generate };
 
   return (
     <div className="min-h-dvh md:flex">
@@ -271,6 +291,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main id="main" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
         <div className="mx-auto w-full max-w-[1200px] px-4 md:px-8 py-6 md:py-10">{children}</div>
       </main>
+      <BloomToaster />
     </div>
   );
 }

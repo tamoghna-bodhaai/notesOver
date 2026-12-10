@@ -109,8 +109,9 @@ export async function saveSnapshot(userId: string, base: Snapshot | null, next: 
         for (const id of prev.keys()) if (!keep.has(id)) await tx.delete(t).where(and(eq(t.userId, userId), eq(t.id, id)));
       } else if (val !== undefined && key.length <= MAX_KEY) {
         if (JSON.stringify(current[key]) === JSON.stringify(val)) continue;
-        await tx.insert(schema.userState).values({ userId, key, data: val, updatedAt: now })
-          .onConflictDoUpdate({ target: [schema.userState.userId, schema.userState.key], set: { data: val, updatedAt: now } });
+        const data = val === null ? sql`'null'::jsonb` : val;
+        await tx.insert(schema.userState).values({ userId, key, data, updatedAt: now })
+          .onConflictDoUpdate({ target: [schema.userState.userId, schema.userState.key], set: { data, updatedAt: now } });
       }
     }
     // Keys the merged snapshot dropped (rare: the client deleted a singleton).

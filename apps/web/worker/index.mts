@@ -25,6 +25,7 @@ import { solutionText } from "../lib/server/solver";
 import { presetById } from "../lib/presets";
 import type { JobRequest, JobVoice } from "../lib/server/jobs";
 import { jobStudyText } from "../lib/server/lessons";
+import { formatProblemStatement } from "../lib/problem-text";
 import * as Sentry from "@sentry/node";
 
 // Error tracking, only when SENTRY_DSN is set (see instrumentation.ts for the web service).
@@ -36,7 +37,7 @@ const report = (err: unknown, tags: Record<string, string | undefined>) => { if 
 const run = promisify(execFile);
 const REPO = path.resolve(import.meta.dirname, "../../..");
 const WORKER_DIR = process.env.WORKER_DIR ?? path.join(REPO, "services", "worker");
-const WORK_DIR = process.env.WORK_DIR ?? path.join(os.tmpdir(), "notesover-runs");
+const WORK_DIR = process.env.WORK_DIR ?? path.join(os.tmpdir(), "xplain-runs");
 const CONCURRENCY = Math.max(1, Number(process.env.WORKER_CONCURRENCY ?? 3));
 const SYNC_MS = 2_000;
 
@@ -171,7 +172,7 @@ async function seedCosts(d: JobData, dir: string) {
 async function archiveRun(d: JobData, dir: string) {
   const tar = path.join(os.tmpdir(), `run-${d.userId}-${d.videoId}-${process.pid}.tar.gz`);
   try {
-    await run("tar", ["-czf", tar, "--exclude=./media", "--exclude=./final.mp4", "--exclude=./voice.mp3", "--exclude=./worker.log", "-C", dir, "."], { maxBuffer: 16 << 20 });
+    await run("tar", ["-czf", tar, "--exclude=./media", "--exclude=./final.mp4", "--exclude=./voice.mp3", "--exclude=./intro-source", "--exclude=./worker.log", "-C", dir, "."], { maxBuffer: 16 << 20 });
     await storage.putFile(storage.keys.run(d.userId, d.videoId), tar, "application/gzip");
     return storage.keys.run(d.userId, d.videoId);
   } finally { await rm(tar, { force: true }); }
@@ -201,7 +202,16 @@ async function render(d: JobData, signal: AbortSignal) {
     await rm(path.join(dir, "progress.json"), { force: true });
     const req = row.request as JobRequest;
     const studyText = await jobStudyText(row);
-    await writeFile(path.join(dir, "problem.json"), JSON.stringify({ ...(row.problem ?? { text: req.problem }), studyText }));
+    if (req.introFigures && !(await storage.download(storage.keys.introSource(d.userId, d.videoId), path.join(dir, "intro-source")))) {
+      await patch(d, { state: "failed", error: "The original figure file for this video is missing. Start a new explanation from the source upload.", heartbeatAt: null });
+      return;
+    }
+    await writeFile(path.join(dir, "problem.json"), JSON.stringify({
+      ...(row.problem ?? { text: req.problem }),
+      studyText,
+      introText: formatProblemStatement(req.problem),
+      introFigures: req.introFigures,
+    }));
     await writeFile(path.join(dir, "script.json"), JSON.stringify(row.script));
     const voice = row.voice as JobVoice | null;
     let voiceArg: string;

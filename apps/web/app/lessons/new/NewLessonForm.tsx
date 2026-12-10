@@ -1,12 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { WorkedExampleCounts } from "@/components/WorkedExampleCounts";
 import { DEFAULT_WORKED_EXAMPLE_COUNTS, LESSON_WORKED_EXAMPLE_LIMIT, MAX_EXERCISE_QUESTIONS, exerciseSize } from "@/lib/exerciseSettings";
 import { PRESETS } from "@/lib/presets";
-import { useStore } from "@/lib/store";
+import { resolveNarrator, updateSettings, useCanClone, useHydrated, useStore } from "@/lib/store";
 import { TopicList, type ChapterItem, type Picker } from "@/app/topics/TopicList";
 
 type Unit = { name: string; marks?: number; chapters: ChapterItem[] };
@@ -22,7 +22,8 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
 }) {
   const router = useRouter();
   const settings = useStore((s) => s.settings);
-  const cloneReady = useStore((s) => s.voice.status === "ready");
+  const canClone = useCanClone();
+  const cloneReady = useStore((s) => s.voice.status === "ready") && canClone;
   const [chapter, setChapter] = useState(initial?.chapterId ?? "");
   const [picked, setPicked] = useState(() => new Set(initial?.keys));
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -30,7 +31,7 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
   const [exampleCounts, setExampleCounts] = useState(DEFAULT_WORKED_EXAMPLE_COUNTS);
   const [length, setLength] = useState<string>(settings.length ?? "medium");
   const [style, setStyle] = useState<string>(settings.style ?? "intuitive");
-  const [narrator, setNarrator] = useState<string>(settings.narrator && (settings.narrator !== "clone" || cloneReady) ? settings.narrator : "hinglish-f");
+  const [narrator, setNarrator] = useState<string>(resolveNarrator(settings.narrator, cloneReady));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [announce, setAnnounce] = useState("");
@@ -38,6 +39,16 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
   const [pending, setPending] = useState<{ chapter: ChapterItem; apply: () => void } | null>(null);
   const all = units.flatMap((u) => u.chapters);
   const current = all.find((c) => c.id === chapter);
+  // Remember this board/class/subject (and the chapter once one is ticked) for Home's "Continue" card.
+  const chapterName = current?.name;
+  const hydrated = useHydrated();
+  const last = settings.lastSyllabus;
+  useEffect(() => {
+    if (!hydrated) return;
+    if (last && last.board === board && last.grade === grade && last.subject === subject && (!chapterName || last.chapterName === chapterName)) return;
+    updateSettings({ lastSyllabus: { board, grade, subject, chapterName: chapterName ?? (last?.board === board && last.grade === grade && last.subject === subject ? last.chapterName : undefined), at: Date.now() } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `last` is read, not watched: writing it must not re-run this.
+  }, [hydrated, board, grade, subject, chapterName]);
   // A lesson covers one chapter. Ticking in another chapter asks first, instead of silently dropping the picks.
   const guard = (ch: ChapterItem, apply: () => void) => {
     if (ch.id !== chapter && picked.size > 0) setPending({ chapter: ch, apply });

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, Check } from "lucide-react";
+import { HoldToRead } from "@/components/icons/sprout";
 
 export type Take = { blob: Blob | null; durationMs: number; peak: number };
 type Phase = "idle" | "recording" | "checking" | "ok" | "fail";
@@ -133,7 +134,7 @@ export function PTTButton({ mode, onTake, disabled }: { mode: "hold" | "tap"; on
           } ${phase === "fail" ? "shake" : ""}`}
           {...handlers}
         >
-          {phase === "ok" ? <Check size={32} strokeWidth={2.5} /> : <Mic size={32} strokeWidth={1.75} />}
+          {phase === "ok" ? <Check size={32} strokeWidth={2.5} /> : <HoldToRead size={32} aria-hidden />}
           {recording && <span className="absolute top-2 right-2 size-3 rounded-full bg-red animate-pulse" aria-hidden />}
         </button>
       </div>

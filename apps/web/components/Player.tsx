@@ -9,12 +9,14 @@ import type { Video } from "@/lib/types";
  * Video player. With a URL it drives a real <video> (custom controls, chapters, captions and
  * transcript follow its clock); otherwise it plays a time-driven Manim-style preview.
  */
-export function Player({ video, onRegenerate, compact = false, autoPlay = false, downloadable = true, tutorEndpoints }: {
+export function Player({ video, onRegenerate, compact = false, autoPlay = false, downloadable = true, tutorEndpoints, ink = false }: {
   video: Pick<Video, "id" | "title" | "scenes" | "url">;
   compact?: boolean;
   autoPlay?: boolean;
   downloadable?: boolean;
   tutorEndpoints?: TutorEndpoints;
+  /** Present mode: controls float as an ink panel inside the frame, matching the Present dock. */
+  ink?: boolean;
   onRegenerate?: (idx: number, instructions?: string) => void | Promise<void>;
 }) {
   const total = useMemo(() => video.scenes.reduce((a, s) => a + s.duration, 0), [video.scenes]);
@@ -82,7 +84,7 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
   const local = scene?.duration ? Math.max(0, Math.min(1, (t - starts[sceneIdx]) / scene.duration)) : 0;
   const seek = (s: number) => { setT(s); if (vid.current) vid.current.currentTime = s; };
   if (!scene) return <p role="status">Scene details are unavailable for this video.</p>;
-  const downloadHref = downloadable && video.url ? `${video.url}?download=${encodeURIComponent(video.title.slice(0, 50) || "notesover")}` : null;
+  const downloadHref = downloadable && video.url ? `${video.url}?download=${encodeURIComponent(video.title.slice(0, 50) || "xplain")}` : null;
   const askTutor = () => { setPlaying(false); setMenu(false); setTutorScene(sceneIdx); setTutorOpen(true); void tutor.start(sceneIdx, t, scene?.title ?? ""); };
   const endTutor = () => { tutor.stop(); setTutorOpen(false); if (t < total) setPlaying(true); };
   endTutorRef.current = endTutor;
@@ -123,7 +125,7 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
         )}
 
         {/* Controls */}
-        <div aria-hidden={!showControls} className={`absolute inset-x-0 bottom-0 bg-surface/80 backdrop-blur px-2 md:px-3 pt-2 pb-1 transition-all duration-300 ${showControls ? "opacity-100 translate-y-0" : "opacity-0 translate-y-full pointer-events-none"}`}>
+        <div aria-hidden={!showControls} className={`absolute transition-all duration-300 ${ink ? "inset-x-3 bottom-3 rounded-[22px] bg-[#1c211d]/90 backdrop-blur px-3 md:px-4 pt-2.5 pb-1 [--accent-blue:#c8eb8a] [--text-primary:#f8faf5] [--text-secondary:#c9d3c1] [--bg-canvas:#1c211d]" : "inset-x-0 bottom-0 bg-surface/80 backdrop-blur px-2 md:px-3 pt-2 pb-1"} ${showControls ? "opacity-100 translate-y-0" : `opacity-0 ${ink ? "translate-y-4" : "translate-y-full"} pointer-events-none`}`}>
           <div className="relative h-4 flex items-center group">
             <input
               type="range" min={0} max={total} step={0.1} value={t}
@@ -142,7 +144,7 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
             <span className="t-caption font-mono text-fg2 tabular-nums">{fmt(t)} / {fmt(total)}</span>
             <span className="t-caption text-fg2 truncate ml-2 hidden sm:block">{scene.title}</span>
             <span className="flex-1" />
-            {real && <button className={`h-11 px-2 inline-flex items-center gap-1.5 rounded-full ${tutorOpen ? "text-blue" : "text-fg2 hover:text-fg"}`} onClick={() => (tutorOpen ? endTutor() : askTutor())} aria-pressed={tutorOpen} aria-label={tutorOpen ? "End tutor chat" : "Ask the tutor"} title="Ask the tutor out loud"><MessageCircleQuestion size={20} /><span className="t-small hidden sm:inline">Ask tutor</span></button>}
+            {real && <button className={`h-11 px-2 inline-flex items-center gap-1.5 rounded-full ${tutorOpen ? "text-blue" : "text-fg2 hover:text-fg"}`} onClick={() => (tutorOpen ? endTutor() : askTutor())} aria-pressed={tutorOpen} aria-label={tutorOpen ? "End tutor chat" : "Ask a doubt"} title="Pause and ask the tutor, by voice or typing"><MessageCircleQuestion size={20} /><span className="t-small hidden sm:inline">Ask a doubt</span></button>}
             {downloadHref && <a href={downloadHref} download className="size-11 grid place-items-center text-fg2 hover:text-fg" aria-label="Download video" title="Download video"><Download size={20} /></a>}
             <button className={`size-11 grid place-items-center ${cc ? "text-blue" : "text-fg2"}`} onClick={() => setCc((c) => !c)} aria-pressed={cc} aria-label="Captions"><Captions size={20} aria-hidden /></button>
             <button className="size-11 grid place-items-center text-fg2" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : wrap.current?.requestFullscreen())} aria-label="Full screen"><Maximize size={20} aria-hidden /></button>
@@ -165,7 +167,7 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
         </div>
       </div>
 
-      {tutorOpen && <TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} deadline={tutor.deadline} wrapping={tutor.wrapping} />}
+      {tutorOpen && <TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} deadline={tutor.deadline} wrapping={tutor.wrapping} onSend={tutor.sendText} />}
       <TutorHistory chats={tutor.history} onSeek={(s) => { if (tutorOpen) endTutor(); seek(s); setPlaying(false); }} onClear={tutor.clearHistory} />
       {tutor.historyError && <p role="status" className="t-small text-fg2">{tutor.historyError}</p>}
 
@@ -188,8 +190,8 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
       {/* Chapters */}
       <div className={`flex gap-2 overflow-x-auto pb-1 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${compact ? "" : "-mx-4 px-4 md:mx-0 md:px-0"}`}>
         {video.scenes.map((s, i) => (
-          <button key={i} onClick={() => seek(starts[i] + 0.01)} className={`shrink-0 rounded-[8px] border px-3 py-2 text-left transition-colors ${i === sceneIdx ? "border-blue bg-blue/10" : "border-subtle bg-surface hover:bg-raised"}`}>
-            <span className="block t-caption text-fg3 font-mono">{fmt(starts[i])}</span>
+          <button key={i} onClick={() => seek(starts[i] + 0.01)} aria-current={i === sceneIdx ? "true" : undefined} className={`shrink-0 rounded-[16px] border px-3.5 py-2 text-left transition-colors ${i === sceneIdx ? "border-transparent bg-chip text-on-chip" : "border-subtle bg-surface hover:bg-raised"}`}>
+            <span className={`block t-caption font-mono ${i === sceneIdx ? "text-on-chip" : "text-fg3"}`}>{fmt(starts[i])}</span>
             <span className="block t-small font-medium whitespace-nowrap">{s.title}{!!s.qualityWarnings?.length && <span className="block text-yellow">Needs review</span>}</span>
           </button>
         ))}

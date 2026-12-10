@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { ButtonLink, EmptyState, timeAgo } from "@/components/ui";
 import { boardLabel, subjectLabel } from "@/lib/labels";
+import { LeafMeter } from "@/components/LeafMeter";
 
 type LessonRow = {
   id: string;
@@ -48,7 +49,7 @@ export function LessonList({ recent = false }: { recent?: boolean }) {
   );
   if (!rows) return <p role="status" className="t-small text-fg2">Loading lessons…</p>;
   if (!rows.length) return <EmptyState title="No lessons yet" body="Pick a chapter from the syllabus, tick what to cover, then add problems from your worksheets."
-    cta={<ButtonLink href="/lessons/new">Create your first lesson</ButtonLink>} />;
+    cta={recent ? undefined : <ButtonLink href="/lessons/new">Create your first lesson</ButtonLink>} />;
   if (!recent) return <LessonRows rows={rows} />;
 
   const drafts = rows.filter(isDraft).slice(0, RECENT_LIMIT);
@@ -73,7 +74,7 @@ function LessonRows({ rows }: { rows: LessonRow[] }) {
       {rows.map((lesson) => (
         <li key={lesson.id}>
           <Link href={`/lessons/${lesson.id}`}
-            className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] border border-subtle bg-surface px-4 py-3.5 hover:bg-raised transition-colors">
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[16px] border border-subtle bg-surface px-4 py-3.5 hover:bg-raised transition-colors">
             <div className="min-w-0 grow basis-60">
               <p className="font-medium break-words">{lesson.title}</p>
               <p className="mt-0.5 t-small text-fg2">
@@ -84,6 +85,7 @@ function LessonRows({ rows }: { rows: LessonRow[] }) {
                 <p className="mt-0.5 t-small text-fg2">{lesson.publishedExercises} of {lesson.exercises} exercises published</p>
               )}
             </div>
+            <LeafMeter ready={lesson.ready} total={lesson.items} className="py-1" />
             <span className="inline-flex items-center gap-1.5 t-small font-medium text-blue">
               {isDraft(lesson) ? "Continue" : "Open"} <ArrowRight size={15} aria-hidden />
             </span>

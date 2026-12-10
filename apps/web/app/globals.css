@@ -2,24 +2,28 @@
 @import "katex/dist/katex.min.css";
 
 :root {
-  /* Light (default): cool paper, graphite ink, cobalt primary, marker-yellow highlight */
-  --bg-canvas: #fafafa;
-  --bg-surface: #ffffff;
-  --bg-raised: #f2f2f3;
-  --border-subtle: #e6e6e9;
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --text-muted: #6b6b75; /* ≥4.5:1 on canvas, surface and raised (WCAG AA) */
-  --accent-blue: #2b4acb;
+  /* Light (default), "Sage": mist canvas, paper surface, leaf-green primary, ink pill CTA, lime highlight */
+  --bg-canvas: #eef2ea;
+  --bg-surface: #f8faf5;
+  --bg-raised: #e3e9dd;
+  --border-subtle: #d5ddce;
+  --text-primary: #18201a;
+  --text-secondary: #4a5a4c;
+  --text-muted: #56655a; /* ≥4.5:1 on canvas, surface and raised (WCAG AA) */
+  --accent-blue: #2f6b2f; /* primary (leaf green); name kept so components don't change */
   --accent-yellow: #8a6500;
-  --accent-teal: #12805f;
-  --accent-red: #d0362a;
-  --accent-purple: #52525b;
-  --accent-green: #3f7f2a;
+  --accent-teal: #1e7a46;
+  --accent-red: #c13a2e;
+  --accent-purple: #4a5a4c;
+  --accent-green: #3e7b27;
   --on-accent: #ffffff;
-  --marker: #ffe86b;
-  --shadow-1: 0 1px 2px rgb(22 24 29 / 0.04), 0 1px 1px rgb(22 24 29 / 0.03);
-  --shadow-2: 0 1px 2px rgb(22 24 29 / 0.05), 0 8px 24px -10px rgb(22 24 29 / 0.14);
+  --cta: #1c211d; /* the one big action per screen: ink pill */
+  --on-cta: #f8faf5;
+  --chip: #d9f0c8; /* mint chip / selected nav */
+  --on-chip: #24521f;
+  --marker: #c8eb8a;
+  --shadow-1: 0 1px 2px rgb(24 32 26 / 0.04), 0 1px 1px rgb(24 32 26 / 0.03);
+  --shadow-2: 0 1px 2px rgb(24 32 26 / 0.05), 0 8px 24px -10px rgb(24 32 26 / 0.14);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   color-scheme: light;
 }
@@ -39,6 +43,10 @@
   --accent-purple: #b189f5;
   --accent-green: #83c167;
   --on-accent: #0f1115;
+  --cta: var(--accent-blue);
+  --on-cta: var(--on-accent);
+  --chip: color-mix(in srgb, var(--accent-blue) 16%, transparent);
+  --on-chip: var(--accent-blue);
   --marker: #5a4c00;
   --shadow-1: none;
   --shadow-2: 0 12px 32px -12px rgb(0 0 0 / 0.5);
@@ -60,12 +68,16 @@
   --color-purple: var(--accent-purple);
   --color-green: var(--accent-green);
   --color-on-accent: var(--on-accent);
+  --color-cta: var(--cta);
+  --color-on-cta: var(--on-cta);
+  --color-chip: var(--chip);
+  --color-on-chip: var(--on-chip);
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-body), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-serif: "CMU Serif", KaTeX_Main, Georgia, serif;
   --radius-input: 8px;
-  --radius-card: 10px;
+  --radius-card: 20px;
   --radius-sheet: 20px;
   --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -78,6 +90,12 @@ body { font-family: var(--font-sans); font-size: 14.5px; line-height: 22px; -web
 /* Skip link: hidden until a keyboard user tabs to it. */
 .skip-link { position: absolute; left: 12px; top: -48px; z-index: 100; padding: 8px 14px; border-radius: 7px; background: var(--accent-blue); color: var(--on-accent); font-weight: 500; }
 .skip-link:focus { top: 12px; }
+
+/* Brand: Spark mark tile + wordmark (components/Logo.tsx). */
+.brand-tile { display: inline-grid; place-items: center; flex-shrink: 0; background: var(--accent-blue); color: var(--on-accent); --spark: #c8eb8a; }
+[data-theme="dark"] .brand-tile { --spark: var(--on-accent); }
+.brand-word { font-weight: 600; letter-spacing: -0.03em; }
+.brand-ai { color: var(--accent-blue); }
 html { scroll-padding-top: 72px; }
 @media (min-width: 768px) { html { scroll-padding-top: 16px; } }
 
@@ -116,9 +134,24 @@ html { scroll-padding-top: 72px; }
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: shimmer 2.2s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0 } to { background-position: -150% 0 } }
 
+/* Chapter vine: the leaf of a video that is generating breathes like a bud */
+@keyframes bud { 0%,100% { transform: scale(1) } 50% { transform: scale(1.18) } }
+.vine-bud { animation: bud 1.6s var(--ease) infinite; transform-origin: 30% 70%; }
+
+/* Sprout empty state: leaves unfurl after the stem draws itself */
+@keyframes unfurl { from { opacity: 0; transform: scale(0) rotate(-12deg) } to { opacity: 1; transform: none } }
+.sprout-leaf { animation: unfurl 0.6s var(--ease) both; }
+
+/* Bloom toast: the toast rises in, then its petals open one by one */
+@keyframes bloomIn { from { opacity: 0; transform: translateY(12px) scale(0.97) } to { opacity: 1; transform: none } }
+.bloom-in { animation: bloomIn 0.32s var(--ease) both; }
+@keyframes petal { from { opacity: 0; transform: scale(0) } to { opacity: 1; transform: scale(1) } }
+.bloom-petal { animation: petal 0.42s var(--ease) both; transform-box: view-box; transform-origin: 0 0; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
   .write-path { stroke-dashoffset: 0; }
+  .sprout-leaf, .bloom-in, .bloom-petal { animation: none; }
   @keyframes fadeUp { from { opacity: 0 } to { opacity: 1 } }
 }
 
@@ -141,3 +174,11 @@ html { scroll-padding-top: 72px; }
 .present-scale .t-caption { font-size: 0.8em; line-height: 1.4; }
 .present-scale .t-h2 { font-size: 1.3em; line-height: 1.3; }
 .present-scale figure { max-width: min(100%, 32em); }
+
+/* Themed scrollbars: thin, no track box or arrow buttons */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text-muted) 35%, transparent) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+*::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+*::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text-muted) 35%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text-muted) 60%, transparent); }

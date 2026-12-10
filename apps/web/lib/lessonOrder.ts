@@ -1,4 +1,5 @@
 import type { ExerciseFigure } from "./exerciseFigure";
+import type { StudentQuestion } from "./studentPractice";
 
 export const LESSON_ITEM_LIMIT = 80;
 export const LESSON_BATCH_LIMIT = 30;
@@ -46,9 +47,10 @@ export type LessonOutlineItem = AttachedItem & {
   status: string;
   exercisePublished?: boolean;
   exerciseFigure?: ExerciseFigure | null;
+  practice?: StudentQuestion;
 };
 
-export type ExerciseQuestion = { id: string; text: string; ready: boolean; figure?: ExerciseFigure | null };
+export type ExerciseQuestion = { id: string; text: string; ready: boolean; figure?: ExerciseFigure | null; practice?: StudentQuestion };
 
 export type LessonStep =
   | { id: string; kind: "video"; item: LessonOutlineItem }
@@ -71,6 +73,7 @@ export function lessonSteps(items: LessonOutlineItem[]): LessonStep[] {
         title: `${topicName(item.text)} exercise`,
         questions: questions.map((question) => ({
           id: question.id, text: question.text, ready: question.status === "done", figure: question.exerciseFigure,
+          practice: question.practice,
         })),
       });
     }

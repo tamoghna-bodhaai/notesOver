@@ -1,4 +1,4 @@
-# notesOver UI audit: loopholes, edge cases, missing links, lost state
+# xplAIn UI audit: loopholes, edge cases, missing links, lost state
 
 _Date: 2026-12-01. Method: static review of `apps/web` (store, every page and component, API routes, server job/state code). Findings were traced in code, not reproduced in a browser._
 

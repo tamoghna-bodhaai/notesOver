@@ -29,7 +29,7 @@ export async function changeVoice(userId: string, action: () => Promise<Response
 
 /** Write an upload to a private temp file for ffmpeg checks; removed afterwards. */
 export async function stageTake(file: File, ext: string, action: (staged: string) => Promise<Response>) {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "notesover-voice-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "xplain-voice-"));
   const staged = path.join(dir, `take.${ext}`);
   try {
     await writeFile(staged, Buffer.from(await file.arrayBuffer()));
@@ -38,7 +38,7 @@ export async function stageTake(file: File, ext: string, action: (staged: string
 }
 
 export async function tempDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "notesover-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "xplain-"));
   try { return await fn(dir); } finally { await rm(dir, { recursive: true, force: true }); }
 }
 

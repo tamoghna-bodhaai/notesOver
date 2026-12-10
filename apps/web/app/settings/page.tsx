@@ -5,7 +5,7 @@ import { Mic, Moon, Sun, Bell, Trash2, ChevronRight, Hand, Stamp } from "lucide-
 import { Button, Card, PageHeader } from "@/components/ui";
 import { presetById } from "@/lib/presets";
 import { useBrands } from "@/lib/brandClient";
-import { deleteAllData, requestNotifications, resetVoice, updateSettings, useHydrated, useStore } from "@/lib/store";
+import { deleteAllData, requestNotifications, resetVoice, resolveNarrator, updateSettings, useCanClone, useHydrated, useStore } from "@/lib/store";
 
 function Row({ icon: Icon, title, hint, children }: { icon: typeof Mic; title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -34,6 +34,7 @@ export default function SettingsPage() {
   const hydrated = useHydrated();
   const s = useStore((x) => x.settings);
   const voice = useStore((x) => x.voice.status);
+  const canClone = useCanClone();
   const { brands } = useBrands();
   const [confirm, setConfirm] = useState<null | "voice" | "all">(null);
   const [blocked, setBlocked] = useState(false);
@@ -56,13 +57,21 @@ export default function SettingsPage() {
       <h2 className="t-caption text-fg2 mb-2">Voice</h2>
       <Card className="mb-6">
         <Link href="/voice" className="block hover:bg-raised rounded-t-[14px]">
+          {canClone ? (
           <Row icon={Mic} title={voice === "ready" ? "Voice & narrators" : "Choose a narrator"} hint={presetById(s.narrator) ? `Narrator: ${presetById(s.narrator)!.label} (${presetById(s.narrator)!.languageLabel}). Tap to change.` : voice === "ready" ? "Ready. Tap to preview, re-record or pick a preset." : voice === "enrolling" ? "In progress" : "Not set up. Record, upload, or pick a preset."}>
             <ChevronRight size={20} className="text-fg3" aria-hidden />
           </Row>
+          ) : (
+          <Row icon={Mic} title="Default narrator" hint={`${presetById(resolveNarrator(s.narrator, false))!.label} (${presetById(resolveNarrator(s.narrator, false))!.languageLabel}). Used for new videos unless you pick another. Tap to hear and change.`}>
+            <ChevronRight size={20} className="text-fg3" aria-hidden />
+          </Row>
+          )}
         </Link>
-        <Row icon={Hand} title="Tap to start / stop" hint="Instead of holding the record button">
-          <Toggle label="Tap to start and stop recording" on={s.pttMode === "tap"} onChange={(v) => updateSettings({ pttMode: v ? "tap" : "hold" })} />
-        </Row>
+        {canClone && (
+          <Row icon={Hand} title="Tap to start / stop" hint="Instead of holding the record button">
+            <Toggle label="Tap to start and stop recording" on={s.pttMode === "tap"} onChange={(v) => updateSettings({ pttMode: v ? "tap" : "hold" })} />
+          </Row>
+        )}
         {voice !== "none" && (
           <Row icon={Trash2} title="Delete my voice" hint="Removes recordings, the reference clip and saved copies used for rendering.">
             {confirm === "voice" ? (

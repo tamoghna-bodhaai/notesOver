@@ -6,10 +6,11 @@ import { ExerciseDiagram } from "@/components/ExerciseDiagram";
 import type { ExerciseQuestion } from "@/lib/lessonOrder";
 
 /** Solutions still being made are left out rather than shown as pending: this sheet is projected to a class or opened by students. */
-export function ExerciseWorksheet({ title, questions, renderSolution, poll }: {
+export function ExerciseWorksheet({ title, questions, renderSolution, renderPractice, poll }: {
   title: string;
   questions: ExerciseQuestion[];
   renderSolution: (question: ExerciseQuestion, label: string) => ReactNode;
+  renderPractice?: (question: ExerciseQuestion, number: number) => ReactNode;
   /** Re-fetches the lesson; called every 30 s while any solution is still being made. */
   poll?: () => void;
 }) {
@@ -25,7 +26,9 @@ export function ExerciseWorksheet({ title, questions, renderSolution, poll }: {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="t-h2">{title}</h2>
-          <p className="mt-1 t-small text-fg2">Try these questions on paper before opening the solutions.</p>
+          <p className="mt-1 t-small text-fg2">{renderPractice
+            ? "Try the questions here or work them out on paper."
+            : "Try these questions on paper before opening the solutions."}</p>
         </div>
       </header>
       <ol className="mt-4 divide-y divide-subtle">
@@ -39,7 +42,8 @@ export function ExerciseWorksheet({ title, questions, renderSolution, poll }: {
               <div className="min-w-0">
                 <MathText text={question.text} className="whitespace-pre-wrap break-words" />
                 {question.figure && <ExerciseDiagram figure={question.figure} />}
-                {question.ready && <div className="mt-3">
+                {renderPractice?.(question, number)}
+                {!renderPractice && question.ready && <div className="mt-3">
                   {(
                     <Button variant="secondary" aria-expanded={open} aria-controls={solutionId}
                       aria-label={`${open ? "Hide" : "Show"} solution to question ${number}`}
@@ -48,7 +52,7 @@ export function ExerciseWorksheet({ title, questions, renderSolution, poll }: {
                     </Button>
                   )}
                 </div>}
-                {question.ready && (
+                {!renderPractice && question.ready && (
                   <div id={solutionId} hidden={!open} className="mt-3">
                     {open && renderSolution(question, `Solution to question ${number}`)}
                   </div>

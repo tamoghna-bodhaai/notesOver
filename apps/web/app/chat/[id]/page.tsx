@@ -38,7 +38,7 @@ export default function ChatPage() {
         <ChatThread thread={thread} />
         <div ref={end} />
       </div>
-      <div className="sticky bottom-0 pb-4 pt-6 bg-gradient-to-t from-canvas via-canvas to-transparent">
+      <div className="sticky bottom-0 z-10 pb-4 pt-3 bg-canvas before:content-[''] before:absolute before:inset-x-0 before:-top-8 before:h-8 before:bg-gradient-to-t before:from-canvas before:to-transparent before:pointer-events-none">
         <Composer busy={busy} placeholder="Follow up: “make it shorter”, “now explain Q5”, “redo in Hindi”…" onSend={(text, files, opts) => sendMessage(id, text, files, opts)} />
         {working && <p className="mt-2 text-center t-caption text-fg3 font-normal">Videos take a few minutes. You can leave; we&apos;ll keep working.</p>}
       </div>

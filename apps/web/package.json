@@ -1,9 +1,9 @@
 {
-  "name": "@notesover/web",
+  "name": "@xplain/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build",
     "start": "next start",
     "worker": "tsx --env-file-if-exists=.env worker/index.mts",
@@ -21,8 +21,8 @@
     "@clerk/backend": "^3.33.0",
     "@clerk/react": "^6.19.6",
     "@google/genai": "^3.6.1",
-    "@notesover/curriculum": "*",
-    "@notesover/ui": "*",
+    "@xplain/curriculum": "*",
+    "@xplain/ui": "*",
     "@sentry/nextjs": "^11.24.0",
     "@sentry/node": "^11.24.0",
     "bullmq": "^6.7.10",

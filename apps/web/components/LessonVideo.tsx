@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { Player } from "@/components/Player";
 import type { Scene } from "@/lib/types";
 
-type Props = { itemId: string; title: string } & ({ lessonId: string; token?: never } | { token: string; lessonId?: never });
+type Props = { itemId: string; title: string; ink?: boolean } & ({ lessonId: string; token?: never } | { token: string; lessonId?: never });
 
-export function LessonVideo({ lessonId, token, itemId, title }: Props) {
+export function LessonVideo({ lessonId, token, itemId, title, ink }: Props) {
   const itemUrl = token ? `/api/share/${token}/items/${itemId}` : `/api/lessons/${lessonId}/items/${itemId}`;
   const src = token ? itemUrl : `${itemUrl}/file`;
   const metadataUrl = token ? `${itemUrl}/tutor/video` : itemUrl;
@@ -37,5 +37,5 @@ export function LessonVideo({ lessonId, token, itemId, title }: Props) {
     session: `${itemUrl}/tutor/session${query}`,
     ...(token ? { history: `${itemUrl}/tutor/history${query}`, usage: `${itemUrl}/tutor/usage${query}` } : {}),
   };
-  return <Player compact downloadable={false} video={{ ...playback, title, url: src }} tutorEndpoints={tutorEndpoints} />;
+  return <Player compact ink={ink} downloadable={false} video={{ ...playback, title, url: src }} tutorEndpoints={tutorEndpoints} />;
 }

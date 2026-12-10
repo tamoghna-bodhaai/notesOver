@@ -78,4 +78,7 @@ export const PRESETS: VoicePreset[] = [
   },
 ];
 
+/** The narrator used whenever a cloned voice isn't available. */
+export const DEFAULT_PRESET = "hinglish-f";
+
 export const presetById = (id: string | undefined) => PRESETS.find((p) => p.id === id);

@@ -1,22 +1,22 @@
-/* Landing page (/). Self-contained light palette; mirrors the app's cobalt + marker-yellow tokens. */
+/* Landing page (/). Self-contained light palette; mirrors the app's Sage tokens (leaf green + lime marker). */
 .wl {
-  --wl-bg: #fafafa;
-  --wl-paper: #fff;
-  --wl-ink: #18181b;
-  --wl-muted: #52525b;
-  --wl-faint: #6b6b75;
-  --wl-line: #e6e6e9;
-  --wl-raised: #f2f2f3;
-  --wl-blue: #2b4acb;
-  --wl-blue-hover: #203aa8;
-  --wl-tint: #edf2fd;
-  --wl-marker: #ffe86b;
-  --wl-green: #12805f;
+  --wl-bg: #eef2ea;
+  --wl-paper: #f8faf5;
+  --wl-ink: #18201a;
+  --wl-muted: #4a5a4c;
+  --wl-faint: #56655a;
+  --wl-line: #d5ddce;
+  --wl-raised: #e3e9dd;
+  --wl-blue: #2f6b2f;
+  --wl-blue-hover: #1f4d1f;
+  --wl-tint: #e3f2d8;
+  --wl-marker: #c8eb8a;
+  --wl-green: #1e7a46;
   --wl-red: #d0362a;
-  --wl-dark: #0f1115;
-  --wl-dark-2: #171a20;
-  --wl-dark-3: #20242c;
-  --wl-dark-line: #2b3039;
+  --wl-dark: #0f1410;
+  --wl-dark-2: #161d17;
+  --wl-dark-3: #1f2820;
+  --wl-dark-line: #2c372d;
   --wl-section: clamp(72px, 8vw, 112px);
 
   min-height: 100dvh;
@@ -35,7 +35,7 @@
 .wl-mono { font-family: var(--font-mono); font-size: 13px; }
 
 /* ---------- Motion ---------- */
-@keyframes wl-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 232 107 / 0.6); } 70% { box-shadow: 0 0 0 18px rgb(255 232 107 / 0); } }
+@keyframes wl-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(200 235 138 / 0.6); } 70% { box-shadow: 0 0 0 18px rgb(200 235 138 / 0); } }
 @keyframes wl-blink { 50% { opacity: 0.25; } }
 @keyframes wl-wave { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
 @keyframes wl-marquee { to { transform: translateX(-50%); } }
@@ -72,8 +72,9 @@
   border-bottom: 1px solid var(--wl-line);
 }
 .wl-nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 68px; }
-.wl-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
-.wl-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--wl-ink); color: var(--wl-marker); }
+.wl-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; letter-spacing: -0.03em; }
+.wl-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--wl-blue); color: #fff; --spark: var(--wl-marker); }
+.wl-ai { color: var(--wl-blue); }
 .wl-navlinks { display: flex; gap: 32px; }
 .wl-navlinks a, .wl-navlink { display: inline-flex; align-items: center; min-height: 44px; color: var(--wl-muted); font-size: 15px; font-weight: 500; }
 .wl-navlinks a:hover, .wl-navlink:hover { color: var(--wl-ink); }

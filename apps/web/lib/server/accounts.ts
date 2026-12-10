@@ -6,6 +6,7 @@
  *  4. Someone who joins without an invite gets a personal workspace they own.
  */
 import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { claimInvite, ClaimError, inviteAllowsSignup } from "./lessonInvites";
 import { db, schema } from "./db";
 import { env } from "./env";
 import { audit } from "./audit";
@@ -41,7 +42,8 @@ function openInvites(id: Identity) {
   return and(or(...who), isNull(i.acceptedAt), isNull(i.revokedAt), gt(i.expiresAt, new Date()));
 }
 
-export async function signInWithIdentity(id: Identity, req: Request) {
+/** `claimToken`: a student invite token carried from /l/<token> through sign-in (nb_claim cookie). */
+export async function signInWithIdentity(id: Identity, req: Request, claimToken: string | null = null) {
   const u = schema.users;
   return db().transaction(async (tx) => {
     let [user] = await tx.select().from(u).where(and(eq(u.authProvider, id.provider), eq(u.authSubject, id.subject))).limit(1).for("update");
@@ -68,10 +70,11 @@ export async function signInWithIdentity(id: Identity, req: Request) {
     let created = false;
 
     if (!user) {
-      if (!pending.length && !admin && env().SIGNUP_MODE !== "open") {
-        throw new SignInError("notesOver is invite-only for now. Ask your school admin to invite this email or phone number.");
+      const invitedStudent = await inviteAllowsSignup(tx, claimToken);
+      if (!pending.length && !admin && !invitedStudent && env().SIGNUP_MODE !== "open") {
+        throw new SignInError("xplAIn is invite-only for now. Ask your school admin to invite this email or phone number.");
       }
-      const studentOnly = pending.length > 0 && pending.every((p) => p.role === "student");
+      const studentOnly = invitedStudent || (pending.length > 0 && pending.every((p) => p.role === "student"));
       [user] = await tx.insert(u).values({
         email: id.email, phone: id.phone, name: id.name, avatarUrl: id.avatarUrl,
         authProvider: id.provider, authSubject: id.subject, role: studentOnly ? "student" : "teacher",
@@ -104,13 +107,18 @@ export async function signInWithIdentity(id: Identity, req: Request) {
         .onConflictDoUpdate({ target: [schema.orgMembers.orgId, schema.orgMembers.userId], set: { role } });
       await tx.update(schema.invites).set({ acceptedAt: new Date(), acceptedBy: user.id }).where(eq(schema.invites.id, inv.id));
     }
+    let claimed: string | null = null;
+    if (claimToken) {
+      try { claimed = (await claimInvite(tx, user.id, claimToken)).lessonId; }
+      catch (e) { if (!(e instanceof ClaimError)) throw e; } // stale link or teacher account: sign in without claiming
+    }
     const [member] = await tx.select().from(schema.orgMembers).where(eq(schema.orgMembers.userId, user.id)).limit(1);
     if (!member) {
       const label = id.name || id.email?.split("@")[0] || "My";
       const [org] = await tx.insert(schema.organizations).values({ name: `${label}'s workspace`, kind: "personal", createdBy: user.id }).returning();
       await tx.insert(schema.orgMembers).values({ orgId: org.id, userId: user.id, role: "owner" });
     }
-    return { userId: user.id, created, joined: pending.map((p) => p.orgId) };
+    return { userId: user.id, created, joined: pending.map((p) => p.orgId), claimed };
   }).then(async (r) => {
     await audit({ actorId: r.userId, action: r.created ? "auth.sign_up" : "auth.sign_in", targetType: "user", targetId: r.userId, meta: { method: id.method, joined: r.joined }, req });
     return r;

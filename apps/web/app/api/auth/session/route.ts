@@ -1,4 +1,4 @@
-import { AuthError, clearSessionCookie, createSession, destroySession, sessionCookie, sessionToken, userForToken, clientIp } from "@/lib/server/auth";
+import { claimCookie, CLAIM_COOKIE, cookie, AuthError, clearSessionCookie, createSession, destroySession, sessionCookie, sessionToken, userForToken, clientIp } from "@/lib/server/auth";
 import { signInWithIdentity, SignInError } from "@/lib/server/accounts";
 import { audit } from "@/lib/server/audit";
 import { env } from "@/lib/server/env";
@@ -8,7 +8,7 @@ import { rateLimit } from "@/lib/server/queue";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Exchange a fresh Clerk session token for a notesOver session cookie. */
+/** Exchange a fresh Clerk session token for a xplAIn session cookie. */
 export async function POST(req: Request) {
   if (env().AUTH_MODE !== "session") return Response.json({ error: "Sign-in is turned off on this server (AUTH_MODE=demo)." }, { status: 400 });
   if (!(await rateLimit(clientIp(req) ?? "unknown", "sign-in", 30, 600))) return Response.json({ error: "Too many sign-in attempts. Wait a few minutes and try again." }, { status: 429 });
@@ -18,11 +18,14 @@ export async function POST(req: Request) {
   }
   try {
     const { identity, endClerkSession } = await verifyClerkSignIn(req);
-    const { userId, created } = await signInWithIdentity(identity, req);
+    const { userId, created, claimed } = await signInWithIdentity(identity, req, cookie(req, CLAIM_COOKIE));
     // A Clerk session must not silently sign the user back in after local logout or admin revocation.
     await endClerkSession();
     const { token, expiresAt } = await createSession(userId, req, identity.method);
-    return Response.json({ ok: true, created }, { headers: { "set-cookie": sessionCookie(token, expiresAt) } });
+    const headers = new Headers();
+    headers.append("set-cookie", sessionCookie(token, expiresAt));
+    headers.append("set-cookie", claimCookie(null));
+    return Response.json({ ok: true, created, destination: claimed ? `/s/lessons/${claimed}` : undefined }, { headers });
   } catch (e) {
     if (e instanceof AuthError || e instanceof SignInError) return Response.json({ error: e.message }, { status: e.status });
     console.error("[auth] sign-in failed", e);

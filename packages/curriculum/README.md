@@ -1,4 +1,4 @@
-# @notesover/curriculum
+# @xplain/curriculum
 
 Syllabus catalogue for topic-based lesson creation and concept references for saved lessons.
 
@@ -32,8 +32,8 @@ A concept points at chapters with refs like `cbse/10/science#electricity`. One c
 ## Commands
 
 ```
-npm run validate -w @notesover/curriculum      # must report 0 errors
-npm run build:index -w @notesover/curriculum   # after adding or removing a JSON file
+npm run validate -w @xplain/curriculum      # must report 0 errors
+npm run build:index -w @xplain/curriculum   # after adding or removing a JSON file
 ```
 
 ## Caveats

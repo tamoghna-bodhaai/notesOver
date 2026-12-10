@@ -48,9 +48,9 @@ export function ProblemReview({ problem, children }: { problem: Problem; childre
       <label className="t-small">Worked solution (optional, the lesson follows these steps if they check out)<textarea className="block w-full bg-raised rounded p-2" rows={5} value={solution} onChange={e => setSolution(e.target.value)} /></label>
       <div className="flex gap-2"><Button disabled={!text.trim()}>Save correction</Button><Button type="button" variant="secondary" onClick={() => setEditing(false)}>Cancel</Button></div>
     </form> : <>
-      <MathText text={problem.text} className="t-small leading-6 break-words" />
-      {problem.answer && <div className="t-small text-fg2">Given answer <MathText text={problem.answer} /></div>}
-      {problem.solution && <details className="t-small text-fg2"><summary>Worked solution provided</summary><MathText text={problem.solution} className="leading-6 break-words" /></details>}
+      <MathText text={problem.text} className="t-small leading-6 whitespace-pre-line break-words" />
+      {problem.answer && <div className="t-small text-fg2">Given answer <MathText text={problem.answer} className="whitespace-pre-line" /></div>}
+      {problem.solution && <details className="t-small text-fg2"><summary>Worked solution provided</summary><MathText text={problem.solution} className="leading-6 whitespace-pre-line break-words" /></details>}
       <div className="flex flex-wrap gap-2 items-center">{children}<Button variant="ghost" onClick={() => {
         setText(problem.text); setAnswer(problem.answer ?? ""); setSolution(problem.solution ?? ""); setEditing(true);
       }}>Edit question, answer or solution</Button></div>

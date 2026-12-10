@@ -2,7 +2,14 @@
 import { useEffect, useState } from "react";
 import { Button, Card } from "@/components/ui";
 
-type Invite = { id: string; name: string; active: boolean };
+type InviteProgress = { percent: number; answered: number; questions: number; watched: number; videos: number; finished: boolean };
+type Invite = { id: string; name: string; active: boolean; claimed?: boolean; progress?: InviteProgress | null };
+
+function progressLabel(p: InviteProgress | null | undefined) {
+  if (!p) return "Not opened yet";
+  const parts = [p.videos && `${p.watched}/${p.videos} videos`, p.questions && `${p.answered}/${p.questions} answered`].filter(Boolean);
+  return `${p.finished ? "Finished" : `${p.percent}%`}${parts.length ? ` · ${parts.join(" · ")}` : ""}`;
+}
 type Issued = { id: string; token: string | null };
 
 async function request<T>(url: string, method = "GET", body?: object): Promise<T> {
@@ -91,7 +98,8 @@ export function StudentInvites({ lessonId }: { lessonId: string }) {
               <li key={row.id} className="py-2 grid gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{row.name}</span>
-                  <span className="t-small text-fg2">{row.active ? "Active" : "Revoked"}</span>
+                  <span className="t-small text-fg2">{row.active ? "Active" : "Revoked"}{row.claimed && " · Has an account"}</span>
+                  <span className="t-small text-fg2">{progressLabel(row.progress)}</span>
                   <span className="flex-1" />
                   {!row.active
                     ? <Button variant="secondary" disabled={pending} onClick={() => void change({ id: row.id, active: true })}>Issue new link</Button>

@@ -26,9 +26,9 @@ jobs:
         run: npm run db:migrate
       - name: Schema and migrations are in sync
         run: |
-          npm run db:generate -w @notesover/web -- --name ci-drift-check
+          npm run db:generate -w @xplain/web -- --name ci-drift-check
           if [ -n "$(git status --porcelain apps/web/drizzle)" ]; then
-            echo "::error::schema.ts changed without a migration. Run npm run db:generate -w @notesover/web and commit apps/web/drizzle/."
+            echo "::error::schema.ts changed without a migration. Run npm run db:generate -w @xplain/web and commit apps/web/drizzle/."
             git status --porcelain apps/web/drizzle; exit 1
           fi
       - name: Build

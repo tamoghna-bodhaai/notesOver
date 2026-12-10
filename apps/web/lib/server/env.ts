@@ -14,7 +14,7 @@ const schema = z.object({
   AUTH_MODE: z.enum(["demo", "session"]).default("demo"),
   ALLOW_DEMO_IN_PROD: z.string().optional(),
   DEMO_USER_EMAIL: z.string().default("demo@local"),
-  // Clerk proves the identity. notesOver issues its own session.
+  // Clerk proves the identity. xplAIn issues its own session.
   CLERK_PUBLISHABLE_KEY: z.string().optional(),
   CLERK_SECRET_KEY: z.string().optional(),
   APP_ORIGINS: z.string().default(""),
@@ -29,6 +29,10 @@ const schema = z.object({
 
 export type Env = z.infer<typeof schema>;
 let cached: Env | null = null;
+
+export function devLoginEnabled(e = env()) {
+  return e.NODE_ENV !== "production" && e.AUTH_MODE === "session" && e.DEV_LOGIN === "1";
+}
 
 export function env(): Env {
   if (cached) return cached;

@@ -1,9 +1,9 @@
-# notesOver: Theme & UI Guidelines
+# xplAIn: Theme & UI Guidelines
 
 The design guide for the Next.js web app and the Expo mobile app. Tokens live in `packages/ui/tokens.ts` and are the single source of truth for both platforms.
 
 ## 1. Design principles
-1. **Feels like the videos.** The app should look like it belongs to the 3Blue1Brown-style explainers it produces: deep dark canvas, luminous math colors, calm motion.
+1. **Calm and botanical.** Sage-mist grounds, a leaf-green primary and soft, rounded shapes keep the chrome quiet so the luminous math videos stand out.
 2. **Content is the hero.** Notes, equations and videos take the space. The chrome stays quiet.
 3. **One clear action per screen.** Upload, Record, Generate, Watch. Everything else is secondary.
 4. **Show the machine thinking.** Generation takes minutes, so progress is visible, specific and reassuring, never a bare spinner.
@@ -11,32 +11,39 @@ The design guide for the Next.js web app and the Expo mobile app. Tokens live in
 
 ## 2. Color
 
-### Core palette (dark-first; dark is the default theme)
-| Token | Hex | Use |
-|---|---|---|
-| `bg.canvas` | `#0E1116` | App background (matches the video background) |
-| `bg.surface` | `#161B22` | Cards, sheets |
-| `bg.raised` | `#1F2630` | Inputs, hovered cards, modals |
-| `border.subtle` | `#2A323D` | Dividers, card outlines |
-| `text.primary` | `#ECEFF4` | Body and headings |
-| `text.secondary` | `#9AA4B2` | Meta, hints |
-| `text.muted` | `#6B7685` | Placeholders, disabled |
+The app theme is **"Sage"**: a calm, botanical light theme. Light is the default; dark (`[data-theme="dark"]`) keeps the earlier graphite + periwinkle look. Values live in `packages/ui/tokens.ts` (`app`) and the CSS variables in `apps/web/app/globals.css`; keep the two in step. Token names are unchanged from the blue theme, so the primary is still called `accent.blue` even though it is green.
 
-### Math accents (shared with `manim_kit` so app and video match)
-| Token | Hex | Meaning |
-|---|---|---|
-| `accent.blue` | `#58C4DD` | **Primary**: buttons, links, focus, active state |
-| `accent.yellow` | `#FFD54F` | Highlight, "key insight", the record button while active |
-| `accent.teal` | `#5CD0B3` | Success, completed stages |
-| `accent.red` | `#FC6255` | Errors, destructive actions, recording-live dot |
-| `accent.purple` | `#B189F5` | Voice/clone features |
-| `accent.green` | `#83C167` | Graph/simulation tags |
+### Core palette (light, default)
+| Token | CSS variable | Hex | Use |
+|---|---|---|---|
+| `bg.canvas` | `--bg-canvas` | `#EEF2EA` | Mist: app background, sidebar |
+| `bg.surface` | `--bg-surface` | `#F8FAF5` | Paper: cards, sheets, composer |
+| `bg.raised` | `--bg-raised` | `#E3E9DD` | Hover, inputs, quiet fills |
+| `border.subtle` | `--border-subtle` | `#D5DDCE` | Hairline dividers and outlines |
+| `text.primary` | `--text-primary` | `#18201A` | Ink: body and headings |
+| `text.secondary` | `--text-secondary` | `#4A5A4C` | Moss: meta, hints |
+| `text.muted` | `--text-muted` | `#56655A` | Placeholders; still ≥4.5:1 on canvas, surface and raised |
+
+### Accents (light)
+| Token | CSS variable | Hex | Meaning |
+|---|---|---|---|
+| `accent.blue` | `--accent-blue` | `#2F6B2F` | **Primary (leaf green)**: links, focus rings, selected states, brand tile. White text on it. |
+| `cta` | `--cta` | `#1C211D` | **Ink pill**: the one big action per screen (Create lesson, Generate, Present). Text `onCta` `#F8FAF5`. |
+| `chip` | `--chip` | `#D9F0C8` | **Mint**: active nav item, filter and tag pills. Text `onChip` `#24521F`. |
+| `marker` | `--marker` | `#C8EB8A` | **Lime** highlighter swipe for "the current place" and key insights |
+| `accent.teal` | `--accent-teal` | `#1E7A46` | Success, completed stages |
+| `accent.yellow` | `--accent-yellow` | `#8A6500` | Warnings, "check this" |
+| `accent.red` | `--accent-red` | `#C13A2E` | Errors, destructive actions, recording-live dot |
+| `accent.green` | `--accent-green` | `#3E7B27` | Graph/simulation tags |
+
+Tailwind exposes these as `bg-cta text-on-cta`, `bg-chip text-on-chip`, `text-blue`, etc.
 
 Rules:
-- Use one accent per component. Never put blue and yellow side by side as equals.
-- Primary button: `accent.blue` background with `#0E1116` text, which meets the 4.5:1 contrast minimum.
-- Use accents on text only at 16px+ or semibold weight.
-- **Light theme (optional):** canvas `#F7F8FA`, surface `#FFFFFF`, text `#11151B`, and darker accents (blue `#1E88A8`, yellow `#B98900`). Test every screen in both themes.
+- **Ink for the one action, green for everything else.** Each screen has at most one `cta` pill. Leaf green handles links, focus and selection so it never competes with the CTA.
+- **Elevation by tint, not shadow.** Canvas → surface → white for floating controls. Keep borders as hairlines; large radii do the separating.
+- Use one accent per component. Use accents on text only at 16px+ or semibold weight.
+- **Dark theme:** canvas `#0F1115`, surface `#171A20`, text `#ECEEF2`, primary `#7D93FF`. In dark, `cta` falls back to the primary and `chip` to a 16% primary tint. Test every screen in both themes.
+- **Videos keep their own palette.** Rendered Manim videos use the dark 3Blue1Brown-style colours in `tokens.ts` (`colors`), shared with `manim_kit`; the app theme doesn't change them.
 
 ## 3. Typography
 | Role | Font | Size / line-height | Weight |
@@ -55,8 +62,8 @@ Rules:
 
 ## 4. Spacing, shape, elevation
 - **Spacing scale (4pt):** 4, 8, 12, 16, 24, 32, 48, 64. Screen padding is 16 on mobile and 24–32 on web.
-- **Radius:** 8 for inputs and chips, 14 for cards, 20 for sheets and modals, full for the PTT button and pills.
-- **Elevation:** instead of heavy shadows, use surface color steps plus a 1px `border.subtle`. Glow (`0 0 24px accent/30%`) only for live states: recording, generating.
+- **Radius:** 8 for inputs, 20 for cards, sheets and modals, full (pill) for buttons, chips, nav items and the PTT button.
+- **Elevation:** instead of heavy shadows, use surface color steps plus a 1px `border.subtle`. A 4px primary halo ring (`.glow-blue`) only for live states: recording, generating.
 - **Grid:** web uses 12 columns with a 1200px max content width. The video player can go full-bleed.
 
 ## 5. Motion
@@ -80,7 +87,7 @@ Rules:
 - Progress shown as "7 / 20", plus a thin progress bar. A per-sentence emotion tag (Curious, Excited, Calm) cues expressive reading.
 
 ### Upload dropzone
-- Dashed `border.subtle` with a 14px radius that turns `accent.blue` on drag-over.
+- Dashed `border.subtle` with a 20px radius that turns `accent.blue` on drag-over.
 - Accepts PDF, images, DOCX and text. On mobile, there are also camera and files options.
 - After upload, extracted problems appear as cards with a math preview and topic tags.
 
@@ -89,7 +96,7 @@ Rules:
 
 ### Generation progress
 - A vertical stepper: Understanding → Planning scenes → Writing script → Voicing → Animating (scene 3/7) → Finalizing.
-- Active step: blue glow and a live sub-status. Done: teal check. Failed and retrying: yellow, with "Fixing an animation…".
+- Active step: a primary (leaf green) halo ring and a live sub-status. Done: teal check. Failed and retrying: yellow, with "Fixing an animation…".
 - Show the ETA and allow the user to leave ("We'll notify you").
 
 ### Video player
@@ -99,9 +106,9 @@ Rules:
 ### Buttons
 | Variant | Style |
 |---|---|
-| Primary | `accent.blue` fill, dark text, 48px tall (mobile) / 40px (web) |
-| Secondary | `bg.raised` fill, `text.primary` |
-| Ghost | Text only, `accent.blue` |
+| Primary | `cta` ink pill, `onCta` text, 44px tall (mobile) / 36px (web) |
+| Secondary | `bg.surface` pill with a `border.subtle` hairline, `text.primary` |
+| Ghost | Text only, `accent.blue` (leaf green) |
 | Destructive | `accent.red` outline, filled red only to confirm |
 
 ## 7. Core screens & layout
@@ -121,7 +128,7 @@ Navigation: bottom tabs on mobile (Library, Upload, Voice, Settings). Collapsibl
 - Sentence case everywhere. Use no exclamation marks except on genuine celebrations (your first video finishing).
 
 ## 9. Accessibility
-- WCAG 2.2 AA: 4.5:1 for body text, 3:1 for large text and UI elements. Visible 2px `accent.blue` focus rings.
+- WCAG 2.2 AA: 4.5:1 for body text, 3:1 for large text and UI elements. Visible 2px `accent.blue` (leaf green) focus rings.
 - Touch targets of at least 44×44pt.
 - PTT has an alternative tap-to-start/tap-to-stop mode for motor accessibility.
 - Captions on all videos. Transcripts available. Math has an aria-label (the LaTeX source in spoken form).

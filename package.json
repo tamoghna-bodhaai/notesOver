@@ -1,22 +1,23 @@
 {
-  "name": "notesover",
+  "name": "xplain",
   "private": true,
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "dev": "concurrently -k -n web,worker -c blue,magenta \"npm run dev -w @notesover/web\" \"npm run worker:dev -w @notesover/web\"",
-    "dev:web": "npm run dev -w @notesover/web",
-    "worker:dev": "npm run worker:dev -w @notesover/web",
-    "build": "npm run build -w @notesover/web",
+    "dev": "concurrently -k -n web,worker -c blue,magenta \"npm run dev -w @xplain/web\" \"npm run worker:dev -w @xplain/web\"",
+    "dev:web": "npm run dev -w @xplain/web",
+    "dev:local": "env AUTH_MODE=session DEV_LOGIN=1 SIGNUP_MODE=open PLATFORM_ADMINS=admin@test.local npm run dev -w @xplain/web -- -p 3000 -H 127.0.0.1",
+    "worker:dev": "npm run worker:dev -w @xplain/web",
+    "build": "npm run build -w @xplain/web",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/docker-compose.yml down",
-    "db:migrate": "npm run db:migrate -w @notesover/web",
-    "db:seed": "npm run db:seed -w @notesover/web",
-    "db:import-legacy": "npm run db:import-legacy -w @notesover/web",
+    "db:migrate": "npm run db:migrate -w @xplain/web",
+    "db:seed": "npm run db:seed -w @xplain/web",
+    "db:import-legacy": "npm run db:import-legacy -w @xplain/web",
     "setup": "npm run infra:up && npm run db:migrate && npm run db:seed",
-    "typecheck": "npm run typecheck -w @notesover/web"
+    "typecheck": "npm run typecheck -w @xplain/web"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"

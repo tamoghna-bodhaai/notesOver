@@ -13,6 +13,7 @@ import { effectiveLimits, monthStartSql, monthUsage, TZ } from "./usage";
 import { normalizeEmail, normalizePhone } from "./accounts";
 import { deleteAllLessons } from "./lessons";
 import * as storage from "./storage";
+import { costSummary } from "./jobs";
 
 export type AdminScope = { platform: true; orgIds: string[] } | { platform: false; orgIds: string[] };
 
@@ -395,4 +396,84 @@ export async function auditLog(scope: AdminScope, opts: { userId?: string; actio
     .from(e).leftJoin(actor, eq(actor.id, e.actorId)).where(conds.length ? and(...conds) : undefined)
     .orderBy(desc(e.at)).limit(limit + 1).offset((page - 1) * limit);
   return { events: rows.slice(0, limit), page, hasMore: rows.length > limit };
+}
+
+/* ---------------- videos (generation jobs, costs, timings, errors) ---------------- */
+
+export type VideoListRow = {
+  userId: string; videoId: string; user: { name: string | null; email: string | null; phone: string | null };
+  problem: string | null; title: string | null; state: string; stage: string; error: string | null; batchId: string | null;
+  length: string | null; style: string | null; narrator: string | null;
+  createdAt: string; startedAt: string | null; finishedAt: string | null; seconds: number | null;
+  usd: number; calls: number; pending: number;
+};
+
+const VIDEO_STATES = ["done", "failed", "rendering", "planning", "review", "paused"] as const;
+
+/** Every generation job in scope, with its cost, wall-clock time and error. Plus summary stats for the filtered set. */
+export async function listVideos(scope: AdminScope, opts: { q?: string; state?: string; userId?: string; sort?: string; days?: number; page?: number; limit?: number } = {}) {
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
+  const page = Math.max(opts.page ?? 1, 1);
+  const conds: SQL[] = [userInScope(scope, "u")];
+  if (opts.state && (VIDEO_STATES as readonly string[]).includes(opts.state)) conds.push(sql`j.state = ${opts.state}`);
+  if (opts.userId && UUID.test(opts.userId)) conds.push(sql`j.user_id = ${opts.userId}::uuid`);
+  if (opts.days && opts.days > 0) conds.push(sql`j.created_at >= now() - make_interval(days => ${Math.min(opts.days, 3650)})`);
+  const q = opts.q?.trim().toLowerCase();
+  if (q) conds.push(sql`(lower(coalesce(j.request->>'problem', '')) like ${"%" + q + "%"} or lower(coalesce(j.error, '')) like ${"%" + q + "%"} or j.video_id = ${q}
+    or lower(coalesce(u.name, '')) like ${"%" + q + "%"} or lower(coalesce(u.email, '')) like ${"%" + q + "%"})`);
+  const where = sql.join(conds.map((c) => sql`(${c})`), sql` and `);
+  const order = {
+    cost: sql`usd desc, j.created_at desc`,
+    slow: sql`seconds desc nulls last, j.created_at desc`,
+  }[opts.sort ?? ""] ?? sql`j.created_at desc`;
+  const rows = (await db().execute(sql`
+    with c as (select user_id, video_id, coalesce(sum(cost), 0)::float8 as usd, count(*)::int as calls, count(*) filter (where cost is null)::int as pending
+      from video_costs group by user_id, video_id)
+    select j.user_id, j.video_id, j.state, j.stage, j.error, j.batch_id, j.created_at, j.started_at, j.finished_at,
+      left(j.request->>'problem', 160) as problem, j.script->>'title' as title,
+      j.request->>'length' as length, j.request->>'style' as style, j.request->>'narrator' as narrator,
+      extract(epoch from (coalesce(j.finished_at, case when j.state in ('planning','rendering') then now() end) - coalesce(j.started_at, j.created_at)))::float8 as seconds,
+      u.name, u.email, u.phone, coalesce(c.usd, 0) as usd, coalesce(c.calls, 0) as calls, coalesce(c.pending, 0) as pending,
+      count(*) over()::int as total
+    from render_jobs j join users u on u.id = j.user_id left join c on c.user_id = j.user_id and c.video_id = j.video_id
+    where ${where} order by ${order} limit ${limit} offset ${(page - 1) * limit}`)).rows as Record<string, unknown>[];
+  const [stats] = (await db().execute(sql`
+    select count(*)::int as videos, count(*) filter (where j.state = 'done')::int as done, count(*) filter (where j.state = 'failed')::int as failed,
+      coalesce(sum((select sum(cost) from video_costs c where c.user_id = j.user_id and c.video_id = j.video_id)), 0)::float8 as usd,
+      (percentile_cont(0.5) within group (order by extract(epoch from (j.finished_at - coalesce(j.started_at, j.created_at)))) filter (where j.state = 'done' and j.finished_at is not null))::float8 as median_seconds,
+      (avg(extract(epoch from (j.finished_at - coalesce(j.started_at, j.created_at)))) filter (where j.state = 'done' and j.finished_at is not null))::float8 as avg_seconds
+    from render_jobs j join users u on u.id = j.user_id where ${where}`)).rows as { videos: number; done: number; failed: number; usd: number; median_seconds: number | null; avg_seconds: number | null }[];
+  const errors = (await db().execute(sql`
+    select left(regexp_replace(j.error, '\\s+', ' ', 'g'), 120) as error, count(*)::int as n, max(j.created_at) as last
+    from render_jobs j join users u on u.id = j.user_id where ${where} and j.state = 'failed' and j.error is not null
+    group by 1 order by n desc, last desc limit 8`)).rows as { error: string; n: number; last: string }[];
+  const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null);
+  return {
+    total: Number(rows[0]?.total ?? 0), page, limit, stats, errors,
+    videos: rows.map((r): VideoListRow => ({
+      userId: r.user_id as string, videoId: r.video_id as string,
+      user: { name: r.name as string | null, email: r.email as string | null, phone: r.phone as string | null },
+      problem: r.problem as string | null, title: r.title as string | null, state: r.state as string, stage: r.stage as string,
+      error: r.error as string | null, batchId: r.batch_id as string | null,
+      length: r.length as string | null, style: r.style as string | null, narrator: r.narrator as string | null,
+      createdAt: iso(r.created_at)!, startedAt: iso(r.started_at), finishedAt: iso(r.finished_at),
+      seconds: r.seconds == null ? null : Number(r.seconds), usd: Number(r.usd), calls: Number(r.calls), pending: Number(r.pending),
+    })),
+  };
+}
+
+/** One generation job: request, timings, per-scene progress, error and the full cost ledger. */
+export async function videoDetail(scope: AdminScope, userId: string, videoId: string) {
+  await assertUserInScope(scope, userId);
+  const [job] = await db().select().from(schema.renderJobs).where(and(eq(schema.renderJobs.userId, userId), eq(schema.renderJobs.videoId, videoId))).limit(1);
+  if (!job) throw new AdminError("Video not found.", 404);
+  const [user] = await db().select({ id: schema.users.id, name: schema.users.name, email: schema.users.email, phone: schema.users.phone }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
+  const busy = job.state === "planning" || job.state === "rendering";
+  const cost = await costSummary(userId, videoId, busy);
+  const byModel: Record<string, { calls: number; usd: number }> = {};
+  for (const e of cost.entries) {
+    const m = (byModel[e.model] ??= { calls: 0, usd: 0 });
+    m.calls++; m.usd += e.cost ?? 0;
+  }
+  return { job, user, cost, byModel: Object.entries(byModel).map(([model, v]) => ({ model, ...v })).sort((a, b) => b.usd - a.usd) };
 }

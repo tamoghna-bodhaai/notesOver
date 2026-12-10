@@ -1,17 +1,20 @@
 "use client";
 /**
- * Client-side store for notesOver. Extraction, voice cloning and video rendering run on the local
+ * Client-side store for xplAIn. Extraction, voice cloning and video rendering run on the local
  * Next server (/api/*), which drives OpenRouter and the Python worker. When the server can't
  * (no API key, no ffmpeg/uv, no voice yet) each flow falls back to an offline simulation.
- * Originally a client-side mock of the notesOver API (ARCHITECTURE.md §6).
+ * Originally a client-side mock of the xplAIn API (ARCHITECTURE.md §6).
  * State persists to a SQLite database on the Next server (/api/state, data/notesover.db), with an
  * IndexedDB copy as an offline cache, so the app is fully usable before the
  * FastAPI backend exists. Each function maps 1:1 to an endpoint so swapping
  * in real fetch calls is mechanical.
  */
 import { useSyncExternalStore } from "react";
+import { showBloom } from "@/lib/toasts";
 import { clearSourceFiles, deleteSourceFile, getSourceFile, putSourceFile } from "./source-files";
-import { presetById } from "./presets";
+import { DEFAULT_PRESET, presetById } from "./presets";
+import { normalizeProblemText } from "./problem-text";
+import { figureSourceKind } from "./problem-figures";
 import type { Attachment, Caps, Material, Message, Problem, SendOpts, Settings, Thread, Video, VideoStage, VoicePrompt, VoiceProfile, Scene } from "./types";
 
 type State = {
@@ -31,7 +34,7 @@ const initial: State = {
   videos: [],
   threads: [],
   voice: { status: "none", consent: false, clipsDone: [] },
-  settings: { theme: "light", notifications: true, pttMode: "hold", onboarded: false, narrator: "clone" },
+  settings: { theme: "light", notifications: true, pttMode: "hold", onboarded: false, narrator: DEFAULT_PRESET },
   caps: null,
 };
 
@@ -70,6 +73,12 @@ async function idbPut(v: unknown) {
 function hydrate(saved: Record<string, unknown> | null) {
   if (saved) {
     state = { ...initial, ...saved, settings: { ...initial.settings, ...(saved.settings as Settings) } } as State;
+    state.problems = state.problems.map((problem) => ({
+      ...problem,
+      text: normalizeProblemText(problem.text),
+      answer: problem.answer && normalizeProblemText(problem.answer),
+      solution: problem.solution && normalizeProblemText(problem.solution),
+    }));
     // One-time move to the new light theme as default.
     if (!saved.themeV2) { state.settings.theme = "light"; (state as State & { themeV2?: boolean }).themeV2 = true; }
     // Extraction and chat routing run in the page, so a reload kills them. Resume them once loaded (see resumeInterrupted).
@@ -104,12 +113,12 @@ async function resumeInterrupted() {
   if (!materials.length && !turns.length) return;
   // Several tabs reloading together would each resume (and pay for) the same work: only the tab holding the lock does it.
   if (typeof navigator !== "undefined" && navigator.locks) {
-    const got = await navigator.locks.request("notesover-resume", { ifAvailable: true }, async (lock) => {
+    const got = await navigator.locks.request("xplain-resume", { ifAvailable: true }, async (lock) => {
       if (lock) await resumeNow(materials, turns);
       return !!lock;
     });
     // Another tab is resuming: wait for it to finish, then copy its results from the server.
-    if (!got) await navigator.locks.request("notesover-resume", () => adoptResumed(materials, turns));
+    if (!got) await navigator.locks.request("xplain-resume", () => adoptResumed(materials, turns));
     return;
   }
   await resumeNow(materials, turns);
@@ -169,6 +178,7 @@ async function saveServer(data: Snapshot) {
 /** Forget this browser's cached copy (on sign-out), so the next person on this device starts clean. */
 export async function clearLocalCache() {
   deleting = true;
+  await saving;
   try { await idbPut(null); } catch {}
   try { localStorage.removeItem(KEY); } catch {}
 }
@@ -252,7 +262,7 @@ if (typeof window !== "undefined") window.addEventListener("pagehide", () => {
 });
 
 /** Keeps open tabs in step: each tab posts what it saved; idle tabs adopt it (tabs with unsaved edits keep theirs, and the server merges). */
-const tabs = typeof window !== "undefined" && "BroadcastChannel" in window ? new BroadcastChannel("notesover-state") : null;
+const tabs = typeof window !== "undefined" && "BroadcastChannel" in window ? new BroadcastChannel("xplain-state") : null;
 tabs?.addEventListener("message", (e: MessageEvent<Snapshot>) => {
   if (!ready || deleting || saving || writeTimer || dirtyServer) return;
   base = e.data;
@@ -293,14 +303,25 @@ export async function refreshCaps(): Promise<Caps | null> {
   try {
     const r = await fetch("/api/health", { cache: "no-store" });
     const d = await r.json();
-    const caps: Caps = { openrouter: !!d.openrouter, ffmpeg: !!d.ffmpeg, worker: !!d.worker, voice: !!d.voice };
+    const caps: Caps = { openrouter: !!d.openrouter, ffmpeg: !!d.ffmpeg, worker: !!d.worker, voice: !!d.voice, clone: !!d.clone };
     set((s) => ({ ...s, caps }));
     return caps;
   } catch { return null; }
 }
 
+/** Voice cloning is admin-only for now (the server reports it per user in /api/health). */
+export function useCanClone() {
+  return useStore((s) => !!s.caps?.clone);
+}
+
+/** The narrator to actually use: a cloned voice ("clone") only for accounts allowed to clone, else the default preset. */
+export function resolveNarrator(narrator: string | undefined, canClone = !!state.caps?.clone): string {
+  if (presetById(narrator)) return narrator!;
+  return canClone && narrator === "clone" ? "clone" : DEFAULT_PRESET;
+}
+
 /** Real rendering needs the key and the worker toolchain, plus a built voice reference unless a preset narrates. */
-export function canRender(c: Caps | null, narrator = "clone") {
+export function canRender(c: Caps | null, narrator = DEFAULT_PRESET) {
   return !!(c && c.openrouter && c.worker && (presetById(narrator) ? true : c.voice));
 }
 
@@ -545,7 +566,8 @@ export function sendMessage(threadId: string | null, text: string, files: File[]
     const name = title?.trim() || (text.trim() ? problemTitle(text, 60) : files[0]?.name) || "New chat";
     set((s) => ({ ...s, threads: [{ id: tid, title: name, createdAt: Date.now(), messages: [user, bot] }, ...s.threads] }));
   }
-  updateSettings({ narrator: opts.narrator, length: opts.length, style: opts.style });
+  // Depth and style carry over from the last request; the narrator is a per-video override of the default set on /voice.
+  updateSettings({ length: opts.length, style: opts.style });
   void runTurn(tid, user, bot.id, opts);
   return tid;
 }
@@ -557,7 +579,7 @@ export function retryTurn(tid: string, botId: string) {
   const user = i > 0 ? t!.messages[i - 1] : undefined;
   const bot = t?.messages[i];
   if (!user || user.role !== "user" || !bot) return;
-  const opts = bot.opts ?? { length: state.settings.length ?? "medium", style: state.settings.style ?? "intuitive", narrator: state.settings.narrator ?? "clone" };
+  const opts = bot.opts ?? { length: state.settings.length ?? "medium", style: state.settings.style ?? "intuitive", narrator: resolveNarrator(state.settings.narrator) };
   patchMessage(tid, botId, { status: "thinking", text: "Trying again…", problemIds: undefined });
   void (async () => {
     for (const a of user.attachments ?? []) {
@@ -620,11 +642,11 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
       const t0 = state.threads.find((t) => t.id === tid);
       if (t0 && / \(\+\d+ more\)$/.test(t0.title)) patchThread(tid, (x) => ({ ...x, title: "New chat" }));
       nameThread(tid, picked.map((p) => p.id));
-      const videoIds = picked.map((p) => createVideo(p.id, length, style, opts.narrator, intent.instructions || undefined));
+      const videoIds = picked.map((p) => createVideo(p.id, length, style, resolveNarrator(opts.narrator), intent.instructions || undefined));
       if (state.settings.notifications) void requestNotifications();
       patchMessage(tid, bot.id, { status: "done", problemIds: picked.map((p) => p.id), videoIds, opts: final, instructions: intent.instructions,
         text: (intent.reply || describe(videoIds.length, length, style, opts.narrator))
-          + (canRender(state.caps, opts.narrator) ? "" : opts.narrator === "clone" && state.voice.status !== "ready"
+          + (canRender(state.caps, opts.narrator) ? "" : resolveNarrator(opts.narrator) === "clone" && state.voice.status !== "ready"
             ? "\n\nPreview only: set up your voice (Voice in the sidebar) or pick a preset narrator to get a real MP4."
             : "\n\nPreview only: the render service isn't available right now.") });
     } catch (e) {
@@ -690,7 +712,7 @@ export function linkVideoToChat(videoId: string, problemId: string): string {
   const v = state.videos.find((x) => x.id === videoId);
   const msg: Message = {
     id: uid(), role: "assistant", createdAt: Date.now(), status: "done", problemIds: [problemId], videoIds: [videoId],
-    text: v ? describe(1, v.length, v.style, v.narrator ?? "clone") + (material && material.id !== "restored" ? ` From ${material.name}.` : "") : "Making your video.",
+    text: v ? describe(1, v.length, v.style, v.narrator ?? DEFAULT_PRESET) + (material && material.id !== "restored" ? ` From ${material.name}.` : "") : "Making your video.",
   };
   const owner = state.threads.find((t) => t.messages.some((m) => m.attachments?.some((a) => a.materialId === p?.materialId) || m.problemIds?.includes(problemId)));
   if (owner) { patchThread(owner.id, (t) => ({ ...t, messages: [...t.messages, msg] })); return owner.id; }
@@ -699,7 +721,8 @@ export function linkVideoToChat(videoId: string, problemId: string): string {
   return tid;
 }
 
-export function createVideo(problemId: string, length: Video["length"], style: Video["style"], narrator = state.settings.narrator ?? "clone", instructions?: string): string {
+export function createVideo(problemId: string, length: Video["length"], style: Video["style"], narrator = state.settings.narrator, instructions?: string): string {
+  narrator = resolveNarrator(narrator);
   const p = state.problems.find((x) => x.id === problemId);
   if (!p) throw new Error("Problem not found");
   const id = uid();
@@ -723,7 +746,18 @@ function patchVideo(id: string, patch: Partial<Video>) {
 async function startServerVideo(id: string, p: Problem, length: Video["length"], style: Video["style"], narrator: string, instructions?: string) {
   try {
     const studyText = state.materials.find((m) => m.id === p.materialId)?.studyText;
-    const res = await fetch("/api/videos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, review: true, problem: p.text, studyText, answer: p.answer, solution: p.solution, length, style, narrator, instructions }) });
+    const request = { id, review: true, problem: p.text, studyText, answer: p.answer, solution: p.solution, length, style, narrator, instructions };
+    const source = p.figures?.length ? await getSourceFile(p.materialId) : undefined;
+    let body: string | FormData = JSON.stringify(request);
+    if (source && figureSourceKind(source)) {
+      body = new FormData();
+      body.set("request", JSON.stringify({ ...request, figures: p.figures }));
+      body.set("source", source);
+    }
+    const res = await fetch("/api/videos", {
+      method: "POST", body,
+      headers: typeof body === "string" ? { "Content-Type": "application/json" } : undefined,
+    });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Couldn't start the video (${res.status})`);
   } catch (e) {
     patchVideo(id, { status: "failed", error: e instanceof Error ? e.message : String(e) });
@@ -750,6 +784,11 @@ async function pollServerVideos() {
       });
       if (d.status === "done") notify("Your video is ready", d.title || v.title, `/videos/${v.id}`);
       if (d.status === "failed") notify("A video hit a problem", d.error || v.title, `/videos/${v.id}`);
+      if ((d.status === "done" || d.status === "failed") && location.pathname !== `/videos/${v.id}`) {
+        showBloom(d.status === "done"
+          ? { kind: "ready", title: `${d.title || v.title} is ready`, detail: "Video", href: `/videos/${v.id}`, videoIds: [v.id] }
+          : { kind: "failed", title: `“${d.title || v.title}” stopped`, detail: d.error || "Open it to try again.", href: `/videos/${v.id}`, videoIds: [v.id] });
+      }
     } catch { /* server briefly unavailable: try again next tick */ }
   }));
 }
@@ -855,7 +894,7 @@ async function writeScript(id: string, p: Problem, length: Video["length"], styl
       }),
     }));
   } catch (e) {
-    console.warn("[notesOver] script generation failed, keeping placeholder script:", e);
+    console.warn("[xplAIn] script generation failed, keeping placeholder script:", e);
     patchVideo(id, { notice: "We couldn't write a script for this one, so the narration is a placeholder." });
   }
 }
@@ -877,7 +916,7 @@ export function liveVideo(v: Video, now: number): Video {
         if (i === 2 && t % SCENE_SECS > SCENE_SECS / 2) scenes[i].status = "retrying";
         sub = scenes[i].status === "retrying" ? "Fixing an animation…" : `Scene ${i + 1}/${scenes.length}: ${scenes[i].title.toLowerCase()}`;
       } else {
-        sub = { understanding: "Reading the problem and your notes", planning: "Choosing visuals and pacing", script: "Finding the right words", voicing: "Speaking in your voice", finalizing: "Adding captions and stitching scenes" }[k as string] ?? "";
+        sub = { understanding: "Reading the problem and your notes", planning: "Choosing visuals and pacing", script: "Finding the right words", voicing: "Recording the narration", finalizing: "Adding captions and stitching scenes" }[k as string] ?? "";
         if (k === "finalizing") scenes.forEach((s) => (s.status = "done"));
       }
       return { ...v, stage: k, subStatus: sub, scenes };
@@ -963,7 +1002,7 @@ export const VOICE_PROMPTS: VoicePrompt[] = [
   { id: "p14", text: "That's the beautiful part: it works for every single case!", emotion: "Excited" },
   { id: "p15", text: "Keep your eye on the yellow point as it moves.", emotion: "Emphatic" },
 ];
-export const CONSENT_TEXT = "I'm creating a copy of my own voice for notesOver, and I agree to its use for my videos.";
+export const CONSENT_TEXT = "I'm creating a copy of my own voice for xplAIn, and I agree to its use for my videos.";
 
 export function setConsent() { set((s) => ({ ...s, voice: { ...s.voice, consent: true, status: "enrolling", source: "clips" } })); }
 
