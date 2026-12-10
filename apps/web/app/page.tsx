@@ -22,7 +22,7 @@ import { TutorDemo } from "./TutorDemo";
 import "./welcome.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "xplAIn — On-demand video lessons with a live AI tutor" },
+  title: { absolute: "xplAIn — On-demand video lessons with live AI tutor" },
   description:
     "Turn any CBSE or ICSE / ISC chapter or worksheet into an animated, step-by-step video lesson, explained in Hindi, Hinglish, Bengali or English, with a live AI voice tutor for students.",
 };
@@ -119,8 +119,8 @@ export default function Landing() {
         <section className="wl-hero">
           <div className="wl-wrap wl-hero-grid">
             <div className="wl-hero-copy">
-              <p className="wl-pill"><span aria-hidden="true" />For CBSE &amp; ICSE / ISC teachers · Classes 9–12</p>
-              <h1>On-demand video lessons with a <span className="wl-marker">live AI tutor</span>.</h1>
+              <p className="wl-pill"><span aria-hidden="true" />For CBSE &amp; ICSE / ISC · Classes 9–12</p>
+              <h1>On-demand video lessons with <span className="wl-marker">live AI tutor</span>.</h1>
               <p className="wl-lede">Any chapter or worksheet, animated step by step and explained in your students’ language.</p>
               <ul role="list" className="wl-tags">
                 <li className="is-blue"><Play size={14} fill="currentColor" aria-hidden="true" />Video lessons on demand</li>
