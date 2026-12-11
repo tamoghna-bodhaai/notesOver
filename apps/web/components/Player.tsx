@@ -104,6 +104,9 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
         {video.url ? (
           <>
             <video ref={vid} src={video.url} preload="metadata" playsInline className="w-full h-full" onEnded={() => { setPlaying(false); setT(total); }} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />
+            {!playing && t === 0 && (
+              <video src={`${video.url}#t=2`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden className="absolute inset-0 size-full object-contain pointer-events-none" />
+            )}
             <button className="absolute inset-0 w-full h-full" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} />
           </>
         ) : (
