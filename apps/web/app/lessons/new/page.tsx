@@ -8,10 +8,9 @@ import { subtopicKey, topicKeys } from "@/lib/lessonOrder";
 
 export const metadata = { title: "Create lesson" };
 
-const BOARDS: { id: BoardId; label: string; wip?: boolean }[] = [
+const BOARDS: { id: BoardId; label: string }[] = [
   { id: "cbse", label: "CBSE" },
   { id: "cisce", label: "ICSE / ISC" },
-  { id: "wbbse", label: "West Bengal", wip: true },
 ];
 const GRADES = [9, 10, 11, 12];
 import { SUBJECT_LABEL } from "@/lib/labels";
@@ -22,7 +21,7 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 export default async function NewLesson({ searchParams }: { searchParams: Search }) {
   const q = await searchParams;
   const one = (k: string) => (Array.isArray(q[k]) ? q[k]![0] : q[k]) as string | undefined;
-  const board = (BOARDS.find((b) => b.id === one("board") && !b.wip)?.id ?? "cbse") as BoardId;
+  const board = BOARDS.find((b) => b.id === one("board"))?.id ?? "cbse";
   const grade = GRADES.includes(Number(one("grade"))) ? Number(one("grade")) : 10;
   const subjects = subjectsFor(board, grade).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
   const subject = subjects.includes(one("subject") ?? "") ? one("subject")! : subjects[0];
@@ -76,13 +75,10 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
       {chapterId && !initial && <p className="mt-3 t-small text-fg2">That syllabus item couldn’t be selected. Choose an item below to start your lesson.</p>}
       {!initial && <div className="mt-7 flex flex-col gap-3">
         <Row label="Board">
-          {BOARDS.map((b) => b.wip
-            ? <Chip key={b.id} disabled title="Coming soon">{b.label}<span className="ml-1.5 t-caption text-fg3">soon</span></Chip>
-            : <Chip key={b.id} href={href({ board: b.id })} active={b.id === board}>{b.label}</Chip>)}
+          {BOARDS.map((b) => <Chip key={b.id} href={href({ board: b.id })} active={b.id === board}>{b.label}</Chip>)}
         </Row>
         <Row label="Class">
           {GRADES.map((g) => <Chip key={g} href={href({ grade: g })} active={g === grade}>{g}</Chip>)}
-          <Chip disabled title="Classes 1–8 are coming soon">1–8<span className="ml-1.5 t-caption text-fg3">soon</span></Chip>
         </Row>
         <Row label="Subject">{subjects.map((s) => <Chip key={s} href={href({ subject: s })} active={s === subject}>{SUBJECT_LABEL[s] ?? s}</Chip>)}</Row>
       </div>}
@@ -110,9 +106,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function Chip({ href, active, disabled, title, children }: { href?: string; active?: boolean; disabled?: boolean; title?: string; children: React.ReactNode }) {
+function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   const cls = "h-9 px-3.5 rounded-full border t-small flex items-center transition-colors";
-  if (disabled || !href) return <span title={title} aria-disabled className={`${cls} border-dashed border-subtle text-fg3 cursor-not-allowed`}>{children}</span>;
   return (
     <Link href={href} scroll={false} aria-current={active ? "true" : undefined}
       className={`${cls} ${active ? "border-blue border-2 px-[13px] bg-blue/10 text-fg font-medium" : "border-subtle bg-surface text-fg2 hover:text-fg hover:border-fg3"}`}>

@@ -24,7 +24,6 @@ export function TopicList({ units, context, picker, initialTopic }: { units: Uni
   const [query, setQuery] = useState("");
   const [closedResults, setClosedResults] = useState<string[]>([]);
   const q = query.trim().toLowerCase();
-  const paperMarks = units.reduce((sum, unit) => sum + (unit.marks ?? 0), 0);
   const matches = (name: string) => name.toLowerCase().includes(q);
   const results = units.map((unit) => ({
     ...unit,
@@ -50,7 +49,11 @@ export function TopicList({ units, context, picker, initialTopic }: { units: Uni
           <section key={u.name} className="mt-7">
             <h2 className="t-caption text-fg3 uppercase tracking-wide flex flex-wrap items-center gap-x-2 gap-y-1">
               {u.name}
-              {u.marks ? <MarksWeight marks={u.marks} paper={paperMarks} /> : null}
+              {u.marks ? (
+                <span className="rounded-full bg-chip px-2.5 py-0.5 font-medium normal-case tracking-normal tabular-nums text-on-chip">
+                  {u.marks} marks
+                </span>
+              ) : null}
             </h2>
             <ul className="mt-2 flex flex-col gap-2">
               {chapters.map(({ chapter: ch, topics }) => {
@@ -201,19 +204,3 @@ function QuickIcon({ busy, onClick, name }: { busy: boolean; onClick: () => void
   );
 }
 
-/** Signature: how much of the board paper a unit carries, as a mint pill with a weight bar. */
-function MarksWeight({ marks, paper }: { marks: number; paper: number }) {
-  const share = paper ? Math.round((marks / paper) * 100) : 0;
-  return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-chip pl-1.5 pr-2.5 py-0.5 normal-case tracking-normal text-on-chip"
-      title={paper ? `${marks} of ${paper} marks in the board paper` : undefined}>
-      {paper > 0 && (
-        <span aria-hidden className="relative h-1.5 w-14 overflow-hidden rounded-full bg-surface/80">
-          <span className="absolute inset-y-0 left-0 rounded-full bg-blue" style={{ width: `${Math.max(share, 4)}%` }} />
-        </span>
-      )}
-      <span className="font-medium tabular-nums">{marks} marks</span>
-      {paper > 0 && <span className="tabular-nums opacity-75">· {share}% of paper</span>}
-    </span>
-  );
-}
