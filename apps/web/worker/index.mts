@@ -16,7 +16,7 @@ import { Worker, type Job } from "bullmq";
 import { and, eq, sql } from "drizzle-orm";
 import { db, pool, schema, withLock } from "../lib/server/db";
 import { env } from "../lib/server/env";
-import { cancelChannel, enqueue, EXPORT_QUEUE, newRedis, publishProgress, QUEUE, redis, WORKER_HEARTBEAT, type ExportJobData, type JobData } from "../lib/server/queue";
+import { cancelChannel, enqueue, EXPORT_QUEUE, newRedis, PLAN_QUEUE, publishProgress, QUEUE, redis, WORKER_HEARTBEAT, type ExportJobData, type JobData } from "../lib/server/queue";
 import * as storage from "../lib/server/storage";
 import { generateScript, type Script } from "../lib/server/script";
 import { batchSolve } from "../lib/server/batchSolve";
@@ -25,6 +25,7 @@ import { solutionText } from "../lib/server/solver";
 import { presetById } from "../lib/presets";
 import type { JobRequest, JobVoice } from "../lib/server/jobs";
 import { jobStudyText } from "../lib/server/lessons";
+import { notifyVideo } from "../lib/server/notifications";
 import { formatProblemStatement } from "../lib/problem-text";
 import * as Sentry from "@sentry/node";
 
@@ -38,7 +39,10 @@ const run = promisify(execFile);
 const REPO = path.resolve(import.meta.dirname, "../../..");
 const WORKER_DIR = process.env.WORKER_DIR ?? path.join(REPO, "services", "worker");
 const WORK_DIR = process.env.WORK_DIR ?? path.join(os.tmpdir(), "xplain-runs");
+/** Videos rendering at once. Each render also runs its scenes in parallel, sharing the machine's render slots. */
 const CONCURRENCY = Math.max(1, Number(process.env.WORKER_CONCURRENCY ?? 3));
+/** Scripts and batch solves at once: they only wait on model calls, so they don't compete for CPU. */
+const PLAN_CONCURRENCY = Math.max(1, Number(process.env.PLAN_CONCURRENCY ?? 10));
 const SYNC_MS = 2_000;
 
 const log = (msg: string, extra: Record<string, unknown> = {}) => console.log(JSON.stringify({ at: new Date().toISOString(), svc: "worker", msg, ...extra }));
@@ -57,6 +61,11 @@ async function load(d: JobData) {
 async function patch(d: JobData, set: Partial<typeof schema.renderJobs.$inferInsert>) {
   const r = await db().update(schema.renderJobs).set({ ...set, updatedAt: new Date() }).where(current(d)).returning({ v: schema.renderJobs.videoId });
   await publishProgress(d.userId, d.videoId).catch(() => {});
+  // Finished or failed: leave a notification so the teacher hears about it even if they closed the tab.
+  if (r.length && (set.state === "done" || set.state === "failed")) {
+    await notifyVideo(d.userId, d.videoId, set.state === "done" ? "video_ready" : "video_failed", { error: set.error })
+      .catch((e) => log("notify failed", { videoId: d.videoId, error: String(e) }));
+  }
   return r.length > 0;
 }
 
@@ -329,7 +338,7 @@ async function main() {
   env(); // fail fast on bad config
   const mode = await sandboxMode();
   process.env.RENDER_SANDBOX = mode;
-  log("worker starting", { concurrency: CONCURRENCY, sandbox: mode, workDir: WORK_DIR });
+  log("worker starting", { concurrency: CONCURRENCY, planConcurrency: PLAN_CONCURRENCY, sandbox: mode, workDir: WORK_DIR });
 
   const sub = newRedis();
   await sub.subscribe(cancelChannel);
@@ -337,7 +346,7 @@ async function main() {
     try { const m = JSON.parse(msg); running.get(runKey(m))?.abort(); } catch {}
   });
 
-  const worker = new Worker<JobData>(QUEUE, async (job: Job<JobData>) => {
+  const processVideoJob = async (job: Job<JobData>) => {
     const d = job.data;
     const ac = new AbortController();
     running.get(runKey(d))?.abort();
@@ -354,7 +363,12 @@ async function main() {
         throw new Error("The renderer restarted. Resuming.");
       }
     } finally { if (running.get(runKey(d)) === ac) running.delete(runKey(d)); }
-  }, { connection: newRedis(), concurrency: CONCURRENCY, lockDuration: 120_000, stalledInterval: 60_000, maxStalledCount: 2 });
+  };
+  const videoWorkerOpts = { lockDuration: 120_000, stalledInterval: 60_000, maxStalledCount: 2 };
+  // Renders (and any plan job queued before the queues were split).
+  const worker = new Worker<JobData>(QUEUE, processVideoJob, { connection: newRedis(), concurrency: CONCURRENCY, ...videoWorkerOpts });
+  // Scripts and batch solves.
+  const planWorker = new Worker<JobData>(PLAN_QUEUE, processVideoJob, { connection: newRedis(), concurrency: PLAN_CONCURRENCY, ...videoWorkerOpts });
 
   // Worksheet files: short jobs on their own queue, so a download never waits behind a video render.
   const exportWorker = new Worker<ExportJobData>(EXPORT_QUEUE, async (job: Job<ExportJobData>) => {
@@ -363,13 +377,15 @@ async function main() {
   }, { connection: newRedis(), concurrency: 2, lockDuration: 150_000 });
   exportWorker.on("failed", (job, err) => report(err, { stage: "export", userId: job?.data.userId }));
 
-  worker.on("failed", async (job, err) => {
+  const onFailed = async (job: Job<JobData> | undefined, err: Error) => {
     log("job error", { videoId: job?.data.videoId, error: err.message, attemptsMade: job?.attemptsMade });
     report(err, { stage: job?.data.kind, userId: job?.data.userId, videoId: job?.data.videoId });
     if (job && job.data.kind !== "batch-solve" && job.attemptsMade >= (job.opts.attempts ?? 1)) {
       await patch(job.data, { state: "failed", error: err.message, heartbeatAt: null }).catch(() => {});
     }
-  });
+  };
+  worker.on("failed", onFailed);
+  planWorker.on("failed", onFailed);
 
   const beat = async () => { await redis().set(WORKER_HEARTBEAT, JSON.stringify({ at: Date.now(), sandbox: mode, host: os.hostname() }), "EX", 45).catch(() => {}); };
   await beat();
@@ -377,7 +393,10 @@ async function main() {
 
   const port = Number(process.env.PORT ?? 8081);
   const http = createServer((req, res) => {
-    if (req.url === "/healthz") { res.writeHead(worker.isRunning() ? 200 : 503, { "content-type": "application/json" }); res.end(JSON.stringify({ ok: worker.isRunning(), sandbox: mode, active: running.size })); return; }
+    if (req.url === "/healthz") {
+      const ok = worker.isRunning() && planWorker.isRunning();
+      res.writeHead(ok ? 200 : 503, { "content-type": "application/json" }); res.end(JSON.stringify({ ok, sandbox: mode, active: running.size })); return;
+    }
     res.writeHead(404); res.end();
   }).listen(port, () => log("health endpoint listening", { port }));
 
@@ -388,7 +407,7 @@ async function main() {
     http.close();
     // Stop taking jobs; let BullMQ hand unfinished ones to another worker (they resume from the run archive).
     for (const ac of running.values()) ac.abort();
-    await worker.close().catch(() => {});
+    await Promise.all([worker.close(), planWorker.close()]).catch(() => {});
     await exportWorker.close().catch(() => {});
     await sub.quit().catch(() => {});
     await redis().quit().catch(() => {});

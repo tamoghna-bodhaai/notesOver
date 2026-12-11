@@ -12,7 +12,7 @@ const LINKS = [
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
 ];
 
-export function AdminNav({ platform, label }: { platform: boolean; label: string }) {
+export function AdminNav({ platform, label, alerts = 0 }: { platform: boolean; label: string; alerts?: number }) {
   const path = usePathname();
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   return (
@@ -27,6 +27,11 @@ export function AdminNav({ platform, label }: { platform: boolean; label: string
           <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
             className={`flex items-center gap-3 h-10 md:h-9 px-3 rounded-[7px] t-small whitespace-nowrap ${active(href) ? "bg-surface text-fg font-medium" : "text-fg2 hover:bg-surface hover:text-fg"}`}>
             <Icon size={17} strokeWidth={1.75} aria-hidden />{l}
+            {href === "/admin" && alerts > 0 && (
+              <span className="ml-auto min-w-5 h-5 px-1.5 grid place-items-center rounded-full bg-red text-on-accent text-[11px] font-semibold tabular-nums" title={`${alerts} failed ${alerts === 1 ? "video needs" : "videos need"} attention`}>
+                {alerts > 99 ? "99+" : alerts}<span className="sr-only"> failed videos need attention</span>
+              </span>
+            )}
           </Link>
         ))}
         <Link href="/app" className="md:hidden flex items-center gap-2 h-10 px-3 rounded-[7px] t-small text-fg2 whitespace-nowrap"><ArrowLeft size={16} aria-hidden />App</Link>

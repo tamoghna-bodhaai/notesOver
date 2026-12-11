@@ -195,8 +195,27 @@ export const renderJobs = pgTable("render_jobs", {
   heartbeatAt: ts("heartbeat_at"),
   startedAt: ts("started_at"),
   finishedAt: ts("finished_at"),
+  alertDismissedAt: ts("alert_dismissed_at"), // an admin hid this failure from the dashboard's alerts; cleared on every resume
   createdAt: created(), updatedAt: updated(),
 }, (t) => [primaryKey({ columns: [t.userId, t.videoId] }), index("render_jobs_state_idx").on(t.state), index("render_jobs_batch_idx").on(t.batchId)]);
+
+/**
+ * In-app inbox. Written when something happens while the user may be away (a video finished or failed,
+ * an admin resumed one), so they get the popup the next time they open the app and can look back at it.
+ * delivered_at: the popup was shown once. read_at: opened from the inbox (or "mark all read").
+ */
+export const notifications = pgTable("notifications", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  userId: owner(),
+  kind: text("kind").notNull(), // video_ready | video_failed | video_resumed
+  title: text("title").notNull(),
+  body: text("body"),
+  href: text("href"),
+  videoId: text("video_id"),
+  createdAt: created(),
+  deliveredAt: ts("delivered_at"),
+  readAt: ts("read_at"),
+}, (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)]);
 
 export const videoCosts = pgTable("video_costs", {
   id: bigserial("id", { mode: "number" }).primaryKey(),

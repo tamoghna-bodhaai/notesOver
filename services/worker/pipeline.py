@@ -8,7 +8,9 @@ usage: uv run python pipeline.py <problem.json> <script.json> <voice_reference_a
 Every stage caches its output in the run directory, so re-running only redoes what is missing
 (delete a file to force that stage again).
 """
-import argparse, base64, json, math, os, re, shutil, subprocess, sys, tempfile, textwrap, time
+import argparse, base64, fcntl, json, math, os, re, shutil, subprocess, sys, tempfile, textwrap, threading, time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from hashlib import file_digest, sha256
 from pathlib import Path
 
@@ -25,23 +27,88 @@ TTS_MODEL = os.getenv("TTS_MODEL", "bytedance-seed/seed-audio-1-0")
 MAX_REPAIRS = 2
 PROFILES = {"l": (854, 480, 15), "m": (1280, 720, 30), "h": (1920, 1080, 60), "k": (3840, 2160, 60)}
 HDR = {"Authorization": f"Bearer {KEY}"}
+# Final quality. 720p30 by default: about a quarter of 1080p60's pixels per second, so the most expensive
+# render step is much faster and files stream better on school Wi-Fi. VIDEO_QUALITY=h restores 1080p60.
+DEFAULT_QUALITY = os.getenv("VIDEO_QUALITY", "m")
 usage = {"llm_calls": 0, "tts_chars": 0, "cost_usd": 0.0}
+# Scenes run on threads; this guards progress, usage and the cost ledger.
+_state = threading.RLock()
 # Live progress for the web app (GET /api/videos/:id reads <run>/progress.json).
 progress = {"stage": "voicing", "sub": "", "scenes": [], "error": None, "pid": os.getpid()}
 RUN: Path | None = None
 
 
 def save_progress(**kw):
-    progress.update(kw)
-    if RUN:
-        tmp = RUN / "progress.json.tmp"
-        tmp.write_text(json.dumps(progress))
-        tmp.replace(RUN / "progress.json")
+    with _state:
+        progress.update(kw)
+        if RUN:
+            tmp = RUN / "progress.json.tmp"
+            tmp.write_text(json.dumps(progress))
+            tmp.replace(RUN / "progress.json")
 
 
 def scene_status(i, status, **kw):
-    progress["scenes"][i].update(status=status, **kw)
-    save_progress()
+    with _state:
+        progress["scenes"][i].update(status=status, **kw)
+        save_progress()
+
+
+def add_usage(**amounts):
+    with _state:
+        for k, v in amounts.items(): usage[k] += v
+
+
+# ---------- render slots: how many Manim/ffmpeg encodes run at once on this machine ----------
+def _cpu_count() -> int:
+    try:  # container CPU quota (cgroup v2), which os.cpu_count() ignores
+        quota, period = Path("/sys/fs/cgroup/cpu.max").read_text().split()[:2]
+        if quota != "max": return max(1, int(quota) // int(period))
+    except (OSError, ValueError): pass
+    try: return len(os.sched_getaffinity(0))
+    except AttributeError: return os.cpu_count() or 1
+
+
+def _memory_bytes() -> int:
+    try:
+        v = Path("/sys/fs/cgroup/memory.max").read_text().strip()
+        if v != "max": return int(v)
+    except (OSError, ValueError): pass
+    return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+
+
+RENDER_MEMORY_BYTES = int(float(os.getenv("RENDER_MEMORY_GB", "1.5")) * 2**30)  # rough peak per Manim render
+
+
+def render_slots() -> int:
+    """Shared by every pipeline on the machine: one per core, fewer if memory is the tighter limit."""
+    if os.getenv("RENDER_SLOTS"): return max(1, int(os.environ["RENDER_SLOTS"]))
+    return max(1, min(_cpu_count(), _memory_bytes() // RENDER_MEMORY_BYTES))
+
+
+SLOT_DIR = Path(os.getenv("RENDER_SLOT_DIR", Path(tempfile.gettempdir()) / "xplain-render-slots"))
+# Narration and scenes per video in parallel. Model calls overlap freely; CPU work waits for a render slot.
+SCENE_PARALLEL = max(1, int(os.getenv("SCENE_PARALLEL", "8")))
+TTS_PARALLEL = max(1, int(os.getenv("TTS_PARALLEL", "6")))
+
+
+@contextmanager
+def render_slot():
+    """Hold one machine-wide slot (a lock file) while rendering or encoding. Released automatically if the process dies."""
+    SLOT_DIR.mkdir(parents=True, exist_ok=True)
+    n = render_slots()
+    while True:
+        for i in range(n):
+            f = open(SLOT_DIR / f"slot{i}.lock", "a")
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                f.close(); continue
+            try:
+                yield
+            finally:
+                fcntl.flock(f, fcntl.LOCK_UN); f.close()
+            return
+        time.sleep(0.25)
 
 
 def log(msg): print(f"[pipeline] {msg}", flush=True)
@@ -51,7 +118,7 @@ def log(msg): print(f"[pipeline] {msg}", flush=True)
 def ledger(stage, kind, model, cost=None, gen_id=None, **extra):
     e = {"at": time.time(), "stage": stage, "kind": kind, "model": model, "cost": cost, "gen_id": gen_id, **extra}
     if RUN:
-        with open(RUN / "costs.jsonl", "a") as f: f.write(json.dumps(e) + "\n")
+        with _state, open(RUN / "costs.jsonl", "a") as f: f.write(json.dumps(e) + "\n")
     log(f"cost: {stage} {model} " + (f"${cost:.5f}" if cost is not None else f"(pending {gen_id})"))
 
 
@@ -83,8 +150,7 @@ def chat(model, messages, max_tokens=8000, stage="llm", scene=None):
         response = r.json()
         metrics = response.get("usage") or {}
         cost = float(metrics.get("cost") or 0)
-        usage["llm_calls"] += 1
-        usage["cost_usd"] += cost
+        add_usage(llm_calls=1, cost_usd=cost)
         ledger(stage, "llm", model, cost, response.get("id"), scene=scene,
                tokens_in=metrics.get("prompt_tokens"), tokens_out=metrics.get("completion_tokens"))
 
@@ -190,7 +256,7 @@ def tts(scene: dict, ref: Path, run: Path) -> Path:
     if not media_info(pending, {"audio"}):
         raise RuntimeError(f"Voice provider returned unreadable audio for {scene['id']}")
     pending.replace(out)
-    usage["tts_chars"] += len(scene["narration"])
+    add_usage(tts_chars=len(scene["narration"]))
     return out
 
 
@@ -240,7 +306,8 @@ def render(code_file: Path, cls: str, run: Path, q: str, check_layout: bool = Fa
         scratch = Path(tmp)
         if intro_source is not None:
             shutil.copyfile(intro_source, scratch / "intro-source")
-        ok, diagnostics = render_scene(code_file, cls, q, scratch)
+        with render_slot():
+            ok, diagnostics = render_scene(code_file, cls, q, scratch)
         if not ok:
             return None, diagnostics.strip() or "Renderer exited without diagnostics"
         vid = scratch / "media" / "videos" / "scene" / quality_dir / f"{cls}.mp4"
@@ -544,10 +611,11 @@ def mux(video: Path, audio: Path, dur: float, out: Path, quality: str, warnings:
     # Fit the complete animation to the spoken scene, including the reveal, and hold only the breath.
     vf = (f"[0:v]setpts={dur / visual_duration:.9f}*(PTS-STARTPTS),fps={fps},"
           f"scale={width}:{height},setsar=1,tpad=stop_mode=clone:stop=-1[v];[1:a]apad[a]")
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-protocol_whitelist", "file", "-f", "mov", "-i", str(video),
-                    "-i", str(audio), "-filter_complex", vf, "-map", "[v]", "-map", "[a]",
-                    "-t", f"{total:.2f}", "-crf", "18", "-preset", "medium", "-c:v", "libx264",
-                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-ac", "1", str(pending)], check=True)
+    with render_slot():
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-protocol_whitelist", "file", "-f", "mov", "-i", str(video),
+                        "-i", str(audio), "-filter_complex", vf, "-map", "[v]", "-map", "[a]",
+                        "-t", f"{total:.2f}", "-crf", "18", "-preset", "medium", "-c:v", "libx264",
+                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", "-ac", "1", str(pending)], check=True)
     if not media_info(pending, {"video", "audio"}, total):
         raise RuntimeError(f"Composed scene {out.stem} failed its media check")
     report = out.with_suffix(".quality.json")
@@ -577,7 +645,7 @@ def main():
     ap.add_argument("script", type=Path)
     ap.add_argument("voice_ref", type=Path, help="voice reference audio (clone) or preset voice.json")
     ap.add_argument("--out", type=Path, default=ROOT / "runs" / "draft")
-    ap.add_argument("--quality", default="h", choices="lmhk")
+    ap.add_argument("--quality", default=DEFAULT_QUALITY if DEFAULT_QUALITY in "lmhk" else "m", choices="lmhk")
     a = ap.parse_args()
     run = a.out.resolve(); run.mkdir(parents=True, exist_ok=True)
     RUN = run
@@ -590,6 +658,16 @@ def main():
         sys.exit(1)
 
 
+def run_parallel(fn, n, limit):
+    """fn(0..n-1) on up to `limit` threads, results in order. Every item runs to the end, so finished scenes
+    stay cached for a retry; the first error is raised afterwards."""
+    with ThreadPoolExecutor(max_workers=max(1, min(limit, n))) as pool:
+        futures = [pool.submit(fn, i) for i in range(n)]
+    errors = [f.exception() for f in futures if f.exception() is not None]
+    if errors: raise errors[0]
+    return [f.result() for f in futures]
+
+
 def build(a, run: Path):
     check_sandbox()
     prob = json.loads(a.problem.read_text())
@@ -600,22 +678,36 @@ def build(a, run: Path):
               for i, s in enumerate(script["scenes"])]
     save_progress(stage="voicing", failed=False, error=None, scenes=[{"idx": i, "status": "pending", "duration": None} for i in range(len(scenes))])
 
-    # voicing: all narration first so scene durations are known up front
-    audios, durs = [], []
-    for i, sc in enumerate(scenes):
-        save_progress(sub=f"Recording narration for scene {i + 1}/{len(scenes)}")
-        audio = tts(sc, a.voice_ref.resolve(), run)
-        audios.append(audio); durs.append(duration(audio))
-        progress["scenes"][i]["duration"] = round(durs[-1] + 0.4, 2)
-    save_progress(stage="animating")
+    # voicing: all narration first (in parallel) so scene durations are known up front
+    n = len(scenes)
+    voiced = 0
+    save_progress(sub=f"Recording narration for {n} scenes")
 
-    parts = []
-    for i, sc in enumerate(scenes):
+    def voice(i):
+        nonlocal voiced
+        audio = tts(scenes[i], a.voice_ref.resolve(), run)
+        dur = duration(audio)
+        with _state:
+            voiced += 1
+            progress["scenes"][i]["duration"] = round(dur + 0.4, 2)
+            save_progress(sub=f"Recorded narration for {voiced} of {n} scenes")
+        return audio, dur
+
+    voices = run_parallel(voice, n, TTS_PARALLEL)
+    audios, durs = [v[0] for v in voices], [v[1] for v in voices]
+    save_progress(stage="animating", sub=f"Animating {n} scenes")
+
+    # animating: every scene writes, renders and repairs its own animation in parallel
+    animated = 0
+
+    def animate(i):
+        nonlocal animated
+        sc = scenes[i]
         part = run / "parts" / f"{sc['id']}.mp4"; part.parent.mkdir(exist_ok=True)
         report = part.with_suffix(".quality.json")
         warnings = []
         if not media_info(part, {"video", "audio"}, durs[i] + 0.4):
-            scene_status(i, "rendering"); save_progress(sub=f"Scene {i + 1}/{len(scenes)}: {sc['goal'].lower()}")
+            scene_status(i, "rendering")
             vid = scene_video(sc, i, problem, durs[i], run, a.quality, warnings)
             mux(vid, audios[i], durs[i], part, a.quality, warnings)
         else:
@@ -623,8 +715,14 @@ def build(a, run: Path):
                 normalize_legacy_part(part, a.quality, durs[i] + 0.4)
             if report.exists():
                 warnings = json.loads(report.read_text())
-        scene_status(i, "done", qualityWarnings=warnings)
-        parts.append(part)
+        with _state:
+            animated += 1
+            scene_status(i, "done", qualityWarnings=warnings)
+            save_progress(sub=f"Animated {animated} of {n} scenes")
+        return part
+
+    (run / "parts").mkdir(exist_ok=True)
+    parts = run_parallel(animate, n, SCENE_PARALLEL)
 
     save_progress(stage="finalizing", sub="Adding the opening card")
     study_text = prob.get("studyText")

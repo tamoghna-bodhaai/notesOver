@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { BloomToaster } from "@/components/BloomToast";
+import { NotificationBell } from "@/components/NotificationBell";
+import { SupportWidget, endSupportSession } from "@/components/SupportWidget";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useDialog } from "@/components/ui";
@@ -148,6 +150,7 @@ type Me = {
 
 export async function signOut() {
   await fetch("/api/auth/session", { method: "DELETE" }).catch(() => {});
+  await endSupportSession();
   await clearLocalCache();
   window.location.assign("/login");
 }
@@ -157,11 +160,22 @@ function AccountChip({ collapsed }: { collapsed: boolean }) {
   const [me, setMe] = useState<Me | null>(null);
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
+  // Usage changes as videos start here, and the cap can change when an admin edits it: refetch on open, on return to the tab, and every minute.
   useEffect(() => {
     let live = true;
-    fetch("/api/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (live) setMe(d); }).catch(() => {});
-    return () => { live = false; };
+    const load = () => fetch("/api/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (live && d) setMe(d); }).catch(() => {});
+    void load();
+    const onVisible = () => { if (document.visibilityState === "visible") void load(); };
+    const id = window.setInterval(onVisible, 60_000);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { live = false; window.clearInterval(id); document.removeEventListener("visibilitychange", onVisible); };
   }, []);
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    fetch("/api/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (live && d) setMe(d); }).catch(() => {});
+    return () => { live = false; };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const down = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
@@ -271,11 +285,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className={`flex items-center h-16 px-5 ${collapsed ? "justify-center px-0" : "justify-between"}`}>
           <Logo collapsed={collapsed} />
           {!collapsed && (
-            <button onClick={() => setCollapsed(true)} aria-label="Collapse sidebar" className="size-8 grid place-items-center rounded-[8px] text-fg3 hover:text-fg hover:bg-surface"><PanelLeftClose size={18} strokeWidth={1.75} /></button>
+            <div className="flex items-center gap-0.5">
+              <NotificationBell />
+              <button onClick={() => setCollapsed(true)} aria-label="Collapse sidebar" className="size-8 grid place-items-center rounded-[8px] text-fg3 hover:text-fg hover:bg-surface"><PanelLeftClose size={18} strokeWidth={1.75} /></button>
+            </div>
           )}
         </div>
         {collapsed && (
-          <button onClick={() => setCollapsed(false)} aria-label="Expand sidebar" className="mx-auto mb-3 size-10 grid place-items-center rounded-[8px] text-fg3 hover:text-fg hover:bg-surface"><PanelLeftOpen size={18} strokeWidth={1.75} /></button>
+          <>
+            <button onClick={() => setCollapsed(false)} aria-label="Expand sidebar" className="mx-auto mb-1 size-10 grid place-items-center rounded-[8px] text-fg3 hover:text-fg hover:bg-surface"><PanelLeftOpen size={18} strokeWidth={1.75} /></button>
+            <NotificationBell className="mx-auto mb-3" />
+          </>
         )}
         <SidebarBody path={path} collapsed={collapsed} />
       </aside>
@@ -284,7 +304,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="md:hidden sticky top-0 z-30 h-14 flex items-center justify-between px-2 bg-surface/90 backdrop-blur border-b border-subtle">
         <button onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer} className="size-11 grid place-items-center text-fg2"><Menu size={22} strokeWidth={1.75} /></button>
         <Logo />
-        <Link href={quick.href} aria-label={quick.label} title={quick.label} className="size-11 grid place-items-center text-blue"><quick.Icon size={22} strokeWidth={1.75} aria-hidden /></Link>
+        <div className="flex items-center">
+          <NotificationBell align="right" />
+          <Link href={quick.href} aria-label={quick.label} title={quick.label} className="size-11 grid place-items-center text-blue"><quick.Icon size={22} strokeWidth={1.75} aria-hidden /></Link>
+        </div>
       </header>
       {drawer && <Drawer path={path} onClose={() => setDrawer(false)} />}
 
@@ -292,6 +315,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto w-full max-w-[1200px] px-4 md:px-8 py-6 md:py-10">{children}</div>
       </main>
       <BloomToaster />
+      <SupportWidget />
     </div>
   );
 }

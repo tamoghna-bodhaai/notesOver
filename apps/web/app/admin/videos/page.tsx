@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { listVideos } from "@/lib/server/admin";
 import { requireAdmin } from "@/lib/server/adminPage";
-import { Panel, field } from "../actions";
+import { Panel, VideoAlertActions, field } from "../actions";
 import { STATE_TONE, dateTime, dur, num, stateLabel, usd, who } from "../format";
 
 export const metadata = { title: "Videos" };
@@ -97,7 +97,10 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
                       {v.state === "failed" && v.error && <p className="t-caption text-red truncate" title={v.error}>{v.error}</p>}
                     </td>
                     <td className="px-4 py-2.5"><Link href={`/admin/videos${qs({ user: v.userId, page: undefined })}`} className="hover:underline">{who(v.user)}</Link></td>
-                    <td className={`px-4 py-2.5 t-caption capitalize ${STATE_TONE[v.state] ?? "text-fg2"}`}>{stateLabel(v.state)}{v.state !== "done" && v.state !== "failed" ? <span className="text-fg3"> · {v.stage}</span> : null}</td>
+                    <td className={`px-4 py-2.5 t-caption capitalize ${STATE_TONE[v.state] ?? "text-fg2"}`}>
+                      {stateLabel(v.state)}{v.state !== "done" && v.state !== "failed" ? <span className="text-fg3"> · {v.stage}</span> : null}
+                      {v.state === "failed" && <div className="mt-1.5 normal-case"><VideoAlertActions userId={v.userId} videoId={v.videoId} dismiss={false} /></div>}
+                    </td>
                     <td className="px-4 py-2.5 t-caption text-fg2 whitespace-nowrap">{dateTime(v.createdAt)}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{dur(v.seconds)}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{num(v.calls)}</td>

@@ -23,8 +23,12 @@ const schema = z.object({
   DEV_LOGIN: z.string().optional(), // "1": email-only sign-in for local testing; refused in production
   SESSION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   // Default monthly caps per account (an admin can override per user or per organization). 0 = no cap.
-  DEFAULT_MONTHLY_VIDEOS: z.coerce.number().min(0).default(40),
+  DEFAULT_MONTHLY_VIDEOS: z.coerce.number().min(0).default(10),
   DEFAULT_MONTHLY_USD: z.coerce.number().min(0).default(0),
+  // Support chat bubble (tawk.to). Off when TAWK_PROPERTY_ID is unset. TAWK_API_KEY turns on secure mode (verified visitor emails).
+  TAWK_PROPERTY_ID: z.string().optional(),
+  TAWK_WIDGET_ID: z.string().default("default"),
+  TAWK_API_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof schema>;

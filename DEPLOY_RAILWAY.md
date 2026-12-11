@@ -36,7 +36,7 @@ CLERK_SECRET_KEY=<sk_live_...>
 SIGNUP_MODE=invite
 PLATFORM_ADMINS=<your Google email>,<+91 your phone>
 APP_ORIGINS=https://<your-domain>
-DEFAULT_MONTHLY_VIDEOS=40
+DEFAULT_MONTHLY_VIDEOS=10
 SENTRY_DSN=<optional>
 DATABASE_URL=${{Postgres.DATABASE_URL}}
 REDIS_URL=${{Redis.REDIS_URL}}
@@ -50,6 +50,8 @@ Never set `DEV_LOGIN` or `ALLOW_DEMO_IN_PROD` here. The server refuses to start 
 ### Worker variables
 
 Set `AUTH_MODE=session`, `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, `S3_*`, AI keys and optionally `SENTRY_DSN` on the worker as well. The renderer probes Bubblewrap by default and falls back to reduced isolation if the host cannot start it. In reduced isolation generated Python executes with the worker's filesystem and network access. Use a host with working Bubblewrap and set `RENDER_SANDBOX=bwrap` when this isolation is required.
+
+Scripts and batch solves run on their own queue (`PLAN_CONCURRENCY`, default 10), so they never wait behind renders. Each video renders its scenes in parallel. Every render and encode on the machine shares `RENDER_SLOTS`, which defaults to the container's CPU cores, or fewer when memory (about 1.5 GB per render) is the tighter limit. `WORKER_CONCURRENCY` (default 3) only sets how many videos are in progress at once. To finish more videos per hour, add CPU or worker replicas. Final videos render at 720p30; set `VIDEO_QUALITY=h` for 1080p60. Queued jobs are ordered by how many videos each teacher already has in progress, so one teacher's batch can't hold up everyone else.
 
 ## 3. First sign-in
 

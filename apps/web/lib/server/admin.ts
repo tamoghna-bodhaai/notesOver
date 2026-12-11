@@ -9,11 +9,12 @@ import { db, schema } from "./db";
 import type { UsageLimits } from "./db/schema";
 import type { User } from "./auth";
 import { audit } from "./audit";
-import { effectiveLimits, monthStartSql, monthUsage, TZ } from "./usage";
+import { effectiveLimits, monthStartSql, monthUsage, resolveLimits, TZ, type EffectiveLimits } from "./usage";
 import { normalizeEmail, normalizePhone } from "./accounts";
 import { deleteAllLessons } from "./lessons";
 import * as storage from "./storage";
-import { costSummary } from "./jobs";
+import { costSummary, retryJob } from "./jobs";
+import { notifyVideo } from "./notifications";
 
 export type AdminScope = { platform: true; orgIds: string[] } | { platform: false; orgIds: string[] };
 
@@ -97,6 +98,10 @@ export type UserListRow = {
   id: string; name: string | null; email: string | null; phone: string | null; status: string; platformRole: string | null; role: string;
   createdAt: string; lastSeenAt: string | null; orgs: { id: string; name: string; role: string }[];
   videosMonth: number; usdMonth: number; videosTotal: number; usdTotal: number; lessons: number;
+  /** The user's own override (null = inherits), and the cap that actually applies this month. */
+  ownLimits: UsageLimits | null; limits: EffectiveLimits;
+  /** The cap that would apply without an exemption (platform admin, local testing), so admins see what they set. */
+  configuredVideos: number | null;
 };
 
 export async function listUsers(scope: AdminScope, opts: { q?: string; status?: string; sort?: string; page?: number; limit?: number } = {}) {
@@ -115,8 +120,8 @@ export async function listUsers(scope: AdminScope, opts: { q?: string; status?: 
   }[opts.sort ?? ""] ?? sql`u.created_at desc`;
   const where = sql.join(conds.map((c) => sql`(${c})`), sql` and `);
   const rows = (await db().execute(sql`
-    select u.id, u.name, u.email, u.phone, u.status, u.platform_role, u.role, u.created_at, u.last_seen_at,
-      coalesce((select json_agg(json_build_object('id', o.id, 'name', o.name, 'role', m.role) order by o.created_at)
+    select u.id, u.name, u.email, u.phone, u.status, u.platform_role, u.role, u.created_at, u.last_seen_at, u.limits,
+      coalesce((select json_agg(json_build_object('id', o.id, 'name', o.name, 'role', m.role, 'limits', o.limits) order by o.created_at)
         from org_members m join organizations o on o.id = m.org_id where m.user_id = u.id), '[]') as orgs,
       (select count(*) from render_jobs j where j.user_id = u.id and j.created_at >= ${monthStartSql})::int as videos_month,
       (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = u.id and c.at >= extract(epoch from ${monthStartSql}))::float8 as usd_month,
@@ -128,13 +133,19 @@ export async function listUsers(scope: AdminScope, opts: { q?: string; status?: 
   const total = Number(rows[0]?.total ?? 0);
   return {
     total, page, limit,
-    users: rows.map((r): UserListRow => ({
+    users: rows.map((r): UserListRow => {
+      const orgs = r.orgs as (UserListRow["orgs"][number] & { limits: UsageLimits | null })[];
+      const ownLimits = (r.limits as UsageLimits | null) ?? null;
+      return {
       id: r.id as string, name: r.name as string | null, email: r.email as string | null, phone: r.phone as string | null,
       status: r.status as string, platformRole: r.platform_role as string | null, role: r.role as string,
       createdAt: new Date(r.created_at as string).toISOString(), lastSeenAt: r.last_seen_at ? new Date(r.last_seen_at as string).toISOString() : null,
-      orgs: r.orgs as UserListRow["orgs"], videosMonth: r.videos_month as number, usdMonth: r.usd_month as number,
+      orgs: orgs.map(({ id, name, role }) => ({ id, name, role })), videosMonth: r.videos_month as number, usdMonth: r.usd_month as number,
       videosTotal: r.videos_total as number, usdTotal: r.usd_total as number, lessons: r.lessons as number,
-    })),
+      ownLimits, limits: resolveLimits({ limits: ownLimits, platformRole: r.platform_role as string | null }, orgs.map((o) => o.limits)),
+      configuredVideos: resolveLimits({ limits: ownLimits }, orgs.map((o) => o.limits), undefined, { ignoreExemption: true }).monthlyVideos,
+      };
+    }),
   };
 }
 
@@ -476,4 +487,53 @@ export async function videoDetail(scope: AdminScope, userId: string, videoId: st
     m.calls++; m.usd += e.cost ?? 0;
   }
   return { job, user, cost, byModel: Object.entries(byModel).map(([model, v]) => ({ model, ...v })).sort((a, b) => b.usd - a.usd) };
+}
+
+/* ---------------- failed-video alerts ---------------- */
+
+export type FailedVideoAlert = {
+  userId: string; videoId: string; title: string; error: string | null; state: string; stuck: boolean;
+  createdAt: string; updatedAt: string; user: { name: string | null; email: string | null; phone: string | null };
+};
+
+/**
+ * Videos in scope that need an admin: failed, or silent for 10+ minutes while planning/rendering (a worker died).
+ * Last 30 days, newest first, minus the ones an admin dismissed.
+ */
+export async function failedVideoAlerts(scope: AdminScope, limit = 8) {
+  const cond = sql`${userInScope(scope, "u")} and j.alert_dismissed_at is null and j.created_at > now() - interval '30 days'
+    and (j.state = 'failed' or (j.state in ('planning', 'rendering') and j.heartbeat_at < now() - interval '10 minutes'))`;
+  const rows = (await db().execute(sql`
+    select j.user_id, j.video_id, j.state, j.error, j.created_at, j.updated_at, u.name, u.email, u.phone,
+      left(regexp_replace(coalesce(j.script->>'title', j.request->>'problem', j.video_id), '\\s+', ' ', 'g'), 120) as title,
+      count(*) over()::int as total
+    from render_jobs j join users u on u.id = j.user_id
+    where ${cond} order by j.updated_at desc limit ${Math.min(Math.max(limit, 1), 100)}`)).rows as Record<string, unknown>[];
+  return {
+    total: Number(rows[0]?.total ?? 0),
+    alerts: rows.map((r): FailedVideoAlert => ({
+      userId: r.user_id as string, videoId: r.video_id as string, title: r.title as string, error: r.error as string | null,
+      state: r.state as string, stuck: r.state !== "failed",
+      createdAt: new Date(r.created_at as string).toISOString(), updatedAt: new Date(r.updated_at as string).toISOString(),
+      user: { name: r.name as string | null, email: r.email as string | null, phone: r.phone as string | null },
+    })),
+  };
+}
+
+/** Resume a failed (or stuck) video for its owner. Doesn't use a credit; the owner is told in their inbox. */
+export async function adminResumeVideo(actor: User, scope: AdminScope, userId: string, videoId: string, req: Request) {
+  await assertUserInScope(scope, userId);
+  try { await retryJob(userId, videoId); }
+  catch (e) { throw new AdminError(e instanceof Error ? e.message : String(e), 409); }
+  await notifyVideo(userId, videoId, "video_resumed", { delivered: true });
+  await audit({ actorId: actor.id, action: "admin.video.resume", targetType: "video", targetId: `${userId}/${videoId}`, req });
+}
+
+/** Hide a failure from the dashboard alerts (e.g. the source was bad and resuming won't help). */
+export async function dismissVideoAlert(actor: User, scope: AdminScope, userId: string, videoId: string, req: Request) {
+  await assertUserInScope(scope, userId);
+  const r = await db().update(schema.renderJobs).set({ alertDismissedAt: new Date() })
+    .where(and(eq(schema.renderJobs.userId, userId), eq(schema.renderJobs.videoId, videoId))).returning({ v: schema.renderJobs.videoId });
+  if (!r.length) throw new AdminError("Video not found.", 404);
+  await audit({ actorId: actor.id, action: "admin.video.dismiss_alert", targetType: "video", targetId: `${userId}/${videoId}`, req });
 }

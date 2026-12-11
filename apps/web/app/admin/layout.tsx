@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentUserFromCookies } from "@/lib/server/auth";
-import { adminScope } from "@/lib/server/admin";
+import { adminScope, failedVideoAlerts } from "@/lib/server/admin";
 import { AdminNav } from "./AdminNav";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · xplAIn" } };
@@ -25,7 +25,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-dvh md:flex bg-canvas">
       <a href="#main" className="skip-link">Skip to content</a>
-      <AdminNav platform={scope.platform} label={user.name || user.email || user.phone || "Admin"} />
+      <AdminNav platform={scope.platform} label={user.name || user.email || user.phone || "Admin"} alerts={(await failedVideoAlerts(scope, 1).catch(() => ({ total: 0 }))).total} />
       <main id="main" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
         <div className="mx-auto w-full max-w-[1200px] px-4 md:px-8 py-6 md:py-10">{children}</div>
       </main>

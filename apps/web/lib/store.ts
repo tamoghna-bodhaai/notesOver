@@ -840,6 +840,22 @@ async function restoreServerVideos() {
   } catch { /* server unavailable: nothing to restore */ }
 }
 
+/** Pull one server video's latest state into the local store without a toast (e.g. an admin resumed it, or it finished while away). */
+export async function syncServerVideo(id: string) {
+  const local = state.videos.find((v) => v.id === id);
+  if (!local || local.mode !== "server") return;
+  try {
+    const res = await fetch(`/api/videos/${id}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const d: ServerVideo = await res.json();
+    patchVideo(id, {
+      status: d.status, stage: d.stage, subStatus: d.subStatus, error: d.error, url: d.url, cost: d.cost, verificationIssue: d.verificationIssue,
+      ...(d.title ? { title: d.title } : {}),
+      ...(d.scenes?.length ? { scenes: d.scenes } : {}),
+    });
+  } catch {}
+}
+
 /** One-off refresh of a finished server video (cost lines get their final prices a few seconds after rendering). */
 export async function refreshVideoCost(id: string) {
   try {

@@ -200,6 +200,8 @@ export async function retryJob(userId: string, id: string) {
     const row = await getJob(userId, id);
     if (!row) throw new Error("Nothing to retry");
     if (row.state !== "failed" && row.state !== "paused" && !stale(row)) throw new Error("Only a failed or paused video can be resumed.");
+    // A resumed video that fails again should alert admins again.
+    if (row.alertDismissedAt) await db().update(schema.renderJobs).set({ alertDismissedAt: null }).where(where(userId, id));
     const req = row.request as JobRequest;
     const script = row.script as Script | null;
     if (!script) {

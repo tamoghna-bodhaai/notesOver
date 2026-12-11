@@ -32,25 +32,35 @@ export function usageLimitExemption(
   return null;
 }
 
-export async function effectiveLimits(userId: string): Promise<EffectiveLimits> {
-  const config = env();
-  const [u] = await db().select({ limits: schema.users.limits, platformRole: schema.users.platformRole })
-    .from(schema.users).where(eq(schema.users.id, userId)).limit(1);
-  const exemption = usageLimitExemption(u?.platformRole, config);
+/** Caps from the user's own limits, then the first organization with one, then the environment default. Pure, so lists can resolve many users at once. */
+export function resolveLimits(
+  user: { limits?: UsageLimits | null; platformRole?: string | null } | undefined,
+  orgLimits: (UsageLimits | null | undefined)[],
+  config: Pick<Env, "NODE_ENV" | "AUTH_MODE" | "DEV_LOGIN" | "DEFAULT_MONTHLY_VIDEOS" | "DEFAULT_MONTHLY_USD"> = env(),
+  opts: { ignoreExemption?: boolean } = {},
+): EffectiveLimits {
+  const exemption = opts.ignoreExemption ? null : usageLimitExemption(user?.platformRole, config);
   if (exemption) return { monthlyVideos: null, monthlyUsd: null, source: { videos: exemption, usd: exemption } };
-  const orgs = await db().select({ limits: schema.organizations.limits, kind: schema.organizations.kind })
-    .from(schema.orgMembers).innerJoin(schema.organizations, eq(schema.organizations.id, schema.orgMembers.orgId))
-    .where(eq(schema.orgMembers.userId, userId));
   const pick = (k: keyof UsageLimits, def: number): [number | null, string] => {
-    const own = u?.limits?.[k];
+    const own = user?.limits?.[k];
     if (own != null) return [own, "user"];
-    const org = orgs.find((o) => o.limits?.[k] != null);
-    if (org) return [org.limits![k]!, "organization"];
+    const org = orgLimits.find((l) => l?.[k] != null);
+    if (org) return [org[k]!, "organization"];
     return [def > 0 ? def : null, "default"];
   };
   const [monthlyVideos, sv] = pick("monthlyVideos", config.DEFAULT_MONTHLY_VIDEOS);
   const [monthlyUsd, su] = pick("monthlyUsd", config.DEFAULT_MONTHLY_USD);
   return { monthlyVideos, monthlyUsd, source: { videos: sv, usd: su } };
+}
+
+export async function effectiveLimits(userId: string): Promise<EffectiveLimits> {
+  const [u] = await db().select({ limits: schema.users.limits, platformRole: schema.users.platformRole })
+    .from(schema.users).where(eq(schema.users.id, userId)).limit(1);
+  if (usageLimitExemption(u?.platformRole)) return resolveLimits(u, []);
+  const orgs = await db().select({ limits: schema.organizations.limits })
+    .from(schema.orgMembers).innerJoin(schema.organizations, eq(schema.organizations.id, schema.orgMembers.orgId))
+    .where(eq(schema.orgMembers.userId, userId)).orderBy(schema.organizations.createdAt);
+  return resolveLimits(u, orgs.map((o) => o.limits));
 }
 
 /** Throw a QuotaError if starting `count` more videos would pass this month's caps. */

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
-import { overview } from "@/lib/server/admin";
+import { failedVideoAlerts, overview } from "@/lib/server/admin";
 import { requireAdmin } from "@/lib/server/adminPage";
 import { DailyBars } from "./DailyBars";
-import { Panel } from "./actions";
-import { num, usd, who } from "./format";
+import { LiveRefresh, Panel, VideoAlertActions } from "./actions";
+import { ago, num, usd, who } from "./format";
 
 export const metadata = { title: "Overview" };
 
@@ -22,15 +22,42 @@ function Stat({ label, value, sub, href }: { label: string; value: string; sub?:
 
 export default async function AdminOverview() {
   const { scope } = await requireAdmin();
-  const o = await overview(scope);
+  const [o, failed] = await Promise.all([overview(scope), failedVideoAlerts(scope, 8)]);
   const month = new Date().toLocaleDateString("en-IN", { month: "long", timeZone: "Asia/Kolkata" });
   const failRate = o.month.videos ? Math.round((o.month.failed / o.month.videos) * 100) : 0;
   return (
     <div className="grid gap-6">
       <header>
         <h1 className="t-h1">Overview</h1>
-        <p className="t-small text-fg2 mt-1">{scope.platform ? "Every account on this deployment." : "Members of the organizations you administer."} Times are India time.</p>
+        <p className="t-small text-fg2 mt-1 flex flex-wrap items-center gap-x-3">{scope.platform ? "Every account on this deployment." : "Members of the organizations you administer."} Times are India time.<LiveRefresh seconds={20} /></p>
       </header>
+
+      {failed.total > 0 && (
+        <section aria-labelledby="failed-h" className="bg-surface border border-red/40 rounded-[10px] elev-1">
+          <header className="flex flex-wrap items-center gap-2 px-4 h-12 border-b border-subtle">
+            <AlertTriangle size={16} className="text-red" aria-hidden />
+            <h2 id="failed-h" className="t-small font-medium">{failed.total} {failed.total === 1 ? "video needs" : "videos need"} attention</h2>
+            <span className="t-caption text-fg3">Failed or stuck in the last 30 days. Resuming doesn&apos;t use the teacher&apos;s credits, and they&apos;re notified when it&apos;s ready.</span>
+            <Link href="/admin/videos?state=failed" className="ml-auto t-caption text-blue hover:underline">All failed videos</Link>
+          </header>
+          <ul>
+            {failed.alerts.map((a) => (
+              <li key={`${a.userId}/${a.videoId}`} className="flex flex-wrap items-start gap-x-4 gap-y-2 px-4 py-3 border-b border-subtle last:border-0">
+                <div className="min-w-0 flex-1 basis-72">
+                  <Link href={`/admin/videos/${a.userId}/${encodeURIComponent(a.videoId)}`} className="t-small font-medium hover:underline block truncate">{a.title}</Link>
+                  <p className="t-caption text-fg3 flex flex-wrap gap-x-2">
+                    <Link href={`/admin/users/${a.userId}`} className="hover:underline">{who(a.user)}</Link>
+                    <span>{a.stuck ? `stuck while ${a.state}` : "failed"} {ago(a.updatedAt).toLowerCase()}</span>
+                  </p>
+                  {a.error && <p className="t-caption text-red truncate font-mono" title={a.error}>{a.error}</p>}
+                </div>
+                <VideoAlertActions userId={a.userId} videoId={a.videoId} />
+              </li>
+            ))}
+          </ul>
+          {failed.total > failed.alerts.length && <p className="px-4 py-2.5 t-caption text-fg3 border-t border-subtle">And {failed.total - failed.alerts.length} more. <Link href="/admin/videos?state=failed" className="text-blue hover:underline">See all</Link></p>}
+        </section>
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Stat label="Users" value={num(o.totals.users)} sub={`${num(o.totals.new30)} joined in 30 days`} href="/admin/users" />

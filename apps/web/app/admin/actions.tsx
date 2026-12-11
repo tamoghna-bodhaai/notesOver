@@ -1,7 +1,7 @@
 "use client";
 /** Client-side admin controls. Each calls the admin API, then refreshes the server-rendered page. */
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui";
 
@@ -106,10 +106,10 @@ export function UserActions({ id, status, platformRole, limits, self }: { id: st
   return (
     <div className="grid gap-5">
       <section>
-        <h3 className="t-small font-medium">Monthly limits</h3>
+        <h3 className="t-small font-medium">Video credits and monthly limits</h3>
         <p className="t-caption text-fg3 mt-0.5">Leave blank to use the organization or default limit. 0 blocks new videos.</p>
         <form className="flex flex-wrap items-end gap-3 mt-2" onSubmit={(e) => { e.preventDefault(); void call("limits", `/api/admin/users/${id}`, "PATCH", { limits: { monthlyVideos: videos === "" ? null : Number(videos), monthlyUsd: spend === "" ? null : Number(spend) } }, "Limits saved."); }}>
-          <label className="grid gap-1"><span className="t-caption text-fg2">Videos / month</span><input className={`${field} w-32`} inputMode="numeric" value={videos} onChange={(e) => setVideos(e.target.value.replace(/[^\d]/g, ""))} placeholder="default" /></label>
+          <label className="grid gap-1"><span className="t-caption text-fg2">Video credits / month</span><input className={`${field} w-32`} inputMode="numeric" value={videos} onChange={(e) => setVideos(e.target.value.replace(/[^\d]/g, ""))} placeholder="default" /></label>
           <label className="grid gap-1"><span className="t-caption text-fg2">Spend / month (USD)</span><input className={`${field} w-32`} inputMode="decimal" value={spend} onChange={(e) => setSpend(e.target.value.replace(/[^\d.]/g, ""))} placeholder="default" /></label>
           <Button type="submit" variant="secondary" disabled={!!busy}><Spin on={busy === "limits"} />Save limits</Button>
         </form>
@@ -142,6 +142,98 @@ export function UserActions({ id, status, platformRole, limits, self }: { id: st
       </section>
       <Feedback error={error} notice={notice} />
     </div>
+  );
+}
+
+/** Re-render the server page every `seconds` while the tab is visible, and on return to it, so usage stays current. */
+export function LiveRefresh({ seconds = 15 }: { seconds?: number }) {
+  const router = useRouter();
+  const [at, setAt] = useState<Date | null>(null);
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === "visible") { router.refresh(); setAt(new Date()); } };
+    const id = window.setInterval(tick, seconds * 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", tick); };
+  }, [router, seconds]);
+  return (
+    <span className="inline-flex items-center gap-1.5 t-caption text-fg3" title={at ? `Updated ${at.toLocaleTimeString()}` : undefined}>
+      <span className="size-1.5 rounded-full bg-teal animate-pulse" aria-hidden />Live
+    </span>
+  );
+}
+
+const CREDIT_SOURCE: Record<string, string> = { user: "custom", organization: "org", default: "default", "platform-admin": "admin", "local-testing": "testing" };
+
+/**
+ * This month's video credits for one user: used of the cap, what's left, and where the cap comes from.
+ * Platform admins can set a custom cap for just this user, or return them to the default.
+ */
+export function CreditCell({ id, used, limit, source, ownLimits, configured, canEdit }: {
+  id: string; used: number; limit: number | null; source: string; ownLimits: Limits; configured: number | null; canEdit: boolean;
+}) {
+  const { busy, error, call } = useApi();
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState(ownLimits?.monthlyVideos?.toString() ?? "");
+  const left = limit == null ? null : Math.max(0, limit - used);
+  const tone = limit == null ? "bg-fg3" : left === 0 ? "bg-red" : left! <= Math.max(1, Math.ceil(limit * 0.2)) ? "bg-yellow" : "bg-teal";
+  const text = limit == null ? "text-fg2" : left === 0 ? "text-red" : tone === "bg-yellow" ? "text-yellow" : "text-fg2";
+  const save = async (monthlyVideos: number | null) => {
+    const d = await call("credits", `/api/admin/users/${id}`, "PATCH", { limits: { monthlyVideos, monthlyUsd: ownLimits?.monthlyUsd ?? null } });
+    if (d) setOpen(false);
+  };
+  return (
+    <div className="grid gap-1 min-w-40">
+      <div className="flex items-baseline justify-end gap-1.5">
+        <span className="tabular-nums font-medium">{used}</span>
+        <span className="t-caption text-fg3 tabular-nums">/ {limit ?? "∞"}</span>
+        {canEdit && !open && (
+          <button type="button" className="t-caption text-blue hover:underline ml-1" onClick={() => { setValue(ownLimits?.monthlyVideos?.toString() ?? ""); setOpen(true); }} aria-label="Change video credits for this user">Edit</button>
+        )}
+      </div>
+      {limit != null && (
+        <div className="h-1 rounded-full bg-raised overflow-hidden" aria-hidden>
+          <div className={`h-full ${tone}`} style={{ width: `${limit === 0 ? 100 : Math.min(100, (used / limit) * 100)}%` }} />
+        </div>
+      )}
+      <p className={`t-caption text-right ${text}`}>
+        {limit == null ? "No limit" : limit === 0 ? "Videos turned off" : left === 0 ? "Out of credits" : `${left} left`}
+        <span className="text-fg3"> · {CREDIT_SOURCE[source] ?? source}{limit == null && configured != null && (source === "platform-admin" || source === "local-testing") ? ` (cap ${configured}${ownLimits?.monthlyVideos != null ? ", custom" : ""})` : ""}</span>
+      </p>
+      {open && (
+        <form className="flex items-center justify-end gap-1.5 mt-1" onSubmit={(e) => { e.preventDefault(); void save(value === "" ? null : Number(value)); }}>
+          <label className="sr-only" htmlFor={`credits-${id}`}>Videos per month</label>
+          <input id={`credits-${id}`} autoFocus className={`${field} h-8 md:h-8 w-20 text-right`} inputMode="numeric" value={value}
+            onChange={(e) => setValue(e.target.value.replace(/[^\d]/g, ""))} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }} placeholder="default" />
+          <button type="submit" disabled={!!busy} className="h-8 px-2.5 rounded-[7px] bg-blue text-on-accent t-caption font-medium disabled:opacity-50">{busy ? "…" : "Save"}</button>
+          {ownLimits?.monthlyVideos != null && <button type="button" disabled={!!busy} className="t-caption text-fg2 hover:underline" onClick={() => void save(null)}>Reset</button>}
+          <button type="button" className="t-caption text-fg3 hover:underline" onClick={() => setOpen(false)}>Cancel</button>
+        </form>
+      )}
+      {error && <p role="alert" className="t-caption text-red text-right">{error}</p>}
+    </div>
+  );
+}
+
+/* ---------------- failed videos ---------------- */
+
+/** Resume restarts a failed or stuck video for its owner (no credit used); Dismiss hides it from the alerts. */
+export function VideoAlertActions({ userId, videoId, dismiss = true }: { userId: string; videoId: string; dismiss?: boolean }) {
+  const { busy, error, notice, call } = useApi();
+  const base = `/api/admin/videos/${userId}/${encodeURIComponent(videoId)}`;
+  return (
+    <span className="inline-flex flex-col items-end gap-1">
+      <span className="inline-flex items-center gap-2">
+        <Button variant="secondary" disabled={!!busy || !!notice} onClick={() => void call("resume", `${base}/resume`, "POST", undefined, "Resumed. The teacher will be notified when it's ready.")}>
+          <Spin on={busy === "resume"} />Resume
+        </Button>
+        {dismiss && (
+          <button type="button" className="t-caption text-fg3 hover:text-fg hover:underline disabled:opacity-50" disabled={!!busy || !!notice}
+            onClick={() => void call("dismiss", `${base}/dismiss`, "POST")}>Dismiss</button>
+        )}
+      </span>
+      {error && <span role="alert" className="t-caption text-red max-w-64 text-right">{error}</span>}
+      {notice && <span role="status" className="t-caption text-teal max-w-64 text-right">{notice}</span>}
+    </span>
   );
 }
 

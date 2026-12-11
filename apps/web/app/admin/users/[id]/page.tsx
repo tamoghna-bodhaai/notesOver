@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { userDetail } from "@/lib/server/admin";
 import { orNotFound, requireAdmin } from "@/lib/server/adminPage";
-import { Panel, UserActions } from "../../actions";
+import { LiveRefresh, Panel, UserActions } from "../../actions";
 import { ago, dateTime, date, num, usd, who } from "../../format";
 
 export const metadata = { title: "User" };
@@ -26,10 +26,14 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
   const d = await orNotFound(userDetail(scope, id));
   const u = d.user;
   const capV = d.limits.monthlyVideos, capU = d.limits.monthlyUsd;
+  const leftV = capV == null ? null : Math.max(0, capV - d.month.videos);
   const maxMonth = Math.max(...d.months.map((m) => m.usd), 0.0001);
   return (
     <div className="grid gap-6">
-      <Link href="/admin/users" className="t-small text-fg2 hover:text-fg inline-flex items-center gap-1.5 w-fit"><ArrowLeft size={14} aria-hidden />All users</Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/admin/users" className="t-small text-fg2 hover:text-fg inline-flex items-center gap-1.5 w-fit"><ArrowLeft size={14} aria-hidden />All users</Link>
+        <LiveRefresh />
+      </div>
       <header className="flex flex-wrap items-start gap-4">
         {u.avatarUrl
           // eslint-disable-next-line @next/next/no-img-element
@@ -51,9 +55,16 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-surface border border-subtle rounded-[10px] elev-1 p-4">
-          <p className="t-caption text-fg2">Videos this month</p>
+          <p className="t-caption text-fg2">Video credits this month</p>
           <p className="text-[24px] font-semibold tabular-nums mt-1">{num(d.month.videos)}<span className="t-small text-fg3 font-normal">{capV != null ? ` / ${capV}` : ""}</span></p>
-          <p className="t-caption text-fg3">Limit: {capV ?? "none"} ({SOURCE[d.limits.source.videos]})</p>
+          {capV != null && (
+            <div className="h-1.5 rounded-full bg-raised overflow-hidden my-1.5" aria-hidden>
+              <div className={`h-full ${leftV === 0 ? "bg-red" : leftV! <= Math.max(1, Math.ceil(capV * 0.2)) ? "bg-yellow" : "bg-teal"}`} style={{ width: `${capV === 0 ? 100 : Math.min(100, (d.month.videos / capV) * 100)}%` }} />
+            </div>
+          )}
+          <p className={`t-caption ${leftV === 0 ? "text-red" : "text-fg3"}`}>
+            {capV == null ? "No limit" : capV === 0 ? "Videos turned off" : leftV === 0 ? "Out of credits" : `${leftV} left`} · limit {capV ?? "none"} ({SOURCE[d.limits.source.videos]})
+          </p>
         </div>
         <div className="bg-surface border border-subtle rounded-[10px] elev-1 p-4">
           <p className="t-caption text-fg2">AI spend this month</p>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import { listUsers, listOrgs } from "@/lib/server/admin";
 import { requireAdmin } from "@/lib/server/adminPage";
-import { InviteForm, Panel, field } from "../actions";
+import { CreditCell, InviteForm, LiveRefresh, Panel, field } from "../actions";
 import { ago, date, num, usd, who } from "../format";
 
 export const metadata = { title: "Users" };
@@ -31,7 +31,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="t-h1">Users</h1>
-          <p className="t-small text-fg2 mt-1">{num(total)} {total === 1 ? "account" : "accounts"}. Usage counts reset on the 1st of each month.</p>
+          <p className="t-small text-fg2 mt-1 flex flex-wrap items-center gap-x-3">{num(total)} {total === 1 ? "account" : "accounts"}. Video credits reset on the 1st of each month.<LiveRefresh /></p>
         </div>
         <a href={`/api/admin/users/export${qs({ page: undefined })}`} className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[7px] border border-subtle bg-surface t-small hover:bg-raised"><Download size={15} aria-hidden />Export CSV</a>
       </header>
@@ -55,11 +55,11 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
       <Panel title="Accounts" className="overflow-hidden">
         {users.length === 0 ? <p className="t-small text-fg3">No accounts match.</p> : (
           <div className="overflow-x-auto -m-4">
-            <table className="w-full t-small min-w-[860px]">
+            <table className="w-full t-small min-w-[920px]">
               <thead>
                 <tr className="text-left t-caption text-fg3 border-b border-subtle">
                   <th className="font-medium px-4 py-2.5">User</th><th className="font-medium px-4 py-2.5">Organization</th><th className="font-medium px-4 py-2.5">Last active</th>
-                  <th className="font-medium px-4 py-2.5 text-right">Videos (month)</th><th className="font-medium px-4 py-2.5 text-right">Spend (month)</th><th className="font-medium px-4 py-2.5 text-right">Lifetime</th><th className="font-medium px-4 py-2.5 text-right">Lessons</th>
+                  <th className="font-medium px-4 py-2.5 text-right">Video credits (month)</th><th className="font-medium px-4 py-2.5 text-right">Spend (month)</th><th className="font-medium px-4 py-2.5 text-right">Lifetime</th><th className="font-medium px-4 py-2.5 text-right">Lessons</th>
                 </tr>
               </thead>
               <tbody>
@@ -76,7 +76,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
                     </td>
                     <td className="px-4 py-2.5 t-caption text-fg2">{u.orgs.map((o) => `${o.name} · ${o.role}`).join(", ") || "—"}</td>
                     <td className="px-4 py-2.5 t-caption text-fg2 whitespace-nowrap">{ago(u.lastSeenAt)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{num(u.videosMonth)}</td>
+                    <td className="px-4 py-2.5"><CreditCell id={u.id} used={u.videosMonth} limit={u.limits.monthlyVideos} source={u.limits.source.videos} ownLimits={u.ownLimits} configured={u.configuredVideos} canEdit={scope.platform} /></td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{usd(u.usdMonth)}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums t-caption text-fg2">{num(u.videosTotal)} · {usd(u.usdTotal)}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{num(u.lessons)}</td>

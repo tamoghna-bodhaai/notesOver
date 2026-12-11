@@ -1,6 +1,6 @@
 # xplAIn: Theme & UI Guidelines
 
-The design guide for the Next.js web app and the Expo mobile app. Tokens live in `packages/ui/tokens.ts` and are the single source of truth for both platforms.
+The design guide for the xplAIn web app. The design and branding system is **Sage**. Code is the source of truth: `apps/web/app/globals.css` (CSS variables) and `packages/ui/tokens.ts`, kept in step. The same system is saved as a Claude Design design system, **xplAIn Sage** (https://claude.ai/artifact/W8sjVzM9zq8iHqvjd8zdS9), with tokens, the brand book, the logo and live previews of the signature components; new canvases, decks and mockups should use it. When a token changes here, update that design system too.
 
 ## 1. Design principles
 1. **Calm and botanical.** Sage-mist grounds, a leaf-green primary and soft, rounded shapes keep the chrome quiet so the luminous math videos stand out.
@@ -46,23 +46,24 @@ Rules:
 - **Videos keep their own palette.** Rendered Manim videos use the dark 3Blue1Brown-style colours in `tokens.ts` (`colors`), shared with `manim_kit`; the app theme doesn't change them.
 
 ## 3. Typography
-| Role | Font | Size / line-height | Weight |
-|---|---|---|---|
-| Display | **Inter Tight** (or Söhne) | 32/40 (mobile 28/36) | 600 |
-| H1 | Inter Tight | 24/32 | 600 |
-| H2 | Inter Tight | 20/28 | 600 |
-| Body | **Inter** | 16/24 | 400 |
-| Small | Inter | 14/20 | 400 |
-| Caption | Inter | 12/16 | 500, +2% tracking |
-| Math / prompt text | **CMU Serif / KaTeX** | 22/32 | 400 |
-| Mono (IDs, code) | JetBrains Mono | 13/20 | 400 |
+| Role | Font | Size / line-height | Weight | Class |
+|---|---|---|---|---|
+| Display | **Geist** | 32/40 (mobile 28/36), −0.02em | 600 | `.t-display` |
+| H1 | Geist | 22/28, −0.02em | 600 | `.t-h1` |
+| H2 | Geist | 16/24, −0.01em | 600 | `.t-h2` |
+| Body | Geist | 14.5/22 | 400 | (default) |
+| Small | Geist | 13.5/20 | 400 | `.t-small` |
+| Caption | Geist | 12/16, +0.5% tracking | 500 | `.t-caption` |
+| Math / prompt text | **CMU Serif / KaTeX** | 24–28 / 36–40 | 400 | `font-serif` |
+| Mono (counts, timers, links in pills) | Geist Mono | 12/16 | 500 | `font-mono` |
 
+Both Geist faces load through `next/font/google` in `app/layout.tsx`.
 - Render all math with KaTeX on web and `react-native-math-view` on mobile.
 - Push-to-talk **prompt sentences use the serif at 24–28px**, centered, max 60ch, so they're easy to read aloud.
 
 ## 4. Spacing, shape, elevation
 - **Spacing scale (4pt):** 4, 8, 12, 16, 24, 32, 48, 64. Screen padding is 16 on mobile and 24–32 on web.
-- **Radius:** 8 for inputs, 20 for cards, sheets and modals, full (pill) for buttons, chips, nav items and the PTT button.
+- **Radius:** 8 for inputs, 16 for list rows, 20 for cards, sheets and modals, 22 for swatches and toasts, full (pill) for buttons, chips, nav items, the Present dock and the PTT button.
 - **Elevation:** instead of heavy shadows, use surface color steps plus a 1px `border.subtle`. A 4px primary halo ring (`.glow-blue`) only for live states: recording, generating.
 - **Grid:** web uses 12 columns with a 1200px max content width. The video player can go full-bleed.
 
@@ -111,6 +112,24 @@ Rules:
 | Ghost | Text only, `accent.blue` (leaf green) |
 | Destructive | `accent.red` outline, filled red only to confirm |
 
+## 6a. Signature components (Sage)
+
+These make xplAIn recognisable. Reuse them before inventing new patterns, and keep their grammar: ink grounds (`cta`) with lime (`marker`) for the active part, mint (`chip`) for labels, big soft radii, leaves for progress, graph paper where maths shows.
+
+| Component | Where | Code |
+|---|---|---|
+| Sprout empty state | Every empty page | `components/ui.tsx` (`SproutArt`, `EmptyState`) |
+| Chapter vine | Lesson page, explainer videos | `components/ChapterVine.tsx` |
+| Leaf meter | Lesson rows on Home and Lessons | `components/LeafMeter.tsx` |
+| Marks weight | Create lesson, syllabus unit headers | `app/topics/TopicList.tsx` (`MarksWeight`) |
+| Lesson garden | Lesson overview | `components/LessonGarden.tsx` |
+| Student ticket | Lesson sharing | `components/StudentTicket.tsx` |
+| Narrator swatch | Default narrator | `components/PresetPicker.tsx` |
+| Present dock | Present mode | `components/PresentDock.tsx` |
+| Bloom toast | Video ready / failed, app-wide (`showBloom()` in `lib/toasts.ts`) | `components/BloomToast.tsx` |
+
+Proposed next (designs on the "xplAIn green theme" canvas, not built yet): step ladder for worked examples, letterhead preview for school branding, seed prompts for the composer, sprout steps for onboarding, day & night theme switch, worksheet scanner for uploads.
+
 ## 7. Core screens & layout
 1. **Onboarding:** 3 panels (Upload → Your voice → Watch it explained), each with a small looping Manim clip.
 2. **Voice setup:** the prompt card is centered, PTT at the bottom, nothing else. There's a consent step first and a "Listen to your voice" preview at the end.
@@ -137,9 +156,10 @@ Navigation: bottom tabs on mobile (Library, Upload, Voice, Settings). Collapsibl
 ## 10. Iconography & imagery
 - Lucide icons, 1.75px stroke, 20/24px sizes, `text.secondary` by default.
 - Illustrations are minimal Manim-style line art: geometric curves, vectors, grids. No mascots or stock photos.
-- Empty states use a short looping math animation (e.g. a sine wave drawing itself) plus one line of copy and a CTA.
+- Empty states use the **Sprout**: a seedling that draws its stem and unfurls two leaves (`SproutArt` in `components/ui.tsx`), plus one line of copy and one CTA.
+- The **leaf** (16×10, radius `10px 0 10px 0`) is the unit of progress and the botanical motif. The logo is the Spark tile: leaf-green square, white ×, lime spark.
 
 ## 11. Implementation notes
-- Use **NativeWind (Tailwind) or Tamagui** in `packages/ui` so tokens compile for both RN and web. Expose them as CSS variables on web for theming.
+- Tokens are CSS variables in `globals.css`, exposed to Tailwind v4 through `@theme inline` (`bg-cta`, `bg-chip`, `text-blue`, …). Mirror any change in `packages/ui/tokens.ts` and the xplAIn Sage design system.
 - Export the accent palette to `services/worker/manim_kit/theme.py` from the same token JSON, so app and video colors never drift.
 - Start with a Storybook (web) and Expo component gallery for the PTT button, prompt card, progress stepper and player.

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { videoDetail } from "@/lib/server/admin";
 import { orNotFound, requireAdmin } from "@/lib/server/adminPage";
-import { Panel } from "../../../actions";
+import { Panel, VideoAlertActions } from "../../../actions";
 import { STATE_TONE, dateTime, dur, num, stateLabel, usd, who } from "../../../format";
 
 export const metadata = { title: "Video" };
@@ -31,13 +31,16 @@ export default async function VideoPage({ params }: { params: Promise<{ userId: 
   return (
     <div className="grid gap-6">
       <Link href="/admin/videos" className="t-small text-fg2 hover:text-fg inline-flex items-center gap-1.5 w-fit"><ArrowLeft size={14} aria-hidden />All videos</Link>
-      <header>
+      <header className="flex flex-wrap items-start gap-4">
+        <div className="min-w-0 flex-1">
         <h1 className="t-h1">{script?.title || String(req.problem ?? videoId).slice(0, 120)}</h1>
         <p className="t-small text-fg2 mt-1 flex flex-wrap gap-x-3">
           <span className={`capitalize ${STATE_TONE[job.state] ?? ""}`}>{stateLabel(job.state)}{running ? ` · ${job.stage}` : ""}</span>
           {user && <Link href={`/admin/users/${user.id}`} className="text-blue hover:underline">{who(user)}</Link>}
           <span className="font-mono t-caption">{videoId}</span>
         </p>
+        </div>
+        {(job.state === "failed" || job.state === "paused") && <VideoAlertActions userId={userId} videoId={decodeURIComponent(videoId)} dismiss={job.state === "failed" && !job.alertDismissedAt} />}
       </header>
 
       {job.error && (
