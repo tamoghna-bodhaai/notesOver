@@ -58,6 +58,16 @@ function speakLatex(tex: string) {
     .replace(/\\([a-zA-Z]+)/g, " $1 ").replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
 }
 
+export function MathFormula({ tex, display = false }: { tex: string; display?: boolean }) {
+  return (
+    <span
+      role="math"
+      aria-label={speakLatex(tex)}
+      dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false, displayMode: display }) }}
+    />
+  );
+}
+
 function MathContent({ text }: { text: string }) {
   const parts = useMemo(() => {
     const out: { math: boolean; display: boolean; s: string }[] = [];
@@ -75,12 +85,7 @@ function MathContent({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         p.math ? (
-          <span
-            key={i}
-            role="math"
-            aria-label={speakLatex(p.s)}
-            dangerouslySetInnerHTML={{ __html: katex.renderToString(p.s, { throwOnError: false, displayMode: p.display }) }}
-          />
+          <MathFormula key={i} tex={p.s} display={p.display} />
         ) : (
           <Fragment key={i}>{p.s}</Fragment>
         ),

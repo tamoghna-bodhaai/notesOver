@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SparkMark } from "@/components/Logo";
 import { AlertTriangle, ArrowUpRight, Clapperboard, FileText, FileType, Image as ImageIcon, Loader2, MessageCircleQuestion, Pause, RotateCcw } from "lucide-react";
+import { AnswerMarkdown } from "@/components/AnswerMarkdown";
 import { useImageUrl } from "@/components/AttachmentThumb";
 import { ProblemReview } from "@/components/ProblemReview";
 import { MathText } from "@/components/ui";
@@ -146,7 +147,9 @@ function AnswerTurn({ thread, m, onSuggest }: { thread: Thread; m: Message; onSu
           </>
         ) : m.offTopic ? (
           <>
-            <p className="pt-1 t-small text-fg2 border-l-2 border-subtle pl-3">{m.text}</p>
+            <div className="pt-1 t-small text-fg2 border-l-2 border-subtle pl-3">
+              <AnswerMarkdown text={m.text} />
+            </div>
             <div className="flex flex-wrap gap-2">
               {suggestionsFor(m.problemIds?.length ?? 1).map((s) => (
                 <button key={s} type="button" onClick={() => onSuggest?.(s)}
@@ -159,7 +162,7 @@ function AnswerTurn({ thread, m, onSuggest }: { thread: Thread; m: Message; onSu
         ) : (
           <>
             <div className="pt-1 min-w-0 overflow-x-auto leading-7" aria-live={thinking ? "polite" : undefined} aria-busy={thinking}>
-              {m.text ? <MathText text={m.text} className="whitespace-pre-wrap" /> : <span className="inline-flex items-center gap-2 text-fg2"><Loader2 size={16} className="animate-spin text-blue" />Thinking…</span>}
+              {m.text ? <AnswerMarkdown text={m.text} /> : <span className="inline-flex items-center gap-2 text-fg2"><Loader2 size={16} className="animate-spin text-blue" />Thinking…</span>}
               {thinking && m.text && <span className="inline-block w-1.5 h-4 ml-0.5 align-middle bg-blue animate-pulse" aria-hidden />}
             </div>
             {m.status === "done" && !m.videoIds?.length && (
