@@ -752,12 +752,19 @@ export function pickProblem(threadId: string, msgId: string, problemId: string) 
   patchMessage(threadId, msgId, { videoIds: [...(m.videoIds ?? []), vid] });
 }
 
-/** Remove a pending storyboard from the chat while keeping its draft available in the library. */
+/** Hide a pending storyboard from chat and Home while keeping its draft available in the library. */
 export function dismissStoryboard(threadId: string, msgId: string, videoId: string) {
   const draft = state.videos.find((v) => v.id === videoId);
   const message = state.threads.find((t) => t.id === threadId)?.messages.find((m) => m.id === msgId);
   if (draft?.stage !== "review" || draft.status !== "running" || !message?.videoIds?.includes(videoId)) return;
-  patchMessage(threadId, msgId, { videoIds: message.videoIds.filter((id) => id !== videoId) });
+  set((s) => ({
+    ...s,
+    videos: s.videos.map((v) => v.id === videoId ? { ...v, storyboardDismissed: true } : v),
+    threads: s.threads.map((t) => t.id === threadId ? {
+      ...t,
+      messages: t.messages.map((m) => m.id === msgId ? { ...m, videoIds: m.videoIds?.filter((id) => id !== videoId) } : m),
+    } : t),
+  }));
 }
 
 export function deleteThread(id: string) {

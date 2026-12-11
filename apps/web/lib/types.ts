@@ -45,6 +45,7 @@ export type Video = {
   createdAt: number;
   status: "queued" | "running" | "paused" | "done" | "failed";
   stage: VideoStage;
+  storyboardDismissed?: boolean;
   subStatus?: string;
   length: "short" | "medium" | "deep";
   style: "intuitive" | "rigorous";

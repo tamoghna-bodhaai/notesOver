@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, BookOpen, BookOpenCheck, Footprints, GraduationCap, Library, ListOrdered, Loader2, Mic, Pause, PlayCircle, Plus, SquarePen, Stamp, Timer } from "lucide-react";
+import { ArrowRight, BookOpen, BookOpenCheck, Footprints, GraduationCap, Library, ListOrdered, Mic, Pause, PlayCircle, Plus, SquarePen, Stamp, Timer } from "lucide-react";
 import { Generate, Lesson } from "@/components/icons/sprout";
 import { Composer } from "@/components/Composer";
 import { LessonList } from "@/components/LessonList";
@@ -31,9 +31,18 @@ const TRY = [
 export function HomeDashboard() {
   const hydrated = useHydrated();
   const videos = useStore((s) => s.videos);
+  const threads = useStore((s) => s.threads);
   const last = useStore((s) => s.settings.lastSyllabus);
+  // Earlier dismissals only removed the chat link, leaving the draft and its finished sibling in the library.
+  const linkedVideoIds = new Set(threads.flatMap((t) => t.messages.flatMap((m) => m.videoIds ?? [])));
+  const completedChatProblems = new Set(videos.filter((v) => v.status === "done" && linkedVideoIds.has(v.id)).map((v) => v.problemId));
   const active = videos
     .filter((v) => v.status === "running" || v.status === "queued" || v.status === "paused")
+    .filter((v) => {
+      if (v.stage !== "review") return true;
+      const previouslyDismissed = !linkedVideoIds.has(v.id) && completedChatProblems.has(v.problemId);
+      return !v.storyboardDismissed && !previouslyDismissed;
+    })
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, 4);
   const router = useRouter();
@@ -103,9 +112,7 @@ export function HomeDashboard() {
 
       {hydrated && active.length > 0 && (
         <section aria-labelledby="making-now" className="mt-8 rounded-[12px] border border-subtle bg-surface p-4 md:p-5">
-          <h2 id="making-now" className="font-medium flex items-center gap-2">
-            <Loader2 size={16} className="text-blue animate-spin" aria-hidden />Being made now
-          </h2>
+          <h2 id="making-now" className="font-medium">Being made now</h2>
           <ul className="mt-3 divide-y divide-[var(--border-subtle)]">
             {active.map((v) => (
               <li key={v.id}>
