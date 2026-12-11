@@ -101,6 +101,10 @@ export type Message = {
   /** Options the request was made with (used when the user picks a problem from a "pick" message). */
   opts?: SendOpts;
   instructions?: string;
+  /** assistant: "answer" is a text reply to a question about the chat's problems (no video). */
+  kind?: "answer";
+  /** answer: the question was outside this chat's problems; shown as a redirect note with suggestions. */
+  offTopic?: boolean;
 };
 
 export type SendOpts = { length: Video["length"]; style: Video["style"]; narrator: string; studyText?: string };

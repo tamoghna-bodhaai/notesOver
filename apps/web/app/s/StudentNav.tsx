@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { House, MessageCircleQuestion, UserRound } from "lucide-react";
 import { BrandTile, Wordmark } from "@/components/Logo";
+import { NotificationBell } from "@/components/NotificationBell";
 
 const LINKS = [
   { href: "/s", label: "Home", Icon: House },
@@ -30,7 +31,10 @@ export function StudentNav({ name }: { name: string }) {
               </Link>
             ))}
           </nav>
-          <span className="t-small text-fg2 truncate max-w-[40%] md:max-w-none">{name}</span>
+          <div className="flex items-center gap-2 min-w-0 max-w-[55%] md:max-w-none">
+            <NotificationBell align="right" student />
+            <span className="t-small text-fg2 truncate">{name}</span>
+          </div>
         </div>
       </header>
       <nav aria-label="Student" className="md:hidden fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-subtle bg-canvas pb-[env(safe-area-inset-bottom)]">

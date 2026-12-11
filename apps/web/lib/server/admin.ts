@@ -4,7 +4,7 @@
  * institute organization see that organization's members and can invite, change member roles and remove members.
  * Account-wide actions (suspend, limits, platform role, sign-out-everywhere, delete) are platform-admin only.
  */
-import { and, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { db, schema } from "./db";
 import type { UsageLimits } from "./db/schema";
 import type { User } from "./auth";
@@ -536,4 +536,119 @@ export async function dismissVideoAlert(actor: User, scope: AdminScope, userId: 
     .where(and(eq(schema.renderJobs.userId, userId), eq(schema.renderJobs.videoId, videoId))).returning({ v: schema.renderJobs.videoId });
   if (!r.length) throw new AdminError("Video not found.", 404);
   await audit({ actorId: actor.id, action: "admin.video.dismiss_alert", targetType: "video", targetId: `${userId}/${videoId}`, req });
+}
+
+/* ---------------- announcements ---------------- */
+
+export const ANNOUNCEMENT_KINDS = ["update", "feature", "maintenance", "important"] as const;
+
+export type AnnouncementRow = {
+  id: number; kind: string; title: string; body: string | null; href: string | null;
+  audience: "all" | "org" | "users"; roleFilter: "all" | "teacher" | "student"; orgId: string | null; orgName: string | null; users: { id: string; name: string | null; email: string | null; phone: string | null }[];
+  startsAt: string; endsAt: string | null; createdAt: string; createdBy: string | null;
+  reach: number; read: number; status: "scheduled" | "live" | "ended";
+};
+
+const dateOrNull = (v: unknown, label: string) => {
+  if (v === null || v === undefined || v === "") return null;
+  const d = new Date(String(v));
+  if (Number.isNaN(d.getTime())) throw new AdminError(`${label} isn't a valid date.`);
+  return d;
+};
+
+/** Send an announcement now or on a date: to everyone (platform admins), one organization, or listed users (by email or phone). */
+export async function createAnnouncement(actor: User, scope: AdminScope, b: Record<string, unknown>, req: Request) {
+  const title = typeof b.title === "string" ? b.title.trim() : "";
+  if (!title || title.length > 120) throw new AdminError("Give the announcement a title of up to 120 characters.");
+  const body = typeof b.body === "string" ? b.body.trim() : "";
+  if (body.length > 2000) throw new AdminError("Keep the message under 2,000 characters.");
+  const href = typeof b.href === "string" ? b.href.trim() : "";
+  if (href && !/^\/(?!\/)\S*$/.test(href) && !/^https:\/\/\S+$/.test(href)) throw new AdminError("Links must be an app path like /lessons or a full https:// address.");
+  const kind = (ANNOUNCEMENT_KINDS as readonly string[]).includes(String(b.kind)) ? String(b.kind) : "update";
+  const startsAt = dateOrNull(b.startsAt, "Start date") ?? new Date();
+  const endsAt = dateOrNull(b.endsAt, "End date");
+  if (endsAt && endsAt <= startsAt) throw new AdminError("The end date must be after the start date.");
+  if (endsAt && endsAt <= new Date()) throw new AdminError("The end date is already past.");
+
+  let audience: "all" | "org" | "users";
+  let orgId: string | null = null;
+  let userIds: string[] | null = null;
+  if (b.audience === "all") {
+    requirePlatform(scope);
+    audience = "all";
+  } else if (b.audience === "org") {
+    if (typeof b.orgId !== "string") throw new AdminError("Pick an organization.");
+    assertOrgInScope(scope, b.orgId);
+    const [org] = await db().select({ id: schema.organizations.id }).from(schema.organizations).where(eq(schema.organizations.id, b.orgId)).limit(1);
+    if (!org) throw new AdminError("Organization not found.", 404);
+    audience = "org"; orgId = org.id;
+  } else if (b.audience === "users") {
+    const raw = typeof b.contacts === "string" ? b.contacts : "";
+    const parts = raw.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
+    if (!parts.length) throw new AdminError("List at least one email or phone number.");
+    if (parts.length > 500) throw new AdminError("Up to 500 people at a time.");
+    const emails: string[] = [], phones: string[] = [], bad: string[] = [];
+    for (const p of parts) {
+      const e = normalizeEmail(p); if (e) { emails.push(e); continue; }
+      const ph = normalizePhone(p); if (ph) { phones.push(ph); continue; }
+      bad.push(p);
+    }
+    if (bad.length) throw new AdminError(`Not an email or phone: ${bad.slice(0, 5).join(", ")}`);
+    const found = await db().select({ id: schema.users.id, email: schema.users.email, phone: schema.users.phone }).from(schema.users)
+      .where(and(userInScope(scope), or(...(emails.length ? [inArray(schema.users.email, emails)] : []), ...(phones.length ? [inArray(schema.users.phone, phones)] : []))));
+    const missing = [...emails.filter((e) => !found.some((u) => u.email === e)), ...phones.filter((p) => !found.some((u) => u.phone === p))];
+    if (missing.length) throw new AdminError(`No account${missing.length === 1 ? "" : "s"} for: ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? ` and ${missing.length - 5} more` : ""}`);
+    audience = "users"; userIds = [...new Set(found.map((u) => u.id))];
+  } else throw new AdminError("Choose who should see it.");
+  const roleFilter = audience !== "users" && (b.roleFilter === "teacher" || b.roleFilter === "student") ? b.roleFilter : "all";
+
+  const [row] = await db().insert(schema.announcements).values({
+    kind, title, body: body || null, href: href || null, audience, roleFilter, orgId, userIds, startsAt, endsAt, createdBy: actor.id,
+  }).returning({ id: schema.announcements.id });
+  await audit({ actorId: actor.id, action: "admin.announcement.create", targetType: "announcement", targetId: String(row.id), orgId, meta: { audience, roleFilter, title, recipients: userIds?.length ?? null, startsAt, endsAt }, req });
+  return row.id;
+}
+
+/** Announcements this admin can see: all for platform admins; for org admins, those to their orgs or that they sent. */
+export async function listAnnouncements(scope: AdminScope, actorId: string) {
+  const own = scope.platform ? sql`true` : sql`(a.created_by = ${actorId}::uuid or ${scope.orgIds.length ? sql`a.org_id in (${sql.join(scope.orgIds.map((id) => sql`${id}::uuid`), sql`, `)})` : sql`false`})`;
+  const rows = (await db().execute(sql`
+    select a.*, o.name as org_name, u.name as creator_name, u.email as creator_email,
+      coalesce((select json_agg(json_build_object('id', x.id, 'name', x.name, 'email', x.email, 'phone', x.phone)) from users x where x.id = any(a.user_ids)), '[]') as users,
+      case a.audience
+        when 'all' then (select count(*) from users x where x.auth_provider <> 'lesson-invite' and x.status = 'active'
+          and (a.role_filter = 'all' or (a.role_filter = 'student') = (x.role = 'student')))
+        when 'org' then (select count(*) from org_members m join users x on x.id = m.user_id where m.org_id = a.org_id
+          and (a.role_filter = 'all' or (a.role_filter = 'student') = (x.role = 'student')))
+        else coalesce(cardinality(a.user_ids), 0) end::int as reach,
+      (select count(*) from announcement_reads r where r.announcement_id = a.id and r.read_at is not null)::int as read
+    from announcements a left join organizations o on o.id = a.org_id left join users u on u.id = a.created_by
+    where ${own} order by a.starts_at desc limit 200`)).rows as Record<string, unknown>[];
+  const now = Date.now();
+  return rows.map((r): AnnouncementRow => {
+    const startsAt = new Date(r.starts_at as string), endsAt = r.ends_at ? new Date(r.ends_at as string) : null;
+    return {
+      id: Number(r.id), kind: r.kind as string, title: r.title as string, body: r.body as string | null, href: r.href as string | null,
+      audience: r.audience as AnnouncementRow["audience"], roleFilter: r.role_filter as AnnouncementRow["roleFilter"], orgId: r.org_id as string | null, orgName: r.org_name as string | null, users: r.users as AnnouncementRow["users"],
+      startsAt: startsAt.toISOString(), endsAt: endsAt?.toISOString() ?? null, createdAt: new Date(r.created_at as string).toISOString(),
+      createdBy: (r.creator_name as string | null) || (r.creator_email as string | null),
+      reach: r.reach as number, read: r.read as number,
+      status: startsAt.getTime() > now ? "scheduled" : endsAt && endsAt.getTime() <= now ? "ended" : "live",
+    };
+  });
+}
+
+async function assertAnnouncementInScope(scope: AdminScope, actorId: string, id: number) {
+  const [a] = await db().select().from(schema.announcements).where(eq(schema.announcements.id, id)).limit(1);
+  if (!a) throw new AdminError("Announcement not found.", 404);
+  if (!scope.platform && a.createdBy !== actorId && !(a.orgId && scope.orgIds.includes(a.orgId))) throw new AdminError("Announcement not found.", 404);
+  return a;
+}
+
+/** End now (hides it from everyone's bell) or delete outright. */
+export async function endAnnouncement(actor: User, scope: AdminScope, id: number, req: Request, remove = false) {
+  const a = await assertAnnouncementInScope(scope, actor.id, id);
+  if (remove) await db().delete(schema.announcements).where(eq(schema.announcements.id, id));
+  else await db().update(schema.announcements).set({ endsAt: new Date() }).where(eq(schema.announcements.id, id));
+  await audit({ actorId: actor.id, action: remove ? "admin.announcement.delete" : "admin.announcement.end", targetType: "announcement", targetId: String(id), orgId: a.orgId, req });
 }

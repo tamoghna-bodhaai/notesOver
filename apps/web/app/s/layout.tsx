@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { currentUserFromCookies } from "@/lib/server/auth";
 import { StudentNav } from "./StudentNav";
 import { SupportWidget } from "@/components/SupportWidget";
+import { BloomToaster } from "@/components/BloomToast";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: { default: "My lessons", template: "%s · xplAIn" }, robots: { index: false, follow: false } };
@@ -18,6 +19,7 @@ export default async function StudentLayout({ children }: { children: ReactNode 
       <StudentNav name={user.name || user.email || user.phone || "Student"} />
       <main id="main" className="mx-auto w-full max-w-[1100px] px-4 md:px-8 pt-6 md:pt-10 pb-24 md:pb-12">{children}</main>
       {/* Lifted above the phone tab bar. */}
+      <BloomToaster bottomOffset={64} />
       <SupportWidget bottomOffset={64} />
     </div>
   );

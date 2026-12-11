@@ -56,6 +56,58 @@ async function chatJSONOnce<T>(model: string, messages: Msg[], opts: Opts): Prom
   catch (e) { console.error("[openrouter] invalid JSON:", (e as Error).message, "| near:", m[0].slice(Math.max(0, Number(String((e as Error).message).match(/position (\d+)/)?.[1] ?? 0) - 120)).slice(0, 240)); throw new OpenRouterError("Model returned invalid JSON"); }
 }
 
+/** Model for chat answers in quick-explanation threads. */
+export const CHAT_MODEL = process.env.CHAT_MODEL || MODELS.parse;
+
+/** Streams a plain-text reply as UTF-8 text deltas (OpenRouter SSE parsed server-side). onUsage fires once from the final chunk. */
+export async function chatStream(model: string, messages: Msg[], opts: Opts & { temperature?: number } = {}): Promise<ReadableStream<Uint8Array>> {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) throw new OpenRouterError("OPENROUTER_API_KEY is not set", 503);
+  const timeout = AbortSignal.timeout(opts.timeoutMs ?? 120_000);
+  const res = await fetch(`${BASE}/chat/completions`, {
+    method: "POST",
+    signal: opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout,
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "xplAIn" },
+    body: JSON.stringify({ model, messages, stream: true, max_tokens: opts.maxTokens ?? 1200, temperature: opts.temperature ?? 0.3, usage: { include: true } }),
+  });
+  if (!res.ok || !res.body) {
+    const body = await res.text().catch(() => "");
+    throw new OpenRouterError(`OpenRouter ${res.status}: ${body.slice(0, 300)}`, res.status === 401 || res.status === 402 ? res.status : 502);
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  const enc = new TextEncoder();
+  let buf = "";
+  let genId: string | undefined;
+  return new ReadableStream<Uint8Array>({
+    async pull(ctrl) {
+      for (;;) {
+        const nl = buf.indexOf("\n");
+        if (nl >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line.startsWith("data:")) continue; // comments (": OPENROUTER PROCESSING") and blanks
+          const data = line.slice(5).trim();
+          if (data === "[DONE]") { ctrl.close(); return; }
+          try {
+            const j = JSON.parse(data);
+            genId ??= j.id;
+            if (j.error) { ctrl.error(new OpenRouterError(String(j.error.message ?? "Model error"))); return; }
+            if (j.usage) opts.onUsage?.({ model, cost: Number(j.usage.cost ?? 0), genId, tokensIn: j.usage.prompt_tokens, tokensOut: j.usage.completion_tokens });
+            const delta: string = j.choices?.[0]?.delta?.content ?? "";
+            if (delta) { ctrl.enqueue(enc.encode(delta)); return; }
+          } catch { /* partial or non-JSON line */ }
+          continue;
+        }
+        const { done, value } = await reader.read();
+        if (done) { ctrl.close(); return; }
+        buf += dec.decode(value, { stream: true });
+      }
+    },
+    cancel() { void reader.cancel(); },
+  });
+}
+
 export function errorResponse(e: unknown) {
   const status = e instanceof OpenRouterError ? e.status : 500;
   const message = e instanceof Error ? e.message : "Unknown error";

@@ -4,11 +4,15 @@
  * or failed while they were away) become the usual bloom popups; the in-tab poll's own popups dedupe with these.
  */
 import { showBloom } from "./toasts";
-import { syncServerVideo } from "./store";
 
 export type AppNotification = {
-  id: number; kind: "video_ready" | "video_failed" | "video_resumed"; title: string; body: string | null;
-  href: string | null; videoId: string | null; createdAt: string; readAt: string | null;
+  /** "n:<id>" for a video notification, "a:<id>" for an admin announcement. */
+  id: string;
+  kind: "video_ready" | "video_failed" | "video_resumed" | "announcement_update" | "announcement_feature" | "announcement_maintenance" | "announcement_important";
+  /** personal: about this user (their videos, messages sent to them by name). general: sitewide or organization updates. */
+  category: "personal" | "general";
+  title: string; body: string | null; href: string | null; videoId: string | null;
+  createdAt: string; endsAt: string | null; readAt: string | null; from: string | null;
 };
 type Snapshot = { items: AppNotification[]; unread: number; loaded: boolean };
 
@@ -21,6 +25,11 @@ let inflight: Promise<void> | null = null;
 const POLL_MS = 30_000;
 
 function popup(list: AppNotification[]) {
+  // Announcements: one popup each, or a summary when several arrived at once.
+  const anns = list.filter((n) => n.kind.startsWith("announcement_"));
+  if (anns.length > 2) showBloom({ kind: "update", title: `${anns.length} new updates`, detail: "Open the bell to read them.", action: "Got it" });
+  else anns.forEach((n) => showBloom({ id: n.id, kind: "update", title: n.title, detail: n.body ?? n.from ?? undefined, href: n.href ?? undefined, action: n.href ? "Open" : "Got it" }));
+
   const shown = list.filter((n) => (n.kind === "video_ready" || n.kind === "video_failed") && n.href && n.href !== location.pathname);
   const ready = shown.filter((n) => n.kind === "video_ready");
   const failed = shown.filter((n) => n.kind === "video_failed");
@@ -42,7 +51,9 @@ export function refreshNotifications() {
       if (d.popups.length) {
         popup(d.popups);
         // Bring the local copy of each video up to date (status, url) so its page matches the popup.
-        for (const id of new Set(d.popups.map((n) => n.videoId).filter((v): v is string => !!v))) void syncServerVideo(id);
+        // Loaded on demand: the student dashboard uses the bell without the teacher workspace store.
+        const ids = [...new Set(d.popups.map((n) => n.videoId).filter((v): v is string => !!v))];
+        if (ids.length) void import("./store").then(({ syncServerVideo }) => ids.forEach((id) => void syncServerVideo(id)));
       }
     } catch { /* offline: try again next tick */ }
     finally { inflight = null; }
@@ -68,7 +79,7 @@ export const getNotifications = () => snap;
 const empty: Snapshot = { items: [], unread: 0, loaded: false };
 export const getServerNotifications = () => empty;
 
-export async function markNotificationsRead(ids: number[] | "all") {
+export async function markNotificationsRead(ids: string[] | "all") {
   const now = new Date().toISOString();
   const hit = (n: AppNotification) => !n.readAt && (ids === "all" || ids.includes(n.id));
   const changed = snap.items.filter(hit).length;

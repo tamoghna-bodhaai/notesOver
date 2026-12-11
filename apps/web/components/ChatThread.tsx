@@ -2,14 +2,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SparkMark } from "@/components/Logo";
-import { AlertTriangle, ArrowUpRight, FileText, FileType, Image as ImageIcon, Loader2, Pause, RotateCcw } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Clapperboard, FileText, FileType, Image as ImageIcon, Loader2, MessageCircleQuestion, Pause, RotateCcw } from "lucide-react";
 import { useImageUrl } from "@/components/AttachmentThumb";
 import { ProblemReview } from "@/components/ProblemReview";
 import { MathText } from "@/components/ui";
 import { Player } from "@/components/Player";
 import { presetById } from "@/lib/presets";
-import { liveVideo, persistIfDone, pickProblem, regenerateScene, retryTurn, STAGES, useStore } from "@/lib/store";
-import type { Material, Message, Thread } from "@/lib/types";
+import { dismissStoryboard, liveVideo, persistIfDone, pickProblem, regenerateScene, retryTurn, STAGES, useStore, videoFromAnswer } from "@/lib/store";
+import type { Material, Message, Thread, Video } from "@/lib/types";
 
 const KIND_ICON: Record<Material["kind"], typeof FileText> = { pdf: FileType, image: ImageIcon, docx: FileText, text: FileText };
 
@@ -48,14 +48,13 @@ function UserBubble({ m }: { m: Message }) {
   );
 }
 
-function VideoCard({ id }: { id: string }) {
-  const raw = useStore((s) => s.videos.find((v) => v.id === id));
+function VideoCard({ raw, onDismissDraft }: { raw?: Video; onDismissDraft?: () => void }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (raw?.status === "done" || raw?.status === "failed" || raw?.status === "paused") return;
+    if (!raw || raw.status === "done" || raw.status === "failed" || raw.status === "paused") return;
     const t = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(t);
-  }, [raw?.status]);
+  }, [raw?.id, raw?.status]);
   const v = raw ? liveVideo(raw, now) : undefined;
   useEffect(() => { if (v) persistIfDone(v); }, [v?.status]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!v) return <p className="t-small text-fg3">This video was deleted.</p>;
@@ -69,6 +68,16 @@ function VideoCard({ id }: { id: string }) {
     );
   }
   if (v.stage === "review" && v.status === "running") {
+    if (onDismissDraft) {
+      return (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-subtle px-4 py-2">
+          <p className="t-small text-fg2">A video is already ready for this problem.</p>
+          <button type="button" onClick={onDismissDraft} className="min-h-9 rounded-[8px] px-3 t-small font-medium text-fg2 hover:bg-raised hover:text-fg">
+            Dismiss storyboard
+          </button>
+        </div>
+      );
+    }
     return <Link href={`/videos/${v.id}`} className="rounded-[10px] border border-blue p-4 text-blue font-medium">Review storyboard and approve render <ArrowUpRight className="inline" size={16} /></Link>;
   }
   if (v.status === "failed") {
@@ -99,6 +108,70 @@ function VideoCard({ id }: { id: string }) {
         <div className="mt-3 h-1 rounded-full bg-raised overflow-hidden"><div className={`h-full transition-[width] duration-500 ${v.status === "paused" ? "bg-fg3" : "bg-blue"}`} style={{ width: `${pct}%` }} /></div>
       </div>
     </Link>
+  );
+}
+
+function MessageVideos({ threadId, message }: { threadId: string; message: Message }) {
+  const videos = useStore((s) => s.videos);
+  const cards = (message.videoIds ?? []).map((id) => ({ id, video: videos.find((v) => v.id === id) }));
+  const completedProblems = new Set(cards.flatMap(({ video }) => video?.status === "done" ? [video.problemId] : []));
+  return (
+    <div className="grid gap-3 grid-cols-1 min-w-0 md:-ml-11">
+      {cards.map(({ id, video }) => (
+        <VideoCard key={id} raw={video}
+          onDismissDraft={video && completedProblems.has(video.problemId) ? () => dismissStoryboard(threadId, message.id, id) : undefined} />
+      ))}
+    </div>
+  );
+}
+
+/** Things worth asking about this chat's problem(s); shown under an off-topic redirect. */
+function suggestionsFor(count: number): string[] {
+  const s = ["Explain the key step again, more simply", "Why was this method used here?", "What changes if one of the given values changes?", "What mistakes do students usually make here?"];
+  return count > 1 ? [...s.slice(0, 2), `What is the idea behind Q${Math.min(2, count)}?`, s[3]] : s;
+}
+
+function AnswerTurn({ thread, m, onSuggest }: { thread: Thread; m: Message; onSuggest?: (text: string) => void }) {
+  const thinking = m.status === "thinking";
+  return (
+    <div className="flex gap-3 fade-up">
+      <span className="grid place-items-center size-8 rounded-full bg-blue/15 text-blue shrink-0 mt-0.5"><SparkMark size={18} /></span>
+      <div className="flex-1 min-w-0 flex flex-col gap-3">
+        {m.status === "failed" ? (
+          <>
+            <p className="pt-1 text-red whitespace-pre-wrap">{m.text}</p>
+            <button onClick={() => retryTurn(thread.id, m.id)} className="self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium bg-raised hover:bg-subtle">
+              <RotateCcw size={15} />Try again
+            </button>
+          </>
+        ) : m.offTopic ? (
+          <>
+            <p className="pt-1 t-small text-fg2 border-l-2 border-subtle pl-3">{m.text}</p>
+            <div className="flex flex-wrap gap-2">
+              {suggestionsFor(m.problemIds?.length ?? 1).map((s) => (
+                <button key={s} type="button" onClick={() => onSuggest?.(s)}
+                  className="min-h-9 py-1.5 px-3 rounded-full border border-subtle bg-canvas t-small text-fg2 hover:text-fg hover:border-fg3 flex items-center gap-2 transition-colors">
+                  <MessageCircleQuestion size={14} strokeWidth={1.75} className="text-blue shrink-0" aria-hidden />{s}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="pt-1 min-w-0 overflow-x-auto leading-7" aria-live={thinking ? "polite" : undefined} aria-busy={thinking}>
+              {m.text ? <MathText text={m.text} className="whitespace-pre-wrap" /> : <span className="inline-flex items-center gap-2 text-fg2"><Loader2 size={16} className="animate-spin text-blue" />Thinking…</span>}
+              {thinking && m.text && <span className="inline-block w-1.5 h-4 ml-0.5 align-middle bg-blue animate-pulse" aria-hidden />}
+            </div>
+            {m.status === "done" && !m.videoIds?.length && (
+              <button onClick={() => videoFromAnswer(thread.id, m.id)} className="self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium bg-raised hover:bg-subtle">
+                <Clapperboard size={15} className="text-blue" />Make a video of this
+              </button>
+            )}
+            {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} />}
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -147,11 +220,7 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
           </div>
         )}
 
-        {!!m.videoIds?.length && (
-          <div className="grid gap-3 grid-cols-1 min-w-0 md:-ml-11">
-            {m.videoIds.map((id) => <VideoCard key={id} id={id} />)}
-          </div>
-        )}
+        {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} />}
 
         {m.opts && m.status !== "thinking" && m.status !== "failed" && (
           <p className="t-caption text-fg3">{({ short: "Quick", medium: "Standard", deep: "Deep dive" })[m.opts.length]} · {m.opts.style} · {narr}</p>
@@ -161,10 +230,12 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
   );
 }
 
-export function ChatThread({ thread }: { thread: Thread }) {
+export function ChatThread({ thread, onSuggest }: { thread: Thread; onSuggest?: (text: string) => void }) {
   return (
     <div className="flex flex-col gap-8">
-      {thread.messages.map((m) => (m.role === "user" ? <UserBubble key={m.id} m={m} /> : <BotTurn key={m.id} thread={thread} m={m} />))}
+      {thread.messages.map((m) => (m.role === "user" ? <UserBubble key={m.id} m={m} />
+        : m.kind === "answer" ? <AnswerTurn key={m.id} thread={thread} m={m} onSuggest={onSuggest} />
+        : <BotTurn key={m.id} thread={thread} m={m} />))}
     </div>
   );
 }

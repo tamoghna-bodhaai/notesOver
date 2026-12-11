@@ -281,7 +281,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh md:flex">
       <a href="#main" className="skip-link">Skip to content</a>
       {/* Desktop sidebar */}
-      <aside className={`hidden md:flex flex-col sticky top-0 h-dvh border-r border-subtle bg-canvas pb-3 transition-[width] duration-[200ms] ease-smooth ${collapsed ? "w-[72px]" : "w-64"}`}>
+      <aside className={`hidden md:flex flex-col sticky top-0 z-30 h-dvh border-r border-subtle bg-canvas pb-3 transition-[width] duration-[200ms] ease-smooth ${collapsed ? "w-[72px]" : "w-64"}`}>
         <div className={`flex items-center h-16 px-5 ${collapsed ? "justify-center px-0" : "justify-between"}`}>
           <Logo collapsed={collapsed} />
           {!collapsed && (

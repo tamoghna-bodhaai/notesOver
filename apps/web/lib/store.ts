@@ -495,13 +495,85 @@ function localIntent(text: string, n: number): Intent {
 
 const REVISION_WORDS = /\b(?:it|this|that|same|again|shorter|longer|slower|faster|simpler|easier|harder|deeper|differently|redo|repeat|instead|explain more|go slow|hindi|hinglish|bengali|bangla|english|more detail|every step|step by step)\b/i;
 
-/** Is this message about the previous problem (a revision) or a new question? The model decides; keywords offline. */
-async function classifyFollowUp(text: string, previous: string): Promise<boolean> {
+type Route = { kind: "ask" | "revise" | "other_problem" | "off_topic"; pick: number[] };
+
+/** What a follow-up in an existing chat wants: a text answer, a changed video, another problem from the sheet, or something off-topic. */
+async function routeFollowUp(text: string, problems: Problem[], current: number, history: { role: string; text: string }[]): Promise<Route> {
   try {
-    const res = await fetch("/api/intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "followup", message: text, previous }) });
-    if (res.ok) return !!(await res.json()).revision;
+    const res = await fetch("/api/intent", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "route", message: text, problems: problems.map((p) => p.text), current, history }) });
+    if (res.ok) return await res.json();
   } catch {}
-  return REVISION_WORDS.test(text);
+  // Offline: keywords. Off-topic questions are caught by the answer itself.
+  if (REVISION_WORDS.test(text) && !/\?\s*$/.test(text)) return { kind: "revise", pick: [] };
+  const n = localIntent(text, problems.length).pick;
+  if (/(?:question|problem|q|#)\s*\d+/i.test(text) && n.length) return { kind: "other_problem", pick: n };
+  return { kind: "ask", pick: [] };
+}
+
+/** Every problem this chat has seen so far (the whole worksheet for an upload), in sheet order. */
+function threadProblems(thread: Thread, beforeIdx = thread.messages.length): Problem[] {
+  const ids = new Set(thread.messages.slice(0, beforeIdx).flatMap((m) => (m.role === "assistant" ? m.problemIds ?? [] : [])));
+  const mats = new Set(state.problems.filter((p) => ids.has(p.id)).map((p) => p.materialId));
+  return state.problems.filter((p) => ids.has(p.id) || mats.has(p.materialId)).slice(0, 20);
+}
+
+/** Must match the prefix in app/api/chat/answer/route.ts. */
+const OFF_TOPIC = "[[OFF_TOPIC]]";
+
+function offTopicReply(problems: Problem[], opts: SendOpts): Partial<Message> {
+  const which = problems.length > 1 ? "the questions in this chat" : "the question in this chat";
+  return { status: "done", kind: "answer", offTopic: true, opts, problemIds: problems.map((p) => p.id),
+    text: `I can only help with ${which}. Ask me about a step, the idea behind it, or what changes if a value changes.` };
+}
+
+/** Streams a text answer grounded in the chat's problems and their videos into the bot message. */
+async function answerTurn(tid: string, user: Message, botId: string, problems: Problem[], current: number, opts: SendOpts) {
+  const thread = state.threads.find((t) => t.id === tid)!;
+  const userIdx = thread.messages.findIndex((m) => m.id === user.id);
+  const before = thread.messages.slice(0, userIdx);
+  const history = before.filter((m) => m.text && (m.role === "user" || (m.kind === "answer" && !m.offTopic))).slice(-8).map((m) => ({ role: m.role, text: m.text }));
+  const videoIds = before.flatMap((m) => m.videoIds ?? []).filter((id) => state.videos.some((v) => v.id === id && v.status !== "failed")).slice(-3);
+  patchMessage(tid, botId, { kind: "answer", offTopic: undefined, text: "", opts, problemIds: [problems[current].id] });
+  const res = await fetch("/api/chat/answer", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: user.text, problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, videoIds, history }) });
+  if (!res.ok || !res.body) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "I couldn't answer that right now.");
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let acc = "", last = 0;
+  const shown = () => {
+    const t = acc.trimStart();
+    // Hide the off-topic marker, including while only part of it has arrived.
+    return t.startsWith(OFF_TOPIC) ? t.slice(OFF_TOPIC.length).trimStart() : OFF_TOPIC.startsWith(t) ? "" : t;
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    acc += dec.decode(value, { stream: true });
+    if (Date.now() - last > 120) { last = Date.now(); patchMessage(tid, botId, { text: shown() }); }
+  }
+  const text = shown().trim();
+  if (!text) throw new Error("I couldn't answer that right now.");
+  if (acc.trimStart().startsWith(OFF_TOPIC)) return patchMessage(tid, botId, { ...offTopicReply(problems, opts), text });
+  patchMessage(tid, botId, { status: "done", text });
+}
+
+/** "Make a video of this" on a text answer: a new video of that problem, focused on the teacher's question. */
+export function videoFromAnswer(tid: string, msgId: string) {
+  const t = state.threads.find((x) => x.id === tid);
+  const i = t?.messages.findIndex((m) => m.id === msgId) ?? -1;
+  const m = t?.messages[i];
+  const problemId = m?.problemIds?.[0];
+  if (!t || !m || !problemId || m.videoIds?.length) return;
+  const question = t.messages.slice(0, i).filter((x) => x.role === "user").at(-1)?.text ?? "";
+  const length = m.opts?.length ?? state.settings.length ?? "medium";
+  const style = m.opts?.style ?? state.settings.style ?? "intuitive";
+  if (state.settings.notifications) void requestNotifications();
+  const vid = createVideo(problemId, length, style, resolveNarrator(m.opts?.narrator ?? state.settings.narrator), question ? `Focus on the teacher's question: ${question.slice(0, 600)}` : undefined);
+  patchMessage(tid, msgId, { videoIds: [vid] });
 }
 
 async function routeIntent(text: string, problems: Problem[]): Promise<Intent> {
@@ -580,7 +652,7 @@ export function retryTurn(tid: string, botId: string) {
   const bot = t?.messages[i];
   if (!user || user.role !== "user" || !bot) return;
   const opts = bot.opts ?? { length: state.settings.length ?? "medium", style: state.settings.style ?? "intuitive", narrator: resolveNarrator(state.settings.narrator) };
-  patchMessage(tid, botId, { status: "thinking", text: "Trying again…", problemIds: undefined });
+  patchMessage(tid, botId, { status: "thinking", text: "Trying again…", problemIds: undefined, kind: undefined, offTopic: undefined });
   void (async () => {
     for (const a of user.attachments ?? []) {
       const m = state.materials.find((x) => x.id === a.materialId);
@@ -608,8 +680,20 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
       const previousProblems = numbered
         ? state.problems.filter((p) => priorMaterials.has(p.materialId))
         : (lastProblem ? [lastProblem] : priorIds).flatMap((id) => state.problems.filter((p) => p.id === id));
-      const isRevision = !materialIds.length && !numbered && previousProblems.length > 0 && await classifyFollowUp(text, previousProblems[0].text);
-      if (!materialIds.length && (!previousProblems.length || (!numbered && !isRevision))) {
+      // A follow-up in a chat that already has problems: answer it, change the video, switch problem, or redirect.
+      const sheet = threadProblems(thread, userIdx);
+      let route: Route | null = null;
+      if (!materialIds.length && sheet.length) {
+        const current = Math.max(0, sheet.findIndex((p) => p.id === (lastProblem ?? priorIds[0])));
+        const history = thread.messages.slice(0, userIdx).filter((m) => m.text && (m.role === "user" || m.kind === "answer")).slice(-4).map((m) => ({ role: m.role, text: m.text }));
+        route = await routeFollowUp(text, sheet, current, history);
+        if (route.kind === "ask") return await answerTurn(tid, user, bot.id, sheet, current, opts);
+        if (route.kind === "off_topic") return patchMessage(tid, bot.id, offTopicReply(sheet, opts));
+        if (route.kind === "other_problem") previousProblems.splice(0, previousProblems.length, ...sheet);
+      }
+      const switching = route?.kind === "other_problem" || numbered;
+      const isRevision = route ? route.kind === "revise" : !materialIds.length && !numbered && previousProblems.length > 0 && REVISION_WORDS.test(text);
+      if (!materialIds.length && (!previousProblems.length || (!switching && !isRevision))) {
         // On a retry, reuse the question material the first attempt made instead of adding a copy.
         const name = text.slice(0, 60) || "Question";
         const earlier = state.materials.find((m) => m.pasted && m.name === name && m.studyText === opts.studyText && m.createdAt >= user.createdAt && m.status !== "failed");
@@ -627,7 +711,8 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
         return patchMessage(tid, bot.id, { status: "failed", text: err ?? "I couldn't find any problems there. Try a clearer photo, a PDF, or paste the question." });
       }
       // Follow-ups ("make it shorter") get the earlier request as context.
-      const prior = thread.messages.slice(0, userIdx).filter((m) => m.role === "user" && m.text).map((m) => m.text).slice(-2);
+      // Only earlier video requests count; questions answered in text (or redirected) are not video instructions.
+      const prior = thread.messages.slice(0, userIdx).filter((m, i, all) => m.role === "user" && m.text && all[i + 1]?.kind !== "answer").map((m) => m.text).slice(-2);
       nameThread(tid, pool.map((p) => p.id));
       patchMessage(tid, bot.id, { text: `Found ${pool.length} problem${pool.length === 1 ? "" : "s"}. Working out what you need…` });
       const intent = await routeIntent(prior.length ? `Earlier: ${prior.join(" / ")}\nNow: ${text}` : text, pool);
@@ -665,6 +750,14 @@ export function pickProblem(threadId: string, msgId: string, problemId: string) 
   if (state.settings.notifications) void requestNotifications();
   const vid = createVideo(problemId, m.opts.length, m.opts.style, m.opts.narrator, m.instructions || undefined);
   patchMessage(threadId, msgId, { videoIds: [...(m.videoIds ?? []), vid] });
+}
+
+/** Remove a pending storyboard from the chat while keeping its draft available in the library. */
+export function dismissStoryboard(threadId: string, msgId: string, videoId: string) {
+  const draft = state.videos.find((v) => v.id === videoId);
+  const message = state.threads.find((t) => t.id === threadId)?.messages.find((m) => m.id === msgId);
+  if (draft?.stage !== "review" || draft.status !== "running" || !message?.videoIds?.includes(videoId)) return;
+  patchMessage(threadId, msgId, { videoIds: message.videoIds.filter((id) => id !== videoId) });
 }
 
 export function deleteThread(id: string) {
@@ -721,6 +814,10 @@ export function linkVideoToChat(videoId: string, problemId: string): string {
   return tid;
 }
 
+const pendingVideoRequests = new Set<string>();
+const missingVideoPolls = new Map<string, number>();
+const MISSING_VIDEO_POLL_LIMIT = 3;
+
 export function createVideo(problemId: string, length: Video["length"], style: Video["style"], narrator = state.settings.narrator, instructions?: string): string {
   narrator = resolveNarrator(narrator);
   const p = state.problems.find((x) => x.id === problemId);
@@ -733,6 +830,7 @@ export function createVideo(problemId: string, length: Video["length"], style: V
   const v: Video = server
     ? { id, problemId, title, createdAt: Date.now(), status: "running", stage: "planning", subStatus: "Choosing visuals and pacing", length, style, scenes, startedAt: Date.now(), etaSeconds: 60 + scenes.length * 50, mode: "server", narrator, instructions }
     : { id, problemId, title, createdAt: Date.now(), status: "running", stage: "understanding", length, style, scenes, startedAt: Date.now(), etaSeconds: total, narrator, instructions };
+  if (server) pendingVideoRequests.add(id);
   set((s) => ({ ...s, videos: [v, ...s.videos] }));
   if (server) void startServerVideo(id, p, length, style, narrator, instructions);
   else void writeScript(id, p, length, style, narrator, instructions);
@@ -761,6 +859,8 @@ async function startServerVideo(id: string, p: Problem, length: Video["length"],
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Couldn't start the video (${res.status})`);
   } catch (e) {
     patchVideo(id, { status: "failed", error: e instanceof Error ? e.message : String(e) });
+  } finally {
+    pendingVideoRequests.delete(id);
   }
 }
 
@@ -770,13 +870,29 @@ type ServerVideo = { status: Video["status"]; stage: VideoStage; subStatus?: str
 async function pollServerVideos() {
   const running = state.videos.filter((v) => v.mode === "server" && (v.status === "running" || v.status === "queued"));
   await Promise.all(running.map(async (v) => {
+    // The creation request can still be uploading the source. Also avoid overlapping status checks.
+    if (pendingVideoRequests.has(v.id)) return;
+    pendingVideoRequests.add(v.id);
     try {
-      const res = await fetch(`/api/videos/${v.id}`, { cache: "no-store" });
-      if (res.status === 404) return patchVideo(v.id, { status: "failed", error: "This video's files are gone from the server." });
-      if (!res.ok) return;
-      const d: ServerVideo = await res.json();
+      const res = await fetch(`/api/videos/${v.id}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
+      const d: ServerVideo | null = res.ok ? await res.json() : null;
       const prev = state.videos.find((x) => x.id === v.id);
-      if (!prev || (prev.status !== "running" && prev.status !== "queued")) return; // deleted or changed meanwhile
+      if (!prev || prev.startedAt !== v.startedAt || (prev.status !== "running" && prev.status !== "queued")) {
+        missingVideoPolls.delete(v.id);
+        return;
+      }
+      if (res.status === 404) {
+        const misses = (missingVideoPolls.get(v.id) ?? 0) + 1;
+        if (misses < MISSING_VIDEO_POLL_LIMIT) {
+          missingVideoPolls.set(v.id, misses);
+          return;
+        }
+        missingVideoPolls.delete(v.id);
+        patchVideo(v.id, { status: "failed", error: "This video job couldn't be found on the server." });
+        return;
+      }
+      missingVideoPolls.delete(v.id);
+      if (!d) return;
       patchVideo(v.id, {
         status: d.status, stage: d.stage, subStatus: d.subStatus, error: d.error, url: d.url, cost: d.cost, verificationIssue: d.verificationIssue,
         ...(d.title ? { title: d.title } : {}),
@@ -789,7 +905,12 @@ async function pollServerVideos() {
           ? { kind: "ready", title: `${d.title || v.title} is ready`, detail: "Video", href: `/videos/${v.id}`, videoIds: [v.id] }
           : { kind: "failed", title: `“${d.title || v.title}” stopped`, detail: d.error || "Open it to try again.", href: `/videos/${v.id}`, videoIds: [v.id] });
       }
-    } catch { /* server briefly unavailable: try again next tick */ }
+    } catch {
+      missingVideoPolls.delete(v.id);
+      // Server briefly unavailable: try again next tick.
+    } finally {
+      pendingVideoRequests.delete(v.id);
+    }
   }));
 }
 
@@ -971,12 +1092,14 @@ export async function regenerateScene(videoId: string, idx: number, instructions
 export async function retryVideo(id: string) {
   const res = await fetch(`/api/videos/${id}/retry`, { method: "POST" });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't retry");
+  missingVideoPolls.delete(id);
   patchVideo(id, { status: "running", error: undefined, subStatus: "Resuming", startedAt: Date.now() });
 }
 
 export async function pauseVideo(id: string) {
   const res = await fetch(`/api/videos/${id}/pause`, { method: "POST" });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't pause");
+  missingVideoPolls.delete(id);
   patchVideo(id, { status: "paused", subStatus: "Paused" });
 }
 
@@ -988,6 +1111,7 @@ async function deleteResource(path: string) {
 export async function deleteVideo(id: string) {
   const v = state.videos.find((x) => x.id === id);
   if (v?.mode === "server") await deleteResource(`/api/videos/${id}`);
+  missingVideoPolls.delete(id);
   set((s) => ({ ...s, videos: s.videos.filter((x) => x.id !== id) }));
   try { localStorage.removeItem(`tutor-history:${id}`); } catch {}
 }

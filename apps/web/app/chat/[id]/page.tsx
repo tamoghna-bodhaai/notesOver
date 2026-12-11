@@ -1,6 +1,6 @@
 "use client";
 import { useParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChatThread } from "@/components/ChatThread";
 import { Composer } from "@/components/Composer";
 import { ButtonLink, EmptyState, usePageTitle } from "@/components/ui";
@@ -11,6 +11,7 @@ export default function ChatPage() {
   const hydrated = useHydrated();
   const thread = useStore((s) => s.threads.find((t) => t.id === id));
   const end = useRef<HTMLDivElement>(null);
+  const [seed, setSeed] = useState<{ text: string; n: number }>();
   const count = thread?.messages.length ?? 0;
   // Busy while any reply is still being worked out or any attachment is still being read.
   const busy = useStore((s) => {
@@ -35,11 +36,11 @@ export default function ChatPage() {
     <div className="mx-auto w-full max-w-[760px] flex flex-col min-h-[calc(100dvh-7rem)] md:min-h-[calc(100dvh-5rem)]">
       <h1 className="sr-only">{thread.title}</h1>
       <div className="flex-1 pb-8">
-        <ChatThread thread={thread} />
+        <ChatThread thread={thread} onSuggest={(text) => setSeed({ text, n: Date.now() })} />
         <div ref={end} />
       </div>
       <div className="sticky bottom-0 z-10 pb-4 pt-3 bg-canvas before:content-[''] before:absolute before:inset-x-0 before:-top-8 before:h-8 before:bg-gradient-to-t before:from-canvas before:to-transparent before:pointer-events-none">
-        <Composer busy={busy} placeholder="Follow up: “make it shorter”, “now explain Q5”, “redo in Hindi”…" onSend={(text, files, opts) => sendMessage(id, text, files, opts)} />
+        <Composer busy={busy} seed={seed} placeholder="Ask about this problem, or say “make it shorter”, “now explain Q5”…" onSend={(text, files, opts) => sendMessage(id, text, files, opts)} />
         {working && <p className="mt-2 text-center t-caption text-fg3 font-normal">Videos take a few minutes. You can leave; we&apos;ll keep working.</p>}
       </div>
     </div>

@@ -200,6 +200,34 @@ export const renderJobs = pgTable("render_jobs", {
 }, (t) => [primaryKey({ columns: [t.userId, t.videoId] }), index("render_jobs_state_idx").on(t.state), index("render_jobs_batch_idx").on(t.batchId)]);
 
 /**
+ * Admin announcements shown in every matching user's bell: everyone, one organization, or a list of users.
+ * Visible from starts_at until ends_at (null = no end). "Ending" one early just sets ends_at to now.
+ */
+export const announcements = pgTable("announcements", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  kind: text("kind").notNull().default("update"), // update | feature | maintenance | important
+  title: text("title").notNull(),
+  body: text("body"),
+  href: text("href"), // optional "Learn more" link (in-app path or https URL)
+  audience: text("audience").notNull(), // all | org | users
+  roleFilter: text("role_filter").notNull().default("all"), // all | teacher | student (narrows "all" and "org"; ignored for named users)
+  orgId: uuid("org_id").references(() => organizations.id, { onDelete: "cascade" }),
+  userIds: uuid("user_ids").array(),
+  startsAt: ts("starts_at").notNull().defaultNow(),
+  endsAt: ts("ends_at"),
+  createdBy: uuid("created_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
+  createdAt: created(),
+}, (t) => [index("announcements_window_idx").on(t.startsAt, t.endsAt), index("announcements_org_idx").on(t.orgId)]);
+
+/** Per-user state of an announcement: popup shown once (delivered_at) and opened / marked read (read_at). */
+export const announcementReads = pgTable("announcement_reads", {
+  announcementId: bigint("announcement_id", { mode: "number" }).notNull().references(() => announcements.id, { onDelete: "cascade" }),
+  userId: owner(),
+  deliveredAt: ts("delivered_at"),
+  readAt: ts("read_at"),
+}, (t) => [primaryKey({ columns: [t.announcementId, t.userId] })]);
+
+/**
  * In-app inbox. Written when something happens while the user may be away (a video finished or failed,
  * an admin resumed one), so they get the popup the next time they open the app and can look back at it.
  * delivered_at: the popup was shown once. read_at: opened from the inbox (or "mark all read").

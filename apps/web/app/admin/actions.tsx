@@ -237,6 +237,116 @@ export function VideoAlertActions({ userId, videoId, dismiss = true }: { userId:
   );
 }
 
+/* ---------------- announcements ---------------- */
+
+const KIND_OPTIONS = [["update", "Product update"], ["feature", "New feature"], ["maintenance", "Maintenance"], ["important", "Important"]] as const;
+
+/** Compose an announcement: who sees it, what it says, and when it shows. Dates are entered in the admin's local time. */
+export function AnnouncementForm({ orgs, platform }: { orgs: { id: string; name: string }[]; platform: boolean }) {
+  const { busy, error, notice, call } = useApi();
+  const [audience, setAudience] = useState<"all" | "org" | "users">(platform ? "all" : "org");
+  const [orgId, setOrgId] = useState(orgs[0]?.id ?? "");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [contacts, setContacts] = useState("");
+  const [kind, setKind] = useState("update");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [href, setHref] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [endsAt, setEndsAt] = useState("");
+  const iso = (v: string) => (v ? new Date(v).toISOString() : null);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const scheduled = startsAt && new Date(startsAt).getTime() > Date.now() + 60_000;
+    const d = await call("send", "/api/admin/announcements", "POST",
+      { audience, roleFilter: audience === "users" ? "all" : roleFilter, orgId: audience === "org" ? orgId : undefined, contacts: audience === "users" ? contacts : undefined, kind, title, body, href, startsAt: iso(startsAt), endsAt: iso(endsAt) },
+      scheduled ? "Scheduled. It will appear in people's notifications on the start date." : "Sent. It's in people's notifications now.");
+    if (d) { setTitle(""); setBody(""); setHref(""); setStartsAt(""); setEndsAt(""); setContacts(""); }
+  }
+  const tabs = [...(platform ? [["all", "Everyone"]] : []), ["org", "An organization"], ["users", "Specific people"]] as [typeof audience, string][];
+  return (
+    <form onSubmit={submit} className="grid gap-4">
+      <fieldset className="grid gap-1.5">
+        <legend className="t-caption text-fg2 mb-1.5">Send to</legend>
+        <div className="inline-flex flex-wrap gap-1 p-1 rounded-[9px] bg-raised w-fit" role="radiogroup">
+          {tabs.map(([v, l]) => (
+            <button key={v} type="button" role="radio" aria-checked={audience === v} onClick={() => setAudience(v)}
+              className={`h-8 px-3 rounded-[7px] t-small ${audience === v ? "bg-surface text-fg font-medium elev-1" : "text-fg2 hover:text-fg"}`}>{l}</button>
+          ))}
+        </div>
+        <p className="t-caption text-fg3">{audience === "all" ? "Every account, now and anyone who joins while it's live. Shows under Updates." : audience === "org" ? "Every member of one organization. Shows under Updates." : "Only the people you list. Shows under For you, like a direct message."}</p>
+      </fieldset>
+      {audience !== "users" && (
+        <div className="flex flex-wrap gap-3">
+          {audience === "org" && (
+            <label className="grid gap-1.5 w-fit"><span className="t-caption text-fg2">Organization</span>
+              {orgs.length ? <select value={orgId} onChange={(e) => setOrgId(e.target.value)} className={`${field} min-w-64`}>{orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
+                : <span className="t-small text-fg3">No organizations yet.</span>}
+            </label>
+          )}
+          <label className="grid gap-1.5 w-fit"><span className="t-caption text-fg2">Who</span>
+            <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className={`${field} min-w-44`}>
+              <option value="all">Teachers and students</option><option value="teacher">Teachers only</option><option value="student">Students only</option>
+            </select>
+          </label>
+        </div>
+      )}
+      {audience === "users" && (
+        <label className="grid gap-1.5"><span className="t-caption text-fg2">Emails or mobile numbers (one per line or comma-separated)</span>
+          <textarea value={contacts} onChange={(e) => setContacts(e.target.value)} rows={2} required placeholder={"teacher@school.edu\n+91 98765 43210"} className={`${field} h-auto py-2 resize-y`} />
+        </label>
+      )}
+      <div className="grid sm:grid-cols-[180px_1fr] gap-3">
+        <label className="grid gap-1.5"><span className="t-caption text-fg2">Type</span>
+          <select value={kind} onChange={(e) => setKind(e.target.value)} className={field}>{KIND_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        </label>
+        <label className="grid gap-1.5"><span className="t-caption text-fg2">Title</span>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required placeholder="Bangla narration is here" className={field} />
+        </label>
+      </div>
+      <label className="grid gap-1.5"><span className="t-caption text-fg2">Message (optional)</span>
+        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={2000} placeholder="Pick Bangla in Voice & narrators to narrate your next lesson in Bangla." className={`${field} h-auto py-2 resize-y`} />
+      </label>
+      <div className="grid sm:grid-cols-3 gap-3">
+        <label className="grid gap-1.5"><span className="t-caption text-fg2">Link (optional)</span>
+          <input value={href} onChange={(e) => setHref(e.target.value)} placeholder="/voice or https://…" className={field} />
+        </label>
+        <label className="grid gap-1.5"><span className="t-caption text-fg2">Show from</span>
+          <input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className={field} />
+          <span className="t-caption text-fg3">Leave empty to send now.</span>
+        </label>
+        <label className="grid gap-1.5"><span className="t-caption text-fg2">Hide after (optional)</span>
+          <input type="datetime-local" value={endsAt} min={startsAt || undefined} onChange={(e) => setEndsAt(e.target.value)} className={field} />
+          <span className="t-caption text-fg3">e.g. after a maintenance window.</span>
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={!!busy || !title.trim() || (audience === "org" && !orgId)}><Spin on={busy === "send"} />{startsAt && new Date(startsAt).getTime() > Date.now() + 60_000 ? "Schedule announcement" : "Send announcement"}</Button>
+        <Feedback error={error} notice={notice} />
+      </div>
+    </form>
+  );
+}
+
+export function AnnouncementControls({ id, status }: { id: number; status: "scheduled" | "live" | "ended" }) {
+  const { busy, error, call } = useApi();
+  return (
+    <span className="inline-flex flex-col items-end gap-1">
+      <span className="inline-flex items-center gap-3">
+        {status !== "ended" && (
+          <button type="button" className="t-caption text-fg2 hover:text-fg hover:underline disabled:opacity-50" disabled={!!busy}
+            onClick={() => { if (confirm(status === "scheduled" ? "Cancel this scheduled announcement?" : "End this announcement now? It disappears from everyone's notifications.")) void call("end", `/api/admin/announcements/${id}`, "PATCH", { end: true }); }}>
+            {status === "scheduled" ? "Cancel" : "End now"}
+          </button>
+        )}
+        <button type="button" className="t-caption text-red hover:underline disabled:opacity-50" disabled={!!busy}
+          onClick={() => { if (confirm("Delete this announcement and its read history?")) void call("delete", `/api/admin/announcements/${id}`, "DELETE"); }}>Delete</button>
+      </span>
+      {error && <span role="alert" className="t-caption text-red">{error}</span>}
+    </span>
+  );
+}
+
 /* ---------------- organizations ---------------- */
 
 export function CreateOrgForm() {

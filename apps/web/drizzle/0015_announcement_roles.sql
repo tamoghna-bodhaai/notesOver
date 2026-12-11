@@ -1,0 +1,1 @@
+ALTER TABLE "announcements" ADD COLUMN "role_filter" text DEFAULT 'all' NOT NULL;

@@ -1,11 +1,12 @@
 /** In-app "video ready / failed" toasts. Any code can post one; the BloomToaster in the app shell shows them. */
 export type Bloom = {
   id: string;
-  kind: "ready" | "failed";
+  kind: "ready" | "failed" | "update";
   title: string;
   detail?: string;
-  href: string;
-  /** Button text; defaults to "Watch" for ready and "Open" for failed. */
+  /** Where the button goes. Without one (an announcement with no link) the button just dismisses. */
+  href?: string;
+  /** Button text; defaults to "Watch" for ready, "Open" for failed and updates with a link, "Got it" without. */
   action?: string;
 };
 
