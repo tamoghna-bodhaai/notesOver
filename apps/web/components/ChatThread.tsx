@@ -180,7 +180,9 @@ function AnswerTurn({ thread, m, onSuggest }: { thread: Thread; m: Message; onSu
 
 function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
   const problems = useStore((s) => s.problems);
+  const videos = useStore((s) => s.videos);
   const shown = (m.problemIds ?? []).map((id) => problems.find((p) => p.id === id)).filter(Boolean) as typeof problems;
+  const hasVideos = !!m.videoIds?.length;
   const narr = m.opts ? presetById(m.opts.narrator)?.label ?? "My voice" : null;
   return (
     <div className="flex gap-3 fade-up">
@@ -202,14 +204,16 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
         {m.status === "pick" && (
           <div className="grid gap-2 grid-cols-1">
             {shown.map((p, i) => {
-              const started = (m.videoIds?.length ?? 0) > 0;
+              const explanationStarted = hasVideos && videos.some((v) => v.problemId === p.id && v.status !== "failed" && m.videoIds?.includes(v.id));
               return (
                 <div key={p.id} className="min-w-0 overflow-x-auto rounded-[10px] border border-subtle bg-surface p-4 flex flex-col gap-2">
                   <span className="t-caption text-fg3">Problem {i + 1}</span>
                   <ProblemReview problem={p}>
-                  <button onClick={() => pickProblem(thread.id, m.id, p.id)} className={`mt-auto self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium transition-colors ${started ? "bg-raised text-fg hover:bg-subtle" : "bg-blue text-on-accent hover:brightness-110"}`}>
-                    Explain this
-                  </button>
+                    {!explanationStarted && (
+                      <button type="button" onClick={() => pickProblem(thread.id, m.id, p.id)} className={`mt-auto self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium transition-colors ${hasVideos ? "bg-raised text-fg hover:bg-subtle" : "bg-blue text-on-accent hover:brightness-110"}`}>
+                        Explain this
+                      </button>
+                    )}
                   </ProblemReview>
                 </div>
               );
