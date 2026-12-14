@@ -27,7 +27,6 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
   const u = d.user;
   const capV = d.limits.monthlyVideos, capU = d.limits.monthlyUsd;
   const leftV = capV == null ? null : Math.max(0, capV - d.month.videos);
-  const maxMonth = Math.max(...d.months.map((m) => m.usd), 0.0001);
   return (
     <div className="grid gap-6">
       <div className="flex items-center justify-between gap-3">
@@ -86,14 +85,13 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
       <div className="grid lg:grid-cols-2 gap-3">
         <Panel title="Last 6 months">
           <table className="w-full t-small">
-            <thead><tr className="text-left t-caption text-fg3"><th className="font-medium pb-2">Month</th><th className="font-medium pb-2 text-right">Videos</th><th className="font-medium pb-2 text-right">Spend</th><th className="pb-2 w-[38%]"><span className="sr-only">Spend bar</span></th></tr></thead>
+            <thead><tr className="text-left t-caption text-fg3"><th className="font-medium pb-2">Month</th><th className="font-medium pb-2 text-right">Videos</th><th className="font-medium pb-2 text-right">Spend</th></tr></thead>
             <tbody>
               {d.months.map((m) => (
                 <tr key={m.month} className="border-t border-subtle">
                   <td className="py-2">{new Date(m.month + "-01T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</td>
                   <td className="py-2 text-right tabular-nums">{num(m.videos)}</td>
                   <td className="py-2 text-right tabular-nums">{usd(m.usd)}</td>
-                  <td className="py-2 pl-3"><div className="h-2 rounded-r-[4px] bg-blue" style={{ width: `${(m.usd / maxMonth) * 100}%`, minWidth: m.usd > 0 ? 2 : 0 }} aria-hidden /></td>
                 </tr>
               ))}
             </tbody>
