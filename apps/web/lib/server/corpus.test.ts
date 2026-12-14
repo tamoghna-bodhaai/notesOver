@@ -59,6 +59,22 @@ test("excerpts keep short sections whole, stay under the cap and in order", () =
   assert.ok(out.length < 600);
 });
 
+test("a solved example is kept whole when longer explanations have to be cut", () => {
+  const example = { ...section("step ".repeat(60) + "ANSWER", false, 2), kind: "example" as const };
+  const out = buildExcerpts([section("long ".repeat(400), false, 1), example, section("more ".repeat(20), false, 3)], 500);
+  assert.ok(out.includes(example.text));
+  assert.match(out, /^### H1[\s\S]+\[…\]\n\n### H2/);
+});
+
+test("only Follow closely reuses the material's own definitions and examples", () => {
+  const base = { name: "Book", covered: true, style: EMPTY_STYLE, excerpts: "x" };
+  const close = sourceBlock({ ...base, mode: "close" }), guide = sourceBlock({ ...base, mode: "guide" });
+  assert.match(close, /word for word/);
+  assert.doesNotMatch(close, /don't copy its sentences/);
+  assert.match(guide, /don't copy its sentences/);
+  assert.doesNotMatch(guide, /word for word/);
+});
+
 test("a new reading replaces only the style the teacher left alone", () => {
   const before = { ...EMPTY_STYLE, tone: "old tone", order: "old order" };
   const merged = mergeStyle({ ...before, tone: "mine", notes: "Use SI units" }, before, { ...EMPTY_STYLE, tone: "new tone", order: "new order" });

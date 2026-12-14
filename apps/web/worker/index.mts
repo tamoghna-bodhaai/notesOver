@@ -18,6 +18,7 @@ import { db, pool, schema, withLock } from "../lib/server/db";
 import { env } from "../lib/server/env";
 import { cancelChannel, CORPUS_QUEUE, enqueue, EXPORT_QUEUE, newRedis, PLAN_QUEUE, publishProgress, QUEUE, redis, WORKER_HEARTBEAT, type CorpusJobData, type ExportJobData, type JobData } from "../lib/server/queue";
 import * as storage from "../lib/server/storage";
+import { setBudgetPatience } from "../lib/server/openrouter";
 import { generateScript, type Script } from "../lib/server/script";
 import { batchSolve } from "../lib/server/batchSolve";
 import { inArray } from "drizzle-orm";
@@ -26,7 +27,7 @@ import { presetById } from "../lib/presets";
 import type { JobRequest, JobVoice } from "../lib/server/jobs";
 import { jobStudyText } from "../lib/server/lessons";
 import { CORPUS_FILE_PAGES } from "../lib/corpus";
-import { detectCorpusStyle, failCorpusFile, failCorpusStyle, readCorpusFile, UnreadableFile } from "../lib/server/corpusReader";
+import { detectCorpusStyle, failCorpusFile, failCorpusStyle, findFileItems, readCorpusFile, UnreadableFile } from "../lib/server/corpusReader";
 import { notifyVideo } from "../lib/server/notifications";
 import { formatProblemStatement } from "../lib/problem-text";
 import * as Sentry from "@sentry/node";
@@ -331,6 +332,7 @@ async function processCorpusJob(job: Job<CorpusJobData>) {
   const d = job.data;
   log("corpus start", d);
   if (d.kind === "style") return detectCorpusStyle(d.corpusId);
+  if (d.kind === "items") return findFileItems(d.corpusId, d.fileId);
   const dir = path.join(WORK_DIR, `corpus-${d.fileId}-${job.id}`);
   try {
     await readCorpusFile(d.fileId, async (pdf) => {
@@ -355,7 +357,7 @@ async function onCorpusFailed(job: Job<CorpusJobData> | undefined, err: Error) {
   const final = err instanceof UnrecoverableError || err.name === "UnrecoverableError";
   if (!job || (!final && job.attemptsMade < (job.opts.attempts ?? 1))) return;
   if (job.data.kind === "style") await failCorpusStyle(job.data.corpusId);
-  else await failCorpusFile(job.data.corpusId, job.data.fileId, final ? err.message : "Reading stopped partway. Try again to carry on from there.");
+  else if (job.data.kind === "read") await failCorpusFile(job.data.corpusId, job.data.fileId, final ? err.message : "Reading stopped partway. Try again to carry on from there.");
 }
 
 async function sandboxMode(): Promise<string> {
@@ -373,6 +375,7 @@ async function sandboxMode(): Promise<string> {
 
 async function main() {
   env(); // fail fast on bad config
+  setBudgetPatience(Number(process.env.OPENROUTER_MAX_WAIT ?? 900) * 1000); // background jobs can wait for budget
   const mode = await sandboxMode();
   process.env.RENDER_SANDBOX = mode;
   log("worker starting", { concurrency: CONCURRENCY, planConcurrency: PLAN_CONCURRENCY, sandbox: mode, workDir: WORK_DIR });

@@ -9,7 +9,7 @@ import { boardLabel, lengthLabel, styleLabel, subjectLabel } from "@/lib/labels"
 import { presetById } from "@/lib/presets";
 import { VideoOptions } from "@/components/Composer";
 import { ScriptSource, type SourceChoice } from "@/components/ScriptSource";
-import { pageLabel, type LessonSource } from "@/lib/corpus";
+import { pageLabel, type LessonSource, type SourceRef } from "@/lib/corpus";
 import { useCorpora } from "@/lib/corpusClient";
 import { AssignStudents } from "@/components/AssignStudents";
 import { StudentInvites } from "@/components/StudentInvites";
@@ -34,6 +34,8 @@ type Item = {
   exerciseFor: string | null; exercisePosition: number | null; exercisePublished: boolean; exerciseType: ExerciseType | null; exerciseFigure?: ExerciseFigure | null;
   videoId: string | null; status: "idle" | "running" | "paused" | "failed" | "done"; stage?: string; subStatus?: string; error?: string; title?: string; cached?: boolean;
   /** Where the lesson's material teaches this; missing until it has been looked up. */
+  /** Set when the question is copied from the lesson's material. */
+  sourceRef?: SourceRef | null;
   sourceMatch?: { covered: boolean; sections: { heading: string; pageStart: number; pageEnd: number }[] };
 };
 type Lesson = {
@@ -508,6 +510,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
                 {it.title && !exercise && <p className="font-medium">{it.title}</p>}
                 {it.kind !== "problem" ? <p className="text-fg2">{conceptName(it)}{parentTopic && <span className="text-fg2"> · in {parentTopic}</span>}</p> : <MathText text={it.text} previewLines={exercise || example ? undefined : 3} className="text-fg2 whitespace-pre-wrap break-words" />}
                 {!example && !exercise && it.sourceMatch && <SourceNote match={it.sourceMatch} question={!explainer} />}
+                {it.sourceRef && <BookNote source={it.sourceRef} />}
                 {it.exerciseFigure && <ExerciseDiagram figure={it.exerciseFigure} />}
                 {it.solution ? (
                   <details className="mt-2 rounded-[7px] border border-subtle p-2">
@@ -957,6 +960,16 @@ function EditItem({ it, mode, disabled, onSave, onCancel }: { it?: Item; mode: "
       {it?.status === "done" && <p className="t-small text-fg3">Generate a new video after changing the question or its solution.</p>}
       <div className="flex gap-2"><Button onClick={() => onSave({ text, answer, solution, exerciseFigure })} disabled={disabled || !text.trim() || (!!figure && !removeFigure && !description.trim())}>{mode === "add" ? "Add example" : "Save"}</Button><Button variant="ghost" onClick={onCancel}>Cancel</Button></div>
     </div>
+  );
+}
+
+/** Which question of the teacher's material this is. */
+function BookNote({ source }: { source: SourceRef }) {
+  const number = source.label.match(/^\(?(\d+)[.)]*$/)?.[1];
+  return (
+    <p className="mt-1 flex items-start gap-1.5 t-small text-fg2">
+      <BookOpen size={14} className="mt-0.5 shrink-0" aria-hidden /><span>From {[source.name, source.heading, number ? `question ${number}` : source.heading.includes(source.label) ? "" : source.label, pageLabel(source)].filter(Boolean).join(", ")}</span>
+    </p>
   );
 }
 

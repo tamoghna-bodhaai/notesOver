@@ -41,7 +41,12 @@ export const SOURCE_MODES: { id: SourceMode; label: string; hint: string }[] = [
   { id: "guide", label: "Use as a guide", hint: "Its style and notation, with freer content" },
 ];
 export type LessonSource = { corpusId: string; name: string; mode: SourceMode };
-export type SourceMatch = { corpusId: string; revision: number; sectionIds: string[]; covered: boolean };
+export type BookItemKind = "definition" | "law" | "formula" | "example" | "question" | "answer";
+/** One definition, example or question, cut from a section's transcript. "answer" is an entry of a printed answer list. */
+export type BookItem = { kind: BookItemKind; label: string; text: string; options?: string[]; answer?: string; solution?: string; /** Can't be used on its own: it needs a figure, a table or another question. */ partial?: boolean };
+/** Where a lesson question was taken from, word for word. Kept with the question, so it outlives the material. */
+export type SourceRef = { corpusId: string; name: string; label: string; heading: string; pageStart: number; pageEnd: number };
+export type SourceMatch = { corpusId: string; revision: number; sectionIds: string[]; covered: boolean; /** MATCH_VERSION it was found with. */ v?: number };
 
 export type CorpusFile = { id: string; name: string; kind: string; status: "queued" | "reading" | "ready" | "failed"; pages: number | null; pagesRead: number; error: string | null; stuck: boolean };
 export type CorpusSection = { id: string; fileId: string; heading: string; kind: SectionKind; pageStart: number; pageEnd: number; summary: string };

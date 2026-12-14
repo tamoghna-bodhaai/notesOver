@@ -8,7 +8,7 @@ import { bigint, bigserial, boolean, doublePrecision, index, integer, jsonb, pgT
 import type { ExerciseFigure } from "../../exerciseFigure";
 import type { ExerciseType } from "../../exerciseSettings";
 import type { Brand } from "../../brand";
-import type { CorpusStyle, LessonSource, SectionKind, SourceMatch } from "../../corpus";
+import type { CorpusStyle, LessonSource, SectionKind, BookItem, SourceMatch, SourceRef } from "../../corpus";
 import type { StudentProgress } from "../../studentPractice";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
@@ -332,6 +332,7 @@ export const lessonItems = pgTable("lesson_items", {
   answer: text("answer"),
   solution: text("solution"),
   sourceMatch: jsonb("source_match").$type<SourceMatch>(), // sections of the lesson's material that teach this item
+  sourceRef: jsonb("source_ref").$type<SourceRef>(), // set when the question is copied from the lesson's material
   cacheKey: text("cache_key").notNull(),
   videoUserId: uuid("video_user_id"),
   videoId: text("video_id"),
@@ -445,4 +446,5 @@ export const corpusSections = pgTable("corpus_sections", {
   pageEnd: integer("page_end").notNull(),
   summary: text("summary").notNull().default(""),
   text: text("text").notNull(),
+  items: jsonb("items").$type<BookItem[]>(), // definitions, examples and questions in this section; null until looked for
 }, (t) => [index("corpus_sections_corpus_idx").on(t.corpusId), index("corpus_sections_file_idx").on(t.fileId, t.pos)]);

@@ -9,6 +9,8 @@ import { CORPUS_FILE_PAGES, CORPUS_PAGES, corpusStyleSchema, mergeStyle, SECTION
 import { db, schema } from "./db";
 import { recordCorpusCost, settle } from "./corpus";
 import { chatJSON, MODELS, OpenRouterError, type Part, type Usage } from "./openrouter";
+import { findItems } from "./corpusItems";
+import { enqueueCorpus } from "./queue";
 import { buildExcerpts } from "./sourcePrompt";
 import * as storage from "./storage";
 
@@ -166,7 +168,15 @@ export async function readCorpusFile(fileId: string, splitPdf: (pdf: Buffer) => 
     await tx.update(corpusFiles).set({ status: "ready", error: null, updatedAt: new Date() }).where(eq(corpusFiles.id, fileId));
     await tx.update(corpora).set({ revision: sql`${corpora.revision} + 1`, updatedAt: new Date() }).where(eq(corpora.id, f.corpusId));
   });
+  // Only a head start: lessons look for a section's items themselves if this hasn't finished.
+  await enqueueCorpus({ kind: "items", corpusId: file.corpusId, fileId }).catch((e) => console.warn("[corpus] couldn't queue items", fileId, e));
   await settle(file.corpusId);
+}
+
+/** The definitions, examples and questions of one file. */
+export async function findFileItems(corpusId: string, fileId: string) {
+  const [corpus] = await db().select({ id: corpora.id, userId: corpora.userId }).from(corpora).where(eq(corpora.id, corpusId)).limit(1);
+  if (corpus) await findItems(corpus, corpus.userId, { fileId });
 }
 
 /** Give up on a file. What was read is kept, so "Try again" carries on from there. */

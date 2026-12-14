@@ -127,6 +127,13 @@
       "when": 1797226537424,
       "tag": "0017_textbooks_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797234802475,
+      "tag": "0018_book_items",
+      "breakpoints": true
     }
   ]
 }

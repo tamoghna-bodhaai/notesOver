@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Play, Pause, RotateCcw, Captions, Maximize, MoreVertical, RefreshCw, Download, MessageCircleQuestion } from "lucide-react";
+import { Play, Pause, RotateCcw, Captions, ChevronDown, Maximize, MoreVertical, RefreshCw, Download, MessageCircleQuestion } from "lucide-react";
 import { useLiveTutor, type TutorEndpoints } from "@/lib/useLiveTutor";
 import { TutorPanel, TutorHistory } from "@/components/TutorPanel";
 import type { Video } from "@/lib/types";
@@ -196,17 +196,20 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
       {!!scene.qualityWarnings?.length && <p className="t-small text-fg2" role="status">{scene.qualityWarnings.join(" ")}</p>}
 
       {/* Transcript synced to playback */}
-      {!compact && <section aria-label="Transcript">
-        <h2 className="t-h2 mb-3">Transcript</h2>
-        <div className="flex flex-col gap-1">
+      {!compact && <details className="group/transcript rounded-[10px] border border-subtle">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-[9px] px-3 py-2 hover:bg-surface [&::-webkit-details-marker]:hidden">
+          <span className="t-h2">Transcript</span>
+          <ChevronDown size={18} aria-hidden className="shrink-0 text-fg2 group-open/transcript:rotate-180" />
+        </summary>
+        <div className="flex flex-col gap-1 p-2 pt-0">
           {video.scenes.map((s, i) => (
-            <button key={i} onClick={() => seek(starts[i] + 0.01)} className={`text-left rounded-[8px] px-3 py-2 transition-colors ${i === sceneIdx ? "bg-raised" : "hover:bg-surface"}`}>
+            <button key={i} type="button" onClick={() => seek(starts[i] + 0.01)} className={`text-left rounded-[8px] px-3 py-2 transition-colors ${i === sceneIdx ? "bg-raised" : "hover:bg-surface"}`}>
               <span className="t-caption font-mono text-fg3 mr-3">{fmt(starts[i])}</span>
               <span className={i === sceneIdx ? "text-fg" : "text-fg2"}>{s.narration}</span>
             </button>
           ))}
         </div>
-      </section>}
+      </details>}
     </div>
   );
 }

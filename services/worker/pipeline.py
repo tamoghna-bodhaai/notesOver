@@ -8,7 +8,7 @@ usage: uv run python pipeline.py <problem.json> <script.json> <voice_reference_a
 Every stage caches its output in the run directory, so re-running only redoes what is missing
 (delete a file to force that stage again).
 """
-import argparse, base64, fcntl, json, math, os, re, shutil, subprocess, sys, tempfile, textwrap, threading, time
+import argparse, base64, fcntl, json, math, os, random, re, shutil, subprocess, sys, tempfile, textwrap, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from hashlib import file_digest, sha256
@@ -92,13 +92,13 @@ TTS_PARALLEL = max(1, int(os.getenv("TTS_PARALLEL", "6")))
 
 
 @contextmanager
-def render_slot():
-    """Hold one machine-wide slot (a lock file) while rendering or encoding. Released automatically if the process dies."""
-    SLOT_DIR.mkdir(parents=True, exist_ok=True)
-    n = render_slots()
+def file_slot(directory: Path, capacity):
+    """Hold one of capacity() machine-wide slots (lock files). capacity is re-read while waiting; 0 means nobody may
+    start yet. Released automatically if the process dies."""
+    directory.mkdir(parents=True, exist_ok=True)
     while True:
-        for i in range(n):
-            f = open(SLOT_DIR / f"slot{i}.lock", "a")
+        for i in range(capacity()):
+            f = open(directory / f"slot{i}.lock", "a")
             try:
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
@@ -109,6 +109,67 @@ def render_slot():
                 fcntl.flock(f, fcntl.LOCK_UN); f.close()
             return
         time.sleep(0.25)
+
+
+def render_slot():
+    """One machine-wide slot for rendering or encoding."""
+    n = render_slots()
+    return file_slot(SLOT_DIR, lambda: n)
+
+
+# ---------- OpenRouter slots: how many paid requests every pipeline on this machine has in flight ----------
+# OpenRouter holds each running request's estimated cost against a budget shared by the whole account and answers
+# 402 in_flight_budget_exhausted when it is full. The budget's size isn't published, so the limit adapts: a budget
+# 402 halves it and pauses new requests for Retry-After; each full round of successes raises it by one.
+OPENROUTER_PARALLEL = max(1, int(os.getenv("OPENROUTER_PARALLEL", "16")))
+# How long one request keeps waiting for budget before the video fails.
+OPENROUTER_MAX_WAIT = float(os.getenv("OPENROUTER_MAX_WAIT", "900"))
+API_SLOT_DIR = Path(os.getenv("OPENROUTER_SLOT_DIR", Path(tempfile.gettempdir()) / "xplain-openrouter-slots"))
+
+
+@contextmanager
+def api_state():
+    """The shared {limit, until, ok}, locked while open and saved on exit."""
+    API_SLOT_DIR.mkdir(parents=True, exist_ok=True)
+    with open(API_SLOT_DIR / "state.json", "a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        try: state = json.loads(f.read())
+        except ValueError: state = {"limit": OPENROUTER_PARALLEL, "until": 0, "ok": 0}
+        state["limit"] = max(1, min(state["limit"], OPENROUTER_PARALLEL))
+        yield state
+        f.seek(0); f.truncate(); f.write(json.dumps(state)); f.flush()
+
+
+def api_capacity() -> int:
+    with api_state() as s:
+        return 0 if time.time() < s["until"] else s["limit"]
+
+
+def api_slots_held() -> int:
+    held = 0
+    for p in API_SLOT_DIR.glob("slot*.lock"):
+        with open(p, "a") as f:
+            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError: held += 1
+    return held
+
+
+def api_over_budget(wait: float):
+    """Call while still holding the slot of the refused request."""
+    with api_state() as s:
+        now = time.time()
+        if now >= s["until"]:  # one cut per pause: the other refusals of the same burst only extend it
+            s["limit"] = max(1, min(s["limit"], api_slots_held()) // 2)
+            log(f"OpenRouter in-flight budget is full; running {s['limit']} at once after {wait:g}s")
+        s.update(until=max(s["until"], now + wait), ok=0)
+
+
+def api_succeeded():
+    with api_state() as s:
+        s["ok"] += 1
+        if s["ok"] >= s["limit"]:
+            s.update(limit=min(s["limit"] + 1, OPENROUTER_PARALLEL), ok=0)
 
 
 def log(msg): print(f"[pipeline] {msg}", flush=True)
@@ -146,7 +207,7 @@ def chat(model, messages, max_tokens=8000, stage="llm", scene=None):
     label = f"Scene {scene[1:]}" if scene else "Animation"
     for attempt in range(2):
         r = post_with_retry(f"{API}/chat/completions", json=body, timeout=300)
-        r.raise_for_status()
+        if not r.is_success: raise provider_error(f"{label}: writing the animation", r)
         response = r.json()
         metrics = response.get("usage") or {}
         cost = float(metrics.get("cost") or 0)
@@ -174,20 +235,59 @@ def chat(model, messages, max_tokens=8000, stage="llm", scene=None):
 RETRYABLE = {408, 429, 500, 502, 503, 504}
 
 
+def budget_exhausted(r) -> bool:
+    """True for the temporary 402 (running requests fill the budget), not for an empty account or key limit."""
+    if r.status_code != 402: return False
+    try: meta = r.json()["error"]["metadata"]
+    except (ValueError, KeyError, TypeError): return False
+    return isinstance(meta, dict) and meta.get("reason") == "in_flight_budget_exhausted"
+
+
+def retry_after(r, default: float, most: float) -> float:
+    try: return min(max(float(r.headers.get("retry-after", "")), 1), most)
+    except ValueError: return default
+
+
+def provider_error(what: str, r) -> RuntimeError:
+    """What the teacher sees. The provider's own reply goes to the log only."""
+    log(f"{what} failed: {r.status_code} {r.text[:1000]}")
+    if budget_exhausted(r):
+        return RuntimeError(f"{what} is waiting on too many other videos. Finished scenes are saved. Retry in a few minutes.")
+    if r.status_code == 402:
+        return RuntimeError(f"{what} stopped because the AI service is out of credits. Finished scenes are saved. Retry once credits are added.")
+    return RuntimeError(f"{what} failed (error {r.status_code}). Finished scenes are saved. Retry to continue.")
+
+
 def post_with_retry(url, tries=3, **kw):
-    """POST that rides out rate limits and brief provider outages instead of failing the whole render."""
-    for attempt in range(tries):
+    """POST that rides out rate limits, brief provider outages and a full in-flight budget instead of failing the render."""
+    attempt, budget_waits, deadline = 0, 0, None
+    while True:
         wait = 2 * 2 ** attempt
-        try:
-            r = httpx.post(url, headers=HDR, **kw)
-        except httpx.TransportError as e:
-            if attempt == tries - 1: raise
-            log(f"network error ({e.__class__.__name__}); retrying in {wait}s")
-        else:
+        r = None
+        with file_slot(API_SLOT_DIR, api_capacity):
+            try:
+                r = httpx.post(url, headers=HDR, **kw)
+            except httpx.TransportError as e:
+                if attempt == tries - 1: raise
+                log(f"network error ({e.__class__.__name__}); retrying in {wait}s")
+            else:
+                if r.is_success:
+                    api_succeeded()
+                    return r
+                if budget_exhausted(r):
+                    deadline = deadline or time.time() + OPENROUTER_MAX_WAIT
+                    pause = retry_after(r, min(5 * 2 ** budget_waits, 60), 120)
+                    api_over_budget(pause)
+                    if time.time() + pause > deadline: return r
+                    budget_waits = min(budget_waits + 1, 4)
+        if r is not None and budget_exhausted(r):  # not a failed try; file_slot waits out the pause
+            time.sleep(random.uniform(0, 1))
+            continue
+        if r is not None:
             if r.status_code not in RETRYABLE or attempt == tries - 1: return r
-            try: wait = min(max(float(r.headers.get("retry-after", "")), 1), 30)
-            except ValueError: pass
+            wait = retry_after(r, wait, 30)
             log(f"provider returned {r.status_code}; retrying in {wait:g}s")
+        attempt += 1
         time.sleep(wait)
 
 
@@ -238,7 +338,7 @@ def tts(scene: dict, ref: Path, run: Path) -> Path:
             "model": preset["model"], "input": scene["narration"], "voice": preset["voice"],
             "instructions": preset.get("instructions", ""), "response_format": "wav"})
         if r.status_code != 200:
-            raise RuntimeError(f"Voice generation failed for {scene['id']}: {r.status_code} {r.text[:300]}")
+            raise provider_error(f"Scene {scene['id'][1:]}: recording the narration", r)
         ledger("voicing", "tts", preset["model"], None, r.headers.get("x-generation-id"), scene=scene["id"], chars=len(scene["narration"]))
         wav = out.with_suffix(".wav"); wav.write_bytes(r.content)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(wav), "-c:a", "libmp3lame", "-b:a", "128k", str(pending)], check=True)
@@ -250,7 +350,7 @@ def tts(scene: dict, ref: Path, run: Path) -> Path:
             "model": TTS_MODEL, "input": scene["narration"], "response_format": "mp3",
             "input_references": [{"type": "input_audio", "input_audio": {"data": b64(ref), "format": fmt}}]})
         if r.status_code != 200:
-            raise RuntimeError(f"Voice generation failed for {scene['id']}: {r.status_code} {r.text[:300]}")
+            raise provider_error(f"Scene {scene['id'][1:]}: recording the narration", r)
         ledger("voicing", "tts", TTS_MODEL, None, r.headers.get("x-generation-id"), scene=scene["id"], chars=len(scene["narration"]))
         pending.write_bytes(r.content)
     if not media_info(pending, {"audio"}):

@@ -68,10 +68,10 @@ export async function enqueueExport(data: ExportJobData) {
 
 /**
  * Reading textbooks & notes: model calls only, on its own queue so an upload never waits behind a render.
- * read: transcribe one file into sections. style: work out the teaching style once every file is read.
+ * read: transcribe one file into sections. items: find the definitions, examples and questions in it. style: work out the teaching style once every file is read.
  */
 export const CORPUS_QUEUE = "notesover-corpus";
-export type CorpusJobData = { kind: "read"; corpusId: string; fileId: string } | { kind: "style"; corpusId: string };
+export type CorpusJobData = { kind: "read"; corpusId: string; fileId: string } | { kind: "items"; corpusId: string; fileId: string } | { kind: "style"; corpusId: string };
 export function corpusQueue(): Queue<CorpusJobData> {
   if (!g.__nbCorpusQueue) {
     g.__nbCorpusQueue = new Queue<CorpusJobData>(CORPUS_QUEUE, {

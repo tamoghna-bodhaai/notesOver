@@ -1,7 +1,7 @@
 import { chatJSON, MODELS, OpenRouterError, type Usage } from "./openrouter";
 import type { ScriptLanguage } from "../presets";
 import { solveProblem, solutionText, type Solution } from "./solver";
-import { SOURCE_SCOPE, sourceBlock, type ScriptSource } from "./sourcePrompt";
+import { passageBlock, passageIssue, SOURCE_SCOPE, sourceBlock, withPassages, type Passage, type ScriptSource } from "./sourcePrompt";
 
 const LANG: Record<ScriptLanguage | "en", string> = {
   en: "Write the narration in English.",
@@ -34,11 +34,13 @@ Return JSON: {"title":string,"scenes":[{"title":string,"visual":string,"narratio
 - A verified REFERENCE SOLUTION is given. Teach exactly that method, in that order, with its values and final answer; do not switch to another approach or re-derive a different result. Preserve the problem's assumptions and units, and state the final answer clearly in the final scene. Depth controls how many of the reference steps are shown in full, not which method is used.`;
 
 const SYSTEM = systemPrompt("Arc (compress for fewer scenes): hook question -> intuition -> visual picture -> key insight -> careful working -> check -> why it matters.");
-/** With a teacher's material, the material decides how the lesson unfolds. */
-const SOURCE_SYSTEM = `${systemPrompt("Arc: follow the order of explanation in the TEACHER'S MATERIAL, compressed to fit the scene count.")}
-- The TEACHER'S MATERIAL sets the content and the teaching style: order, wording of definitions, terms, symbols, kinds of examples and tone. Where it differs from your usual style, the material wins. A student should recognise their own book in this lesson.
+/** With a teacher's material, the material decides how the lesson unfolds. "Follow closely" also reuses its definitions and examples. */
+const sourceSystem = (reuse: boolean, passages: boolean) => `${systemPrompt("Arc: follow the order of explanation in the TEACHER'S MATERIAL, compressed to fit the scene count.")}
+- The TEACHER'S MATERIAL sets the content and the teaching style: order, wording of definitions, terms, symbols, ${reuse ? "the examples themselves" : "kinds of examples"} and tone. Where it differs from your usual style, the material wins. A student should recognise their own book in this lesson.
 - The depth limits, the narration language and the rules above still apply. Keep the material's technical terms, and say its symbols aloud in words.
-- Never mention the textbook itself, or page, section, activity, figure or example numbers, in the narration. Describe an activity only as the material describes it.`;
+- Never mention the textbook itself, or page, section, activity, figure or example numbers, in the narration. Describe an activity only as the material describes it.${reuse ? `
+- When a scene states one of the material's definitions or laws, say it in full in the narration${passages ? "" : ', and end "visual" with the exact wording to show on screen, in quotes and in English. "visual" may be longer than one sentence for this'}.
+- When a scene works through one of the material's examples, keep its situation and values in both "visual" and "narration".` : ""}`;
 
 export type ScriptScene = { idx: number; title: string; visual: string; narration: string; duration: number };
 export type Script = { title: string; scenes: ScriptScene[]; verificationIssue?: string; solution?: Solution };
@@ -64,11 +66,16 @@ export async function generateScript(problem: string, answer: string | undefined
   const tone = style === "rigorous" ? "Rigorous: state assumptions and show each algebraic step." : "Intuitive: prioritise pictures and the 'aha', keep algebra light.";
   // Settle a correct solution first (the supplied one if it checks out, else the dedicated solver), then script around it.
   // A lesson batch may have already solved and checked this problem (batch-solve), which skips two calls here.
+  const passages = source?.passages?.length ? source.passages : undefined;
   const solution = presolved ?? await solveProblem(problem, answer, suppliedSolution, onUsage, signal, source);
-  const user = `DEPTH: ${d.brief}\nScenes: ${d.min}-${d.max} (fewer only if the problem is genuinely simple). Narration per scene: ${d.words} words. Total narration: at most ~${d.total} words.\nStyle: ${source ? "as in the TEACHER'S MATERIAL below" : tone}\nLanguage: ${LANG[language] ?? LANG.en}\n\nProblem:\n${problem}\n\nREFERENCE SOLUTION (${solution.source === "supplied" ? "provided with the problem and verified" : "solved and verified"}):\n${solutionText(solution)}${source ? `\n\n${sourceBlock(source)}` : ""}${instructions?.trim() ? `\n\nStudent's request (follow it unless it conflicts with correctness or the depth limits): ${instructions.trim().slice(0, 1000)}` : ""}`;
-  const write = (fix?: string) => chatJSON<{ title: string; scenes: { title: string; visual?: string; narration: string }[] }>(
-    MODELS.plan, [{ role: "system", content: source ? SOURCE_SYSTEM : SYSTEM }, { role: "user", content: fix ? `${user}\n\nA reviewer rejected your previous draft: ${fix}\nWrite the full storyboard again with this fixed.` : user }], { maxTokens: 16000, onUsage, signal });
-  let script = await buildScript(await write(), d, solution);
+  const user = `DEPTH: ${d.brief}\nScenes: ${d.min}-${d.max} (fewer only if the problem is genuinely simple). Narration per scene: ${d.words} words. Total narration: at most ~${d.total} words.\nStyle: ${source ? "as in the TEACHER'S MATERIAL below" : tone}\nLanguage: ${LANG[language] ?? LANG.en}\n\nProblem:\n${problem}\n\nREFERENCE SOLUTION (${solution.source === "supplied" ? "provided with the problem and verified" : "solved and verified"}):\n${solutionText(solution)}${source ? `\n\n${sourceBlock(source)}` : ""}${passages ? `\n\n${passageBlock(passages)}` : ""}${instructions?.trim() ? `\n\nStudent's request (follow it unless it conflicts with correctness or the depth limits): ${instructions.trim().slice(0, 1000)}` : ""}`;
+  const write = (fix?: string) => chatJSON<Draft>(
+    MODELS.plan, [{ role: "system", content: source ? sourceSystem(source.covered && source.mode === "close", !!passages) : SYSTEM }, { role: "user", content: fix ? `${user}\n\nA reviewer rejected your previous draft: ${fix}\nWrite the full storyboard again with this fixed.` : user }], { maxTokens: 16000, onUsage, signal });
+  let draft = await write();
+  // Leaving the material's passages out is worth one rewrite, but never fails a video whose content is right.
+  const issue = passages && Array.isArray(draft.scenes) ? passageIssue(passages, draft.scenes.map(sceneText)) : null;
+  if (issue) draft = await write(issue);
+  let script = await buildScript(draft, d, solution, passages);
   // Up to two automatic rewrites with the reviewer's feedback before surfacing the issue.
   for (let rewrite = 0; rewrite < 2; rewrite++) {
     try {
@@ -76,7 +83,7 @@ export async function generateScript(problem: string, answer: string | undefined
       return script;
     } catch (error) {
       if (!(error instanceof OpenRouterError) || error.status !== 422) throw error;
-      script = await buildScript(await write(error.message), d, solution);
+      script = await buildScript(await write(error.message), d, solution, passages);
     }
   }
   try {
@@ -88,16 +95,20 @@ export async function generateScript(problem: string, answer: string | undefined
   return script;
 }
 
-async function buildScript(out: { title: string; scenes: { title: string; visual?: string; narration: string }[] }, d: (typeof DEPTH)[keyof typeof DEPTH], solution: Solution): Promise<Script> {
+type Draft = { title: string; scenes: { title: string; visual?: string; narration: string; uses?: unknown }[] };
+const sceneText = (s: Draft["scenes"][number]) => ({ visual: String(s?.visual ?? ""), narration: String(s?.narration ?? ""), uses: Array.isArray(s?.uses) ? s.uses.map(String) : [] });
+
+async function buildScript(out: Draft, d: (typeof DEPTH)[keyof typeof DEPTH], solution: Solution, passages?: Passage[]): Promise<Script> {
   if (!Array.isArray(out.scenes) || !out.scenes.length || out.scenes.length > d.max) {
     throw new OpenRouterError("The planner returned an incomplete or overlong storyboard. Retry planning.", 502);
   }
+  const visuals = passages ? withPassages(passages, out.scenes.map(sceneText)).map((s) => s.visual) : null;
   const scenes = out.scenes.map((s, idx) => {
     if (typeof s?.narration !== "string" || !s.narration.trim() || typeof s.visual !== "string" || !s.visual.trim()) {
       throw new OpenRouterError(`Scene ${idx + 1} is missing its narration or visual plan. Retry planning.`, 502);
     }
     const words = s.narration.trim().split(/\s+/).length;
-    return { idx, title: String(s.title || `Scene ${idx + 1}`), visual: s.visual ?? "", narration: s.narration.trim(), duration: Math.max(5, Math.round(words / 2.5)) };
+    return { idx, title: String(s.title || `Scene ${idx + 1}`), visual: visuals?.[idx] ?? s.visual ?? "", narration: s.narration.trim(), duration: Math.max(5, Math.round(words / 2.5)) };
   });
   return { title: String(out.title || "").slice(0, 80), scenes, solution };
 }

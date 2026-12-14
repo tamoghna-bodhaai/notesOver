@@ -144,15 +144,52 @@ function FileCard({ corpusId, file: f, sections, mine, busy, confirming, onConfi
       )}
       {sections.length > 0 && (
         <details className="group">
-          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1 t-small font-medium text-blue"><ChevronRight size={15} className="transition-transform group-open:rotate-90" aria-hidden />What we read</summary>
-          <ul className="mt-1 divide-y divide-[var(--border-subtle)]">{sections.map((s) => <SectionRow key={s.id} corpusId={corpusId} section={s} />)}</ul>
+          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1 t-small font-medium text-blue"><ChevronRight size={15} className="transition-transform group-open:rotate-90" aria-hidden />Contents</summary>
+          <SectionOutline sections={sections} corpusId={corpusId} />
         </details>
       )}
     </Card>
   );
 }
 
-function SectionRow({ corpusId, section: s }: { corpusId: string; section: CorpusSection }) {
+function SectionOutline({ sections, corpusId }: { sections: CorpusSection[]; corpusId: string }) {
+  const groups: { title?: string; rows: CorpusSection[] }[] = [];
+  for (const section of sections) {
+    const topic = /^\d+(?:\.\d+)+\s+\S/.test(section.heading);
+    if (!groups.length || topic) groups.push({ title: topic ? section.heading : undefined, rows: [] });
+    groups[groups.length - 1].rows.push(section);
+  }
+  return <div className="grid min-w-0 gap-3">{groups.map(({ title, rows }) => {
+    const list = <ul className="divide-y divide-[var(--border-subtle)]">{rows.map((s) =>
+      <SectionRow key={s.id} corpusId={corpusId} section={s} label={title && s === rows[0] && rows.length > 1 ? "Overview" : s.heading} />
+    )}</ul>;
+    return title && rows.length > 1 ? (
+      <details key={rows[0].id} className="group/topic min-w-0 rounded-xl border border-subtle">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl bg-raised px-4 py-3 font-semibold">
+          <ChevronRight size={16} className="shrink-0 group-open/topic:rotate-90" aria-hidden />
+          <span className="flex-1">{title}</span><span className="t-caption text-fg2">{rows.length} sections</span>
+        </summary>
+        <div className="px-3 sm:px-5">{list}</div>
+      </details>
+    ) : <div key={rows[0].id}>{list}</div>;
+  })}</div>;
+}
+
+function SectionBody({ text, kind }: { text: string; kind: CorpusSection["kind"] }) {
+  // Apply breaks only to prose so multiline formulas stay intact.
+  const formatted = text.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g).map((part, index) => {
+    if (index % 2) return part;
+    let prose = part.replace(/[ \t]+(?=\((?:[ivx]+|[a-h])\)\s)/g, "\n");
+    if (kind === "exercise") prose = prose.replace(/[ \t]+(?=\d+\.\s+[A-Z])/g, "\n\n");
+    if (kind === "example") prose = prose.replace(/(^|\s)Solution\b[:.]?[ \t]*/g, "\n\nSolution\n");
+    return prose;
+  }).join("").trim();
+  return <div className="mb-3 mt-2 min-w-0 overflow-x-auto border-l-2 border-subtle py-2 pl-4 text-base leading-7 whitespace-pre-line">
+    <MathText text={formatted} />
+  </div>;
+}
+
+function SectionRow({ corpusId, section: s, label }: { corpusId: string; label: string; section: CorpusSection }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -163,13 +200,14 @@ function SectionRow({ corpusId, section: s }: { corpusId: string; section: Corpu
   return (
     <li className="py-2">
       <button type="button" aria-expanded={open} onClick={toggle} className="flex min-h-9 w-full flex-wrap items-center gap-x-2 gap-y-1 text-left t-small hover:text-blue">
-        <span className="min-w-0 flex-1 font-medium">{s.heading}</span>
+        <ChevronRight size={14} aria-hidden className={open ? "shrink-0 rotate-90 text-blue" : "shrink-0 text-fg3"} />
+        <span className="min-w-0 flex-1 font-medium">{label}</span>
         <span className="rounded-full bg-chip px-2 py-0.5 t-caption text-on-chip">{KIND[s.kind]}</span>
         {pageLabel(s) && <span className="t-caption text-fg3">{pageLabel(s)}</span>}
       </button>
       {open && (error ? <p role="alert" className="t-small text-red">{error}</p>
         : text === null ? <p className="t-small text-fg2">Loading…</p>
-        : <div className="mt-2 max-h-96 overflow-y-auto rounded-[16px] bg-raised p-4 t-small"><MathText text={text} /></div>)}
+        : <SectionBody text={text} kind={s.kind} />)}
     </li>
   );
 }
