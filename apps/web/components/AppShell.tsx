@@ -369,7 +369,7 @@ export function AppFrame({ children, student, enrolled, fresh }: { children: Rea
       {drawer && <Drawer path={path} onClose={() => setDrawer(false)} student={student} enrolled={enrolled} fresh={fresh} />}
 
       <main id="main" tabIndex={-1} className="flex-1 min-h-0 min-w-0 focus:outline-none">
-        <div className={`mx-auto w-full max-w-[1200px] px-4 md:px-8 md:py-10 ${inChat ? "max-md:h-full" : "py-6"}`}>{children}</div>
+        <div className={`mx-auto w-full ${path.startsWith("/textbooks/") && path !== "/textbooks/new" ? "max-w-[1640px] md:py-6" : "max-w-[1200px] md:py-10"} px-4 md:px-8 ${inChat ? "max-md:h-full" : "py-6"}`}>{children}</div>
       </main>
       <BloomToaster />
       <SupportWidget />

@@ -446,5 +446,6 @@ export const corpusSections = pgTable("corpus_sections", {
   pageEnd: integer("page_end").notNull(),
   summary: text("summary").notNull().default(""),
   text: text("text").notNull(),
+  figures: jsonb("figures").$type<import("../../corpus").BookFigure[]>(),
   items: jsonb("items").$type<BookItem[]>(), // definitions, examples and questions in this section; null until looked for
 }, (t) => [index("corpus_sections_corpus_idx").on(t.corpusId), index("corpus_sections_file_idx").on(t.fileId, t.pos)]);

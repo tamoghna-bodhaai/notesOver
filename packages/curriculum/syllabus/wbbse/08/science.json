@@ -1,0 +1,113 @@
+{
+  "board": "wbbse",
+  "grade": 8,
+  "stage": "middle",
+  "subject": "science",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Chapter reference",
+    "url": "https://www.fibub.com/learn/wb-class-8/"
+  },
+  "units": [
+    {
+      "name": "Science and Environment",
+      "chapters": [
+        {
+          "id": "physical-environment",
+          "name": "Physical Environment",
+          "topics": [
+            "Force and pressure",
+            "Heat transfer",
+            "Light and mirrors",
+            "Magnetism"
+          ]
+        },
+        {
+          "id": "elements-and-reactions",
+          "name": "Elements and Reactions",
+          "topics": [
+            "Atoms and compounds",
+            "Chemical equations"
+          ]
+        },
+        {
+          "id": "common-gases",
+          "name": "Common Gases",
+          "topics": [
+            "Oxygen",
+            "Nitrogen"
+          ]
+        },
+        {
+          "id": "carbon-in-nature",
+          "name": "Carbon in Nature",
+          "topics": [
+            "Carbon compounds",
+            "Carbon cycle"
+          ]
+        },
+        {
+          "id": "natural-phenomena",
+          "name": "Natural Phenomena",
+          "topics": [
+            "Lightning",
+            "Rainbows"
+          ]
+        },
+        {
+          "id": "living-organisms",
+          "name": "Living Organisms",
+          "topics": [
+            "Cell structure",
+            "Tissues"
+          ]
+        },
+        {
+          "id": "microbes",
+          "name": "Microbes",
+          "topics": [
+            "Beneficial microbes",
+            "Infection"
+          ]
+        },
+        {
+          "id": "food-production",
+          "name": "Food Production",
+          "topics": [
+            "Plant nutrition",
+            "Soil fertility"
+          ]
+        },
+        {
+          "id": "adolescence",
+          "name": "Adolescence",
+          "topics": [
+            "Endocrine glands",
+            "Hormonal changes"
+          ]
+        },
+        {
+          "id": "biodiversity",
+          "name": "Biodiversity",
+          "topics": [
+            "Threatened species",
+            "Conservation"
+          ]
+        },
+        {
+          "id": "plant-kingdom",
+          "name": "Plant Kingdom",
+          "topics": [
+            "Plant classification",
+            "Photosynthesis"
+          ]
+        }
+      ]
+    }
+  ]
+}

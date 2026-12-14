@@ -1,6 +1,6 @@
 import { withTeacher } from "@/lib/server/auth";
 import { handle } from "@/lib/server/lessonRoute";
-import { deleteCorpus, getCorpus, updateCorpus } from "@/lib/server/corpus";
+import { deleteCorpus, getCorpus, reviewText, updateCorpus } from "@/lib/server/corpus";
 import { rateLimit } from "@/lib/server/queue";
 
 export const runtime = "nodejs";
@@ -10,6 +10,7 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export const GET = withTeacher<Ctx>(async (_req, user, { params }) => {
   const { id } = await params;
+  if (new URL(_req.url).searchParams.has("review")) return handle(() => reviewText(user.id, id));
   return handle(() => getCorpus(user.id, id));
 });
 

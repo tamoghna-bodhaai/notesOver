@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { ButtonLink, EmptyState, timeAgo } from "@/components/ui";
-import { boardLabel, subjectLabel } from "@/lib/labels";
+import { lessonLevel, subjectLabel } from "@/lib/labels";
 import { LeafMeter } from "@/components/LeafMeter";
 
 type LessonRow = {
@@ -78,7 +78,7 @@ function LessonRows({ rows }: { rows: LessonRow[] }) {
             <div className="min-w-0 grow basis-60">
               <p className="font-medium break-words">{lesson.title}</p>
               <p className="mt-0.5 t-small text-fg2">
-                {boardLabel(lesson.board)} Class {lesson.grade} · {subjectLabel(lesson.subject)} ·{" "}
+                {lessonLevel(lesson.board, lesson.grade)} · {subjectLabel(lesson.subject)} ·{" "}
                 {lesson.items ? `${lesson.ready} of ${lesson.items} videos ready` : "No videos yet"} · edited {timeAgo(lesson.updatedAt)}
               </p>
               {lesson.exercises > 0 && (

@@ -1,0 +1,66 @@
+{
+  "board": "wbbse",
+  "grade": 10,
+  "stage": "secondary",
+  "subject": "life-science",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Chapter reference",
+    "url": "https://school.careers360.com/boards/wbbse/west-bengal-madhyamik-syllabus"
+  },
+  "units": [
+    {
+      "name": "Life Science and Environment",
+      "chapters": [
+        {
+          "id": "control-and-coordination",
+          "name": "Control and Coordination",
+          "topics": [
+            "Plant movements",
+            "Nervous coordination",
+            "Hormones"
+          ]
+        },
+        {
+          "id": "continuity-of-life",
+          "name": "Continuity of Life",
+          "topics": [
+            "Cell division",
+            "Reproduction",
+            "Growth"
+          ]
+        },
+        {
+          "id": "heredity",
+          "name": "Heredity",
+          "topics": [
+            "Mendelian inheritance",
+            "Genetic disorders"
+          ]
+        },
+        {
+          "id": "evolution-and-adaptation",
+          "name": "Evolution and Adaptation",
+          "topics": [
+            "Natural selection",
+            "Adaptive features"
+          ]
+        },
+        {
+          "id": "environment-and-conservation",
+          "name": "Environment and Conservation",
+          "topics": [
+            "Nitrogen cycle",
+            "Pollution",
+            "Biodiversity conservation"
+          ]
+        }
+      ]
+    }
+  ]
+}

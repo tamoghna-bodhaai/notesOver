@@ -2,7 +2,7 @@
 import { pageLabel, STYLE_FIELDS, type CorpusStyle, type SourceMode } from "../corpus";
 
 /** Snapshotted into each job's request, so editing the material can't change a video halfway through or on a retry. */
-export type ScriptSource = { name: string; mode: SourceMode; covered: boolean; style: CorpusStyle; excerpts: string; /** Exact text a topic's script should reuse. */ passages?: Passage[] };
+export type ScriptSource = { figures?: import("../corpus").BookFigure[]; name: string; mode: SourceMode; covered: boolean; style: CorpusStyle; excerpts: string; /** Exact text a topic's script should reuse. */ passages?: Passage[] };
 export type Passage = { id: string; kind: "definition" | "example"; text: string; solution?: string };
 
 export const EXCERPT_CAP = 24_000;

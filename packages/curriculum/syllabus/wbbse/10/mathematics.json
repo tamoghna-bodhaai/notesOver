@@ -1,0 +1,120 @@
+{
+  "board": "wbbse",
+  "grade": 10,
+  "stage": "secondary",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Chapter reference",
+    "url": "https://school.careers360.com/boards/wbbse/west-bengal-madhyamik-syllabus"
+  },
+  "units": [
+    {
+      "name": "Arithmetic and Algebra",
+      "chapters": [
+        {
+          "id": "interest",
+          "name": "Interest",
+          "topics": [
+            "Simple interest",
+            "Compound interest"
+          ]
+        },
+        {
+          "id": "partnership",
+          "name": "Partnership",
+          "topics": [
+            "Investment ratios",
+            "Profit sharing"
+          ]
+        },
+        {
+          "id": "quadratic-equations",
+          "name": "Quadratic Equations",
+          "topics": [
+            "Factorisation",
+            "Quadratic formula"
+          ]
+        },
+        {
+          "id": "variation",
+          "name": "Variation",
+          "topics": [
+            "Direct variation",
+            "Inverse variation"
+          ]
+        },
+        {
+          "id": "ratio-and-proportion",
+          "name": "Ratio and Proportion",
+          "topics": [
+            "Continued proportion",
+            "Applications"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geometry and Measurement",
+      "chapters": [
+        {
+          "id": "circles",
+          "name": "Circles",
+          "topics": [
+            "Chord theorems",
+            "Cyclic quadrilaterals",
+            "Tangents"
+          ]
+        },
+        {
+          "id": "similarity",
+          "name": "Similarity",
+          "topics": [
+            "Similar triangles",
+            "Pythagoras theorem"
+          ]
+        },
+        {
+          "id": "constructions",
+          "name": "Constructions",
+          "topics": [
+            "Mean proportional",
+            "Tangents to circles"
+          ]
+        },
+        {
+          "id": "trigonometry",
+          "name": "Trigonometry",
+          "topics": [
+            "Standard angles",
+            "Heights and distances"
+          ]
+        },
+        {
+          "id": "mensuration",
+          "name": "Mensuration",
+          "topics": [
+            "Cuboids",
+            "Cylinders",
+            "Cones",
+            "Spheres"
+          ]
+        },
+        {
+          "id": "statistics",
+          "name": "Statistics",
+          "topics": [
+            "Mean",
+            "Median",
+            "Mode"
+          ]
+        }
+      ]
+    }
+  ]
+}

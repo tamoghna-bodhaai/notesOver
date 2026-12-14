@@ -1,0 +1,109 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "subject": "physics",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Earlier council syllabus",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2022/06/Part-2.pdf"
+  },
+  "units": [
+    {
+      "name": "Mechanics",
+      "chapters": [
+        {
+          "id": "units-and-measurements",
+          "name": "Units and Measurements",
+          "topics": [
+            "Dimensional analysis",
+            "Significant figures"
+          ]
+        },
+        {
+          "id": "kinematics",
+          "name": "Kinematics",
+          "topics": [
+            "Motion graphs",
+            "Projectile motion"
+          ]
+        },
+        {
+          "id": "laws-of-motion",
+          "name": "Laws of Motion",
+          "topics": [
+            "Friction",
+            "Circular motion"
+          ]
+        },
+        {
+          "id": "work-and-energy",
+          "name": "Work and Energy",
+          "topics": [
+            "Work-energy theorem",
+            "Collisions"
+          ]
+        },
+        {
+          "id": "rotational-motion",
+          "name": "Rotational Motion",
+          "topics": [
+            "Torque",
+            "Angular momentum"
+          ]
+        },
+        {
+          "id": "gravitation",
+          "name": "Gravitation",
+          "topics": [
+            "Kepler’s laws",
+            "Orbital speed"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Matter and Waves",
+      "chapters": [
+        {
+          "id": "bulk-matter",
+          "name": "Bulk Matter",
+          "topics": [
+            "Elasticity",
+            "Fluid dynamics",
+            "Thermal expansion"
+          ]
+        },
+        {
+          "id": "thermodynamics",
+          "name": "Thermodynamics",
+          "topics": [
+            "First law",
+            "Thermodynamic processes"
+          ]
+        },
+        {
+          "id": "kinetic-theory",
+          "name": "Kinetic Theory",
+          "topics": [
+            "Gas pressure",
+            "Equipartition"
+          ]
+        },
+        {
+          "id": "oscillations-and-waves",
+          "name": "Oscillations and Waves",
+          "topics": [
+            "Simple harmonic motion",
+            "Standing waves"
+          ]
+        }
+      ]
+    }
+  ]
+}

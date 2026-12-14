@@ -1,3 +1,4 @@
+import { examGroups } from "@/lib/competitive";
 /**
  * Lessons: a teacher picks topics from a syllabus chapter, adds worksheet problems, and batch-runs
  * the normal video pipeline over any selection of items. Every visual is an ordinary render job; a lesson only
@@ -28,9 +29,9 @@ import { currentUserFromCookies, hashToken } from "./auth";
 import type { Script } from "./script";
 import { solveProblem } from "./solver";
 import { describeStudentQuestion } from "./studentAnswers";
-import type { LessonSource, SourceRef } from "../corpus";
+import { materialTopics, type SourceMatch, type LessonSource, type SourceRef } from "../corpus";
 import { bookItems, candidates, pickQuestions, scriptSource, type BookQuestion } from "./corpusItems";
-import { ensureMatches, lessonCorpus, parseSource, sourceFor, sourceKey, sourceState } from "./corpus";
+import { MATCH_VERSION, outline, usableCorpus, ensureMatches, lessonCorpus, parseSource, sourceFor, sourceKey, sourceState } from "./corpus";
 import { EXCERPT_CAP, sourceBlock } from "./sourcePrompt";
 
 export type LessonSettings = { length: "short" | "medium" | "deep"; style: "intuitive" | "rigorous"; narrator: string };
@@ -39,8 +40,8 @@ export type LessonRow = typeof schema.lessons.$inferSelect;
 
 export class LessonError extends Error { constructor(msg: string, public status = 400) { super(msg); } }
 
-export const BOARD_LABEL: Record<string, string> = { cbse: "CBSE", cisce: "ICSE/ISC" };
-export const SUBJECT_LABEL: Record<string, string> = { mathematics: "Maths", science: "Science", physics: "Physics", chemistry: "Chemistry", biology: "Biology" };
+import { BOARD_LABEL, SUBJECT_LABEL } from "../labels";
+export { BOARD_LABEL, SUBJECT_LABEL };
 /** Used for the pre-run estimate until this user has finished videos to average over. */
 const DEFAULT_COST_PER_VIDEO = Number(process.env.LESSON_EST_COST_PER_VIDEO ?? 0.5);
 const MAX_ITEMS = LESSON_ITEM_LIMIT;
@@ -55,6 +56,7 @@ export function cleanSettings(s: Partial<LessonSettings> | undefined): LessonSet
 }
 
 export function findChapter(board: string, grade: number, subject: string, chapterId: string) {
+  if (board === "competitive") return null;
   const syl = getSyllabus(board as BoardId, grade, subject);
   const chapter = syl?.units.flatMap((u) => u.chapters).find((c) => c.id === chapterId);
   return syl && chapter ? { syl, chapter } : null;
@@ -102,7 +104,10 @@ export function cacheKey(userId: string, l: Pick<LessonRow, "board" | "chapterRe
 }
 
 /** Always worked out from the lesson as it is now: an item keeps the key its last video was made with, which may have used other settings or another source. */
-const generationKey = (userId: string, lesson: LessonRow, settings: LessonSettings, item: ItemRow, source?: string) => cacheKey(userId, lesson, settings, item, source);
+const generationKey = (userId: string, lesson: LessonRow, settings: LessonSettings, item: ItemRow, source?: string) => {
+  const sections = lesson.chapterRef.startsWith("material:") && item.sourceMatch?.sectionIds.join(",");
+  return cacheKey(userId, lesson, settings, item, source && sections ? `${source}:${sections}` : source);
+};
 
 /** Same wording as the Quick video buttons in Create lesson, so a lesson topic and a topic video are the same request. */
 const topicPrompt = (name: string, within: string | undefined, l: Pick<LessonRow, "board" | "grade" | "subject">, chapterName: string) =>
@@ -139,29 +144,60 @@ export async function listLessons(userId: string) {
 
 export type Selection = { kind: "topic"; name: string; within?: string };
 
-export async function createLesson(userId: string, b: { board: string; grade: number; subject: string; chapterId: string; title?: string; settings?: Partial<LessonSettings>; selection?: Selection[]; source?: unknown }, tx?: Tx) {
+export async function createLesson(userId: string, b: { board: string; grade: number; subject: string; chapterId: string; title?: string; settings?: Partial<LessonSettings>; selection?: Selection[]; materialTopics?: unknown; source?: unknown }, tx?: Tx) {
   const found = findChapter(b.board, b.grade, b.subject, b.chapterId);
-  if (!found) throw new LessonError("Pick a chapter from the syllabus.");
-  const ref = chapterRef(found.syl, found.chapter.id);
-  const settings = cleanSettings(b.settings);
-  // An omitted selection covers the whole chapter. Explicit picks are kept in syllabus order.
-  const sel = Array.isArray(b.selection) ? b.selection : null;
-  const topics = normalizeTopics(found.chapter.topics);
-  const rows: { kind: "topic"; text: string }[] = [];
-  for (const t of topics) {
-    if (!sel || sel.some((x) => x?.kind === "topic" && x.name === t.name && !x.within)) rows.push({ kind: "topic", text: topicPrompt(t.name, undefined, b, found.chapter.name) });
-    for (const sub of t.subtopics) {
-      if (!sel || sel.some((x) => x?.kind === "topic" && x.name === sub && x.within === t.name)) rows.push({ kind: "topic", text: topicPrompt(sub, t.name, b, found.chapter.name) });
+  const source = await parseSource(userId, b.source);
+  const rows: { kind: "topic"; text: string; sourceMatch?: SourceMatch }[] = [];
+  let ref: string, chapterName: string;
+  if (b.board === "competitive") {
+    const group = examGroups.find(g => g.type === b.subject);
+    if (!group?.exams.includes(b.chapterId) || b.grade !== 0 || source || b.materialTopics !== undefined)
+      throw new LessonError("Choose a competitive exam.");
+    chapterName = b.chapterId;
+    ref = `competitive:${chapterName}`;
+    for (const item of b.selection ?? []) {
+      if (item?.kind !== "topic" || typeof item.name !== "string" || !item.name.trim() || item.name.length > 300)
+        throw new LessonError("Enter a topic of up to 300 characters per line.");
+      rows.push({ kind: "topic", text: `Explain "${item.name.trim()}" for a student preparing for ${chapterName} (${group.type}). Match the exam's level and question style.` });
+    }
+  } else if (b.materialTopics !== undefined) {
+    if (!source || !Array.isArray(b.materialTopics) || !b.materialTopics.length || !getSyllabus(b.board as BoardId, b.grade, b.subject))
+      throw new LessonError("Choose a class, subject and at least one material topic.");
+    const { corpus } = await usableCorpus(userId, source.corpusId);
+    const ids = new Set(b.materialTopics);
+    const selected = materialTopics(await outline(corpus.id)).filter(t => ids.has(t.section.id));
+    if (selected.length !== ids.size) throw new LessonError("The material changed. Refresh and select your topics again.");
+    chapterName = corpus.name;
+    b = { ...b, chapterId: chapterName };
+    ref = `material:${corpus.id}:${b.board}:${b.grade}:${b.subject}`;
+    for (const {section, ids} of selected) {
+      rows.push({ kind: "topic", text: topicPrompt(section.heading, undefined, b, chapterName),
+        sourceMatch: { pinned: true, corpusId: corpus.id, revision: corpus.revision, covered: true, sectionIds: ids, v: MATCH_VERSION } });
+    }
+  } else {
+    if (!found) throw new LessonError("Pick a chapter from the syllabus.");
+    ref = chapterRef(found.syl, found.chapter.id);
+    chapterName = found.chapter.name;
+
+    // An omitted selection covers the whole chapter. Explicit picks are kept in syllabus order.
+    const sel = Array.isArray(b.selection) ? b.selection : null;
+    const topics = normalizeTopics(found.chapter.topics);
+
+    for (const t of topics) {
+      if (!sel || sel.some((x) => x?.kind === "topic" && x.name === t.name && !x.within)) rows.push({ kind: "topic", text: topicPrompt(t.name, undefined, b, found.chapter.name) });
+      for (const sub of t.subtopics) {
+        if (!sel || sel.some((x) => x?.kind === "topic" && x.name === sub && x.within === t.name)) rows.push({ kind: "topic", text: topicPrompt(sub, t.name, b, found.chapter.name) });
+      }
     }
   }
+  const settings = cleanSettings(b.settings);
   if (!rows.length) throw new LessonError("Tick at least one topic or subtopic from this chapter.");
   if (rows.length > MAX_ITEMS) throw new LessonError(`A lesson holds up to ${MAX_ITEMS} items. Tick fewer topics.`);
 
-  const source = await parseSource(userId, b.source);
   const insert = async (tx: Tx) => {
     const [lesson] = await tx.insert(schema.lessons).values({
       userId, board: b.board, grade: b.grade, subject: b.subject, chapterId: b.chapterId, chapterRef: ref,
-      title: (b.title?.trim() || found.chapter.name).slice(0, 120), settings, source,
+      title: (b.title?.trim() || chapterName).slice(0, 120), settings, source,
     }).returning();
     await tx.insert(schema.lessonItems).values(rows.map((r, pos) => ({ lessonId: lesson.id, userId, pos, ...r, cacheKey: cacheKey(userId, lesson, settings, r) })));
     return lesson.id;
@@ -379,7 +415,7 @@ export async function suggestWorkedExamples(userId: string, id: string, exampleF
         ...(material ? [QUESTIONS_LIKE_MATERIAL] : []),
       ].join(" ") },
       { role: "user", content: JSON.stringify({
-        board: BOARD_LABEL[lesson.board] ?? lesson.board, grade: lesson.grade, subject: SUBJECT_LABEL[lesson.subject] ?? lesson.subject,
+        board: BOARD_LABEL[lesson.board] ?? lesson.board, grade: lesson.grade || undefined, subject: SUBJECT_LABEL[lesson.subject] ?? lesson.subject,
         explainers: toWrite.map(({ item, taken, counts }, index) => ({
           number: index + 1, scope: item.text, questionCounts: counts,
           existingQuestions: taken.slice(0, MAX_EXERCISE_QUESTIONS).map((text) => text.slice(0, 600)),
@@ -486,7 +522,7 @@ Colors are ink, blue, teal and orange. Colors, booleans and alignment are option
 Return {"questions":[{"type":"conceptCheck","question":"question text","options":["four","distinct","plain-text","choices"],"answer":"B","steps":["Explain how to reach the answer."],"figure":null}]}. Set type to conceptCheck, apply, explain or transfer. Only conceptCheck questions have options. Give exactly four single-line options without letter prefixes, with exactly one correct choice, and put just its letter (A, B, C or D) in answer. Use the actual final result in answer for the other question types. Provide 1 to 12 single-line steps without numbering. Replace figure null with the figure object for that question when needed.${material ? `\n${QUESTIONS_LIKE_MATERIAL}` : ""}` },
       { role: "user", content: JSON.stringify({
         board: BOARD_LABEL[lesson.board] ?? lesson.board,
-        class: lesson.grade,
+        class: lesson.grade || undefined,
         subject: lesson.subject,
         chapter: found?.chapter.name ?? lesson.chapterId,
         taughtScope: topic.text,
@@ -769,9 +805,14 @@ export async function generateBatch(userId: string, id: string, itemIds: string[
       const problem = it.exerciseFigure ? `${it.text}\n\nFigure description: ${it.exerciseFigure.description}` : it.text;
       const req: JobRequest = { problem, studyText: lessonStudyText(it), answer: it.answer ?? undefined, solution: it.solution ?? undefined, length: s.length, style: s.style, narrator: s.narrator, review: false,
         ...(corpus && source && matches ? { source: await scriptSource(userId, corpus, source.mode, matches.get(it.id)!, isExplainer(it)) } : {}) };
+      // Only show an original picture on the opening card for an explicitly chosen topic.
+      const picture = it.sourceMatch?.pinned && it.sourceMatch.corpusId === source?.corpusId && it.kind === "topic" && source?.mode === "close"
+        ? req.source?.figures?.[0] : undefined;
+      const introSource = picture ? new File([Buffer.from(picture.jpeg, "base64")], "figure.jpg", { type: "image/jpeg" }) : undefined;
+      if (introSource) req.introFigures = { kind: "image", crops: [{ page: 1, box: [0, 0, 1000, 1000] }] };
       const solveWithBatch = batchSolve && it.kind === "problem";
       const attachedProblem = !!(it.exerciseFor || it.exampleFor);
-      const attempt = await createJob(userId, videoId, req, { batchId, defer: solveWithBatch || attachedProblem });
+      const attempt = await createJob(userId, videoId, req, { batchId, introSource, defer: solveWithBatch || attachedProblem });
       const key = generationKey(userId, l, s, it, from);
       if (!(await linkVideo(it, userId, videoId, key)) && attachedProblem) {
         await deleteJob(userId, videoId).catch(() => {});
@@ -847,7 +888,7 @@ export async function lessonForStudent({ lesson: l, studentId }: { lesson: typeo
     };
   }));
   const found = findChapter(l.board, l.grade, l.subject, l.chapterId);
-  return { id: l.id, title: l.title, board: l.board, grade: l.grade, subject: l.subject, chapterName: found?.chapter.name ?? "", steps: lessonSteps(out), hasTutor: studentId !== null, studentId };
+  return { id: l.id, title: l.title, board: l.board, grade: l.grade, subject: l.subject, chapterName: found?.chapter.name ?? (l.board === "competitive" || l.chapterRef.startsWith("material:") ? l.chapterId : ""), steps: lessonSteps(out), hasTutor: studentId !== null, studentId };
 }
 
 /** Resolve an item's finished render, including a cache hit owned by a different teacher. */

@@ -131,7 +131,7 @@ export async function findItems(corpus: Pick<CorpusRow, "id">, userId: string, w
   };
   const next = async (): Promise<void> => { const g = groups.shift(); if (g) { await read(g); return next(); } };
   const results = await Promise.allSettled(Array.from({ length: PARALLEL }, next));
-  await recordCorpusCost(userId, corpus.id, usages);
+  await recordCorpusCost(userId, corpus.id, usages, "items", "fileId" in where ? where.fileId : undefined);
   const failed = results.find((r) => r.status === "rejected");
   if (failed) throw failed.reason;
 }
@@ -235,7 +235,7 @@ export async function pickQuestions(corpus: CorpusRow, userId: string, wants: (W
       try { return [{ ...q, solution: (await solveProblem(q.text, q.answer, undefined, (u) => usages.push(u), AbortSignal.timeout(60_000))).steps.map(line).filter(Boolean).join("\n") }]; }
       catch (e) { console.warn("[corpus] a question from the material couldn't be solved", e instanceof Error ? e.message : e); return []; }
     }))).flat()));
-  } finally { await recordCorpusCost(userId, corpus.id, usages); }
+  } finally { await recordCorpusCost(userId, corpus.id, usages, "questions"); }
 }
 
 const PASSAGE_CAP = 12_000;

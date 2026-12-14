@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { eq, inArray } from "drizzle-orm";
-import { corpusStyleSchema, EMPTY_STYLE, mergeStyle } from "../corpus";
+import { materialTopics, corpusStyleSchema, EMPTY_STYLE, mergeStyle } from "../corpus";
 import { cleanSections, joinContinued, textPages } from "./corpusReader";
-import { getCorpus, lessonCorpus, listCorpora, parseSource, sourceKey, updateCorpus } from "./corpus";
+import { getCorpus, reviewText, reviewSource, lessonCorpus, listCorpora, parseSource, sourceKey, updateCorpus } from "./corpus";
 import { db, schema } from "./db";
 import { cacheKey, type LessonSettings } from "./lessons";
 import { buildExcerpts, sourceBlock } from "./sourcePrompt";
@@ -120,6 +120,10 @@ test("shared material: colleagues can use it, not change it; students and outsid
   assert.deepEqual([await sees(owner), await sees(colleague)], [true, false], "private until shared");
   await updateCorpus(owner, c.id, { shared: true });
   assert.deepEqual([await sees(colleague), await sees(student), await sees(outsider)], [true, false, false]);
+  assert.deepEqual(await reviewText(colleague, c.id), { viewer: colleague, texts: {} });
+  await assert.rejects(reviewText(student, c.id), /no longer shared/);
+  await assert.rejects(reviewSource(colleague, c.id, randomUUID()), /Only the teacher who added/);
+  await assert.rejects(reviewSource(owner, c.id, randomUUID()), /Source file unavailable/);
   const source = await parseSource(colleague, { corpusId: c.id, mode: "guide" });
   assert.deepEqual(source, { corpusId: c.id, name: "Book", mode: "guide" });
   await assert.rejects(updateCorpus(colleague, c.id, { name: "Mine now" }), /Only the teacher who added/);
@@ -134,4 +138,21 @@ test("shared material: colleagues can use it, not change it; students and outsid
   await updateCorpus(owner, c.id, { shared: true });
   await db().delete(schema.orgMembers).where(eq(schema.orgMembers.userId, owner));
   assert.equal(await sees(colleague), false, "an owner who leaves the school takes their material with them");
+});
+
+test("material topics retain duplicate headings and keep related sections within each file", () => {
+  const topic = { ...section("text"), fileId: "A", id: "1" };
+  const result = materialTopics([topic, { ...topic, id: "2", kind: "example" },
+    { ...topic, id: "3" }, { ...topic, id: "4", fileId: "B", kind: "activity" }]);
+  assert.deepEqual(result.map(t => t.ids), [["1", "2"], ["3"], ["4"]]);
+});
+
+test("figure regions are validated and preserved across continued sections", () => {
+  const figure = { page: 2, caption: "Diagram", box: [10, 20, 500, 700] };
+  const cleaned = cleanSections([{ ...section("b", true, 2), figures: [
+    figure, { ...figure, page: 3 }, { ...figure, box: [300, 0, 200, 800] },
+    { ...figure, box: [0, 0, 1200, 600] }, null,
+  ] }], [2]);
+  const merged = joinContinued([{ ...section("a"), figures: [] }, ...cleaned]);
+  assert.deepEqual(merged[0].figures, [{ ...figure, jpeg: "" }]);
 });

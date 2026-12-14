@@ -1,0 +1,140 @@
+{
+  "board": "cbse",
+  "grade": 8,
+  "stage": "middle",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Chapter reference",
+    "url": "https://www.mathsbodhi.in/blogs/cbse-class-8-maths-syllabus-ganita-prakash"
+  },
+  "units": [
+    {
+      "name": "Ganita Prakash I",
+      "chapters": [
+        {
+          "id": "a-square-and-a-cube",
+          "name": "A Square and a Cube",
+          "topics": [
+            "Perfect squares and square roots",
+            "Cubes and cube roots"
+          ]
+        },
+        {
+          "id": "power-play",
+          "name": "Power Play",
+          "topics": [
+            "Laws of exponents",
+            "Scientific notation"
+          ]
+        },
+        {
+          "id": "a-story-of-numbers",
+          "name": "A Story of Numbers",
+          "topics": [
+            "Ancient numerals",
+            "Place value and zero"
+          ]
+        },
+        {
+          "id": "quadrilaterals",
+          "name": "Quadrilaterals",
+          "topics": [
+            "Angle sums",
+            "Properties of parallelograms"
+          ]
+        },
+        {
+          "id": "number-play",
+          "name": "Number Play",
+          "topics": [
+            "Divisibility patterns",
+            "Digit puzzles"
+          ]
+        },
+        {
+          "id": "we-distribute-yet-things-multiply",
+          "name": "We Distribute, Yet Things Multiply",
+          "topics": [
+            "Expanding brackets",
+            "Algebraic identities"
+          ]
+        },
+        {
+          "id": "proportional-reasoning-i",
+          "name": "Proportional Reasoning I",
+          "topics": [
+            "Equivalent ratios",
+            "Direct proportion"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ganita Prakash II",
+      "chapters": [
+        {
+          "id": "fractions-in-disguise",
+          "name": "Fractions in Disguise",
+          "topics": [
+            "Percentage change",
+            "Simple and compound interest"
+          ]
+        },
+        {
+          "id": "the-baudhayana-pythagoras-theorem",
+          "name": "The Baudhayana-Pythagoras Theorem",
+          "topics": [
+            "Right triangles",
+            "Finding missing sides"
+          ]
+        },
+        {
+          "id": "proportional-reasoning-ii",
+          "name": "Proportional Reasoning II",
+          "topics": [
+            "Inverse proportion",
+            "Pie charts"
+          ]
+        },
+        {
+          "id": "exploring-some-geometric-themes",
+          "name": "Exploring Some Geometric Themes",
+          "topics": [
+            "Visualising solids",
+            "Fractals"
+          ]
+        },
+        {
+          "id": "tales-by-dots-and-lines",
+          "name": "Tales by Dots and Lines",
+          "topics": [
+            "Arithmetic mean",
+            "Line graphs"
+          ]
+        },
+        {
+          "id": "algebra-play",
+          "name": "Algebra Play",
+          "topics": [
+            "Modelling with variables",
+            "Linear equations"
+          ]
+        },
+        {
+          "id": "area",
+          "name": "Area",
+          "topics": [
+            "Area of triangles",
+            "Area of trapeziums"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Earlier council syllabus",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2022/06/Part-2.pdf"
+  },
+  "units": [
+    {
+      "name": "Functions and Algebra",
+      "chapters": [
+        {
+          "id": "relations-and-functions",
+          "name": "Relations and Functions",
+          "topics": [
+            "Equivalence relations",
+            "Inverse functions"
+          ]
+        },
+        {
+          "id": "inverse-trigonometry",
+          "name": "Inverse Trigonometry",
+          "topics": [
+            "Principal values",
+            "Identities"
+          ]
+        },
+        {
+          "id": "matrices",
+          "name": "Matrices",
+          "topics": [
+            "Matrix multiplication",
+            "Inverse matrices"
+          ]
+        },
+        {
+          "id": "determinants",
+          "name": "Determinants",
+          "topics": [
+            "Minors and cofactors",
+            "Linear systems"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Calculus",
+      "chapters": [
+        {
+          "id": "differentiation",
+          "name": "Differentiation",
+          "topics": [
+            "Continuity",
+            "Chain rule",
+            "Implicit differentiation"
+          ]
+        },
+        {
+          "id": "applications-of-derivatives",
+          "name": "Applications of Derivatives",
+          "topics": [
+            "Rates of change",
+            "Maxima and minima"
+          ]
+        },
+        {
+          "id": "integration",
+          "name": "Integration",
+          "topics": [
+            "Substitution",
+            "Integration by parts",
+            "Definite integrals"
+          ]
+        },
+        {
+          "id": "area-under-curves",
+          "name": "Area Under Curves",
+          "topics": [
+            "Bounded regions",
+            "Area between curves"
+          ]
+        },
+        {
+          "id": "differential-equations",
+          "name": "Differential Equations",
+          "topics": [
+            "Separable equations",
+            "Linear equations"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geometry and Applications",
+      "chapters": [
+        {
+          "id": "vectors",
+          "name": "Vectors",
+          "topics": [
+            "Dot product",
+            "Cross product"
+          ]
+        },
+        {
+          "id": "three-dimensional-geometry",
+          "name": "Three-dimensional Geometry",
+          "topics": [
+            "Direction cosines",
+            "Equations of lines"
+          ]
+        },
+        {
+          "id": "linear-programming",
+          "name": "Linear Programming",
+          "topics": [
+            "Feasible regions",
+            "Optimisation"
+          ]
+        },
+        {
+          "id": "probability",
+          "name": "Probability",
+          "topics": [
+            "Conditional probability",
+            "Bayes’ theorem"
+          ]
+        }
+      ]
+    }
+  ]
+}

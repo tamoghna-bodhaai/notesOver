@@ -1,0 +1,126 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Earlier council syllabus",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2022/06/Part-2.pdf"
+  },
+  "units": [
+    {
+      "name": "Algebra and Functions",
+      "chapters": [
+        {
+          "id": "sets",
+          "name": "Sets",
+          "topics": [
+            "Operations",
+            "Venn diagrams"
+          ]
+        },
+        {
+          "id": "relations-and-functions",
+          "name": "Relations and Functions",
+          "topics": [
+            "Domain and range",
+            "Function graphs"
+          ]
+        },
+        {
+          "id": "trigonometry",
+          "name": "Trigonometry",
+          "topics": [
+            "Identities",
+            "Equations"
+          ]
+        },
+        {
+          "id": "complex-numbers",
+          "name": "Complex Numbers",
+          "topics": [
+            "Argand plane",
+            "Quadratic equations"
+          ]
+        },
+        {
+          "id": "combinatorics",
+          "name": "Combinatorics",
+          "topics": [
+            "Permutations",
+            "Combinations"
+          ]
+        },
+        {
+          "id": "binomial-theorem",
+          "name": "Binomial Theorem",
+          "topics": [
+            "Expansion",
+            "General term"
+          ]
+        },
+        {
+          "id": "sequences",
+          "name": "Sequences",
+          "topics": [
+            "Arithmetic progression",
+            "Geometric progression"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geometry and Analysis",
+      "chapters": [
+        {
+          "id": "straight-lines",
+          "name": "Straight Lines",
+          "topics": [
+            "Slope",
+            "Equations of lines"
+          ]
+        },
+        {
+          "id": "conic-sections",
+          "name": "Conic Sections",
+          "topics": [
+            "Circle",
+            "Parabola",
+            "Ellipse",
+            "Hyperbola"
+          ]
+        },
+        {
+          "id": "calculus",
+          "name": "Calculus",
+          "topics": [
+            "Limits",
+            "Derivatives"
+          ]
+        },
+        {
+          "id": "statistics",
+          "name": "Statistics",
+          "topics": [
+            "Variance",
+            "Standard deviation"
+          ]
+        },
+        {
+          "id": "probability",
+          "name": "Probability",
+          "topics": [
+            "Sample spaces",
+            "Addition rule"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "board": "wbbse",
+  "grade": 10,
+  "stage": "secondary",
+  "subject": "physical-science",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Chapter reference",
+    "url": "https://school.careers360.com/boards/wbbse/west-bengal-madhyamik-syllabus"
+  },
+  "units": [
+    {
+      "name": "Environment and Physics",
+      "chapters": [
+        {
+          "id": "environmental-concerns",
+          "name": "Environmental Concerns",
+          "topics": [
+            "Greenhouse effect",
+            "Energy resources"
+          ]
+        },
+        {
+          "id": "behaviour-of-gases",
+          "name": "Behaviour of Gases",
+          "topics": [
+            "Boyle’s law",
+            "Charles’s law"
+          ]
+        },
+        {
+          "id": "heat",
+          "name": "Heat",
+          "topics": [
+            "Thermal expansion",
+            "Conduction"
+          ]
+        },
+        {
+          "id": "light",
+          "name": "Light",
+          "topics": [
+            "Refraction",
+            "Lenses",
+            "Dispersion"
+          ]
+        },
+        {
+          "id": "current-electricity",
+          "name": "Current Electricity",
+          "topics": [
+            "Ohm’s law",
+            "Resistance networks",
+            "Electric power"
+          ]
+        },
+        {
+          "id": "atomic-nucleus",
+          "name": "Atomic Nucleus",
+          "topics": [
+            "Radioactivity",
+            "Nuclear energy"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chemistry",
+      "chapters": [
+        {
+          "id": "chemical-calculations",
+          "name": "Chemical Calculations",
+          "topics": [
+            "Gas volumes",
+            "Stoichiometry"
+          ]
+        },
+        {
+          "id": "periodic-table",
+          "name": "Periodic Table",
+          "topics": [
+            "Periodic trends",
+            "Groups and periods"
+          ]
+        },
+        {
+          "id": "chemical-bonding",
+          "name": "Chemical Bonding",
+          "topics": [
+            "Ionic bonding",
+            "Covalent bonding"
+          ]
+        },
+        {
+          "id": "electricity-and-reactions",
+          "name": "Electricity and Reactions",
+          "topics": [
+            "Electrolysis",
+            "Electroplating"
+          ]
+        },
+        {
+          "id": "inorganic-chemistry",
+          "name": "Inorganic Chemistry",
+          "topics": [
+            "Ammonia",
+            "Hydrogen chloride"
+          ]
+        },
+        {
+          "id": "metallurgy",
+          "name": "Metallurgy",
+          "topics": [
+            "Extraction of metals",
+            "Corrosion"
+          ]
+        },
+        {
+          "id": "organic-chemistry",
+          "name": "Organic Chemistry",
+          "topics": [
+            "Hydrocarbons",
+            "Functional groups"
+          ]
+        }
+      ]
+    }
+  ]
+}

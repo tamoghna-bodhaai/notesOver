@@ -1,0 +1,81 @@
+{
+  "board": "wbbse",
+  "grade": 9,
+  "stage": "secondary",
+  "subject": "life-science",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Chapter reference",
+    "url": "https://www.fibub.com/learn/wb-class-9/"
+  },
+  "units": [
+    {
+      "name": "Life and Diversity",
+      "chapters": [
+        {
+          "id": "characteristics-of-life",
+          "name": "Characteristics of Life",
+          "topics": [
+            "Metabolism",
+            "Response to stimuli"
+          ]
+        },
+        {
+          "id": "classification",
+          "name": "Classification",
+          "topics": [
+            "Taxonomy",
+            "Five kingdoms"
+          ]
+        },
+        {
+          "id": "biomolecules",
+          "name": "Biomolecules",
+          "topics": [
+            "Carbohydrates and fats",
+            "Proteins and enzymes"
+          ]
+        },
+        {
+          "id": "cells",
+          "name": "Cells",
+          "topics": [
+            "Organelles",
+            "Plant and animal cells"
+          ]
+        },
+        {
+          "id": "tissues",
+          "name": "Tissues",
+          "topics": [
+            "Plant tissues",
+            "Animal tissues"
+          ]
+        },
+        {
+          "id": "life-processes",
+          "name": "Life Processes",
+          "topics": [
+            "Nutrition",
+            "Respiration",
+            "Transport",
+            "Excretion"
+          ]
+        },
+        {
+          "id": "health-and-environment",
+          "name": "Health and Environment",
+          "topics": [
+            "Disease prevention",
+            "Ecological interactions"
+          ]
+        }
+      ]
+    }
+  ]
+}

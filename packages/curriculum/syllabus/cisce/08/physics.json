@@ -1,0 +1,88 @@
+{
+  "board": "cisce",
+  "grade": 8,
+  "stage": "middle",
+  "subject": "physics",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "School syllabus",
+    "url": "https://rgs-bucket.sgp1.digitaloceanspaces.com/lmc/prod/websiteUpload/Middle%20School-Syllabus%20of%202026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Physical Science",
+      "chapters": [
+        {
+          "id": "matter",
+          "name": "Matter",
+          "topics": [
+            "Particle model",
+            "Changes of state"
+          ]
+        },
+        {
+          "id": "physical-quantities-and-measurement",
+          "name": "Physical Quantities and Measurement",
+          "topics": [
+            "Density",
+            "Relative density"
+          ]
+        },
+        {
+          "id": "force-and-pressure",
+          "name": "Force and Pressure",
+          "topics": [
+            "Turning effect of force",
+            "Liquid pressure"
+          ]
+        },
+        {
+          "id": "energy",
+          "name": "Energy",
+          "topics": [
+            "Work done",
+            "Kinetic and potential energy"
+          ]
+        },
+        {
+          "id": "light",
+          "name": "Light",
+          "topics": [
+            "Refraction",
+            "Dispersion"
+          ]
+        },
+        {
+          "id": "heat",
+          "name": "Heat",
+          "topics": [
+            "Thermal expansion",
+            "Heat transfer"
+          ]
+        },
+        {
+          "id": "sound",
+          "name": "Sound",
+          "topics": [
+            "Frequency and pitch",
+            "Amplitude and loudness"
+          ]
+        },
+        {
+          "id": "electricity",
+          "name": "Electricity",
+          "topics": [
+            "Series and parallel circuits",
+            "Electrical safety"
+          ]
+        }
+      ]
+    }
+  ],
+  "certificate": "ICSE"
+}

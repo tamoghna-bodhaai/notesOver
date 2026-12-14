@@ -11,5 +11,5 @@ export const GET = withTeacher(async (_req, user) => handle(async () => ({ lesso
 /** POST /api/lessons — {board, grade, subject, chapterId, title?, settings?, selection?, source?} → {id}. source: {corpusId, mode} to write from textbooks & notes; omit for AI generated. selection: the picked topics and subtopics (omit for the whole chapter). */
 export const POST = withTeacher(async (req, user) => {
   const b = await req.json().catch(() => ({}));
-  return handle(async () => ({ id: await createLesson(user.id, { board: String(b.board ?? ""), grade: Number(b.grade), subject: String(b.subject ?? ""), chapterId: String(b.chapterId ?? ""), title: typeof b.title === "string" ? b.title : undefined, settings: b.settings, source: b.source, selection: Array.isArray(b.selection) ? b.selection : undefined }) }), 201);
+  return handle(async () => ({ id: await createLesson(user.id, { board: String(b.board ?? ""), grade: Number(b.grade), subject: String(b.subject ?? ""), materialTopics: b.materialTopics, chapterId: String(b.chapterId ?? ""), title: typeof b.title === "string" ? b.title : undefined, settings: b.settings, source: b.source, selection: Array.isArray(b.selection) ? b.selection : undefined }) }), 201);
 });

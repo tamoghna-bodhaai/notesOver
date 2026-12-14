@@ -17,7 +17,7 @@ export function CorpusFields({ value, onChange, disabled }: { value: CorpusDetai
       <label className="grid gap-1.5 t-small font-medium">Board
         <select className={input} value={value.board ?? ""} disabled={disabled} onChange={(e) => onChange({ ...value, board: e.target.value || null })}>
           <option value="">Any board</option>
-          {(["cbse", "cisce"] as const).map((b) => <option key={b} value={b}>{BOARD_LABEL[b]}</option>)}
+          {(["cbse", "cisce", "wbbse", "wbchse"] as const).map((b) => <option key={b} value={b}>{BOARD_LABEL[b]}</option>)}
         </select>
       </label>
       <label className="grid gap-1.5 t-small font-medium">Class

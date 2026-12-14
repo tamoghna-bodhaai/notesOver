@@ -1,0 +1,127 @@
+{
+  "board": "cbse",
+  "grade": 8,
+  "stage": "middle",
+  "subject": "science",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Chapter reference",
+    "url": "https://philoid.com/ncert/book/hecu1"
+  },
+  "units": [
+    {
+      "name": "Curiosity",
+      "chapters": [
+        {
+          "id": "exploring-science",
+          "name": "Exploring Science",
+          "topics": [
+            "Testable questions",
+            "Controlled experiments"
+          ]
+        },
+        {
+          "id": "the-invisible-living-world",
+          "name": "The Invisible Living World",
+          "topics": [
+            "Cells under a microscope",
+            "Useful and harmful microorganisms"
+          ]
+        },
+        {
+          "id": "health-and-disease",
+          "name": "Health and Disease",
+          "topics": [
+            "Infectious diseases",
+            "Immunity and prevention"
+          ]
+        },
+        {
+          "id": "electricity-and-its-effects",
+          "name": "Electricity and Its Effects",
+          "topics": [
+            "Heating effect",
+            "Electromagnets"
+          ]
+        },
+        {
+          "id": "exploring-forces",
+          "name": "Exploring Forces",
+          "topics": [
+            "Contact forces",
+            "Non-contact forces"
+          ]
+        },
+        {
+          "id": "pressure-winds-and-storms",
+          "name": "Pressure, Winds and Storms",
+          "topics": [
+            "Atmospheric pressure",
+            "How cyclones form"
+          ]
+        },
+        {
+          "id": "particulate-nature-of-matter",
+          "name": "Particulate Nature of Matter",
+          "topics": [
+            "Particle motion",
+            "Changes of state"
+          ]
+        },
+        {
+          "id": "elements-compounds-and-mixtures",
+          "name": "Elements, Compounds and Mixtures",
+          "topics": [
+            "Classifying substances",
+            "Separating mixtures"
+          ]
+        },
+        {
+          "id": "the-amazing-world-of-solutes-solvents-and-solutions",
+          "name": "The Amazing World of Solutes, Solvents and Solutions",
+          "topics": [
+            "Solubility",
+            "Saturation"
+          ]
+        },
+        {
+          "id": "light-and-lenses",
+          "name": "Light and Lenses",
+          "topics": [
+            "Reflection in curved mirrors",
+            "Image formation by lenses"
+          ]
+        },
+        {
+          "id": "keeping-time-with-the-skies",
+          "name": "Keeping Time with the Skies",
+          "topics": [
+            "Phases of the Moon",
+            "Calendars"
+          ]
+        },
+        {
+          "id": "how-nature-works",
+          "name": "How Nature Works",
+          "topics": [
+            "Food webs",
+            "Cycles in nature"
+          ]
+        },
+        {
+          "id": "our-home-earth",
+          "name": "Our Home, Earth",
+          "topics": [
+            "Conditions for life",
+            "Protecting natural resources"
+          ]
+        }
+      ]
+    }
+  ]
+}

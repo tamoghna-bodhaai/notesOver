@@ -5,7 +5,7 @@ import { use, useCallback, useEffect, useRef, useState, type ReactNode } from "r
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowDown, BookOpen, ArrowUp, FileDown, Check, ChevronDown, Copy, Download, ExternalLink, Loader2, MonitorPlay, Pause, Pencil, Play, PlayCircle, Plus, RotateCcw, Clapperboard, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import { ActionMenu, Breadcrumbs, Button, ButtonAnchor, ButtonLink, Card, EmptyState, MathText, usePageTitle, type MenuAction } from "@/components/ui";
-import { boardLabel, lengthLabel, styleLabel, subjectLabel } from "@/lib/labels";
+import { lessonLevel, lengthLabel, styleLabel, subjectLabel } from "@/lib/labels";
 import { presetById } from "@/lib/presets";
 import { VideoOptions } from "@/components/Composer";
 import { ScriptSource, type SourceChoice } from "@/components/ScriptSource";
@@ -659,7 +659,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
       <div className="mt-2 flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
           <h1 className="t-h1">{lesson.title}</h1>
-          <p className="t-small text-fg2 mt-1">{boardLabel(lesson.board)} Class {lesson.grade} · {subjectLabel(lesson.subject)} · {lesson.chapterName}</p>
+          <p className="t-small text-fg2 mt-1">{lessonLevel(lesson.board, lesson.grade)} · {subjectLabel(lesson.subject)} · {lesson.chapterName}</p>
           <p className="t-small text-fg2 mt-0.5">
             <span className="font-medium text-fg">{done} of {lesson.items.length} videos ready</span>
             {running ? ` · ${running} generating` : ""} · {lengthName} · {lesson.source ? "Style from material" : styleLabel(lesson.settings.style)} · narrated by {voice}
@@ -896,7 +896,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
 
       <section id="lesson-settings" aria-labelledby="lesson-settings-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
         <h2 id="lesson-settings-heading" className="t-h2">Sharing</h2>
-        <StudentTicket title={lesson.title} meta={`${boardLabel(lesson.board)} Class ${lesson.grade} · ${subjectLabel(lesson.subject)}`}
+        <StudentTicket title={lesson.title} meta={`${lessonLevel(lesson.board, lesson.grade)} · ${subjectLabel(lesson.subject)}`}
           url={shareUrl} ready={sharedTotal - notShared} total={sharedTotal} busy={busy}
           onCopy={() => { void navigator.clipboard.writeText(shareUrl); setNotice("Lesson link copied. It includes finished videos and published exercises."); }}
           onStop={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: false }), () => setNotice("Sharing stopped. The old link no longer works."))}

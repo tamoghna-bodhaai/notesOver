@@ -1,0 +1,105 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "subject": "biology",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Earlier council syllabus",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2022/06/Part-2.pdf"
+  },
+  "units": [
+    {
+      "name": "Diversity and Structure",
+      "chapters": [
+        {
+          "id": "classification",
+          "name": "Classification",
+          "topics": [
+            "Taxonomy",
+            "Biological kingdoms"
+          ]
+        },
+        {
+          "id": "plant-diversity",
+          "name": "Plant Diversity",
+          "topics": [
+            "Algae and bryophytes",
+            "Seed plants"
+          ]
+        },
+        {
+          "id": "animal-diversity",
+          "name": "Animal Diversity",
+          "topics": [
+            "Invertebrates",
+            "Vertebrates"
+          ]
+        },
+        {
+          "id": "plant-structure",
+          "name": "Plant Structure",
+          "topics": [
+            "Morphology",
+            "Anatomy"
+          ]
+        },
+        {
+          "id": "animal-structure",
+          "name": "Animal Structure",
+          "topics": [
+            "Animal tissues",
+            "Organ systems"
+          ]
+        },
+        {
+          "id": "cell-biology",
+          "name": "Cell Biology",
+          "topics": [
+            "Cell organelles",
+            "Biomolecules",
+            "Cell division"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Physiology",
+      "chapters": [
+        {
+          "id": "plant-physiology",
+          "name": "Plant Physiology",
+          "topics": [
+            "Photosynthesis",
+            "Respiration",
+            "Plant growth"
+          ]
+        },
+        {
+          "id": "human-nutrition-and-transport",
+          "name": "Human Nutrition and Transport",
+          "topics": [
+            "Digestion",
+            "Gas exchange",
+            "Blood circulation"
+          ]
+        },
+        {
+          "id": "human-regulation",
+          "name": "Human Regulation",
+          "topics": [
+            "Excretion",
+            "Movement",
+            "Neural control",
+            "Hormones"
+          ]
+        }
+      ]
+    }
+  ]
+}

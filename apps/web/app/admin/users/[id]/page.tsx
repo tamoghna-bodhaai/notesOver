@@ -133,6 +133,19 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
         )}
       </Panel>
 
+      <Panel title="Textbook and corpus costs" className="overflow-hidden">
+        {d.corpusCosts.length === 0 ? <p className="t-small text-fg3">No corpus costs recorded.</p> : (
+          <div className="overflow-x-auto -m-4"><table className="w-full t-small min-w-[600px]">
+            <thead><tr className="text-left t-caption text-fg3 border-b border-subtle"><th className="font-medium px-4 py-2.5">Material</th><th className="font-medium px-4 py-2.5">Last call</th><th className="font-medium px-4 py-2.5 text-right">AI calls</th><th className="font-medium px-4 py-2.5 text-right">Cost</th></tr></thead>
+            <tbody>{d.corpusCosts.map((c) => <tr key={c.corpus_id} className="border-b border-subtle last:border-0">
+              <td className="px-4 py-2.5"><Link href={`/admin/users/${u.id}/corpus/${c.corpus_id}`} className="text-blue hover:underline">{c.name ?? "Deleted material"}</Link></td>
+              <td className="px-4 py-2.5 text-fg2">{dateTime(new Date(c.last_at * 1000))}</td><td className="px-4 py-2.5 text-right tabular-nums">{num(c.calls)}</td><td className="px-4 py-2.5 text-right tabular-nums">{usd(c.usd)}{c.pending ? ` (+${c.pending} pending)` : ""}</td>
+            </tr>)}</tbody>
+          </table></div>
+        )}
+        <p className="t-caption text-fg3 mt-4">All-time charges for this user, including use of shared material.</p>
+      </Panel>
+
       <div className="grid lg:grid-cols-2 gap-3">
         {scope.platform && (
           <Panel title={`Signed-in devices (${d.sessions.length})`}>

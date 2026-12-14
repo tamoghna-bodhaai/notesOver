@@ -11,7 +11,9 @@ export const corpusApi = {
   create: (d: CorpusDetails) => api<{ id: string }>("/api/corpora", { method: "POST", json: d }),
   update: (id: string, d: Partial<CorpusDetails> & { style?: CorpusStyle; shared?: boolean; detectStyle?: boolean }) => api<CorpusDetail>(`/api/corpora/${id}`, { method: "PATCH", json: d }),
   remove: (id: string) => api(`/api/corpora/${id}`, { method: "DELETE" }),
-  section: (id: string, sectionId: string) => api<{ text: string }>(`/api/corpora/${id}/sections/${sectionId}`),
+  review: (id: string) => api<{ viewer: string; texts: Record<string, string> }>(`/api/corpora/${id}?review=1`),
+  section: (id: string, sectionId: string) => api<{ text: string; figures: import("./corpus").BookFigure[] | null }>(`/api/corpora/${id}/sections/${sectionId}`),
+  pictures: (id: string, fileId: string) => api(`/api/corpora/${id}/files/${fileId}?pictures=1`, { method: "POST" }),
   retryFile: (id: string, fileId: string) => api(`/api/corpora/${id}/files/${fileId}`, { method: "POST" }),
   removeFile: (id: string, fileId: string) => api(`/api/corpora/${id}/files/${fileId}`, { method: "DELETE" }),
   addFile: (id: string, file: File) => {

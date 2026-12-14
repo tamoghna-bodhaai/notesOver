@@ -60,12 +60,12 @@ async function own(userId: string, id: string) {
 
 const fileView = (f: typeof corpusFiles.$inferSelect): CorpusFile => ({
   id: f.id, name: f.name, kind: f.kind, status: f.status as CorpusFile["status"], pages: f.pages, pagesRead: f.readPages.length, error: f.error,
-  stuck: (f.status === "queued" || f.status === "reading") && Date.now() - f.updatedAt.getTime() > STUCK_MS,
+  stuck: (f.status === "figures" || f.status === "queued" || f.status === "reading") && Date.now() - f.updatedAt.getTime() > STUCK_MS,
 });
 
 function statusOf(row: CorpusRow, files: { status: string }[]): CorpusSummary["status"] {
   const stylePending = row.styleStatus === "pending" && Date.now() - row.updatedAt.getTime() < STUCK_MS;
-  if (files.some((f) => f.status === "queued" || f.status === "reading") || stylePending) return "reading";
+  if (files.some((f) => f.status === "figures" || f.status === "queued" || f.status === "reading") || stylePending) return "reading";
   return files.some((f) => f.status === "ready") ? "ready" : "empty";
 }
 
@@ -86,9 +86,9 @@ export async function listCorpora(userId: string): Promise<CorpusSummary[]> {
   return rows.map(({ corpus, owner }) => summary(corpus, files.filter((f) => f.corpusId === corpus.id).map(fileView), userId, owner));
 }
 
-const sectionCols = { id: corpusSections.id, fileId: corpusSections.fileId, heading: corpusSections.heading, kind: corpusSections.kind, pageStart: corpusSections.pageStart, pageEnd: corpusSections.pageEnd, summary: corpusSections.summary };
+const sectionCols = { figureCount: sql<number | null>`jsonb_array_length(${corpusSections.figures})`, id: corpusSections.id, fileId: corpusSections.fileId, heading: corpusSections.heading, kind: corpusSections.kind, pageStart: corpusSections.pageStart, pageEnd: corpusSections.pageEnd, summary: corpusSections.summary };
 /** Sections of finished files in reading order. */
-const outline = (corpusId: string) => db().select(sectionCols).from(corpusSections).innerJoin(corpusFiles, eq(corpusFiles.id, corpusSections.fileId))
+export const outline = (corpusId: string) => db().select(sectionCols).from(corpusSections).innerJoin(corpusFiles, eq(corpusFiles.id, corpusSections.fileId))
   .where(and(eq(corpusSections.corpusId, corpusId), eq(corpusFiles.status, "ready"))).orderBy(asc(corpusFiles.createdAt), asc(corpusFiles.id), asc(corpusSections.pos));
 
 export async function getCorpus(userId: string, id: string): Promise<CorpusDetail> {
@@ -109,9 +109,28 @@ export async function getCorpus(userId: string, id: string): Promise<CorpusDetai
   };
 }
 
+/** Text only, loaded once for book-wide checks and search. Figure bytes stay lazy. */
+export async function reviewText(userId: string, id: string) {
+  await accessible(userId, id);
+  const rows = await db().select({ id: corpusSections.id, text: corpusSections.text })
+    .from(corpusSections).innerJoin(corpusFiles, eq(corpusFiles.id, corpusSections.fileId))
+    .where(and(eq(corpusSections.corpusId, id), eq(corpusFiles.status, "ready")));
+  return { viewer: userId, texts: Object.fromEntries(rows.map(s => [s.id, s.text])) };
+}
+
+/** School sharing covers extracted lessons and sections. Only the uploader can retrieve the original. */
+export async function reviewSource(userId: string, id: string, fileId: string) {
+  await own(userId, id);
+  const [file] = UUID.test(fileId) ? await db().select().from(corpusFiles)
+    .where(and(eq(corpusFiles.id, fileId), eq(corpusFiles.corpusId, id), eq(corpusFiles.status, "ready"))) : [];
+  const bytes = file && await storage.getBuffer(file.storageKey);
+  if (!bytes) throw new LessonError("Source file unavailable.", 404);
+  return bytes;
+}
+
 export async function getSection(userId: string, id: string, sectionId: string) {
   await accessible(userId, id);
-  const [s] = UUID.test(sectionId) ? await db().select({ text: corpusSections.text }).from(corpusSections)
+  const [s] = UUID.test(sectionId) ? await db().select({ text: corpusSections.text, figures: corpusSections.figures }).from(corpusSections)
     .where(and(eq(corpusSections.id, sectionId), eq(corpusSections.corpusId, id))).limit(1) : [];
   if (!s) throw new LessonError("This section was read again. Refresh the page.", 404);
   return s;
@@ -123,7 +142,7 @@ function details(b: Details) {
   if (name === "") throw new LessonError("Give this material a name.");
   return {
     ...(name ? { name } : {}),
-    ...(b.board !== undefined ? { board: b.board === "cbse" || b.board === "cisce" ? b.board : null } : {}),
+    ...(b.board !== undefined ? { board: b.board === "cbse" || b.board === "cisce" || b.board === "wbbse" || b.board === "wbchse" ? b.board : null } : {}),
     ...(b.grade !== undefined ? { grade: Number.isInteger(b.grade) && Number(b.grade) >= 1 && Number(b.grade) <= 12 ? Number(b.grade) : null } : {}),
     ...(b.subject !== undefined ? { subject: typeof b.subject === "string" && b.subject ? b.subject.slice(0, 40) : null } : {}),
   };
@@ -236,8 +255,24 @@ async function ownFile(userId: string, id: string, fileId: string) {
   return f;
 }
 
+export async function readPictures(userId: string, id: string, fileId: string) {
+  const file = await ownFile(userId, id, fileId);
+  if (file.kind === "text" || (file.status !== "ready" && !(file.status === "figures" && fileView(file).stuck)))
+    throw new LessonError("Choose a finished PDF or image.", 409);
+  await checkSpend(userId);
+  const [started] = await db().update(corpusFiles).set({ status: "figures", error: null, updatedAt: new Date() })
+    .where(and(eq(corpusFiles.id, fileId), eq(corpusFiles.status, file.status))).returning({ id: corpusFiles.id });
+  if (!started) throw new LessonError("This file changed. Refresh and try again.", 409);
+  try { await enqueueCorpus({ kind: "figures", corpusId: id, fileId }); }
+  catch {
+    await db().update(corpusFiles).set({ status: "ready" }).where(eq(corpusFiles.id, fileId));
+    throw new LessonError("Couldn’t start reading pictures. Try again.", 503);
+  }
+}
+
 export async function retryFile(userId: string, id: string, fileId: string) {
   const f = await ownFile(userId, id, fileId);
+  if (f.status === "figures") return readPictures(userId, id, fileId);
   if (f.status !== "failed" && !fileView(f).stuck) throw new LessonError("This file is already being read.", 409);
   await checkSpend(userId);
   // Carry on from the pages already read, unless they gave nothing: then read them all again.
@@ -295,7 +330,7 @@ export async function lessonCorpus(userId: string, source: LessonSource) {
 /** "close" is versioned: videos made before it reused the material's own examples and definitions must not be served for it. */
 export const sourceKey = (corpus: Pick<CorpusRow, "id" | "revision">, mode: SourceMode) => `${corpus.id}:${corpus.revision}:${mode === "close" ? "close-3" : mode}`;
 /** Raised when matching changes, so earlier matches are found again. 2: exercise sections are included. */
-const MATCH_VERSION = 2;
+export const MATCH_VERSION = 2;
 const MAX_MATCHED = 10;
 const current = (m: SourceMatch | null, corpus: CorpusRow) => !!m && m.v === MATCH_VERSION && m.corpusId === corpus.id && m.revision === corpus.revision;
 /** Worked examples and exercise questions are about their topic, so they use its sections. */
@@ -305,7 +340,18 @@ const anchor = <T extends Pick<ItemRow, "id" | "exampleFor" | "exerciseFor">>(it
 export async function ensureMatches(userId: string, corpus: CorpusRow, all: ItemRow[], wanted: ItemRow[]) {
   const targets = [...new Map(wanted.map((it) => anchor(it, all)).map((it) => [it.id, it])).values()];
   const found = new Map<string, SourceMatch>();
-  const todo = targets.filter((it) => { if (current(it.sourceMatch, corpus)) { found.set(it.id, it.sourceMatch!); return false; } return true; });
+  // A new style or a picture scan changes the revision without changing the selected sections.
+  const pinned = targets.filter(it => it.sourceMatch?.pinned && it.sourceMatch.corpusId === corpus.id);
+  if (pinned.some(it => !current(it.sourceMatch, corpus))) {
+    const available = new Set((await outline(corpus.id)).map(s => s.id));
+    for (const it of pinned) {
+      const match = it.sourceMatch!;
+      if (!match.sectionIds.every(id => available.has(id)))
+        throw new LessonError("A selected section was removed. Choose another script source or create a lesson from the updated material.", 409);
+      found.set(it.id, { ...match, revision: corpus.revision, v: MATCH_VERSION });
+    }
+  }
+  const todo = targets.filter((it) => { if (found.has(it.id)) return false; if (current(it.sourceMatch, corpus)) { found.set(it.id, it.sourceMatch!); return false; } return true; });
   if (todo.length) {
     const sections = await outline(corpus.id);
     const usages: Usage[] = [];
@@ -324,7 +370,7 @@ Return JSON {"items":[{"item":1,"sections":[3,4],"covered":true}]} with every it
     } catch (e) {
       console.warn("[corpus] matching failed", e instanceof Error ? e.message : e);
       throw new LessonError("We couldn't match this lesson to your material. Try again.", 502);
-    } finally { await recordCorpusCost(userId, corpus.id, usages); }
+    } finally { await recordCorpusCost(userId, corpus.id, usages, "matching"); }
     for (const [i, it] of todo.entries()) {
       const r = reply.items?.find((x) => x?.item === i + 1);
       if (!r) throw new LessonError("We couldn't match this lesson to your material. Try again.", 502);
@@ -341,11 +387,11 @@ Return JSON {"items":[{"item":1,"sections":[3,4],"covered":true}]} with every it
 /** What a prompt needs from the material for one item: its style, and the matched pages. Unsolved exercises are left out unless `questions` are being written: they only take room from the explanation. */
 export async function sourceFor(corpus: CorpusRow, mode: SourceMode, match: SourceMatch, { cap, questions = false }: { cap?: number; questions?: boolean } = {}): Promise<ScriptSource> {
   const matched = match.covered && match.sectionIds.length
-    ? await db().select({ ...sectionCols, text: corpusSections.text }).from(corpusSections).innerJoin(corpusFiles, eq(corpusFiles.id, corpusSections.fileId))
-      .where(inArray(corpusSections.id, match.sectionIds)).orderBy(asc(corpusFiles.createdAt), asc(corpusFiles.id), asc(corpusSections.pos))
+    ? await db().select({ ...sectionCols, figures: corpusSections.figures, text: corpusSections.text }).from(corpusSections).innerJoin(corpusFiles, eq(corpusFiles.id, corpusSections.fileId))
+      .where(and(eq(corpusSections.corpusId, corpus.id), inArray(corpusSections.id, match.sectionIds))).orderBy(asc(corpusFiles.createdAt), asc(corpusFiles.id), asc(corpusSections.pos))
     : [];
-  const rows = questions ? matched : matched.filter((s) => s.kind !== "exercise");
-  return { name: corpus.name, mode, covered: rows.length > 0, style: corpusStyleSchema.parse(corpus.style), excerpts: buildExcerpts(rows, cap) };
+  const rows = questions || matched.every(s => s.kind === "exercise") ? matched : matched.filter((s) => s.kind !== "exercise");
+  return { name: corpus.name, mode, covered: rows.length > 0, style: corpusStyleSchema.parse(corpus.style), excerpts: buildExcerpts(rows, cap), figures: rows.flatMap(s => s.figures ?? []).slice(0, 4) };
 }
 
 /** What the lesson page shows: whether the material can be used, and where each item is taught. */
@@ -364,10 +410,10 @@ export async function sourceState(userId: string, lesson: LessonRow, all: ItemRo
 }
 
 /** Reading and matching count toward the teacher's monthly spend like any other model call. */
-export async function recordCorpusCost(userId: string, corpusId: string, usages: Usage[]) {
+export async function recordCorpusCost(userId: string, corpusId: string, usages: Usage[], operation: "reading" | "style" | "items" | "matching" | "questions", fileId?: string) {
   if (!usages.length) return;
   await db().insert(schema.videoCosts).values(usages.map((u) => ({
     userId, videoId: `corpus:${corpusId}`, at: Date.now() / 1000, stage: "corpus", kind: "llm", model: u.model, cost: u.cost, genId: u.genId ?? null,
-    meta: { tokens_in: u.tokensIn, tokens_out: u.tokensOut, src: "corpus" },
+    meta: { tokens_in: u.tokensIn, tokens_out: u.tokensOut, src: "corpus", operation, ...(fileId ? { file_id: fileId } : {}) },
   }))).catch((e) => console.warn("[costs] couldn't record corpus cost", corpusId, e instanceof Error ? e.message : e));
 }

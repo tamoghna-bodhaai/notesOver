@@ -1,0 +1,88 @@
+{
+  "board": "cisce",
+  "grade": 8,
+  "stage": "middle",
+  "subject": "biology",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "School syllabus",
+    "url": "https://rgs-bucket.sgp1.digitaloceanspaces.com/lmc/prod/websiteUpload/Middle%20School-Syllabus%20of%202026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Life Science",
+      "chapters": [
+        {
+          "id": "transport-in-plants",
+          "name": "Transport in Plants",
+          "topics": [
+            "Osmosis",
+            "Transpiration"
+          ]
+        },
+        {
+          "id": "reproduction",
+          "name": "Reproduction",
+          "topics": [
+            "Pollination and fertilisation",
+            "Asexual reproduction"
+          ]
+        },
+        {
+          "id": "ecosystems",
+          "name": "Ecosystems",
+          "topics": [
+            "Food chains",
+            "Energy flow"
+          ]
+        },
+        {
+          "id": "endocrine-system",
+          "name": "Endocrine System",
+          "topics": [
+            "Hormones",
+            "Adolescence"
+          ]
+        },
+        {
+          "id": "circulatory-system",
+          "name": "Circulatory System",
+          "topics": [
+            "Structure of the heart",
+            "Blood vessels"
+          ]
+        },
+        {
+          "id": "nervous-system",
+          "name": "Nervous System",
+          "topics": [
+            "Neurons",
+            "Reflex action"
+          ]
+        },
+        {
+          "id": "health-and-hygiene",
+          "name": "Health and Hygiene",
+          "topics": [
+            "Communicable diseases",
+            "Prevention"
+          ]
+        },
+        {
+          "id": "food-production",
+          "name": "Food Production",
+          "topics": [
+            "Crop improvement",
+            "Animal husbandry"
+          ]
+        }
+      ]
+    }
+  ],
+  "certificate": "ICSE"
+}

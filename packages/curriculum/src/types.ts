@@ -1,6 +1,6 @@
 export type BoardId = "cbse" | "cisce" | "wbbse" | "wbchse";
 export type StageId = "foundational" | "preparatory" | "middle" | "secondary" | "higher-secondary";
-export type Subject = "mathematics" | "science" | "physics" | "chemistry" | "biology";
+export type Subject = "physical-science" | "life-science" | "mathematics" | "science" | "physics" | "chemistry" | "biology";
 export type Discipline = "mathematics" | "physics" | "chemistry" | "biology" | "earth-science";
 export type Renderer = "manim" | "manim+rdkit" | "3d" | "svg-motion";
 

@@ -134,6 +134,13 @@
       "when": 1797234802475,
       "tag": "0018_book_items",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797240028237,
+      "tag": "0019_corpus_figures",
+      "breakpoints": true
     }
   ]
 }

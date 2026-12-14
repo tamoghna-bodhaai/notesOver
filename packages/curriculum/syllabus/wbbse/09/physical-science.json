@@ -1,0 +1,124 @@
+{
+  "board": "wbbse",
+  "grade": 9,
+  "stage": "secondary",
+  "subject": "physical-science",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Chapter reference",
+    "url": "https://www.fibub.com/learn/wb-class-9/"
+  },
+  "units": [
+    {
+      "name": "Physics",
+      "chapters": [
+        {
+          "id": "measurement",
+          "name": "Measurement",
+          "topics": [
+            "SI units",
+            "Measurement errors"
+          ]
+        },
+        {
+          "id": "force-and-motion",
+          "name": "Force and Motion",
+          "topics": [
+            "Velocity and acceleration",
+            "Newton’s laws"
+          ]
+        },
+        {
+          "id": "properties-of-matter",
+          "name": "Properties of Matter",
+          "topics": [
+            "Density",
+            "Buoyancy"
+          ]
+        },
+        {
+          "id": "work-and-energy",
+          "name": "Work and Energy",
+          "topics": [
+            "Power",
+            "Energy conservation"
+          ]
+        },
+        {
+          "id": "heat",
+          "name": "Heat",
+          "topics": [
+            "Temperature scales",
+            "Specific heat"
+          ]
+        },
+        {
+          "id": "sound",
+          "name": "Sound",
+          "topics": [
+            "Wave properties",
+            "Echoes"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chemistry",
+      "chapters": [
+        {
+          "id": "atomic-structure",
+          "name": "Atomic Structure",
+          "topics": [
+            "Isotopes",
+            "Electron shells"
+          ]
+        },
+        {
+          "id": "the-mole",
+          "name": "The Mole",
+          "topics": [
+            "Molar mass",
+            "Particle counts"
+          ]
+        },
+        {
+          "id": "solutions",
+          "name": "Solutions",
+          "topics": [
+            "Concentration",
+            "Solubility"
+          ]
+        },
+        {
+          "id": "acids-bases-and-salts",
+          "name": "Acids, Bases and Salts",
+          "topics": [
+            "Indicators",
+            "Neutralisation"
+          ]
+        },
+        {
+          "id": "mixtures",
+          "name": "Mixtures",
+          "topics": [
+            "Distillation",
+            "Chromatography"
+          ]
+        },
+        {
+          "id": "water",
+          "name": "Water",
+          "topics": [
+            "Hardness",
+            "Purification"
+          ]
+        }
+      ]
+    }
+  ]
+}

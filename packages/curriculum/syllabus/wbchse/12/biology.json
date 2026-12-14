@@ -1,0 +1,117 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "subject": "biology",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Earlier council syllabus",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2022/06/Part-2.pdf"
+  },
+  "units": [
+    {
+      "name": "Reproduction and Genetics",
+      "chapters": [
+        {
+          "id": "flowering-plants",
+          "name": "Flowering Plants",
+          "topics": [
+            "Pollination",
+            "Double fertilisation"
+          ]
+        },
+        {
+          "id": "human-reproduction",
+          "name": "Human Reproduction",
+          "topics": [
+            "Gametogenesis",
+            "Embryonic development",
+            "Reproductive health"
+          ]
+        },
+        {
+          "id": "inheritance",
+          "name": "Inheritance",
+          "topics": [
+            "Mendel’s laws",
+            "Chromosomal disorders"
+          ]
+        },
+        {
+          "id": "molecular-genetics",
+          "name": "Molecular Genetics",
+          "topics": [
+            "DNA replication",
+            "Gene expression"
+          ]
+        },
+        {
+          "id": "evolution",
+          "name": "Evolution",
+          "topics": [
+            "Natural selection",
+            "Population genetics"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Applied Biology and Ecology",
+      "chapters": [
+        {
+          "id": "health-and-disease",
+          "name": "Health and Disease",
+          "topics": [
+            "Immunity",
+            "Pathogens"
+          ]
+        },
+        {
+          "id": "microbiology",
+          "name": "Microbiology",
+          "topics": [
+            "Fermentation",
+            "Sewage treatment"
+          ]
+        },
+        {
+          "id": "biotechnology",
+          "name": "Biotechnology",
+          "topics": [
+            "Recombinant DNA",
+            "Medical applications"
+          ]
+        },
+        {
+          "id": "populations",
+          "name": "Populations",
+          "topics": [
+            "Population growth",
+            "Species interactions"
+          ]
+        },
+        {
+          "id": "ecosystems",
+          "name": "Ecosystems",
+          "topics": [
+            "Energy flow",
+            "Nutrient cycling"
+          ]
+        },
+        {
+          "id": "biodiversity",
+          "name": "Biodiversity",
+          "topics": [
+            "Species loss",
+            "Conservation strategies"
+          ]
+        }
+      ]
+    }
+  ]
+}

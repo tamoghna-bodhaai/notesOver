@@ -1,0 +1,108 @@
+{
+  "board": "wbbse",
+  "grade": 9,
+  "stage": "secondary",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Chapter reference",
+    "url": "https://www.fibub.com/learn/wb-class-9/"
+  },
+  "units": [
+    {
+      "name": "Arithmetic and Algebra",
+      "chapters": [
+        {
+          "id": "real-numbers",
+          "name": "Real Numbers",
+          "topics": [
+            "Rational and irrational numbers",
+            "Surds"
+          ]
+        },
+        {
+          "id": "indices",
+          "name": "Indices",
+          "topics": [
+            "Exponent laws",
+            "Fractional powers"
+          ]
+        },
+        {
+          "id": "polynomials",
+          "name": "Polynomials",
+          "topics": [
+            "Factor theorem",
+            "Factorisation"
+          ]
+        },
+        {
+          "id": "simultaneous-equations",
+          "name": "Simultaneous Equations",
+          "topics": [
+            "Elimination",
+            "Graphical solutions"
+          ]
+        },
+        {
+          "id": "commercial-arithmetic",
+          "name": "Commercial Arithmetic",
+          "topics": [
+            "Profit and loss",
+            "Partnership"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geometry and Statistics",
+      "chapters": [
+        {
+          "id": "coordinate-geometry",
+          "name": "Coordinate Geometry",
+          "topics": [
+            "Cartesian plane",
+            "Distance formula"
+          ]
+        },
+        {
+          "id": "triangles",
+          "name": "Triangles",
+          "topics": [
+            "Congruence",
+            "Midpoint theorem"
+          ]
+        },
+        {
+          "id": "parallelograms",
+          "name": "Parallelograms",
+          "topics": [
+            "Diagonals",
+            "Equal areas"
+          ]
+        },
+        {
+          "id": "mensuration",
+          "name": "Mensuration",
+          "topics": [
+            "Heron’s formula",
+            "Area of a circle"
+          ]
+        },
+        {
+          "id": "statistics",
+          "name": "Statistics",
+          "topics": [
+            "Frequency distributions",
+            "Histograms"
+          ]
+        }
+      ]
+    }
+  ]
+}

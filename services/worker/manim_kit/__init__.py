@@ -28,6 +28,25 @@ FS_TITLE, FS_BODY, FS_SMALL, FS_LABEL = 40, 36, 28, 30
 SAFE_W, SAFE_H = 12.6, 6.8   # usable region: x in [-6.3, 6.3], y in [-3.4, 3.4]
 
 
+def _organize_matrix_entries(self, matrix):
+    """Space matrix cells using their rendered dimensions, including tall fractions."""
+    widths = [max(row[j].width for row in matrix) for j in range(len(matrix[0]))]
+    heights = [max(cell.height for cell in row) for row in matrix]
+    xs, ys = [0.0], [0.0]
+    for left, right in zip(widths, widths[1:]):
+        xs.append(xs[-1] + max(self.h_buff, (left + right) / 2 + 0.2))
+    for top, bottom in zip(heights, heights[1:]):
+        ys.append(ys[-1] - max(self.v_buff, (top + bottom) / 2 + 0.15))
+    for i, row in enumerate(matrix):
+        for j, cell in enumerate(row):
+            cell.move_to(xs[j] * RIGHT + ys[i] * UP)
+    return self
+
+
+# Matrix, DecimalMatrix, IntegerMatrix and MobjectMatrix share this implementation.
+Matrix._organize_mob_matrix = _organize_matrix_entries
+
+
 def title_text(s: str) -> Text:
     """Scene title, fixed size and position (top edge)."""
     return fit(Text(s, font_size=FS_TITLE, weight=MEDIUM), SAFE_W).to_edge(UP, buff=0.35)
@@ -240,6 +259,18 @@ def _visible(m):
     return fam and any(sm.get_fill_opacity() > 0.05 or sm.get_stroke_opacity() > 0.05 for sm in fam)
 
 def _check_overlap(scene, where):
+    for root in scene.mobjects:
+        for matrix in (m for m in root.get_family() if isinstance(m, Matrix)):
+            entries = [entry for entry in matrix.get_entries() if _visible(entry)]
+            for a, p in enumerate(entries):
+                for q in entries[a + 1:]:
+                    w = min(p.get_right()[0], q.get_right()[0]) - max(p.get_left()[0], q.get_left()[0])
+                    h = min(p.get_top()[1], q.get_top()[1]) - max(p.get_bottom()[1], q.get_bottom()[1])
+                    if w > 0 and h > 0:
+                        key = ("matrix", id(p), id(q))
+                        if key not in _seen:
+                            _seen.add(key)
+                            _issues.append(f"at {where}: matrix entries overlap; increase spacing between cells")
     items = [(i, t) for i, m in enumerate(scene.mobjects) for t in _texts(m, []) if _visible(t)]
     for a in range(len(items)):
         for b in range(a + 1, len(items)):

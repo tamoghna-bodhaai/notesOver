@@ -376,6 +376,7 @@ Rules:
 - Define exactly `class {cls}(Scene):`. No external files, images, sounds, or network.
 - Total animation time (run_times + waits) must be about {dur:.1f}s; pace animations to match the narration order, end with a self.wait to fill the remaining time.
 - Use MathTex/Tex for math (LaTeX works).
+- For matrices use Matrix (or MobjectMatrix), which spaces cells by their rendered dimensions; do not position entries by fixed coordinates. Fit the complete matrix into its region, and show fewer matrices at once if necessary to keep entries readable.
 - Layout (3Blue1Brown style — calm, spacious, consistent):
   * Safe area is x in [-6.3,6.3], y in [-3.4,3.4]; the title sits at the top, so content lives in y in [-3.4,2.8] (the bottom strip is hidden by player controls). Nothing may be cut off — the renderer checks and rejects scenes with off-frame content.
   * Fixed type scale: MathTex/Tex default size for main equations (font_size=FS_BODY), FS_SMALL for secondary math, FS_LABEL for diagram labels. NEVER use scale_to_fit_width/scale to make text bigger; use `fit(m, max_w, max_h)` which only shrinks. Items of the same kind (a list of statements, options, cards) must share one font size — build them, then shrink the whole group together with `stack(...)` or `grid(...)`.

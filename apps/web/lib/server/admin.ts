@@ -169,6 +169,13 @@ export async function userDetail(scope: AdminScope, userId: string) {
     select j.video_id, j.state, j.stage, j.error, j.created_at, j.finished_at, left(j.request->>'problem', 140) as problem,
       (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = j.user_id and c.video_id = j.video_id)::float8 as usd
     from render_jobs j where j.user_id = ${userId} order by j.created_at desc limit 25`)).rows as { video_id: string; state: string; stage: string; error: string | null; created_at: string; finished_at: string | null; problem: string | null; usd: number }[];
+  const corpusCosts = (await db().execute(sql`
+    select substring(c.video_id from 8) as corpus_id, max(p.name) as name,
+      count(*)::int as calls, count(*) filter (where c.cost is null)::int as pending,
+      coalesce(sum(c.cost), 0)::float8 as usd, max(c.at)::float8 as last_at
+    from video_costs c left join corpora p on c.video_id = 'corpus:' || p.id::text
+    where c.user_id = ${userId} and c.stage = 'corpus' and c.video_id like 'corpus:%'
+    group by c.video_id order by max(c.at) desc`)).rows as { corpus_id: string; name: string | null; calls: number; pending: number; usd: number; last_at: number }[];
   const counts = (await db().execute(sql`
     select (select count(*) from lessons where user_id = ${userId})::int as lessons,
       (select count(*) from materials where user_id = ${userId})::int as materials,
@@ -178,7 +185,7 @@ export async function userDetail(scope: AdminScope, userId: string) {
   const sessions = await db().select({ id: schema.sessions.id, method: schema.sessions.method, userAgent: schema.sessions.userAgent, ip: schema.sessions.ip, createdAt: schema.sessions.createdAt, lastUsedAt: schema.sessions.lastUsedAt, expiresAt: schema.sessions.expiresAt })
     .from(schema.sessions).where(and(eq(schema.sessions.userId, userId), sql`${schema.sessions.expiresAt} > now()`)).orderBy(desc(schema.sessions.lastUsedAt));
   const events = await auditLog(scope, { userId, limit: 30 });
-  return { user, orgs, limits, month, months, byStage, jobs, counts, sessions: scope.platform ? sessions : [], events: events.events };
+  return { user, orgs, limits, month, months, byStage, jobs, corpusCosts, counts, sessions: scope.platform ? sessions : [], events: events.events };
 }
 
 type UserPatch = { status?: unknown; platformRole?: unknown; limits?: unknown; name?: unknown };
@@ -487,6 +494,19 @@ export async function videoDetail(scope: AdminScope, userId: string, videoId: st
     m.calls++; m.usd += e.cost ?? 0;
   }
   return { job, user, cost, byModel: Object.entries(byModel).map(([model, v]) => ({ model, ...v })).sort((a, b) => b.usd - a.usd) };
+}
+
+/** Corpus charges are attributed to the user who made each call, including use of shared material. */
+export async function corpusCostDetail(scope: AdminScope, userId: string, corpusId: string) {
+  await assertUserInScope(scope, userId);
+  if (!UUID.test(corpusId)) throw new AdminError("Material not found.", 404);
+  const rows = await db().select().from(schema.videoCosts).where(and(
+    eq(schema.videoCosts.userId, userId), eq(schema.videoCosts.videoId, `corpus:${corpusId}`), eq(schema.videoCosts.stage, "corpus"),
+  )).orderBy(schema.videoCosts.at, schema.videoCosts.id);
+  if (!rows.length) throw new AdminError("Material not found.", 404);
+  const [corpus] = await db().select({ name: schema.corpora.name }).from(schema.corpora).where(eq(schema.corpora.id, corpusId)).limit(1);
+  const files = await db().select({ id: schema.corpusFiles.id, name: schema.corpusFiles.name }).from(schema.corpusFiles).where(eq(schema.corpusFiles.corpusId, corpusId));
+  return { name: corpus?.name ?? "Deleted material", files, rows };
 }
 
 /* ---------------- failed-video alerts ---------------- */

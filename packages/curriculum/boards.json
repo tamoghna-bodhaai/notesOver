@@ -12,7 +12,8 @@
       "name": "Central Board of Secondary Education",
       "coverage": [
         { "grades": [9, 10, 11, 12], "subjects": ["mathematics", "science", "physics", "chemistry", "biology"], "status": "complete", "session": "2026-27" },
-        { "grades": [1, 2, 3, 4, 5, 6, 7, 8], "status": "wip", "plan": "Build from NCERT textbook tables of contents (Joyful Mathematics, Maths Mela, Ganita Prakash, The World Around Us, Curiosity)." }
+        { "grades": [8], "subjects": ["mathematics", "science"], "status": "wip", "plan": "Review draft topics against current textbooks." },
+        { "grades": [1, 2, 3, 4, 5, 6, 7], "status": "wip", "plan": "Build from NCERT textbook tables of contents (Joyful Mathematics, Maths Mela, Ganita Prakash, The World Around Us, Curiosity)." }
       ]
     },
     {
@@ -21,7 +22,8 @@
       "certificates": { "ICSE": [9, 10], "ISC": [11, 12] },
       "coverage": [
         { "grades": [9, 10, 11, 12], "subjects": ["mathematics", "physics", "chemistry", "biology"], "status": "complete", "session": "2026-27" },
-        { "grades": [1, 2, 3, 4, 5, 6, 7, 8], "status": "wip", "plan": "CISCE has no board-mandated syllabus below Class 9; map school-chosen textbooks onto the concept graph." }
+        { "grades": [8], "subjects": ["mathematics", "physics", "chemistry", "biology"], "status": "wip", "plan": "Review draft topics against current textbooks." },
+        { "grades": [1, 2, 3, 4, 5, 6, 7], "status": "wip", "plan": "CISCE has no board-mandated syllabus below Class 9; map school-chosen textbooks onto the concept graph." }
       ]
     },
     {
@@ -29,7 +31,8 @@
       "name": "West Bengal Board of Secondary Education (Madhyamik)",
       "coverage": [
         { "grades": [9, 10], "subjects": ["mathematics", "physical-science", "life-science"], "status": "wip", "plan": "Official syllabus not published on wbbse.wb.gov.in; needs the Madhyamik syllabus PDF from the board or Expert Committee." },
-        { "grades": [1, 2, 3, 4, 5, 6, 7, 8], "status": "wip", "plan": "Build from WB government textbooks (Amar Ganit, Ganit Prabha, Amar Poribesh, Poribesh o Bigyan)." }
+        { "grades": [8], "subjects": ["mathematics", "science"], "status": "wip", "plan": "Review draft topics against current textbooks." },
+        { "grades": [1, 2, 3, 4, 5, 6, 7], "status": "wip", "plan": "Build from WB government textbooks (Amar Ganit, Ganit Prabha, Amar Poribesh, Poribesh o Bigyan)." }
       ]
     },
     {

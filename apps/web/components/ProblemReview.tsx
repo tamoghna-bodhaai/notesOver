@@ -30,7 +30,7 @@ function SourcePreview({ materialId }: { materialId: string }) {
   return <a href={url} download={file.name} className="text-blue t-small">Download original {file.name}</a>;
 }
 
-export function ProblemReview({ problem, children }: { problem: Problem; children: ReactNode }) {
+export function ProblemReview({ problem, children }: { problem: Problem; children?: ReactNode }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState("");
   const [answer, setAnswer] = useState("");

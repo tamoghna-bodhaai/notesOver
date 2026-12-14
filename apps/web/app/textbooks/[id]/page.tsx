@@ -2,15 +2,15 @@
 /** One textbook or set of notes: its files and what was read from them, the teaching style, and who can use it. */
 import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Check, ChevronRight, FileText, Loader2, RotateCcw, Trash2, Users } from "lucide-react";
+import { AlertTriangle, Check, FileText, Loader2, RotateCcw, Trash2, Users } from "lucide-react";
 import { CorpusDropzone, CorpusFields } from "@/components/CorpusFields";
 import { Breadcrumbs, Button, ButtonLink, Card, EmptyState, MathText, usePageTitle } from "@/components/ui";
 import { ApiError } from "@/lib/brandClient";
-import { pageLabel, STYLE_FIELDS, type CorpusDetail, type CorpusFile, type CorpusSection, type CorpusStyle, type StyleField } from "@/lib/corpus";
+import { materialHref, STYLE_FIELDS, type CorpusDetail, type CorpusFile, type CorpusSection, type CorpusStyle, type StyleField } from "@/lib/corpus";
 import { corpusApi, uploadAll, type CorpusDetails } from "@/lib/corpusClient";
 import { corpusScope } from "@/lib/labels";
 
-const KIND: Record<CorpusSection["kind"], string> = { concept: "Concept", example: "Solved example", exercise: "Questions", activity: "Activity", summary: "Summary" };
+import { BookReview } from "./BookReview";
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export default function TextbookPage({ params }: { params: Promise<{ id: string }> }) {
@@ -20,6 +20,7 @@ export default function TextbookPage({ params }: { params: Promise<{ id: string 
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState("");
+  const [tab, setTab] = useState("Content");
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<string | null>(null); // "all" or a file id
   usePageTitle(corpus?.name ?? "Textbooks & notes");
@@ -53,15 +54,18 @@ export default function TextbookPage({ params }: { params: Promise<{ id: string 
     if (problems.length) setError(problems.join("\n"));
     await load();
   };
-  const lessonHref = corpus.board && corpus.grade && corpus.subject ? `/lessons/new?board=${corpus.board}&grade=${corpus.grade}&subject=${corpus.subject}&source=${id}` : `/lessons/new?source=${id}`;
+  const lessonHref = materialHref(corpus);
 
   return (
-    <div className="max-w-3xl mx-auto pb-16 grid gap-8">
+    <div className="grid min-w-0 grid-cols-1 gap-4 pb-8">
       <div>
         <Breadcrumbs items={[{ label: "Textbooks & notes", href: "/textbooks" }, { label: corpus.name }]} />
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="t-h1">{corpus.name}</h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="t-h1">{corpus.name}</h1>
+              {corpus.mine && <a href="#details-heading" onClick={() => { setTab("Files"); requestAnimationFrame(() => document.getElementById("details-heading")?.scrollIntoView()); }} className="t-small text-blue hover:underline">Rename</a>}
+            </div>
             <p className="mt-1 t-small text-fg2">{[corpusScope(corpus) || "Any class and subject", corpus.pages ? `${corpus.pages} pages read` : "", !corpus.mine ? `Shared by ${corpus.owner ?? "a colleague"}` : "", corpus.lessons ? `Used in ${corpus.lessons} lesson${corpus.lessons === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ")}</p>
           </div>
           {corpus.status === "ready" && <ButtonLink href={lessonHref}>Create lesson from this</ButtonLink>}
@@ -70,22 +74,54 @@ export default function TextbookPage({ params }: { params: Promise<{ id: string 
         <div aria-live="polite">{error && <p role="alert" className="mt-3 whitespace-pre-line t-small text-red">{error}</p>}</div>
       </div>
 
+      <nav aria-label="Book views" className="flex flex-wrap gap-x-5 border-b border-subtle">
+        {["Content", "Files", "Teaching style", ...(corpus.mine ? ["Sharing"] : [])].map(name =>
+          <button key={name} aria-current={tab === name ? "page" : undefined}
+            onClick={() => { setTab(name); setConfirm(null); }}
+            className={`min-h-11 border-b-2 t-small font-medium hover:text-blue ${tab === name ? "border-blue text-blue" : "border-transparent text-fg2"}`}>
+            {name}{name === "Files" && ` (${corpus.files.length})`}
+          </button>)}
+      </nav>
+      {tab !== "Files" && (reading || corpus.failed || corpus.files.some(f => f.stuck) || uploading) ?
+        <button className="rounded-xl bg-raised px-4 py-3 text-left t-small text-blue" onClick={() => setTab("Files")}>
+          {uploading || (corpus.failed || corpus.files.some(f => f.stuck) ? "Some files need attention" : "Reading material…")} · View files
+        </button> : null}
+      <div hidden={tab !== "Content"}>
+        {corpus.sections.length ? <BookReview key={id} corpus={corpus} /> :
+          <Card className="p-8 text-center"><p className="mb-4">{reading ? "Sections will appear as each file finishes." : "No sections available yet."}</p>
+            <Button onClick={() => setTab("Files")}>{corpus.mine ? "Manage files" : "View files"}</Button></Card>}
+      </div>
+      <div hidden={tab !== "Files"}><div className="grid gap-6 max-w-3xl">
       <section aria-labelledby="files-heading" className="grid gap-3">
         <h2 id="files-heading" className="t-h2">Files</h2>
         {corpus.files.map((f) => (
-          <FileCard key={f.id} corpusId={id} file={f} sections={corpus.sections.filter((s) => s.fileId === f.id)} mine={corpus.mine} busy={busy}
+          <FileCard key={f.id} file={f} sections={corpus.sections.filter((s) => s.fileId === f.id)} mine={corpus.mine} busy={busy}
             confirming={confirm === f.id} onConfirm={(on) => setConfirm(on ? f.id : null)}
+            onPictures={() => void act(() => corpusApi.pictures(id, f.id))}
             onRetry={() => void act(() => corpusApi.retryFile(id, f.id))}
             onRemove={() => { setConfirm(null); void act(() => corpusApi.removeFile(id, f.id)); }} />
         ))}
         {uploading && <p role="status" className="flex items-center gap-2 t-small text-fg2"><Loader2 size={16} className="animate-spin text-blue" aria-hidden />{uploading}</p>}
         {corpus.mine && <CorpusDropzone onFiles={(f) => void upload(f)} disabled={!!uploading} />}
       </section>
-
+      
+      {corpus.mine && <Details key={`details-${id}`} corpus={corpus} onChange={setCorpus} />}
+      {corpus.mine && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {confirm === "all" ? (
+            <span role="alertdialog" aria-label={`Delete ${corpus.name}?`} className="flex flex-wrap items-center gap-2">
+              <span className="t-small text-fg2">{corpus.lessons ? `${corpus.lessons} lesson${corpus.lessons === 1 ? " uses" : "s use"} this and will need another script source for new videos. ` : ""}Delete it and its files? This can&apos;t be undone.</span>
+              <Button variant="secondary" autoFocus onClick={() => setConfirm(null)}>Cancel</Button>
+              <Button variant="destructive-solid" disabled={busy} onClick={() => { setBusy(true); corpusApi.remove(id).then(() => router.push("/textbooks"), (e) => { setError(message(e)); setBusy(false); setConfirm(null); }); }}>Delete</Button>
+            </span>
+          ) : <Button variant="destructive" onClick={() => setConfirm("all")}><Trash2 size={16} aria-hidden />Delete material</Button>}
+        </div>
+      )}
+      </div></div>
+      <div hidden={tab !== "Teaching style"} className="max-w-3xl">
       <StyleEditor key={id} corpus={corpus} onChange={setCorpus} />
-
-      {corpus.mine && <>
-        <Details key={`details-${id}`} corpus={corpus} onChange={setCorpus} />
+      </div>
+      {corpus.mine && tab === "Sharing" && <div className="max-w-3xl">
         <section aria-labelledby="share-heading" className="grid gap-3">
           <h2 id="share-heading" className="t-h2">Sharing</h2>
           <Card className="p-4 flex items-center gap-3">
@@ -101,24 +137,16 @@ export default function TextbookPage({ params }: { params: Promise<{ id: string 
             </button>
           </Card>
         </section>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {confirm === "all" ? (
-            <span role="alertdialog" aria-label={`Delete ${corpus.name}?`} className="flex flex-wrap items-center gap-2">
-              <span className="t-small text-fg2">{corpus.lessons ? `${corpus.lessons} lesson${corpus.lessons === 1 ? " uses" : "s use"} this and will need another script source for new videos. ` : ""}Delete it and its files? This can&apos;t be undone.</span>
-              <Button variant="secondary" autoFocus onClick={() => setConfirm(null)}>Cancel</Button>
-              <Button variant="destructive-solid" disabled={busy} onClick={() => { setBusy(true); corpusApi.remove(id).then(() => router.push("/textbooks"), (e) => { setError(message(e)); setBusy(false); setConfirm(null); }); }}>Delete</Button>
-            </span>
-          ) : <Button variant="destructive" onClick={() => setConfirm("all")}><Trash2 size={16} aria-hidden />Delete material</Button>}
-        </div>
-      </>}
+      </div>}
     </div>
   );
 }
 
-function FileCard({ corpusId, file: f, sections, mine, busy, confirming, onConfirm, onRetry, onRemove }: {
-  corpusId: string; file: CorpusFile; sections: CorpusSection[]; mine: boolean; busy: boolean; confirming: boolean; onConfirm: (on: boolean) => void; onRetry: () => void; onRemove: () => void;
+function FileCard({ file: f, sections, mine, busy, confirming, onConfirm, onPictures, onRetry, onRemove }: {
+  file: CorpusFile; sections: CorpusSection[]; mine: boolean; busy: boolean; confirming: boolean; onConfirm: (on: boolean) => void; onPictures: () => void; onRetry: () => void; onRemove: () => void;
 }) {
-  const active = (f.status === "queued" || f.status === "reading") && !f.stuck;
+
+  const active = (f.status === "figures" || f.status === "queued" || f.status === "reading") && !f.stuck;
   return (
     <Card className="p-4 grid gap-3">
       <div className="flex items-center gap-3">
@@ -127,14 +155,21 @@ function FileCard({ corpusId, file: f, sections, mine, busy, confirming, onConfi
           <p className="truncate font-medium">{f.name}</p>
           <p className="t-small text-fg2">
             {f.status === "ready" ? <span className="inline-flex items-center gap-1.5"><Check size={14} className="text-teal" aria-hidden />{f.kind === "pdf" ? `${f.pages} page${f.pages === 1 ? "" : "s"}, ` : ""}{sections.length} section{sections.length === 1 ? "" : "s"}</span>
-              : active ? <span className="inline-flex items-center gap-1.5"><Loader2 size={14} className="animate-spin text-blue" aria-hidden />{f.status === "queued" ? "Waiting to be read" : f.pages ? `Read ${f.pagesRead} of ${f.pages} pages` : "Opening the file"}</span>
+              : active ? <span className="inline-flex items-center gap-1.5"><Loader2 size={14} className="animate-spin text-blue" aria-hidden />{f.status === "figures" ? "Reading pictures…" : f.status === "queued" ? "Waiting to be read" : f.pages ? `Read ${f.pagesRead} of ${f.pages} pages` : "Opening the file"}</span>
               : <span className="inline-flex items-start gap-1.5 text-yellow"><AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden />{f.error ?? "Reading stopped. Try again to carry on from there."}</span>}
           </p>
         </div>
         {mine && (f.status === "failed" || f.stuck) && <Button variant="secondary" disabled={busy} onClick={onRetry}><RotateCcw size={15} aria-hidden />Try again</Button>}
         {mine && <button type="button" aria-label={`Remove ${f.name}`} onClick={() => onConfirm(true)} className="size-11 md:size-9 grid shrink-0 place-items-center rounded-full text-fg2 hover:bg-raised hover:text-red"><Trash2 size={16} aria-hidden /></button>}
       </div>
-      {active && f.pages ? <div role="progressbar" aria-label={`Reading ${f.name}`} aria-valuemin={0} aria-valuemax={f.pages} aria-valuenow={f.pagesRead} className="h-1.5 overflow-hidden rounded-full bg-raised"><div className="h-full rounded-full bg-blue transition-[width]" style={{ width: `${(f.pagesRead / f.pages) * 100}%` }} /></div> : null}
+      {mine && f.status === "ready" && f.kind !== "text" && sections.some(s => s.figureCount == null) && (
+        <div className="flex items-center flex-wrap gap-3">
+          <Button variant="secondary" disabled={busy} onClick={onPictures}>Read pictures</Button>
+          <span className="t-small text-fg2">Scan this earlier upload for figures. Counts toward usage.</span>
+          {f.error && <span role="alert" className="t-small text-red">{f.error}</span>}
+        </div>
+      )}
+      {active && f.status !== "figures" && f.pages ? <div role="progressbar" aria-label={`Reading ${f.name}`} aria-valuemin={0} aria-valuemax={f.pages} aria-valuenow={f.pagesRead} className="h-1.5 overflow-hidden rounded-full bg-raised"><div className="h-full rounded-full bg-blue transition-[width]" style={{ width: `${(f.pagesRead / f.pages) * 100}%` }} /></div> : null}
       {confirming && (
         <div role="alertdialog" aria-label={`Remove ${f.name}?`} className="flex flex-wrap items-center gap-2 rounded-[16px] bg-raised p-3 t-small">
           <span className="min-w-48 flex-1">Remove this file? New lessons won&apos;t use its pages. Finished videos stay.</span>
@@ -142,73 +177,7 @@ function FileCard({ corpusId, file: f, sections, mine, busy, confirming, onConfi
           <Button variant="destructive-solid" disabled={busy} onClick={onRemove}>Remove</Button>
         </div>
       )}
-      {sections.length > 0 && (
-        <details className="group">
-          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1 t-small font-medium text-blue"><ChevronRight size={15} className="transition-transform group-open:rotate-90" aria-hidden />Contents</summary>
-          <SectionOutline sections={sections} corpusId={corpusId} />
-        </details>
-      )}
     </Card>
-  );
-}
-
-function SectionOutline({ sections, corpusId }: { sections: CorpusSection[]; corpusId: string }) {
-  const groups: { title?: string; rows: CorpusSection[] }[] = [];
-  for (const section of sections) {
-    const topic = /^\d+(?:\.\d+)+\s+\S/.test(section.heading);
-    if (!groups.length || topic) groups.push({ title: topic ? section.heading : undefined, rows: [] });
-    groups[groups.length - 1].rows.push(section);
-  }
-  return <div className="grid min-w-0 gap-3">{groups.map(({ title, rows }) => {
-    const list = <ul className="divide-y divide-[var(--border-subtle)]">{rows.map((s) =>
-      <SectionRow key={s.id} corpusId={corpusId} section={s} label={title && s === rows[0] && rows.length > 1 ? "Overview" : s.heading} />
-    )}</ul>;
-    return title && rows.length > 1 ? (
-      <details key={rows[0].id} className="group/topic min-w-0 rounded-xl border border-subtle">
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl bg-raised px-4 py-3 font-semibold">
-          <ChevronRight size={16} className="shrink-0 group-open/topic:rotate-90" aria-hidden />
-          <span className="flex-1">{title}</span><span className="t-caption text-fg2">{rows.length} sections</span>
-        </summary>
-        <div className="px-3 sm:px-5">{list}</div>
-      </details>
-    ) : <div key={rows[0].id}>{list}</div>;
-  })}</div>;
-}
-
-function SectionBody({ text, kind }: { text: string; kind: CorpusSection["kind"] }) {
-  // Apply breaks only to prose so multiline formulas stay intact.
-  const formatted = text.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g).map((part, index) => {
-    if (index % 2) return part;
-    let prose = part.replace(/[ \t]+(?=\((?:[ivx]+|[a-h])\)\s)/g, "\n");
-    if (kind === "exercise") prose = prose.replace(/[ \t]+(?=\d+\.\s+[A-Z])/g, "\n\n");
-    if (kind === "example") prose = prose.replace(/(^|\s)Solution\b[:.]?[ \t]*/g, "\n\nSolution\n");
-    return prose;
-  }).join("").trim();
-  return <div className="mb-3 mt-2 min-w-0 [contain:inline-size] overflow-x-auto border-l-2 border-subtle py-2 pl-4 text-base leading-7 whitespace-pre-line">
-    <MathText text={formatted} />
-  </div>;
-}
-
-function SectionRow({ corpusId, section: s, label }: { corpusId: string; label: string; section: CorpusSection }) {
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState<string | null>(null);
-  const [error, setError] = useState("");
-  const toggle = () => {
-    setOpen(!open);
-    if (!open && text === null) { setError(""); corpusApi.section(corpusId, s.id).then((r) => setText(r.text), (e) => setError(message(e))); }
-  };
-  return (
-    <li className="py-2">
-      <button type="button" aria-expanded={open} onClick={toggle} className="flex min-h-9 w-full flex-wrap items-center gap-x-2 gap-y-1 text-left t-small hover:text-blue">
-        <ChevronRight size={14} aria-hidden className={open ? "shrink-0 rotate-90 text-blue" : "shrink-0 text-fg3"} />
-        <span className="min-w-0 flex-1 font-medium">{label}</span>
-        <span className="rounded-full bg-chip px-2 py-0.5 t-caption text-on-chip">{KIND[s.kind]}</span>
-        {pageLabel(s) && <span className="t-caption text-fg3">{pageLabel(s)}</span>}
-      </button>
-      {open && (error ? <p role="alert" className="t-small text-red">{error}</p>
-        : text === null ? <p className="t-small text-fg2">Loading…</p>
-        : <SectionBody text={text} kind={s.kind} />)}
-    </li>
   );
 }
 
@@ -287,7 +256,7 @@ function Details({ corpus, onChange }: { corpus: CorpusDetail; onChange: (c: Cor
   const dirty = JSON.stringify(value) !== JSON.stringify(saved);
   return (
     <section aria-labelledby="details-heading" className="grid gap-3">
-      <h2 id="details-heading" className="t-h2">Details</h2>
+      <h2 id="details-heading" className="t-h2 scroll-mt-24">Name and class details</h2>
       <Card className="p-5 grid gap-4">
         <CorpusFields value={value} onChange={setValue} disabled={busy} />
         <div className="flex items-center justify-end gap-3">

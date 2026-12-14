@@ -344,7 +344,15 @@ async function processCorpusJob(job: Job<CorpusJobData>) {
       const out = JSON.parse(String(stdout).trim().split("\n").pop()!) as { pages?: number; error?: string };
       if (out.error) throw new UnreadableFile(out.error);
       return Array.from({ length: out.pages ?? 0 }, (_, i) => path.join(dir, "pages", `${String(i + 1).padStart(4, "0")}.pdf`));
-    });
+    }, async (figures, image) => {
+      await mkdir(dir, { recursive: true });
+      const source = path.join(dir, image ? "source.image" : "source.pdf");
+      if (image) await writeFile(source, image);
+      const request = path.join(dir, `figures-${figures[0].page}.json`);
+      await writeFile(request, JSON.stringify(figures));
+      await run("uv", ["run", "--no-sync", "python", "book_figures.py", source, request], { cwd: WORKER_DIR, timeout: 60000 });
+      return JSON.parse(await readFile(request, "utf8")) as string[];
+    }, d.kind === "figures");
     log("corpus file read", d);
   } catch (e) {
     if (e instanceof UnreadableFile) throw new UnrecoverableError(e.message);
@@ -357,6 +365,7 @@ async function onCorpusFailed(job: Job<CorpusJobData> | undefined, err: Error) {
   const final = err instanceof UnrecoverableError || err.name === "UnrecoverableError";
   if (!job || (!final && job.attemptsMade < (job.opts.attempts ?? 1))) return;
   if (job.data.kind === "style") await failCorpusStyle(job.data.corpusId);
+  else if (job.data.kind === "figures") await failCorpusFile(job.data.corpusId, job.data.fileId, "Couldn’t read pictures. Your text is unchanged.", true);
   else if (job.data.kind === "read") await failCorpusFile(job.data.corpusId, job.data.fileId, final ? err.message : "Reading stopped partway. Try again to carry on from there.");
 }
 

@@ -1,0 +1,108 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "subject": "chemistry",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Earlier council syllabus",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2022/06/Part-2.pdf"
+  },
+  "units": [
+    {
+      "name": "Foundations",
+      "chapters": [
+        {
+          "id": "chemical-calculations",
+          "name": "Chemical Calculations",
+          "topics": [
+            "Mole concept",
+            "Stoichiometry"
+          ]
+        },
+        {
+          "id": "atomic-structure",
+          "name": "Atomic Structure",
+          "topics": [
+            "Quantum numbers",
+            "Electronic configuration"
+          ]
+        },
+        {
+          "id": "periodicity",
+          "name": "Periodicity",
+          "topics": [
+            "Atomic radii",
+            "Ionisation energy"
+          ]
+        },
+        {
+          "id": "bonding",
+          "name": "Bonding",
+          "topics": [
+            "Molecular shapes",
+            "Hybridisation"
+          ]
+        },
+        {
+          "id": "states-of-matter",
+          "name": "States of Matter",
+          "topics": [
+            "Gas laws",
+            "Intermolecular forces"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reactions",
+      "chapters": [
+        {
+          "id": "thermodynamics",
+          "name": "Thermodynamics",
+          "topics": [
+            "Enthalpy",
+            "Entropy"
+          ]
+        },
+        {
+          "id": "equilibrium",
+          "name": "Equilibrium",
+          "topics": [
+            "Equilibrium constants",
+            "pH and buffers"
+          ]
+        },
+        {
+          "id": "redox",
+          "name": "Redox",
+          "topics": [
+            "Oxidation numbers",
+            "Balancing reactions"
+          ]
+        },
+        {
+          "id": "organic-chemistry",
+          "name": "Organic Chemistry",
+          "topics": [
+            "Nomenclature",
+            "Isomerism"
+          ]
+        },
+        {
+          "id": "hydrocarbons",
+          "name": "Hydrocarbons",
+          "topics": [
+            "Alkanes and alkenes",
+            "Aromatic compounds"
+          ]
+        }
+      ]
+    }
+  ]
+}

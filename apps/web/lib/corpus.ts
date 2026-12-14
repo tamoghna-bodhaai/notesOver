@@ -49,10 +49,10 @@ export type BookItemKind = "definition" | "law" | "formula" | "example" | "quest
 export type BookItem = { kind: BookItemKind; label: string; text: string; options?: string[]; answer?: string; solution?: string; /** Can't be used on its own: it needs a figure, a table or another question. */ partial?: boolean };
 /** Where a lesson question was taken from, word for word. Kept with the question, so it outlives the material. */
 export type SourceRef = { corpusId: string; name: string; label: string; heading: string; pageStart: number; pageEnd: number };
-export type SourceMatch = { corpusId: string; revision: number; sectionIds: string[]; covered: boolean; /** MATCH_VERSION it was found with. */ v?: number };
+export type SourceMatch = { pinned?: boolean; corpusId: string; revision: number; sectionIds: string[]; covered: boolean; /** MATCH_VERSION it was found with. */ v?: number };
 
-export type CorpusFile = { id: string; name: string; kind: string; status: "queued" | "reading" | "ready" | "failed"; pages: number | null; pagesRead: number; error: string | null; stuck: boolean };
-export type CorpusSection = { id: string; fileId: string; heading: string; kind: SectionKind; pageStart: number; pageEnd: number; summary: string };
+export type CorpusFile = { id: string; name: string; kind: string; status: "figures" | "queued" | "reading" | "ready" | "failed"; pages: number | null; pagesRead: number; error: string | null; stuck: boolean };
+export type CorpusSection = { figureCount?: number | null; id: string; fileId: string; heading: string; kind: SectionKind; pageStart: number; pageEnd: number; summary: string };
 export type CorpusSummary = {
   id: string; name: string; board: string | null; grade: number | null; subject: string | null;
   mine: boolean; owner: string | null; shared: boolean;
@@ -68,3 +68,24 @@ export type CorpusDetail = Omit<CorpusSummary, "files"> & {
 };
 /** Word and text files have no page numbers: their sections carry 0. */
 export const pageLabel = (s: { pageStart: number; pageEnd: number }) => (!s.pageStart ? "" : s.pageStart === s.pageEnd ? `p. ${s.pageStart}` : `pp. ${s.pageStart}–${s.pageEnd}`);
+
+export function materialHref(c: Pick<CorpusSummary, "board" | "grade" | "subject" | "id">) {
+  const q = new URLSearchParams({ source: c.id });
+  if (c.board) q.set("board", c.board);
+  if (c.grade) q.set("grade", String(c.grade));
+  if (c.subject) q.set("subject", c.subject);
+  return `/lessons/new?${q}`;
+}
+
+// Keep worked examples and questions with the explanation that precedes them.
+export function materialTopics(sections: CorpusSection[]) {
+  const topics: { section: CorpusSection; ids: string[] }[] = [];
+  for (const section of sections) {
+    const last = topics.at(-1);
+    if (last && last.section.fileId === section.fileId && ["example", "exercise", "activity"].includes(section.kind)) {
+      last.ids.push(section.id);
+    } else topics.push({ section, ids: [section.id] });
+  }
+  return topics;
+}
+export type BookFigure = { page: number; caption: string; box: number[]; jpeg: string };

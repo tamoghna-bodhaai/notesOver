@@ -9,8 +9,9 @@ import type { Video } from "@/lib/types";
  * Video player. With a URL it drives a real <video> (custom controls, chapters, captions and
  * transcript follow its clock); otherwise it plays a time-driven Manim-style preview.
  */
-export function Player({ video, onRegenerate, compact = false, autoPlay = false, downloadable = true, tutorEndpoints, ink = false }: {
+export function Player({ video, caption, onRegenerate, compact = false, autoPlay = false, downloadable = true, tutorEndpoints, ink = false }: {
   video: Pick<Video, "id" | "title" | "scenes" | "url">;
+  caption?: React.ReactNode;
   compact?: boolean;
   autoPlay?: boolean;
   downloadable?: boolean;
@@ -173,7 +174,12 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
       </div>
 
       {/* Ask a doubt sits outside the auto-hiding controls, so it is always in reach. */}
-      {real && <div className="flex justify-end">{doubtButton()}</div>}
+      {(caption || real) && (
+        <div className={`flex items-center justify-end gap-3 ${caption ? "max-sm:flex-col max-sm:items-start" : ""}`}>
+          {caption && <div className="min-w-0 flex-1">{caption}</div>}
+          {doubtButton()}
+        </div>
+      )}
 
       {tutorOpen && <div ref={panel} className="scroll-my-4"><TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} deadline={tutor.deadline} wrapping={tutor.wrapping} onSend={tutor.sendText} /></div>}
       <TutorHistory chats={tutor.history} onSeek={(s) => { if (tutorOpen) endTutor(); seek(s); setPlaying(false); }} onClear={tutor.clearHistory} />

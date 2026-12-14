@@ -1,0 +1,96 @@
+{
+  "board": "cisce",
+  "grade": 8,
+  "stage": "middle",
+  "subject": "chemistry",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "School syllabus",
+    "url": "https://rgs-bucket.sgp1.digitaloceanspaces.com/lmc/prod/websiteUpload/Middle%20School-Syllabus%20of%202026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Chemistry",
+      "chapters": [
+        {
+          "id": "matter",
+          "name": "Matter",
+          "topics": [
+            "Kinetic theory",
+            "Changes of state"
+          ]
+        },
+        {
+          "id": "physical-and-chemical-changes",
+          "name": "Physical and Chemical Changes",
+          "topics": [
+            "Reversible changes",
+            "Evidence of reaction"
+          ]
+        },
+        {
+          "id": "elements-compounds-and-mixtures",
+          "name": "Elements, Compounds and Mixtures",
+          "topics": [
+            "Pure substances",
+            "Separation methods"
+          ]
+        },
+        {
+          "id": "atomic-structure",
+          "name": "Atomic Structure",
+          "topics": [
+            "Subatomic particles",
+            "Electronic configuration"
+          ]
+        },
+        {
+          "id": "language-of-chemistry",
+          "name": "Language of Chemistry",
+          "topics": [
+            "Valency",
+            "Balancing equations"
+          ]
+        },
+        {
+          "id": "chemical-reactions",
+          "name": "Chemical Reactions",
+          "topics": [
+            "Combination and decomposition",
+            "Displacement"
+          ]
+        },
+        {
+          "id": "hydrogen",
+          "name": "Hydrogen",
+          "topics": [
+            "Properties",
+            "Uses"
+          ]
+        },
+        {
+          "id": "water",
+          "name": "Water",
+          "topics": [
+            "Solutions",
+            "Hardness of water"
+          ]
+        },
+        {
+          "id": "carbon-and-its-compounds",
+          "name": "Carbon and Its Compounds",
+          "topics": [
+            "Allotropes",
+            "Carbon dioxide"
+          ]
+        }
+      ]
+    }
+  ],
+  "certificate": "ICSE"
+}

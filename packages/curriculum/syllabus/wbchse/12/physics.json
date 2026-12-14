@@ -1,0 +1,117 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "subject": "physics",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Earlier council syllabus",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2022/06/Part-2.pdf"
+  },
+  "units": [
+    {
+      "name": "Electricity and Magnetism",
+      "chapters": [
+        {
+          "id": "electrostatics",
+          "name": "Electrostatics",
+          "topics": [
+            "Electric fields",
+            "Gauss’s law",
+            "Capacitance"
+          ]
+        },
+        {
+          "id": "current-electricity",
+          "name": "Current Electricity",
+          "topics": [
+            "Drift velocity",
+            "Kirchhoff’s laws"
+          ]
+        },
+        {
+          "id": "magnetism",
+          "name": "Magnetism",
+          "topics": [
+            "Magnetic force",
+            "Magnetic materials"
+          ]
+        },
+        {
+          "id": "electromagnetic-induction",
+          "name": "Electromagnetic Induction",
+          "topics": [
+            "Faraday’s law",
+            "Lenz’s law"
+          ]
+        },
+        {
+          "id": "alternating-current",
+          "name": "Alternating Current",
+          "topics": [
+            "Impedance",
+            "Resonance"
+          ]
+        },
+        {
+          "id": "electromagnetic-waves",
+          "name": "Electromagnetic Waves",
+          "topics": [
+            "Wave properties",
+            "Spectrum"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Optics and Modern Physics",
+      "chapters": [
+        {
+          "id": "ray-optics",
+          "name": "Ray Optics",
+          "topics": [
+            "Lens formula",
+            "Optical instruments"
+          ]
+        },
+        {
+          "id": "wave-optics",
+          "name": "Wave Optics",
+          "topics": [
+            "Interference",
+            "Diffraction"
+          ]
+        },
+        {
+          "id": "dual-nature",
+          "name": "Dual Nature",
+          "topics": [
+            "Photoelectric effect",
+            "Matter waves"
+          ]
+        },
+        {
+          "id": "atoms-and-nuclei",
+          "name": "Atoms and Nuclei",
+          "topics": [
+            "Bohr model",
+            "Binding energy"
+          ]
+        },
+        {
+          "id": "semiconductors",
+          "name": "Semiconductors",
+          "topics": [
+            "Junction diodes",
+            "Rectifiers"
+          ]
+        }
+      ]
+    }
+  ]
+}

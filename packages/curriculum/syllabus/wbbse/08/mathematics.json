@@ -1,0 +1,95 @@
+{
+  "board": "wbbse",
+  "grade": 8,
+  "stage": "middle",
+  "subject": "mathematics",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Chapter reference",
+    "url": "https://www.fibub.com/learn/wb-class-8/"
+  },
+  "units": [
+    {
+      "name": "Ganitprabha",
+      "chapters": [
+        {
+          "id": "pie-charts",
+          "name": "Pie Charts",
+          "topics": [
+            "Central angles",
+            "Interpreting data"
+          ]
+        },
+        {
+          "id": "rational-numbers",
+          "name": "Rational Numbers",
+          "topics": [
+            "Ordering fractions",
+            "Operations on rational numbers"
+          ]
+        },
+        {
+          "id": "cubes-and-cube-roots",
+          "name": "Cubes and Cube Roots",
+          "topics": [
+            "Perfect cubes",
+            "Prime factorisation"
+          ]
+        },
+        {
+          "id": "percentages",
+          "name": "Percentages",
+          "topics": [
+            "Discounts",
+            "Profit and loss"
+          ]
+        },
+        {
+          "id": "polynomials",
+          "name": "Polynomials",
+          "topics": [
+            "Multiplication",
+            "Division"
+          ]
+        },
+        {
+          "id": "angles",
+          "name": "Angles",
+          "topics": [
+            "Adjacent and opposite angles",
+            "Parallel lines and transversals"
+          ]
+        },
+        {
+          "id": "triangles",
+          "name": "Triangles",
+          "topics": [
+            "Side and angle inequalities",
+            "Congruence"
+          ]
+        },
+        {
+          "id": "rule-of-three",
+          "name": "Rule of Three",
+          "topics": [
+            "Direct variation",
+            "Inverse variation"
+          ]
+        },
+        {
+          "id": "mixtures",
+          "name": "Mixtures",
+          "topics": [
+            "Mixing ratios",
+            "Weighted averages"
+          ]
+        }
+      ]
+    }
+  ]
+}

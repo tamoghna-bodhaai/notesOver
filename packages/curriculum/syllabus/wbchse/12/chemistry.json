@@ -1,0 +1,109 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "subject": "chemistry",
+  "session": "2026-27",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Draft lesson topics. Verify against the current textbook and semester plan."
+  },
+  "source": {
+    "title": "Earlier council syllabus",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2022/06/Part-2.pdf"
+  },
+  "units": [
+    {
+      "name": "Physical Chemistry",
+      "chapters": [
+        {
+          "id": "solutions",
+          "name": "Solutions",
+          "topics": [
+            "Raoult’s law",
+            "Colligative properties"
+          ]
+        },
+        {
+          "id": "electrochemistry",
+          "name": "Electrochemistry",
+          "topics": [
+            "Galvanic cells",
+            "Nernst equation"
+          ]
+        },
+        {
+          "id": "chemical-kinetics",
+          "name": "Chemical Kinetics",
+          "topics": [
+            "Rate laws",
+            "Activation energy"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inorganic and Organic Chemistry",
+      "chapters": [
+        {
+          "id": "transition-elements",
+          "name": "Transition Elements",
+          "topics": [
+            "d-block trends",
+            "Lanthanoids"
+          ]
+        },
+        {
+          "id": "coordination-compounds",
+          "name": "Coordination Compounds",
+          "topics": [
+            "Ligands",
+            "Isomerism"
+          ]
+        },
+        {
+          "id": "haloalkanes-and-haloarenes",
+          "name": "Haloalkanes and Haloarenes",
+          "topics": [
+            "Substitution reactions",
+            "Reactivity"
+          ]
+        },
+        {
+          "id": "alcohols-phenols-and-ethers",
+          "name": "Alcohols, Phenols and Ethers",
+          "topics": [
+            "Acidity",
+            "Oxidation"
+          ]
+        },
+        {
+          "id": "carbonyl-compounds",
+          "name": "Carbonyl Compounds",
+          "topics": [
+            "Aldehydes and ketones",
+            "Carboxylic acids"
+          ]
+        },
+        {
+          "id": "amines",
+          "name": "Amines",
+          "topics": [
+            "Basicity",
+            "Diazonium salts"
+          ]
+        },
+        {
+          "id": "biomolecules",
+          "name": "Biomolecules",
+          "topics": [
+            "Carbohydrates",
+            "Proteins",
+            "Nucleic acids"
+          ]
+        }
+      ]
+    }
+  ]
+}

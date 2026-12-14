@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CheckCircle2, MessageCircleQuestion } from "lucide-react";
 import { Card } from "@/components/ui";
-import { boardLabel, subjectLabel } from "@/lib/labels";
+import { lessonLevel, subjectLabel } from "@/lib/labels";
 import { currentUserFromCookies } from "@/lib/server/auth";
 import { isEnrolled, listStudentDoubts, listStudentLessons, type StudentLessonCard } from "@/lib/server/studentHome";
 import { Meter, nextLesson, Resume } from "../Resume";
@@ -15,7 +15,7 @@ function LessonCard({ l }: { l: StudentLessonCard }) {
     <Link href={`/s/lessons/${l.id}`} className="group block rounded-[14px] focus-visible:outline-2 focus-visible:outline-blue">
       <Card className="h-full p-4 transition-colors group-hover:border-strong">
         {l.isNew && <p className="mb-1 t-caption font-medium"><span className="marker">New</span></p>}
-        <p className="t-caption text-fg3">{boardLabel(l.board)} Class {l.grade} · {l.chapterName}</p>
+        <p className="t-caption text-fg3">{lessonLevel(l.board, l.grade)} · {l.chapterName}</p>
         <h3 className="mt-1 t-h3 text-fg">{l.title}</h3>
         <div className="mt-4 flex items-center justify-between gap-3 t-caption text-fg2">
           <span>{parts.length ? parts.join(" · ") : "Nothing published yet"}</span>
