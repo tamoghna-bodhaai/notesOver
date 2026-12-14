@@ -1,0 +1,11 @@
+[
+  ["question", "Ask your first question", "Welcome to Explain! Let’s say you’re stuck on fractions. On Home, find Quick explanation and type, “Why is one half the same as two quarters?” You can also choose a suggested topic and edit the question."],
+  ["attach", "Show your working", "Got the question on paper? Tap the paperclip to take a photo, upload an image, or attach a PDF. Tell the tutor exactly where you got stuck. For example, “Can you explain step two with a picture?”"],
+  ["chat", "Choose Chat or Video", "Choose Chat for a written answer, then press Send. You can ask a follow-up in the same conversation. For a narrated explanation, choose Video instead. Check your monthly allowance before making a video. Text answers don’t use video credits."],
+  ["study", "Find a chapter", "To study in order, open Study from the menu. Choose your school syllabus or an exam, then pick a subject. For our example, we’ll open Maths, choose Fractions, and select the topic on equivalent fractions."],
+  ["topic", "Explore a topic", "Press Start or Continue to pick up the chapter, or choose a topic yourself. Play the video if it’s ready. If you see Create video, you can save your credit and go straight to Practice."],
+  ["practice", "Try it yourself", "Open Practice. Try solving the question before you look at a worked example. Here, two of the four equal parts are shaded. That’s half the strip! If a step still feels tricky, switch to Ask and point it out."],
+  ["class", "Join your teacher", "Studying with a teacher? Open Account and student ID from the menu. Share your ID privately with your teacher. When their request appears on Home, check the name before accepting. You can also study on your own."],
+  ["lesson", "Ask during a lesson", "Once you’ve joined a class, open My lessons to find work from your teacher. During a lesson video, select Ask a doubt. The video pauses so you can speak or type. Open My doubts later to revisit the conversation."],
+  ["history", "Pick up where you left off", "Back on Home, check Your progress and use Continue studying to return to your chapter. Look in History for earlier questions, or open Library for your videos. Now try a question of your own!"]
+]

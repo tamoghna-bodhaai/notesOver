@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Compass } from "lucide-react";
-import { Button } from "./ui";
+import { Button, ButtonLink } from "./ui";
 import { useHydrated, workspaceOwner } from "@/lib/store";
 
 type Step = { route: RegExp; target: string; title: string; text: string; action?: boolean };
@@ -12,7 +12,7 @@ const studentHome = /^\/s$/, topic = /^\/s\/study\/[^/]+\/[^/]+\/[^/]+\/[^/]+$/;
 const teacherSteps: Step[] = [
   { route: home, target: "welcome", title: "Welcome to xplAIn", text: "Let’s build your first lesson together. You’ll choose what to teach and when to create it." },
   { route: home, target: "explain", title: "Need a quick explanation?", text: "Type a question or attach a worksheet, photo or PDF here. For a full lesson, choose Next." },
-  { route: home, target: "build", title: "Start a lesson", text: "Select Create lesson to open the lesson builder.", action: true },
+  { route: home, target: "build", title: "Start a lesson", text: "Open the lesson builder to choose your class and subject. You can also select the highlighted Create lesson card.", action: true },
   { route: builder, target: "course", title: "Check your class", text: "Choose your board, class and subject, or keep the current choices. Then select Next." },
   { route: builder, target: "topics", title: "Choose what to teach", text: "Open a chapter and tick a topic. You can add more topics from the same chapter.", action: true },
   { route: builder, target: "details", title: "Make it yours", text: "Review the title, depth, style and narrator. Leave worked examples checked only if you want them generated." },
@@ -23,7 +23,7 @@ const studentSteps: Step[] = [
   { route: studentHome, target: "welcome", title: "Welcome to xplAIn", text: "Let’s find a topic to study. You can start even if you haven’t joined a class." },
   { route: studentHome, target: "explain", title: "Ask a question anytime", text: "Type a question or attach a photo or PDF for an explanation. Choose Next to explore your syllabus." },
   { route: studentHome, target: "account", title: "Connect with a teacher", text: "Find Account & student ID in the menu. Give your ID to your teacher so they can add you to their class." },
-  { route: studentHome, target: "study", title: "Open your study area", text: "Select this card to browse your syllabus or continue your last chapter.", action: true },
+  { route: studentHome, target: "study", title: "Open your study area", text: "Open Study to browse your syllabus, or select the highlighted card to pick up where you left off.", action: true },
   { route: /^\/s\/study$/, target: "chapters", title: "Choose a chapter", text: "Check your subject, then open any chapter below. You can also choose an exam track.", action: true },
   { route: /^\/s\/study\/[^/]+\/[^/]+\/[^/]+$/, target: "chapter", title: "Start a topic", text: "Select Start or Continue, or choose any topic from the list.", action: true },
   { route: topic, target: "video", title: "Explore the explanation", text: "Watch an available video here. If you see Create video, you can use a video credit or move on to practice." },
@@ -234,7 +234,11 @@ function TourCard({ step, index, count, move, close, back, explain }: {
       <div className="mt-4 flex flex-wrap items-center gap-1">
         <Button variant="ghost" className="px-2 mr-auto shrink-0" onClick={close}>Skip tour</Button>
         {index > 0 && step.target !== "generate" && <Button variant="secondary" onClick={back}>Back</Button>}
-        {noTrack ? <Button onClick={explain}>Ask instead</Button> : end ? <Button onClick={close}>Finish</Button> : next && !missing ? <Button onClick={() => move(index + 1)}>Next</Button>
+        {step.target === "build" ? <ButtonLink href="/lessons/new">Open lesson builder</ButtonLink>
+          : step.target === "study" ? <ButtonLink href="/s/study">Open Study</ButtonLink>
+          : noTrack ? <Button onClick={explain}>Ask instead</Button>
+          : end ? <Button onClick={close}>Finish</Button>
+          : next && !missing ? <Button onClick={() => move(index + 1)}>Next</Button>
           : !missing && <Button onClick={focusControl} className="sr-only focus:not-sr-only focus:px-2">Focus control</Button>}
       </div>
     </div>
