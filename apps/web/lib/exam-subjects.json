@@ -92,7 +92,7 @@
   "ieltsg": {"title": "General training writing", "topics": ["Formal letters", "Informal letters", "Requests and complaints", "Opinion essays"]},
   "japan": {"title": "Japanese language knowledge", "topics": ["Kanji readings", "Vocabulary in context", "Particles and conjugation", "Sentence composition", "Text grammar"]},
   "pte": {"title": "Integrated tasks", "topics": ["Read aloud", "Repeat sentence", "Describe image", "Retell lecture", "Write from dictation"]},
-  "toefl": {"title": "Academic English", "topics": ["Campus conversations", "Academic passages", "Email writing", "Academic discussion", "Interview responses"]},
+  "toefl": {"title": "Academic English", "topics": ["Campus conversations", "Academic passages", "Email writing", "Academic discussion", "Interview responses", "Word completion and daily reading", "Listening tasks", "Sentence construction", "Spoken repetition"]},
   "french": {"title": "French language", "topics": ["Articles and agreement", "Verb tenses", "Everyday dialogues", "Formal correspondence"]},
   "german": {"title": "Academic German", "topics": ["Word order and cases", "University lectures", "Presenting data", "Academic discussion"]},
   "indscience": {"title": "Indian science heritage", "topics": ["Indian scientists", "Historical discoveries", "Indian scientific institutions"]},
@@ -105,7 +105,7 @@
   "actscience": {"title": "Science reasoning", "topics": ["Interpreting graphs", "Experimental design", "Comparing scientific explanations"]},
   "edu": {"title": "Education and leadership", "topics": ["School organisation", "Education policy", "Classroom management", "Inclusive school environments"]},
   "actmath": {"title": "ACT Mathematics", "topics": ["Number and quantity", "Algebra", "Functions", "Geometry", "Statistics and probability", "Modelling"]},
-  "planning": {"title": "Planning aptitude", "topics": ["Maps and scales", "Urban infrastructure", "Settlement patterns", "Planning and public spaces"]},
+  "planning": {"title": "Planning aptitude", "topics": ["Maps and scales", "Urban infrastructure", "Settlement patterns", "Planning and public spaces", "History and society", "Government and development", "Thinking skills"]},
   "tamil": {"title": "Tamil language", "topics": ["Grammar and usage", "Vocabulary", "Reading comprehension", "Tamil literature"]},
   "aero": {"title": "Aerospace engineering", "topics": ["Flight mechanics", "Aerodynamics", "Space dynamics", "Aircraft structures", "Propulsion"]},
   "ageng": {"title": "Agricultural engineering", "topics": ["Farm machinery", "Soil and water conservation", "Irrigation engineering", "Post-harvest processing"]},
@@ -125,5 +125,7 @@
   "textile": {"title": "Textile engineering", "topics": ["Fibre science", "Yarn manufacture", "Fabric manufacture", "Chemical processing"]},
   "xe": {"title": "Engineering sciences options", "topics": ["Fluid mechanics", "Materials science", "Solid mechanics", "Thermodynamics", "Polymer science", "Food technology", "Atmospheric science", "Energy science"]},
   "xh": {"title": "Humanities and social sciences", "topics": ["Reasoning and comprehension", "Economics", "English literature", "Linguistics", "Philosophy", "Psychology", "Sociology"]},
-  "xl": {"title": "Life sciences options", "topics": ["Chemistry", "Biochemistry", "Botany", "Microbiology", "Zoology", "Food technology"]}
+  "xl": {"title": "Life sciences options", "topics": ["Chemistry", "Biochemistry", "Botany", "Microbiology", "Zoology", "Food technology"]},
+  "gmat": {"title": "Quantitative reasoning", "topics": ["Arithmetic problem solving", "Algebraic problem solving"]},
+  "insights": {"title": "Data insights", "topics": ["Data sufficiency", "Multiple-source reasoning", "Table analysis", "Graphics interpretation", "Two-part analysis"]}
 }

@@ -21,6 +21,18 @@ const groups = {
   "Olympiads": "IOQM|RMO|INMO|NSEP|NSEC|NSEB|NSEA|NSEJS|INPhO|INChO|INBO|INAO|INJSO|SOF IMO|SOF IEO|SOF ISO|SOF IGKO|ZIO|ZCO|INOI",
   "International admissions & languages": "GRE|IELTS Academic|IELTS General Training|TOEFL iBT|PTE Academic|Duolingo English Test|JLPT|DELF|TestDaF",
 };
+type ExamType = keyof typeof groups;
 export const examGroups = Object.entries(groups).map(([type, names]) => ({
   type, exams: names.split("|"),
 }));
+
+/** How the exam picker orders its categories. Every type in `groups` belongs to exactly one section. */
+export const examSections: { label: string; types: ExamType[] }[] = [
+  { label: "Entrance exams", types: ["Engineering entrance", "Medical, dental & nursing", "State entrance tests", "University entrance", "Law", "Design, architecture & hospitality", "Agriculture & veterinary", "Management & commerce", "Postgraduate science & technology"] },
+  { label: "School & teaching", types: ["Olympiads", "School admissions & scholarships", "Teaching & research eligibility"] },
+  { label: "Government jobs", types: ["Civil services & central recruitment", "State civil services", "Staff Selection Commission", "Banking, insurance & regulators", "Railways", "Defence & police recruitment"] },
+  { label: "Professional & international", types: ["Accounting & professional qualifications", "International admissions & languages"] },
+];
+
+/** Shown first in the exam picker, so common choices need no browsing. */
+export const popularExams = ["JEE Main", "JEE Advanced", "NEET UG", "CUET UG", "BITSAT", "WBJEE", "MHT CET", "CLAT UG", "NATA", "IOQM", "CA Foundation", "UPSC NDA & NA"];

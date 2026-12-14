@@ -1,0 +1,3648 @@
+{
+  "physics": {
+    "Units and measurement errors": [
+      "SI base and derived units",
+      "Least count and instrument precision",
+      "Significant figures",
+      "Absolute and relative errors",
+      "Error propagation",
+      "Dimensional consistency and scaling"
+    ],
+    "Vectors and kinematics": [
+      "Position and displacement",
+      "Vector resolution and products",
+      "Velocity and acceleration graphs",
+      "Constant acceleration equations",
+      "Relative velocity",
+      "Projectile range and trajectory",
+      "Uniform circular motion"
+    ],
+    "Newton’s laws and friction": [
+      "Inertia and free-body diagrams",
+      "Force and rate of change of momentum",
+      "Impulse and momentum conservation",
+      "Action and reaction pairs",
+      "Equilibrium of concurrent forces",
+      "Static, kinetic and rolling friction",
+      "Banked roads and centripetal force"
+    ],
+    "Work, energy and power": [
+      "Work by constant and variable forces",
+      "Kinetic energy theorem",
+      "Instantaneous power",
+      "Spring potential energy",
+      "Conservative forces",
+      "Vertical circular motion",
+      "Elastic and inelastic collisions"
+    ],
+    "Centre of mass and rotation": [
+      "Two-particle centre of mass",
+      "Torque and angular momentum",
+      "Angular momentum conservation",
+      "Moment of inertia and radius of gyration",
+      "Parallel and perpendicular axis theorems",
+      "Rigid body equilibrium",
+      "Rotational equations"
+    ],
+    "Gravitation": [
+      "Universal gravitational force",
+      "Variation of gravity with height and depth",
+      "Kepler’s laws",
+      "Gravitational potential and energy",
+      "Escape speed",
+      "Satellite speed and period"
+    ],
+    "Elasticity and fluid mechanics": [
+      "Stress, strain and elastic moduli",
+      "Pascal’s law",
+      "Viscosity and terminal velocity",
+      "Bernoulli applications",
+      "Surface tension and capillarity",
+      "Excess pressure in drops"
+    ],
+    "Heat and thermodynamics": [
+      "Thermal expansion",
+      "Calorimetry and latent heat",
+      "Conduction, convection and radiation",
+      "Zeroth law",
+      "First law and internal energy",
+      "Isothermal and adiabatic processes",
+      "Reversible and irreversible changes"
+    ],
+    "Kinetic theory": [
+      "Ideal gas equation",
+      "Molecular origin of pressure",
+      "RMS speed",
+      "Degrees of freedom and equipartition",
+      "Mean free path"
+    ],
+    "Oscillations and waves": [
+      "Phase and frequency",
+      "Spring oscillator",
+      "Simple pendulum",
+      "Energy in harmonic motion",
+      "Progressive waves",
+      "Standing waves in strings and pipes",
+      "Beats"
+    ],
+    "Electrostatics and capacitance": [
+      "Coulomb force and superposition",
+      "Electric fields and dipoles",
+      "Gauss law applications",
+      "Potential and equipotentials",
+      "Dielectrics",
+      "Capacitor networks",
+      "Stored energy"
+    ],
+    "Current electricity": [
+      "Drift velocity and mobility",
+      "Ohmic and non-ohmic behaviour",
+      "Resistivity and temperature",
+      "Electrical power",
+      "Cells and internal resistance",
+      "Kirchhoff circuit analysis",
+      "Wheatstone and metre bridges"
+    ],
+    "Magnetic effects of current": [
+      "Biot–Savart law",
+      "Ampère law",
+      "Lorentz force",
+      "Parallel conductors",
+      "Current loop torque",
+      "Moving coil galvanometer",
+      "Bar magnets and magnetic materials"
+    ],
+    "Electromagnetic induction and AC": [
+      "Faraday and Lenz laws",
+      "Eddy currents",
+      "Self and mutual inductance",
+      "Peak and RMS quantities",
+      "Series LCR resonance",
+      "Power factor",
+      "Generators and transformers"
+    ],
+    "Electromagnetic waves": [
+      "Displacement current",
+      "Transverse fields",
+      "Spectrum and applications"
+    ],
+    "Ray optics": [
+      "Spherical mirrors",
+      "Snell law and total internal reflection",
+      "Thin lens equation",
+      "Lens maker formula",
+      "Lens combinations",
+      "Prism deviation",
+      "Microscopes and telescopes"
+    ],
+    "Wave optics": [
+      "Huygens construction",
+      "Coherent sources",
+      "Young double slit fringes",
+      "Single slit diffraction",
+      "Polarisation and Brewster angle"
+    ],
+    "Photoelectric effect and matter waves": [
+      "Threshold frequency",
+      "Stopping potential",
+      "Einstein photoelectric equation",
+      "de Broglie wavelength"
+    ],
+    "Atomic and nuclear physics": [
+      "Alpha scattering",
+      "Bohr energy levels",
+      "Hydrogen spectrum",
+      "Nuclear size and mass defect",
+      "Binding energy curve",
+      "Fission and fusion"
+    ],
+    "Semiconductor devices": [
+      "Forward and reverse diode characteristics",
+      "Rectification",
+      "LEDs and photodiodes",
+      "Solar cells",
+      "Zener voltage regulation",
+      "Logic gate truth tables"
+    ],
+    "Experimental techniques": [
+      "Vernier callipers",
+      "Screw gauge",
+      "Pendulum energy loss",
+      "Principle of moments",
+      "Young modulus by extension",
+      "Capillary rise",
+      "Stokes method",
+      "Resonance tube",
+      "Calorimetry",
+      "Metre bridge",
+      "Galvanometer half deflection",
+      "Focal length by parallax",
+      "Prism deviation curve",
+      "Diode characteristic curves",
+      "Specific resistance of wire",
+      "Glass slab refractive index",
+      "Component identification"
+    ]
+  },
+  "chem": {
+    "Mole concept and stoichiometry": [
+      "Laws of combination",
+      "Atomic and molecular masses",
+      "Molar conversions",
+      "Percentage composition",
+      "Empirical and molecular formulas",
+      "Limiting reagent"
+    ],
+    "Atomic structure": [
+      "Hydrogen spectrum",
+      "Bohr model",
+      "Matter waves and uncertainty",
+      "Quantum numbers",
+      "Orbital shapes",
+      "Electron filling rules"
+    ],
+    "Periodic trends": [
+      "Modern periodic law",
+      "Atomic and ionic radii",
+      "Ionisation enthalpy",
+      "Electron gain enthalpy",
+      "Oxidation states"
+    ],
+    "Chemical bonding": [
+      "Lewis structures",
+      "Lattice enthalpy",
+      "VSEPR shapes",
+      "Hybridisation",
+      "Resonance",
+      "Molecular orbital bond order",
+      "Hydrogen bonding"
+    ],
+    "Thermodynamics": [
+      "State functions",
+      "Heat and work",
+      "Hess law",
+      "Formation and bond enthalpy",
+      "Entropy and spontaneity",
+      "Gibbs energy"
+    ],
+    "Solutions and colligative properties": [
+      "Molarity and molality",
+      "Raoult law",
+      "Ideal and nonideal mixtures",
+      "Boiling and freezing shifts",
+      "Osmotic pressure",
+      "Van ’t Hoff factor"
+    ],
+    "Chemical and ionic equilibrium": [
+      "Physical equilibria",
+      "Equilibrium constants",
+      "Le Chatelier principle",
+      "Acid and base theories",
+      "pH and buffers",
+      "Salt hydrolysis",
+      "Solubility product"
+    ],
+    "Redox and electrochemistry": [
+      "Oxidation numbers",
+      "Balancing redox equations",
+      "Molar conductivity",
+      "Kohlrausch law",
+      "Galvanic cells",
+      "Nernst equation",
+      "Batteries and fuel cells"
+    ],
+    "Chemical kinetics": [
+      "Rate laws",
+      "Order and molecularity",
+      "Zero and first order integration",
+      "Half-life",
+      "Arrhenius plots",
+      "Collision theory"
+    ],
+    "p-block elements": [
+      "Electronic configurations of groups 13–18",
+      "Trends across periods",
+      "First element anomalies"
+    ],
+    "d- and f-block elements": [
+      "Transition metal oxidation states",
+      "Colour and magnetism",
+      "Permanganate and dichromate",
+      "Lanthanoid contraction",
+      "Actinoid trends"
+    ],
+    "Coordination compounds": [
+      "Werner theory",
+      "Ligands and denticity",
+      "Naming complexes",
+      "Coordination isomerism",
+      "Valence bond model",
+      "Crystal field splitting"
+    ],
+    "Organic purification and analysis": [
+      "Crystallisation and sublimation",
+      "Distillation methods",
+      "Solvent extraction",
+      "Chromatography",
+      "Element detection",
+      "Quantitative elemental analysis"
+    ],
+    "Isomerism and reaction mechanisms": [
+      "Organic nomenclature",
+      "Structural and stereoisomers",
+      "Bond fission",
+      "Carbocations and radicals",
+      "Inductive and resonance effects",
+      "Hyperconjugation",
+      "Reaction types"
+    ],
+    "Hydrocarbons": [
+      "Alkane conformations",
+      "Radical substitution",
+      "Alkene addition and peroxide effect",
+      "Alkyne acidity",
+      "Aromaticity",
+      "Benzene substitution"
+    ],
+    "Organic halogen compounds": [
+      "Carbon–halogen polarity",
+      "Nucleophilic substitution",
+      "Environmental effects of halogen compounds"
+    ],
+    "Alcohols, phenols and ethers": [
+      "Alcohol identification",
+      "Dehydration mechanism",
+      "Phenol acidity",
+      "Electrophilic substitution of phenols",
+      "Ether structure"
+    ],
+    "Carbonyl compounds and carboxylic acids": [
+      "Nucleophilic addition",
+      "Aldol condensation",
+      "Cannizzaro reaction",
+      "Haloform reaction",
+      "Aldehyde identification",
+      "Carboxylic acid strength"
+    ],
+    "Amines": [
+      "Amine classification",
+      "Basicity trends",
+      "Identification tests",
+      "Diazonium salts"
+    ],
+    "Biomolecules": [
+      "Monosaccharides and disaccharides",
+      "Amino acids and peptide bonds",
+      "Protein structure and denaturation",
+      "Enzymes and vitamins",
+      "DNA and RNA",
+      "Hormones"
+    ],
+    "Practical chemistry": [
+      "Functional group tests",
+      "Preparation of alum and Mohr salt",
+      "Organic preparations",
+      "Acid–base and redox titration",
+      "Qualitative salt analysis",
+      "Enthalpy experiments",
+      "Colloids and kinetic experiments"
+    ]
+  },
+  "math": {
+    "Sets, relations and functions": [
+      "Union, intersection and complement",
+      "Power sets",
+      "Equivalence relations",
+      "One-to-one and onto functions",
+      "Composition",
+      "Inverse functions and graph transformations"
+    ],
+    "Complex numbers and quadratics": [
+      "Argand plane",
+      "Modulus and argument",
+      "Complex arithmetic",
+      "Quadratic roots and discriminant",
+      "Relations between roots and coefficients"
+    ],
+    "Matrices and determinants": [
+      "Matrix types and operations",
+      "Determinant evaluation",
+      "Area from determinants",
+      "Adjoint and inverse",
+      "Consistency of linear systems"
+    ],
+    "Permutations and combinations": [
+      "Counting principle",
+      "Ordered arrangements",
+      "Unordered selections",
+      "Restricted arrangements"
+    ],
+    "Binomial theorem": [
+      "Expansion for positive integral powers",
+      "General term",
+      "Middle terms"
+    ],
+    "Sequences and series": [
+      "Arithmetic progressions",
+      "Geometric progressions",
+      "Insertion of means",
+      "AM–GM relation"
+    ],
+    "Trigonometric identities": [
+      "Angle addition formulas",
+      "Double angle identities",
+      "Trigonometric graphs",
+      "Inverse trigonometric functions"
+    ],
+    "Limits and continuity": [
+      "Standard limits",
+      "One-sided limits",
+      "Continuity at a point",
+      "Differentiability"
+    ],
+    "Derivatives and applications": [
+      "Product and quotient rules",
+      "Chain rule",
+      "Implicit differentiation",
+      "Second derivatives",
+      "Rates of change",
+      "Increasing and decreasing functions",
+      "Local extrema"
+    ],
+    "Indefinite integration": [
+      "Standard antiderivatives",
+      "Substitution",
+      "Partial fractions",
+      "Integration by parts",
+      "Trigonometric integrals"
+    ],
+    "Definite integrals and area": [
+      "Fundamental theorem of calculus",
+      "Symmetry properties",
+      "Area bounded by curves"
+    ],
+    "Differential equations": [
+      "Order and degree",
+      "Separation of variables",
+      "Homogeneous equations",
+      "Linear integrating factor"
+    ],
+    "Straight lines and circles": [
+      "Distance and section formulas",
+      "Locus and translation of axes",
+      "Slope and intercept forms",
+      "Angles between lines",
+      "Point-to-line distance",
+      "Triangle centres",
+      "Circle centre and radius",
+      "Line–circle intersections"
+    ],
+    "Conic sections": [
+      "Standard parabola",
+      "Ellipse and foci",
+      "Hyperbola and eccentricity"
+    ],
+    "Three-dimensional geometry": [
+      "Space coordinates and section formula",
+      "Direction cosines",
+      "Line equations",
+      "Angles between lines",
+      "Shortest distance between skew lines"
+    ],
+    "Vectors": [
+      "Components and addition",
+      "Scalar product",
+      "Vector product"
+    ],
+    "Statistics": [
+      "Grouped and ungrouped averages",
+      "Median and mode",
+      "Mean deviation",
+      "Variance and standard deviation"
+    ],
+    "Conditional probability": [
+      "Addition and multiplication rules",
+      "Bayes theorem",
+      "Random variable distributions",
+      "Sample spaces and events"
+    ]
+  },
+  "bio": {
+    "Taxonomy and classification": [
+      "Taxonomic ranks",
+      "Binomial nomenclature",
+      "Five-kingdom classification",
+      "Viruses and viroids"
+    ],
+    "Plant and animal kingdoms": [
+      "Algae to gymnosperms",
+      "Invertebrate phyla",
+      "Chordate classes"
+    ],
+    "Plant anatomy and morphology": [
+      "Root, stem and leaf modifications",
+      "Flowers and inflorescences",
+      "Fruit and seed structure",
+      "Monocot and dicot anatomy"
+    ],
+    "Animal tissues": [
+      "Epithelial and connective tissues",
+      "Muscle and nerve tissue",
+      "Frog organ systems"
+    ],
+    "Cell structure and division": [
+      "Prokaryotes and eukaryotes",
+      "Membranes and organelles",
+      "Cell cycle",
+      "Mitosis and meiosis"
+    ],
+    "Biomolecules and enzymes": [
+      "Carbohydrates and lipids",
+      "Proteins and nucleic acids",
+      "Enzyme mechanisms"
+    ],
+    "Photosynthesis and respiration": [
+      "Light reactions",
+      "Calvin cycle",
+      "C3 and C4 pathways",
+      "Glycolysis",
+      "Krebs cycle",
+      "Electron transport"
+    ],
+    "Plant growth": [
+      "Growth phases",
+      "Plant hormones",
+      "Differentiation"
+    ],
+    "Breathing and circulation": [
+      "Gas exchange",
+      "Oxygen transport",
+      "Cardiac cycle",
+      "Blood groups and clotting"
+    ],
+    "Excretion and locomotion": [
+      "Nephron function",
+      "Urine concentration",
+      "Muscle contraction",
+      "Joints and skeletal disorders"
+    ],
+    "Neural and hormonal control": [
+      "Nerve impulses",
+      "Synapses",
+      "Endocrine glands",
+      "Feedback regulation"
+    ],
+    "Flowering plant reproduction": [
+      "Gametophyte formation",
+      "Pollination",
+      "Double fertilisation",
+      "Seed development",
+      "Apomixis"
+    ],
+    "Human reproduction and health": [
+      "Gametogenesis",
+      "Menstrual cycle",
+      "Fertilisation and implantation",
+      "Contraception",
+      "Assisted reproduction"
+    ],
+    "Mendelian genetics": [
+      "Monohybrid and dihybrid crosses",
+      "Incomplete dominance",
+      "Chromosomal theory",
+      "Linkage and crossing over",
+      "Sex-linked disorders"
+    ],
+    "Molecular inheritance": [
+      "DNA replication",
+      "Transcription",
+      "Genetic code and translation",
+      "Lac operon",
+      "DNA fingerprinting"
+    ],
+    "Evolution": [
+      "Natural selection",
+      "Evolutionary evidence",
+      "Hardy–Weinberg equilibrium",
+      "Human origins"
+    ],
+    "Immunity and disease": [
+      "Innate and acquired immunity",
+      "Vaccines",
+      "HIV and cancer",
+      "Parasitic infections"
+    ],
+    "Microbes in human welfare": [
+      "Fermentation",
+      "Antibiotics",
+      "Sewage treatment",
+      "Biogas",
+      "Biofertilisers"
+    ],
+    "Biotechnology and applications": [
+      "Restriction enzymes",
+      "Cloning vectors",
+      "PCR",
+      "Bioreactors",
+      "Transgenic crops",
+      "Gene therapy"
+    ],
+    "Populations and ecosystems": [
+      "Population growth models",
+      "Species interactions",
+      "Productivity and decomposition",
+      "Energy flow",
+      "Ecological pyramids"
+    ],
+    "Biodiversity and conservation": [
+      "Diversity patterns",
+      "Extinction drivers",
+      "Hotspots",
+      "In situ and ex situ protection"
+    ]
+  },
+  "quant": {
+    "Number systems and divisibility": [
+      "Prime factorisation",
+      "HCF and LCM",
+      "Remainders"
+    ],
+    "Percentages and averages": [
+      "Successive percentage changes",
+      "Weighted means",
+      "Missing observations"
+    ],
+    "Ratios and mixtures": [
+      "Direct and inverse proportion",
+      "Alligation",
+      "Replacement mixtures"
+    ],
+    "Profit, loss and discounts": [
+      "Marked price",
+      "Successive discounts",
+      "Cost versus selling price"
+    ],
+    "Simple and compound interest": [
+      "Principal and rate",
+      "Compounding intervals",
+      "Effective yield"
+    ],
+    "Time and work": [
+      "Combined work rates",
+      "Pipes and cisterns",
+      "Wage division"
+    ],
+    "Speed, time and distance": [
+      "Relative speed",
+      "Trains and platforms",
+      "Boats and streams"
+    ],
+    "Algebraic equations": [
+      "Linear systems",
+      "Quadratic roots",
+      "Word problems"
+    ],
+    "Geometry and mensuration": [
+      "Triangle similarity",
+      "Circle theorems",
+      "Surface areas and volumes"
+    ],
+    "Probability": [
+      "Sample spaces",
+      "Complementary events",
+      "Independent trials"
+    ]
+  },
+  "data": {
+    "Tables and caselets": [
+      "Missing entries",
+      "Comparative ratios",
+      "Translating narrative data"
+    ],
+    "Bar and line graphs": [
+      "Grouped bars",
+      "Trend slopes",
+      "Percentage growth"
+    ],
+    "Pie charts": [
+      "Sector angles",
+      "Comparing two totals"
+    ],
+    "Data sufficiency": [
+      "Independent statements",
+      "Joint sufficiency"
+    ]
+  },
+  "reason": {
+    "Analogies and classification": [
+      "Word relationships",
+      "Number analogies",
+      "Odd figures"
+    ],
+    "Number and letter series": [
+      "Alternating patterns",
+      "Successive differences",
+      "Alphabet positions"
+    ],
+    "Coding and decoding": [
+      "Letter shifts",
+      "Symbol substitutions",
+      "Common code matching"
+    ],
+    "Directions and family relations": [
+      "Turns and distances",
+      "Family trees",
+      "Generation levels"
+    ],
+    "Syllogisms": [
+      "Universal and particular claims",
+      "Venn diagram tests",
+      "Possible conclusions"
+    ],
+    "Seating arrangements": [
+      "Linear rows",
+      "Circular tables",
+      "Opposite facing rows"
+    ],
+    "Constraint puzzles": [
+      "Floor assignments",
+      "Timetables",
+      "Attribute matching"
+    ],
+    "Statements and conclusions": [
+      "Necessary inferences",
+      "Counterexamples",
+      "Implicit assumptions"
+    ]
+  },
+  "english": {
+    "Reading comprehension": [
+      "Central argument",
+      "Supporting details",
+      "Inference questions"
+    ],
+    "Vocabulary in context": [
+      "Synonyms and antonyms",
+      "Idioms",
+      "Context clues"
+    ],
+    "Sentence correction": [
+      "Subject–verb agreement",
+      "Tense consistency",
+      "Modifiers and articles"
+    ],
+    "Cloze passages": [
+      "Collocations",
+      "Logical connectors",
+      "Pronoun references"
+    ],
+    "Paragraph ordering": [
+      "Opening sentences",
+      "Linked pairs",
+      "Chronological flow"
+    ]
+  },
+  "verbal": {
+    "Main ideas and inferences": [
+      "Thesis identification",
+      "Implied conclusions"
+    ],
+    "Author’s tone": [
+      "Attitude markers",
+      "Irony and qualification"
+    ],
+    "Paragraph summaries": [
+      "Essential claims",
+      "Distorted paraphrases"
+    ],
+    "Sentence placement": [
+      "Transition words",
+      "Reference chains"
+    ],
+    "Odd sentence out": [
+      "Thematic unity",
+      "Logical discontinuity"
+    ]
+  },
+  "gk": {
+    "National and international events": [
+      "Summits and treaties",
+      "Government initiatives",
+      "International organisations"
+    ],
+    "Indian history and culture": [
+      "Ancient civilisations",
+      "Medieval dynasties",
+      "Freedom struggle",
+      "Performing arts"
+    ],
+    "Geography": [
+      "Rivers and soils",
+      "Climate zones",
+      "World maps"
+    ],
+    "Constitution and governance": [
+      "Fundamental rights",
+      "Parliament and judiciary",
+      "Local bodies"
+    ],
+    "Economy": [
+      "Budget indicators",
+      "Inflation and growth",
+      "Banking institutions"
+    ],
+    "Science and technology": [
+      "Space missions",
+      "Scientific discoveries",
+      "Digital technologies"
+    ],
+    "Sports and awards": [
+      "Major tournaments",
+      "National honours",
+      "International prizes"
+    ]
+  },
+  "science": {
+    "Motion and energy": [
+      "Force and acceleration",
+      "Energy conservation"
+    ],
+    "Electricity and light": [
+      "Electric circuits",
+      "Reflection and refraction"
+    ],
+    "Matter and chemical reactions": [
+      "States of matter",
+      "Balancing equations"
+    ],
+    "Acids, bases and salts": [
+      "Indicators and pH",
+      "Neutralisation"
+    ],
+    "Life processes": [
+      "Nutrition and respiration",
+      "Transport and excretion"
+    ],
+    "Environment and natural resources": [
+      "Food webs",
+      "Water conservation"
+    ]
+  },
+  "computer": {
+    "Hardware and operating systems": [
+      "Memory and storage",
+      "Peripherals",
+      "File management"
+    ],
+    "Word processing and spreadsheets": [
+      "Document formatting",
+      "Cell references",
+      "Formulas and charts"
+    ],
+    "Internet and networking": [
+      "Network types",
+      "Web browsers",
+      "Email protocols"
+    ],
+    "Data security basics": [
+      "Account protection",
+      "Backups and privacy"
+    ]
+  },
+  "legal": {
+    "Applying rules to facts": [
+      "Identifying conditions",
+      "Applying exceptions",
+      "Changed fact patterns"
+    ],
+    "Rights and duties": [
+      "Enforceable rights",
+      "Competing obligations"
+    ],
+    "Contracts and torts": [
+      "Offer and acceptance",
+      "Negligence and harm"
+    ],
+    "Criminal liability": [
+      "Mental and physical elements",
+      "General exceptions"
+    ],
+    "Legal current affairs": [
+      "Judicial decisions",
+      "Legislative changes"
+    ]
+  },
+  "law": {
+    "Constitutional law": [
+      "Judicial review",
+      "Fundamental rights",
+      "Federal structure"
+    ],
+    "Jurisprudence": [
+      "Schools of legal thought",
+      "Sources of law"
+    ],
+    "Administrative law": [
+      "Delegated legislation",
+      "Natural justice"
+    ],
+    "Contract law": [
+      "Consent and consideration",
+      "Breach and remedies"
+    ],
+    "Torts": [
+      "Duty of care",
+      "Strict liability"
+    ],
+    "Criminal law": [
+      "Elements of offences",
+      "General defences"
+    ],
+    "Family law": [
+      "Marriage and divorce",
+      "Succession"
+    ],
+    "Property law": [
+      "Transfers and leases",
+      "Mortgages"
+    ],
+    "Company law": [
+      "Separate legal personality",
+      "Directors’ duties"
+    ],
+    "International law": [
+      "Treaties",
+      "State responsibility"
+    ],
+    "Environmental law": [
+      "Polluter pays principle",
+      "Precautionary principle"
+    ],
+    "Taxation": [
+      "Direct taxes",
+      "Indirect taxes"
+    ]
+  },
+  "design": {
+    "Spatial visualisation": [
+      "Mental rotation",
+      "Unfolding solids"
+    ],
+    "Observation and visual patterns": [
+      "Visual anomalies",
+      "Pattern completion"
+    ],
+    "Product usability": [
+      "Ergonomics",
+      "Accessibility"
+    ],
+    "Colour and composition": [
+      "Colour harmony",
+      "Visual balance"
+    ],
+    "Design sensitivity": [
+      "User needs",
+      "Environmental impact"
+    ],
+    "Creative problem solving": [
+      "Alternative uses",
+      "Constraint-based redesign"
+    ]
+  },
+  "draw": {
+    "Perspective and proportion": [
+      "Horizon and vanishing points",
+      "Relative scale in street scenes"
+    ],
+    "Light and shadow": [
+      "Cast shadows",
+      "Tonal depth in landscapes"
+    ],
+    "Object sketching": [
+      "Everyday objects",
+      "Trees and buildings"
+    ],
+    "Visual storytelling": [
+      "Market and festival scenes",
+      "Riverfronts and gardens",
+      "Rural life from memory"
+    ]
+  },
+  "architecture": {
+    "Building forms and materials": [
+      "Surface texture recognition",
+      "Building elements",
+      "Scale and proportion"
+    ],
+    "Landmarks and architects": [
+      "Prominent buildings",
+      "Architect and landmark associations"
+    ],
+    "Plans and elevations": [
+      "Top and side views",
+      "Reconstructing solids from drawings"
+    ],
+    "Three-dimensional composition": [
+      "Union and subtraction of forms",
+      "Rotation and nets",
+      "Colour harmony and contrast",
+      "Geometric pattern construction"
+    ]
+  },
+  "hospitality": {
+    "Guest communication": [
+      "Active listening",
+      "Polite responses"
+    ],
+    "Service situations": [
+      "Complaint resolution",
+      "Guest priorities"
+    ],
+    "Hospitality industry awareness": [
+      "Accommodation types",
+      "Food service roles"
+    ]
+  },
+  "finance": {
+    "Time value of money": [
+      "Discounted cash flows",
+      "Annuities and perpetuities"
+    ],
+    "Capital budgeting": [
+      "Net present value",
+      "Internal rate of return"
+    ],
+    "Cost of capital": [
+      "Debt and equity costs",
+      "Weighted average cost"
+    ],
+    "Financial markets": [
+      "Primary and secondary markets",
+      "Money market instruments"
+    ],
+    "Portfolio risk and return": [
+      "Expected returns",
+      "Covariance and diversification"
+    ]
+  },
+  "bank": {
+    "RBI and monetary policy": [
+      "Policy rates",
+      "Reserve ratios",
+      "Open market operations"
+    ],
+    "Deposits and lending": [
+      "Account types",
+      "Loan classification",
+      "Non-performing assets"
+    ],
+    "Payment systems": [
+      "UPI and IMPS",
+      "NEFT and RTGS"
+    ],
+    "Financial inclusion": [
+      "Basic savings accounts",
+      "Business correspondents"
+    ],
+    "Banking current affairs": [
+      "Regulatory circulars",
+      "Digital banking initiatives"
+    ]
+  },
+  "insurance": {
+    "Principles of insurance": [
+      "Utmost good faith",
+      "Insurable interest",
+      "Indemnity"
+    ],
+    "Risk pooling": [
+      "Loss frequency",
+      "Law of large numbers"
+    ],
+    "Life and general insurance": [
+      "Term and endowment cover",
+      "Health and property policies"
+    ],
+    "Regulatory framework": [
+      "IRDAI functions",
+      "Policyholder protection"
+    ]
+  },
+  "economy": {
+    "Demand and supply": [
+      "Elasticity",
+      "Equilibrium shifts",
+      "Consumer surplus"
+    ],
+    "Market structures": [
+      "Perfect competition",
+      "Monopoly and oligopoly"
+    ],
+    "National income": [
+      "GDP measurement",
+      "Real versus nominal output"
+    ],
+    "Inflation and employment": [
+      "Price indices",
+      "Types of unemployment"
+    ],
+    "Fiscal and monetary policy": [
+      "Public deficits",
+      "Interest rate transmission"
+    ],
+    "International trade": [
+      "Comparative advantage",
+      "Balance of payments"
+    ]
+  },
+  "management": {
+    "Planning and organisation": [
+      "Strategic objectives",
+      "Delegation and structure"
+    ],
+    "Leadership and motivation": [
+      "Leadership styles",
+      "Needs and incentives"
+    ],
+    "Communication": [
+      "Feedback loops",
+      "Communication barriers"
+    ],
+    "Organisational behaviour": [
+      "Team dynamics",
+      "Conflict management"
+    ],
+    "Corporate governance": [
+      "Board accountability",
+      "Stakeholder rights"
+    ]
+  },
+  "account": {
+    "Journal and ledger": [
+      "Debit and credit rules",
+      "Posting entries"
+    ],
+    "Trial balance": [
+      "Balance extraction",
+      "Error rectification"
+    ],
+    "Bank reconciliation": [
+      "Unpresented cheques",
+      "Bank charges"
+    ],
+    "Depreciation": [
+      "Straight-line method",
+      "Reducing balance method"
+    ],
+    "Final accounts": [
+      "Year-end adjustments",
+      "Profit and loss",
+      "Balance sheet"
+    ],
+    "Partnership accounts": [
+      "Admission and retirement",
+      "Goodwill valuation"
+    ],
+    "Company accounts": [
+      "Share issues",
+      "Debentures"
+    ]
+  },
+  "audit": {
+    "Audit planning": [
+      "Materiality",
+      "Risk assessment"
+    ],
+    "Internal controls": [
+      "Segregation of duties",
+      "Control testing"
+    ],
+    "Audit evidence": [
+      "External confirmations",
+      "Sampling"
+    ],
+    "Reporting and professional ethics": [
+      "Modified opinions",
+      "Auditor independence"
+    ]
+  },
+  "tax": {
+    "Income classification": [
+      "Residential status",
+      "Heads of income"
+    ],
+    "Deductions and computation": [
+      "Eligible deductions",
+      "Taxable income calculation"
+    ],
+    "GST supply and valuation": [
+      "Time and place of supply",
+      "Transaction value"
+    ],
+    "Input tax credit": [
+      "Eligibility conditions",
+      "Blocked credits"
+    ]
+  },
+  "cost": {
+    "Material and labour costs": [
+      "Inventory valuation",
+      "Wage systems"
+    ],
+    "Overhead allocation": [
+      "Cost centres",
+      "Absorption rates"
+    ],
+    "Process costing": [
+      "Equivalent units",
+      "Normal and abnormal losses"
+    ],
+    "Marginal costing": [
+      "Contribution margin",
+      "Break-even analysis"
+    ],
+    "Standard costing and variances": [
+      "Material variances",
+      "Labour variances"
+    ],
+    "Budgetary control": [
+      "Flexible budgets",
+      "Cash budgets"
+    ]
+  },
+  "business": {
+    "Contracts": [
+      "Capacity and consent",
+      "Performance and discharge"
+    ],
+    "Sale of goods": [
+      "Conditions and warranties",
+      "Unpaid seller rights"
+    ],
+    "Partnership and LLPs": [
+      "Partner authority",
+      "Limited liability"
+    ],
+    "Companies and incorporation": [
+      "Memorandum and articles",
+      "Registration procedure"
+    ],
+    "Negotiable instruments": [
+      "Endorsement",
+      "Dishonour of cheques"
+    ]
+  },
+  "corp": {
+    "Board meetings": [
+      "Notice and quorum",
+      "Resolutions and minutes"
+    ],
+    "Securities regulation": [
+      "Public issues",
+      "Insider trading rules"
+    ],
+    "Company filings": [
+      "Annual returns",
+      "Event disclosures"
+    ],
+    "Corporate restructuring": [
+      "Mergers and acquisitions",
+      "Valuation methods"
+    ],
+    "Insolvency": [
+      "Resolution process",
+      "Liquidation priorities"
+    ]
+  },
+  "risk": {
+    "Value at risk": [
+      "Historical simulation",
+      "Parametric estimation"
+    ],
+    "Market risk": [
+      "Interest rate sensitivity",
+      "Currency exposure"
+    ],
+    "Credit risk": [
+      "Default probability",
+      "Loss given default"
+    ],
+    "Operational risk": [
+      "Process failures",
+      "Loss event categories"
+    ],
+    "Liquidity risk": [
+      "Funding gaps",
+      "Liquidity buffers"
+    ],
+    "Stress testing": [
+      "Scenario design",
+      "Reverse stress testing"
+    ]
+  },
+  "stats": {
+    "Probability distributions": [
+      "Binomial and Poisson models",
+      "Normal distribution"
+    ],
+    "Sampling": [
+      "Random and stratified samples",
+      "Sampling error"
+    ],
+    "Estimation and hypothesis tests": [
+      "Confidence intervals",
+      "Type I and II errors",
+      "Significance tests"
+    ],
+    "Correlation and regression": [
+      "Pearson coefficient",
+      "Least squares fitting"
+    ],
+    "Time series": [
+      "Trend and seasonality",
+      "Moving averages"
+    ]
+  },
+  "gs": {
+    "Ancient and medieval India": [
+      "Harappan settlements",
+      "Vedic society",
+      "Mauryan and Gupta states",
+      "Sultanate and Mughal administration"
+    ],
+    "Modern India and freedom movement": [
+      "Colonial economic policies",
+      "Revolt of 1857",
+      "National movement",
+      "Gandhian campaigns"
+    ],
+    "Indian art and culture": [
+      "Temple architecture",
+      "Religious movements",
+      "Classical arts"
+    ],
+    "Physical and Indian geography": [
+      "Plate tectonics",
+      "Monsoon systems",
+      "River basins",
+      "Resource distribution"
+    ],
+    "Indian Constitution": [
+      "Preamble and rights",
+      "Parliament",
+      "Federal relations",
+      "Constitutional bodies"
+    ],
+    "Governance and social justice": [
+      "Welfare delivery",
+      "Transparency",
+      "Health and education"
+    ],
+    "Economic development": [
+      "Inclusive growth",
+      "Public finance",
+      "Agriculture and industry"
+    ],
+    "Environment and climate": [
+      "Biodiversity",
+      "Climate agreements",
+      "Pollution control"
+    ],
+    "Science and technology": [
+      "Space programmes",
+      "Biotechnology",
+      "Digital innovation"
+    ],
+    "Current affairs": [
+      "Domestic policy developments",
+      "International summits"
+    ]
+  },
+  "state": {
+    "Regional history and reform movements": [
+      "Regional dynasties",
+      "Social reformers and local movements"
+    ],
+    "Local geography and resources": [
+      "Districts and river systems",
+      "Regional minerals and soils"
+    ],
+    "State economy and industries": [
+      "Major crops",
+      "Industrial clusters",
+      "State budget"
+    ],
+    "Language and cultural heritage": [
+      "Regional literature",
+      "Folk traditions"
+    ],
+    "Local government and state schemes": [
+      "Panchayats and municipalities",
+      "State welfare programmes"
+    ],
+    "State current affairs": [
+      "Recent appointments",
+      "State policy changes"
+    ]
+  },
+  "csat": {
+    "Passage interpretation": [
+      "Central message",
+      "Implied assumptions"
+    ],
+    "Logical reasoning": [
+      "Argument structure",
+      "Deductive inference"
+    ],
+    "Decision making": [
+      "Comparing alternatives",
+      "Stakeholder consequences"
+    ],
+    "Basic numeracy": [
+      "Fractions and percentages",
+      "Rates and proportions"
+    ],
+    "Data interpretation": [
+      "Graph interpretation",
+      "Tabular comparisons"
+    ]
+  },
+  "mains": {
+    "Essay structure": [
+      "Thesis and outline",
+      "Evidence and synthesis"
+    ],
+    "Indian society": [
+      "Diversity and inequality",
+      "Urbanisation"
+    ],
+    "International relations": [
+      "Neighbourhood relations",
+      "Multilateral institutions"
+    ],
+    "Internal security": [
+      "Social cohesion",
+      "Institutional coordination"
+    ],
+    "Disaster management": [
+      "Hazard mapping",
+      "Community preparedness"
+    ],
+    "Ethics and integrity": [
+      "Public service values",
+      "Probity and accountability"
+    ],
+    "Case studies": [
+      "Identifying dilemmas",
+      "Justifying choices"
+    ]
+  },
+  "agri": {
+    "Soil science": [
+      "Soil texture",
+      "Nutrient cycles"
+    ],
+    "Agronomy and cropping systems": [
+      "Crop rotation",
+      "Weed control"
+    ],
+    "Irrigation": [
+      "Water requirements",
+      "Drip and sprinkler systems"
+    ],
+    "Plant breeding": [
+      "Selection methods",
+      "Hybrid vigour"
+    ],
+    "Horticulture": [
+      "Propagation",
+      "Post-harvest storage"
+    ],
+    "Plant pathology": [
+      "Disease cycles",
+      "Plant resistance"
+    ],
+    "Entomology": [
+      "Insect morphology",
+      "Beneficial insects"
+    ],
+    "Animal husbandry": [
+      "Animal nutrition",
+      "Livestock breeds"
+    ],
+    "Agricultural economics and extension": [
+      "Farm budgeting",
+      "Technology adoption"
+    ]
+  },
+  "forest": {
+    "Silviculture": [
+      "Natural regeneration",
+      "Stand tending"
+    ],
+    "Forest management": [
+      "Yield estimation",
+      "Working plans"
+    ],
+    "Wildlife conservation": [
+      "Protected habitats",
+      "Human–wildlife conflict"
+    ],
+    "Agroforestry": [
+      "Tree–crop systems",
+      "Soil protection"
+    ]
+  },
+  "civil": {
+    "Structural analysis": [
+      "Truss equilibrium",
+      "Influence lines",
+      "Indeterminate beams"
+    ],
+    "Concrete and steel design": [
+      "Limit states",
+      "Reinforced beams",
+      "Steel connections"
+    ],
+    "Geotechnical engineering": [
+      "Effective stress",
+      "Consolidation",
+      "Bearing capacity"
+    ],
+    "Hydraulics": [
+      "Pipe losses",
+      "Open-channel flow"
+    ],
+    "Environmental engineering": [
+      "Water treatment",
+      "Sewage characteristics"
+    ],
+    "Transportation": [
+      "Traffic flow",
+      "Pavement design"
+    ],
+    "Surveying": [
+      "Levelling",
+      "Traversing"
+    ]
+  },
+  "mech": {
+    "Engineering mechanics": [
+      "Equilibrium and friction",
+      "Particle dynamics"
+    ],
+    "Strength of materials": [
+      "Bending stress",
+      "Torsion",
+      "Buckling"
+    ],
+    "Theory of machines": [
+      "Linkage kinematics",
+      "Gear trains",
+      "Vibrations"
+    ],
+    "Thermal engineering": [
+      "Power cycles",
+      "Refrigeration"
+    ],
+    "Heat transfer": [
+      "Conduction and fins",
+      "Convection and radiation"
+    ],
+    "Fluid mechanics": [
+      "Continuity and Bernoulli",
+      "Boundary layers"
+    ],
+    "Manufacturing": [
+      "Casting and forming",
+      "Machining tolerances"
+    ],
+    "Industrial engineering": [
+      "Inventory models",
+      "Production scheduling"
+    ]
+  },
+  "ee": {
+    "Circuit theory": [
+      "Network theorems",
+      "Transient response"
+    ],
+    "Electromagnetic fields": [
+      "Electrostatic fields",
+      "Maxwell equations"
+    ],
+    "Electrical machines": [
+      "Transformers",
+      "Induction motors",
+      "Synchronous generators"
+    ],
+    "Power systems": [
+      "Load flow",
+      "Fault analysis",
+      "Stability"
+    ],
+    "Control systems": [
+      "Transfer functions",
+      "Root locus",
+      "Frequency response"
+    ],
+    "Measurements": [
+      "Bridge circuits",
+      "Instrument errors"
+    ],
+    "Power electronics": [
+      "Rectifiers",
+      "Inverters and converters"
+    ]
+  },
+  "ec": {
+    "Signals and systems": [
+      "Convolution",
+      "Fourier and Laplace transforms"
+    ],
+    "Semiconductor devices": [
+      "Junction diodes",
+      "BJT and MOSFET operation"
+    ],
+    "Analog circuits": [
+      "Amplifiers",
+      "Feedback and oscillators"
+    ],
+    "Digital circuits": [
+      "Boolean simplification",
+      "Sequential logic"
+    ],
+    "Communication systems": [
+      "Modulation",
+      "Noise and coding"
+    ],
+    "Electromagnetics": [
+      "Transmission lines",
+      "Wave propagation"
+    ]
+  },
+  "cs": {
+    "Discrete mathematics": [
+      "Propositional and predicate logic",
+      "Sets and partial orders",
+      "Graph connectivity",
+      "Counting and recurrences"
+    ],
+    "Digital logic": [
+      "Boolean algebra",
+      "Combinational and sequential circuits",
+      "Number representation"
+    ],
+    "Computer architecture": [
+      "Addressing modes",
+      "Pipelining and hazards",
+      "Cache hierarchy",
+      "Input and output"
+    ],
+    "Programming and data structures": [
+      "C recursion",
+      "Arrays and linked lists",
+      "Stacks and queues",
+      "Trees and heaps"
+    ],
+    "Algorithms": [
+      "Searching and sorting",
+      "Hashing",
+      "Asymptotic complexity",
+      "Greedy and dynamic programming",
+      "Shortest paths and spanning trees"
+    ],
+    "Automata": [
+      "Regular languages",
+      "Pushdown automata",
+      "Turing machines",
+      "Undecidability"
+    ],
+    "Compiler design": [
+      "Lexical analysis",
+      "Parsing",
+      "Intermediate code",
+      "Data flow analysis"
+    ],
+    "Operating systems": [
+      "Processes and threads",
+      "Synchronisation",
+      "Deadlocks",
+      "Scheduling",
+      "Virtual memory",
+      "File systems"
+    ],
+    "Databases": [
+      "Entity–relationship models",
+      "Relational algebra",
+      "SQL",
+      "Normal forms",
+      "Indexing",
+      "Transaction isolation"
+    ],
+    "Computer networks": [
+      "Layered models",
+      "Packet switching",
+      "Routing",
+      "IP addressing",
+      "Transport protocols",
+      "Application protocols"
+    ]
+  },
+  "em": {
+    "Linear algebra": [
+      "Matrix rank",
+      "Eigenvalues and eigenvectors"
+    ],
+    "Multivariable calculus": [
+      "Partial derivatives",
+      "Constrained extrema",
+      "Multiple integrals"
+    ],
+    "Differential equations": [
+      "Linear equations",
+      "Boundary conditions"
+    ],
+    "Complex analysis": [
+      "Analytic functions",
+      "Residue theorem"
+    ],
+    "Probability and statistics": [
+      "Conditional distributions",
+      "Mean and variance"
+    ],
+    "Numerical methods": [
+      "Root finding",
+      "Numerical integration"
+    ]
+  },
+  "pgmath": {
+    "Real analysis": [
+      "Sequence convergence",
+      "Uniform continuity",
+      "Riemann integrability"
+    ],
+    "Abstract algebra": [
+      "Groups and homomorphisms",
+      "Rings and fields"
+    ],
+    "Metric spaces": [
+      "Compactness",
+      "Connectedness"
+    ],
+    "Linear transformations": [
+      "Kernel and image",
+      "Diagonalisation"
+    ],
+    "Vector calculus": [
+      "Gradient and divergence",
+      "Integral theorems"
+    ],
+    "Ordinary differential equations": [
+      "Existence and uniqueness",
+      "Linear systems"
+    ]
+  },
+  "pgphys": {
+    "Classical mechanics": [
+      "Lagrangian equations",
+      "Hamiltonian dynamics"
+    ],
+    "Electricity and magnetism": [
+      "Maxwell equations",
+      "Electromagnetic radiation"
+    ],
+    "Quantum mechanics": [
+      "Schrödinger equation",
+      "Angular momentum",
+      "Perturbation theory"
+    ],
+    "Statistical mechanics": [
+      "Partition functions",
+      "Quantum statistics"
+    ],
+    "Solid state physics": [
+      "Crystal lattices",
+      "Energy bands"
+    ],
+    "Electronics": [
+      "Transistor characteristics",
+      "Operational amplifiers"
+    ],
+    "Nuclear physics": [
+      "Nuclear models",
+      "Radioactive decay"
+    ]
+  },
+  "pgchem": {
+    "Quantum chemistry": [
+      "Particle in a box",
+      "Orbital approximations"
+    ],
+    "Spectroscopy": [
+      "Rotational spectra",
+      "NMR shifts"
+    ],
+    "Reaction kinetics": [
+      "Rate equations",
+      "Activation energy"
+    ],
+    "Organometallic chemistry": [
+      "Electron counting",
+      "Catalytic cycles"
+    ],
+    "Organic synthesis": [
+      "Retrosynthesis",
+      "Functional group transformations"
+    ],
+    "Stereochemistry": [
+      "Chirality",
+      "Conformational analysis"
+    ]
+  },
+  "life": {
+    "Cell signalling": [
+      "Receptor classes",
+      "Second messengers"
+    ],
+    "Molecular biology": [
+      "Gene regulation",
+      "RNA processing"
+    ],
+    "Biochemistry": [
+      "Enzyme kinetics",
+      "Metabolic regulation"
+    ],
+    "Genetics": [
+      "Linkage maps",
+      "Population genetics"
+    ],
+    "Developmental biology": [
+      "Embryonic patterning",
+      "Cell differentiation"
+    ],
+    "Ecology": [
+      "Population dynamics",
+      "Community succession"
+    ],
+    "Experimental methods": [
+      "Microscopy principles",
+      "Statistical interpretation"
+    ]
+  },
+  "earth": {
+    "Mineralogy": [
+      "Crystal systems",
+      "Optical properties"
+    ],
+    "Petrology": [
+      "Igneous textures",
+      "Metamorphic facies"
+    ],
+    "Stratigraphy": [
+      "Relative dating",
+      "Fossil correlation"
+    ],
+    "Geomorphology": [
+      "River landforms",
+      "Weathering"
+    ],
+    "Geophysics": [
+      "Seismic waves",
+      "Gravity anomalies"
+    ],
+    "Hydrogeology": [
+      "Aquifer properties",
+      "Groundwater flow"
+    ]
+  },
+  "pharma": {
+    "Pharmaceutics": [
+      "Dosage form classification",
+      "Drug stability"
+    ],
+    "Pharmaceutical chemistry": [
+      "Structure–activity relationships",
+      "Medicinal functional groups"
+    ],
+    "Pharmacology": [
+      "Receptor theory",
+      "Pharmacokinetics"
+    ],
+    "Pharmacognosy": [
+      "Plant metabolites",
+      "Natural drug classification"
+    ],
+    "Drug analysis": [
+      "Spectral interpretation",
+      "Quality standards"
+    ],
+    "Biopharmaceutics": [
+      "Bioavailability",
+      "Dissolution concepts"
+    ],
+    "Clinical pharmacy": [
+      "Adverse reaction classification",
+      "Medication review"
+    ]
+  },
+  "pre": {
+    "Anatomy": [
+      "Regional anatomy",
+      "Embryology",
+      "Histology"
+    ],
+    "Physiology": [
+      "Cardiac physiology",
+      "Renal regulation"
+    ],
+    "Biochemistry": [
+      "Carbohydrate metabolism",
+      "Enzyme regulation"
+    ],
+    "Pathology": [
+      "Inflammation",
+      "Neoplasia"
+    ],
+    "Pharmacology": [
+      "Drug receptors",
+      "Adverse effects"
+    ],
+    "Microbiology": [
+      "Microbial classification",
+      "Host immunity"
+    ],
+    "Forensic medicine": [
+      "Medical ethics",
+      "Medicolegal documentation"
+    ],
+    "Community medicine": [
+      "Epidemiological measures",
+      "Public health programmes"
+    ]
+  },
+  "clinical": {
+    "General medicine": [
+      "Endocrine disorders",
+      "Cardiorespiratory disorders"
+    ],
+    "Paediatrics": [
+      "Developmental milestones",
+      "Childhood nutrition"
+    ],
+    "General surgery": [
+      "Wound healing",
+      "Abdominal conditions"
+    ],
+    "Obstetrics and gynaecology": [
+      "Pregnancy physiology",
+      "Menstrual disorders"
+    ],
+    "Ophthalmology": [
+      "Lens disorders",
+      "Retinal disease"
+    ],
+    "ENT": [
+      "Hearing loss",
+      "Sinus disorders"
+    ],
+    "Orthopaedics": [
+      "Fracture classification",
+      "Joint disease"
+    ],
+    "Dermatology": [
+      "Skin lesion morphology",
+      "Inflammatory dermatoses"
+    ],
+    "Psychiatry": [
+      "Mood disorders",
+      "Anxiety disorders"
+    ],
+    "Anaesthesia": [
+      "Anaesthetic classes",
+      "Physiological monitoring principles"
+    ],
+    "Radiology": [
+      "Imaging modalities",
+      "Radiological anatomy"
+    ]
+  },
+  "ss": {
+    "Cardiovascular disorders": [
+      "Arrhythmia classification",
+      "Heart failure physiology"
+    ],
+    "Gastroenterology": [
+      "Liver disease",
+      "Inflammatory bowel disorders"
+    ],
+    "Neurological disorders": [
+      "Cerebrovascular disease",
+      "Movement disorders"
+    ],
+    "Renal disorders": [
+      "Glomerular disorders",
+      "Electrolyte balance"
+    ],
+    "Oncology": [
+      "Tumour staging",
+      "Cancer genetics"
+    ],
+    "Surgical decision making": [
+      "Risk classification",
+      "Perioperative ethics"
+    ],
+    "Critical care": [
+      "Shock classification",
+      "Organ dysfunction"
+    ]
+  },
+  "dental": {
+    "Dental anatomy": [
+      "Tooth morphology",
+      "Eruption sequence"
+    ],
+    "Oral pathology": [
+      "Odontogenic lesions",
+      "Mucosal pathology"
+    ],
+    "Dental materials": [
+      "Impression materials",
+      "Restorative properties"
+    ],
+    "Periodontology": [
+      "Gingivitis",
+      "Periodontal classification"
+    ],
+    "Prosthodontics": [
+      "Denture design principles",
+      "Occlusion"
+    ],
+    "Endodontics": [
+      "Pulp anatomy",
+      "Periapical disease"
+    ],
+    "Orthodontics": [
+      "Malocclusion",
+      "Facial growth"
+    ],
+    "Oral surgery": [
+      "Impacted teeth",
+      "Jaw pathology"
+    ],
+    "Paediatric dentistry": [
+      "Primary dentition",
+      "Child behaviour"
+    ],
+    "Public health dentistry": [
+      "Caries indices",
+      "Community prevention"
+    ]
+  },
+  "ayush": {
+    "Ayurveda foundations and Dravyaguna": [
+      "Classical terminology",
+      "Traditional plant classification"
+    ],
+    "Homoeopathic materia medica": [
+      "Historical sources",
+      "Remedy classification"
+    ],
+    "Siddha principles": [
+      "Classical texts",
+      "Traditional terminology"
+    ],
+    "Unani principles and therapeutics": [
+      "Historical concepts",
+      "Traditional categories"
+    ]
+  },
+  "nurse": {
+    "Nursing foundations": [
+      "Patient communication",
+      "Nursing process"
+    ],
+    "Medical and surgical nursing": [
+      "Perioperative care principles",
+      "Chronic disease support"
+    ],
+    "Child health": [
+      "Growth charts",
+      "Child development"
+    ],
+    "Midwifery": [
+      "Antenatal assessment concepts",
+      "Postnatal support"
+    ],
+    "Community health": [
+      "Primary healthcare",
+      "Community surveys"
+    ],
+    "Mental health": [
+      "Therapeutic communication",
+      "Psychiatric assessment"
+    ],
+    "Nursing management": [
+      "Staffing models",
+      "Quality assurance"
+    ],
+    "Infection prevention": [
+      "Standard precautions",
+      "Healthcare waste categories"
+    ]
+  },
+  "ped": {
+    "Stages of development": [
+      "Physical and cognitive development",
+      "Social and emotional growth"
+    ],
+    "Learning theories": [
+      "Piaget and constructivism",
+      "Vygotsky and scaffolding",
+      "Kohlberg and moral reasoning"
+    ],
+    "Individual differences": [
+      "Intelligence theories",
+      "Language and cultural diversity"
+    ],
+    "Inclusive education": [
+      "Learning disabilities",
+      "Gifted learners",
+      "Accessible classrooms"
+    ],
+    "Motivation": [
+      "Intrinsic and extrinsic motivation",
+      "Learner beliefs"
+    ],
+    "Assessment for learning": [
+      "Formative assessment",
+      "Feedback and misconceptions"
+    ]
+  },
+  "lang": {
+    "Reading comprehension": [
+      "Unseen prose",
+      "Poetry interpretation"
+    ],
+    "Language acquisition": [
+      "First and second language learning",
+      "Listening and speaking"
+    ],
+    "Multilingual classrooms": [
+      "Home language as a resource",
+      "Code switching"
+    ],
+    "Grammar in context": [
+      "Sentence structure",
+      "Vocabulary development"
+    ],
+    "Remedial teaching": [
+      "Error analysis",
+      "Targeted practice"
+    ]
+  },
+  "primary": {
+    "Number sense and operations": [
+      "Place value",
+      "Fractions and division"
+    ],
+    "Shapes and measurement": [
+      "Spatial understanding",
+      "Length and capacity"
+    ],
+    "Mathematics pedagogy": [
+      "Concrete manipulatives",
+      "Diagnosing arithmetic errors"
+    ],
+    "Family, food and shelter": [
+      "Family relationships",
+      "Food sources",
+      "Types of housing"
+    ],
+    "Water and travel": [
+      "Water sources",
+      "Transport and maps"
+    ],
+    "Environmental studies pedagogy": [
+      "Field observations",
+      "Integrated projects"
+    ]
+  },
+  "upper": {
+    "Algebra and geometry": [
+      "Linear expressions",
+      "Angles and polygons"
+    ],
+    "Materials and natural phenomena": [
+      "Material properties",
+      "Heat and light"
+    ],
+    "Living systems": [
+      "Nutrition and respiration",
+      "Plant reproduction"
+    ],
+    "History and geography": [
+      "Historical sources",
+      "Resources and settlements"
+    ],
+    "Social and political life": [
+      "Democracy and equality",
+      "Local governance"
+    ],
+    "Subject teaching methods": [
+      "Inquiry learning",
+      "Classroom assessment"
+    ]
+  },
+  "teach": {
+    "Learner characteristics": [
+      "Adolescent and adult learning",
+      "Learner diversity"
+    ],
+    "Teaching methods": [
+      "Teacher-centred methods",
+      "Learner-centred methods"
+    ],
+    "Classroom communication": [
+      "Verbal and nonverbal cues",
+      "Barriers to participation"
+    ],
+    "Evaluation systems": [
+      "Criterion referencing",
+      "Continuous evaluation"
+    ],
+    "ICT in education": [
+      "Online platforms",
+      "Digital learning resources"
+    ]
+  },
+  "research": {
+    "Research design": [
+      "Qualitative and quantitative approaches",
+      "Experimental and descriptive studies"
+    ],
+    "Sampling and data analysis": [
+      "Probability sampling",
+      "Interpreting descriptive statistics"
+    ],
+    "Research ethics": [
+      "Informed consent",
+      "Plagiarism"
+    ],
+    "Academic writing": [
+      "Thesis structure",
+      "Referencing styles"
+    ]
+  },
+  "net": {
+    "Comprehension": [
+      "Passage structure",
+      "Author’s claims"
+    ],
+    "Mathematical reasoning": [
+      "Series and coding",
+      "Ratios and interest"
+    ],
+    "Logical reasoning": [
+      "Deduction and induction",
+      "Indian logic",
+      "Fallacies"
+    ],
+    "Data interpretation": [
+      "Data classification",
+      "Graph analysis"
+    ],
+    "People and environment": [
+      "Sustainable development",
+      "Pollution and health"
+    ],
+    "Higher education system": [
+      "Ancient institutions",
+      "Post-independence policy"
+    ]
+  },
+  "humanities": {
+    "Indian history": [
+      "Early states",
+      "National movement"
+    ],
+    "Political theory": [
+      "Liberty and equality",
+      "Justice and rights"
+    ],
+    "Indian geography": [
+      "Population distribution",
+      "Resource use"
+    ],
+    "Sociological concepts": [
+      "Social institutions",
+      "Stratification"
+    ],
+    "Psychology": [
+      "Memory and learning",
+      "Personality theories"
+    ]
+  },
+  "school": {
+    "Whole numbers and fractions": [
+      "Place value",
+      "Equivalent fractions",
+      "Four operations"
+    ],
+    "Decimals and percentages": [
+      "Decimal comparison",
+      "Percentage conversion"
+    ],
+    "Patterns and basic algebra": [
+      "Number patterns",
+      "Simple equations"
+    ],
+    "Geometry and symmetry": [
+      "Angles and triangles",
+      "Lines of symmetry"
+    ],
+    "Measurement": [
+      "Perimeter and area",
+      "Unit conversion"
+    ],
+    "Data handling": [
+      "Pictographs",
+      "Bar charts",
+      "Averages"
+    ]
+  },
+  "mental": {
+    "Figure series": [
+      "Progressive rotation",
+      "Alternating shapes"
+    ],
+    "Mirror images": [
+      "Vertical reflection",
+      "Horizontal reflection"
+    ],
+    "Paper folding": [
+      "Crease tracking",
+      "Hole patterns"
+    ],
+    "Embedded figures": [
+      "Rotated outlines",
+      "Overlapping shapes"
+    ],
+    "Pattern completion": [
+      "Missing quadrants",
+      "Tile sequences"
+    ]
+  },
+  "olym": {
+    "Divisibility and congruences": [
+      "Modular arithmetic",
+      "Prime valuations"
+    ],
+    "Diophantine equations": [
+      "Linear integer solutions",
+      "Infinite descent"
+    ],
+    "Inequalities": [
+      "AM–GM",
+      "Cauchy–Schwarz"
+    ],
+    "Polynomials": [
+      "Factor theorem",
+      "Vieta relations"
+    ],
+    "Functional equations": [
+      "Substitution",
+      "Injective and surjective maps"
+    ],
+    "Euclidean geometry": [
+      "Cyclic quadrilaterals",
+      "Similarity and power of a point"
+    ],
+    "Combinatorics": [
+      "Pigeonhole principle",
+      "Double counting"
+    ],
+    "Invariants": [
+      "Parity",
+      "Monovariants"
+    ]
+  },
+  "astro": {
+    "Celestial coordinates": [
+      "Altitude and azimuth",
+      "Right ascension and declination"
+    ],
+    "Orbital mechanics": [
+      "Kepler orbits",
+      "Escape velocity"
+    ],
+    "Telescopes": [
+      "Angular resolution",
+      "Light gathering"
+    ],
+    "Stellar properties": [
+      "Magnitude scales",
+      "Hertzsprung–Russell diagrams"
+    ],
+    "Galaxies and cosmology": [
+      "Galaxy types",
+      "Redshift"
+    ]
+  },
+  "algo": {
+    "Complexity analysis": [
+      "Time bounds",
+      "Space bounds"
+    ],
+    "Sorting and searching": [
+      "Binary search",
+      "Merge sort"
+    ],
+    "Greedy strategies": [
+      "Exchange arguments",
+      "Interval scheduling"
+    ],
+    "Graph traversal": [
+      "Breadth-first search",
+      "Depth-first search"
+    ],
+    "Dynamic programming": [
+      "State transitions",
+      "Knapsack problems"
+    ],
+    "Combinatorics": [
+      "Counting paths",
+      "Inclusion–exclusion"
+    ]
+  },
+  "listen": {
+    "Identifying key details": [
+      "Names and numbers",
+      "Times and locations"
+    ],
+    "Following conversations": [
+      "Speaker changes",
+      "Corrections and clarifications"
+    ],
+    "Inferring speaker intent": [
+      "Attitude markers",
+      "Indirect requests"
+    ],
+    "Taking lecture notes": [
+      "Signposting words",
+      "Examples and definitions"
+    ]
+  },
+  "speak": {
+    "Personal introductions": [
+      "Background and interests",
+      "Study and work"
+    ],
+    "Describing experiences": [
+      "Sequencing events",
+      "Sensory detail"
+    ],
+    "Expressing opinions": [
+      "Reasons and examples",
+      "Comparing alternatives"
+    ],
+    "Structured responses": [
+      "Opening statement",
+      "Concluding summary"
+    ]
+  },
+  "read": {
+    "Finding specific information": [
+      "Scanning for names",
+      "Matching details"
+    ],
+    "Identifying main ideas": [
+      "Topic sentences",
+      "Heading selection"
+    ],
+    "Understanding arguments": [
+      "Claims and evidence",
+      "Counterarguments"
+    ],
+    "Inferring meaning from context": [
+      "Word roots",
+      "Surrounding clues"
+    ]
+  },
+  "write": {
+    "Paragraph structure": [
+      "Topic sentences",
+      "Supporting evidence"
+    ],
+    "Coherence and cohesion": [
+      "Linking phrases",
+      "Reference chains"
+    ],
+    "Supporting an argument": [
+      "Relevant examples",
+      "Counterclaims"
+    ],
+    "Editing for accuracy": [
+      "Grammar checks",
+      "Punctuation"
+    ]
+  },
+  "satmath": {
+    "Linear equations and systems": [
+      "Slope and intercept",
+      "Simultaneous equations",
+      "Linear inequalities"
+    ],
+    "Nonlinear equations and functions": [
+      "Equivalent expressions",
+      "Quadratics",
+      "Exponential models"
+    ],
+    "Ratios and data analysis": [
+      "Unit rates",
+      "Scatterplots",
+      "Sampling and inference"
+    ],
+    "Geometry and trigonometry": [
+      "Area and volume",
+      "Right triangles",
+      "Circle equations"
+    ]
+  },
+  "satread": {
+    "Information and ideas": [
+      "Central ideas",
+      "Textual and quantitative evidence",
+      "Inferences"
+    ],
+    "Craft and structure": [
+      "Words in context",
+      "Text purpose",
+      "Cross-text connections"
+    ],
+    "Expression of ideas": [
+      "Rhetorical synthesis",
+      "Transitions"
+    ],
+    "Standard English conventions": [
+      "Sentence boundaries",
+      "Agreement and modifiers"
+    ]
+  },
+  "hindi": {
+    "शब्दावली": [
+      "पर्यायवाची",
+      "विलोम"
+    ],
+    "संधि और समास": [
+      "स्वर संधि",
+      "तत्पुरुष समास"
+    ],
+    "वाक्य शुद्धि": [
+      "लिंग और वचन",
+      "कारक प्रयोग"
+    ],
+    "मुहावरे और लोकोक्तियाँ": [
+      "अर्थ पहचान",
+      "वाक्य प्रयोग"
+    ],
+    "गद्यांश": [
+      "मुख्य विचार",
+      "शीर्षक चयन"
+    ]
+  },
+  "skill": {
+    "Typing accuracy": [
+      "Keying errors",
+      "Punctuation accuracy"
+    ],
+    "Speed and time management": [
+      "Words per minute",
+      "Timed passages"
+    ],
+    "Document formatting": [
+      "Paragraph alignment",
+      "Table layout"
+    ]
+  },
+  "translation": {
+    "Hindi to English translation": [
+      "Sentence order",
+      "Idiomatic equivalence"
+    ],
+    "English to Hindi translation": [
+      "Agreement and gender",
+      "Formal register"
+    ],
+    "Terminology and idioms": [
+      "Administrative vocabulary",
+      "Figurative expressions"
+    ],
+    "Essay writing": [
+      "Outline and thesis",
+      "Paragraph cohesion"
+    ]
+  },
+  "decision": {
+    "Ethical dilemmas": [
+      "Conflicts of interest",
+      "Fairness"
+    ],
+    "Stakeholder interests": [
+      "Mapping affected parties",
+      "Competing priorities"
+    ],
+    "Business case analysis": [
+      "Constraints and trade-offs",
+      "Comparing alternatives"
+    ]
+  },
+  "innovation": {
+    "Business models": [
+      "Customer segments",
+      "Revenue streams"
+    ],
+    "Start-up funding": [
+      "Equity financing",
+      "Debt financing"
+    ],
+    "Intellectual property": [
+      "Patents and trademarks",
+      "Copyright"
+    ],
+    "Entrepreneurial strategy": [
+      "Competitive positioning",
+      "Scaling"
+    ]
+  },
+  "labour": {
+    "Industrial relations": [
+      "Collective bargaining",
+      "Dispute resolution"
+    ],
+    "Labour welfare": [
+      "Working conditions",
+      "Welfare provisions"
+    ],
+    "Provident funds": [
+      "Membership and contributions",
+      "Benefits"
+    ],
+    "Social insurance": [
+      "Coverage categories",
+      "Benefit structures"
+    ]
+  },
+  "police": {
+    "Constitutional protections": [
+      "Equality before law",
+      "Personal liberty"
+    ],
+    "Public order": [
+      "Public assembly",
+      "Civic responsibilities"
+    ],
+    "Community policing": [
+      "Community partnerships",
+      "Conflict resolution"
+    ],
+    "Basic criminal law": [
+      "Elements of an offence",
+      "Legal rights"
+    ]
+  },
+  "apt": {
+    "Verbal aptitude": [
+      "Grammar and usage",
+      "Reading inference"
+    ],
+    "Quantitative reasoning": [
+      "Ratios and proportions",
+      "Data interpretation"
+    ],
+    "Analytical reasoning": [
+      "Deductive reasoning",
+      "Number relations"
+    ],
+    "Spatial reasoning": [
+      "Mental rotation",
+      "Folding and unfolding"
+    ]
+  },
+  "adv": {
+    "Multi-concept mechanics": [
+      "Rolling with friction",
+      "Momentum and energy constraints"
+    ],
+    "Experimental uncertainty": [
+      "Least count",
+      "Combined measurement errors"
+    ],
+    "Organic reaction pathways": [
+      "Reaction intermediates",
+      "Stereochemical outcomes"
+    ],
+    "Coordinate geometry proofs": [
+      "Locus derivations",
+      "Conic intersections"
+    ],
+    "Calculus and inequalities": [
+      "Monotonicity bounds",
+      "Optimisation"
+    ]
+  },
+  "catquant": {
+    "Arithmetic and ratios": [
+      "Mixtures and alligation",
+      "Work rates"
+    ],
+    "Algebra and inequalities": [
+      "Logarithms",
+      "Absolute values"
+    ],
+    "Geometry": [
+      "Similarity",
+      "Circle properties"
+    ],
+    "Number theory": [
+      "Remainders",
+      "Factors"
+    ],
+    "Counting and probability": [
+      "Arrangements",
+      "Conditional probability"
+    ]
+  },
+  "logic": {
+    "Grouping and distribution": [
+      "Set partitions",
+      "Allocation constraints"
+    ],
+    "Ordering and scheduling": [
+      "Relative positions",
+      "Time slots"
+    ],
+    "Logical deductions": [
+      "Conditional implications",
+      "Contradictions"
+    ],
+    "Games and tournaments": [
+      "Round-robin scoring",
+      "Knockout brackets"
+    ]
+  },
+  "crit": {
+    "Assumptions and conclusions": [
+      "Unstated premises",
+      "Valid inferences"
+    ],
+    "Strengthening and weakening arguments": [
+      "Alternative explanations",
+      "Supporting examples"
+    ],
+    "Evaluating evidence": [
+      "Sample bias",
+      "Causation versus correlation"
+    ]
+  },
+  "financial": {
+    "Accounting standards": [
+      "Recognition criteria",
+      "Disclosure requirements"
+    ],
+    "Consolidated statements": [
+      "Goodwill on acquisition",
+      "Intragroup eliminations"
+    ],
+    "Cash flows": [
+      "Operating activities",
+      "Investing and financing flows"
+    ],
+    "Financial statement analysis": [
+      "Profitability ratios",
+      "Liquidity ratios"
+    ]
+  },
+  "cfa": {
+    "Ethics and professional standards": [
+      "Professional conduct",
+      "Conflicts of interest"
+    ],
+    "Equity valuation": [
+      "Dividend discount models",
+      "Valuation multiples"
+    ],
+    "Fixed income": [
+      "Bond pricing",
+      "Duration and convexity"
+    ],
+    "Derivatives": [
+      "Forward commitments",
+      "Option payoffs"
+    ],
+    "Alternative investments": [
+      "Real assets",
+      "Private capital"
+    ],
+    "Portfolio management": [
+      "Asset allocation",
+      "Performance attribution"
+    ]
+  },
+  "essay": {
+    "Planning an argument": [
+      "Interpreting prompts",
+      "Choosing a position"
+    ],
+    "Evaluating evidence": [
+      "Example relevance",
+      "Counterarguments"
+    ],
+    "Writing an issue essay": [
+      "Thesis construction",
+      "Logical progression"
+    ]
+  },
+  "ieltsa": {
+    "Describing charts and tables": [
+      "Overview statements",
+      "Trend comparisons"
+    ],
+    "Explaining a process": [
+      "Stage sequencing",
+      "Passive constructions"
+    ],
+    "Comparing maps": [
+      "Spatial relationships",
+      "Changes over time"
+    ],
+    "Argument essays": [
+      "Discussing both views",
+      "Supporting a position"
+    ]
+  },
+  "ieltsg": {
+    "Formal letters": [
+      "Salutations and register",
+      "Closing statements"
+    ],
+    "Informal letters": [
+      "Conversational tone",
+      "Personal news"
+    ],
+    "Requests and complaints": [
+      "Explaining a problem",
+      "Proposing action"
+    ],
+    "Opinion essays": [
+      "Clear viewpoints",
+      "Supporting examples"
+    ]
+  },
+  "japan": {
+    "Kanji readings": [
+      "On and kun readings",
+      "Compound words"
+    ],
+    "Vocabulary in context": [
+      "Word usage",
+      "Paraphrases"
+    ],
+    "Particles and conjugation": [
+      "Case particles",
+      "Verb forms"
+    ],
+    "Sentence composition": [
+      "Clause ordering",
+      "Modifier placement"
+    ],
+    "Text grammar": [
+      "Connectors",
+      "Contextual grammar"
+    ]
+  },
+  "pte": {
+    "Read aloud": [
+      "Stress patterns",
+      "Phrasing"
+    ],
+    "Repeat sentence": [
+      "Chunking",
+      "Word sequence recall"
+    ],
+    "Describe image": [
+      "Chart summaries",
+      "Spatial descriptions"
+    ],
+    "Retell lecture": [
+      "Core claims",
+      "Supporting details"
+    ],
+    "Write from dictation": [
+      "Spelling",
+      "Function words"
+    ]
+  },
+  "toefl": {
+    "Campus conversations": [
+      "Identifying the problem",
+      "Proposed solutions"
+    ],
+    "Academic passages": [
+      "Vocabulary in context",
+      "Supporting details"
+    ],
+    "Email writing": [
+      "Audience and purpose",
+      "Polite requests"
+    ],
+    "Academic discussion": [
+      "Responding to peers",
+      "Justifying claims"
+    ],
+    "Interview responses": [
+      "Relevant examples",
+      "Fluent delivery"
+    ],
+    "Word completion and daily reading": [
+      "Restoring missing letters",
+      "Interpreting notices and messages"
+    ],
+    "Listening tasks": [
+      "Selecting a conversational response",
+      "Following announcements and talks"
+    ],
+    "Sentence construction": [
+      "Ordering clauses",
+      "Forming questions"
+    ],
+    "Spoken repetition": [
+      "Phrase grouping",
+      "Reproducing word order"
+    ]
+  },
+  "french": {
+    "Articles and agreement": [
+      "Definite and indefinite articles",
+      "Adjective agreement"
+    ],
+    "Verb tenses": [
+      "Passé composé",
+      "Imparfait"
+    ],
+    "Everyday dialogues": [
+      "Asking directions",
+      "Making arrangements"
+    ],
+    "Formal correspondence": [
+      "Polite openings",
+      "Requests and closings"
+    ]
+  },
+  "german": {
+    "Word order and cases": [
+      "Verb placement",
+      "Dative and accusative"
+    ],
+    "University lectures": [
+      "Lecture outlines",
+      "Key terminology"
+    ],
+    "Presenting data": [
+      "Describing trends",
+      "Comparing proportions"
+    ],
+    "Academic discussion": [
+      "Expressing disagreement",
+      "Supporting claims"
+    ]
+  },
+  "indscience": {
+    "Indian scientists": [
+      "Contributions to mathematics",
+      "Physics and space pioneers"
+    ],
+    "Historical discoveries": [
+      "Early astronomy",
+      "Metallurgical heritage"
+    ],
+    "Indian scientific institutions": [
+      "Research institutes",
+      "Space and science agencies"
+    ]
+  },
+  "nda": {
+    "English usage": [
+      "Grammar and usage",
+      "Vocabulary and comprehension"
+    ],
+    "General physics": [
+      "Mechanics",
+      "Heat and light",
+      "Electricity"
+    ],
+    "Chemistry": [
+      "Elements and compounds",
+      "Acids and bases"
+    ],
+    "General science": [
+      "Human physiology",
+      "Plant and animal life"
+    ],
+    "History and social studies": [
+      "Indian independence",
+      "Constitutional foundations"
+    ],
+    "Geography": [
+      "Earth processes",
+      "Indian climate"
+    ],
+    "Current events": [
+      "National developments",
+      "International affairs"
+    ]
+  },
+  "procedure": {
+    "Civil procedure": [
+      "Jurisdiction and pleadings",
+      "Appeals"
+    ],
+    "Criminal procedure": [
+      "Trial stages",
+      "Bail principles"
+    ],
+    "Evidence": [
+      "Relevance and admissibility",
+      "Burden of proof"
+    ],
+    "Professional ethics": [
+      "Duties to clients",
+      "Duties to courts"
+    ],
+    "Dispute resolution": [
+      "Arbitration",
+      "Mediation"
+    ],
+    "Drafting": [
+      "Pleadings",
+      "Legal notices"
+    ]
+  },
+  "phd": {
+    "Experimental design": [
+      "Controls and confounding",
+      "Randomisation"
+    ],
+    "Interpreting scientific results": [
+      "Effect sizes",
+      "Uncertainty intervals"
+    ],
+    "Methods in the chosen discipline": [
+      "Literature review",
+      "Method selection"
+    ]
+  },
+  "trade": {
+    "Engineering drawing": [
+      "Orthographic views",
+      "Dimensioning"
+    ],
+    "Workshop calculations": [
+      "Unit conversion",
+      "Area and volume"
+    ],
+    "Tools and measurements": [
+      "Scale readings",
+      "Measurement tolerances"
+    ],
+    "Basic electrical principles": [
+      "Voltage and current",
+      "Series and parallel resistance"
+    ]
+  },
+  "rail": {
+    "Units and measurements": [
+      "SI conversions",
+      "Measurement uncertainty"
+    ],
+    "Work and power": [
+      "Energy conversion",
+      "Efficiency"
+    ],
+    "Heat and temperature": [
+      "Temperature scales",
+      "Heat transfer"
+    ],
+    "Basic electricity": [
+      "Ohm law",
+      "Electrical power"
+    ],
+    "Workplace safety": [
+      "Hazard categories",
+      "Safety signs"
+    ],
+    "Environmental pollution": [
+      "Air pollutants",
+      "Water contaminants"
+    ]
+  },
+  "act": {
+    "Production of writing": [
+      "Topic development",
+      "Organisation and cohesion"
+    ],
+    "Knowledge of language": [
+      "Precision and concision",
+      "Style and tone"
+    ],
+    "Conventions of standard English": [
+      "Sentence formation",
+      "Punctuation and usage"
+    ],
+    "Key ideas and details": [
+      "Central ideas",
+      "Logical inference"
+    ],
+    "Integration of knowledge": [
+      "Comparing passages",
+      "Assessing arguments"
+    ]
+  },
+  "actscience": {
+    "Interpreting graphs": [
+      "Reading axes",
+      "Interpolating values"
+    ],
+    "Experimental design": [
+      "Independent variables",
+      "Control groups"
+    ],
+    "Comparing scientific explanations": [
+      "Competing hypotheses",
+      "Supporting observations"
+    ]
+  },
+  "edu": {
+    "School organisation": [
+      "School development plans",
+      "Leadership styles"
+    ],
+    "Education policy": [
+      "Curriculum frameworks",
+      "Right to education"
+    ],
+    "Classroom management": [
+      "Classroom routines",
+      "Positive discipline"
+    ],
+    "Inclusive school environments": [
+      "Accessibility",
+      "Equitable participation"
+    ]
+  },
+  "actmath": {
+    "Number and quantity": [
+      "Exponents and radicals",
+      "Complex numbers"
+    ],
+    "Algebra": [
+      "Linear equations",
+      "Polynomial expressions"
+    ],
+    "Functions": [
+      "Function notation",
+      "Graph transformations"
+    ],
+    "Geometry": [
+      "Triangles and circles",
+      "Coordinate geometry"
+    ],
+    "Statistics and probability": [
+      "Distribution summaries",
+      "Counting outcomes"
+    ],
+    "Modelling": [
+      "Building equations",
+      "Interpreting predictions"
+    ]
+  },
+  "planning": {
+    "Maps and scales": [
+      "Map distance and direction",
+      "Scaled area calculations"
+    ],
+    "Urban infrastructure": [
+      "Prominent cities",
+      "Development programmes"
+    ],
+    "Settlement patterns": [
+      "Urbanisation and population structure",
+      "Rural development and colonial cities"
+    ],
+    "Planning and public spaces": [
+      "Resources and industries",
+      "Water and land use"
+    ],
+    "History and society": [
+      "Nationalism in India",
+      "Colonialism and industrialisation",
+      "Social exclusion and inequality"
+    ],
+    "Government and development": [
+      "Federalism and power sharing",
+      "Democratic institutions and parties",
+      "Economic sectors and globalisation",
+      "Poverty and development indicators"
+    ],
+    "Thinking skills": [
+      "Unseen passage comprehension",
+      "Critical reasoning",
+      "Chart and table interpretation",
+      "Descriptive statistics"
+    ]
+  },
+  "tamil": {
+    "Grammar and usage": [
+      "எழுத்து இலக்கணம்",
+      "சொல் இலக்கணம்"
+    ],
+    "Vocabulary": [
+      "எதிர்ச்சொற்கள்",
+      "ஒருபொருள் பலசொல்"
+    ],
+    "Reading comprehension": [
+      "மையக்கருத்து",
+      "பொருள் அறிதல்"
+    ],
+    "Tamil literature": [
+      "சங்க இலக்கியம்",
+      "திருக்குறள்"
+    ]
+  },
+  "aero": {
+    "Flight mechanics": [
+      "Steady flight",
+      "Static stability"
+    ],
+    "Aerodynamics": [
+      "Lift and drag",
+      "Compressible flow"
+    ],
+    "Space dynamics": [
+      "Kepler orbits",
+      "Orbital energy"
+    ],
+    "Aircraft structures": [
+      "Thin-walled sections",
+      "Buckling"
+    ],
+    "Propulsion": [
+      "Thermodynamic cycles",
+      "Propulsive efficiency"
+    ]
+  },
+  "ageng": {
+    "Farm machinery": [
+      "Field capacity",
+      "Power requirements"
+    ],
+    "Soil and water conservation": [
+      "Runoff estimation",
+      "Erosion control"
+    ],
+    "Irrigation engineering": [
+      "Crop water demand",
+      "Drainage"
+    ],
+    "Post-harvest processing": [
+      "Grain drying",
+      "Storage systems"
+    ]
+  },
+  "archplan": {
+    "Urban design": [
+      "Streets and public space",
+      "Urban morphology"
+    ],
+    "Planning theory": [
+      "Settlement models",
+      "Regional plans"
+    ],
+    "Building services": [
+      "Lighting and acoustics",
+      "Water supply"
+    ],
+    "Housing and transport": [
+      "Housing policy",
+      "Travel demand"
+    ]
+  },
+  "biomed": {
+    "Bioelectric signals": [
+      "Cardiac potentials",
+      "Neural potentials"
+    ],
+    "Medical imaging": [
+      "Ultrasound principles",
+      "Magnetic resonance"
+    ],
+    "Biomechanics": [
+      "Joint forces",
+      "Tissue mechanics"
+    ],
+    "Biomaterials": [
+      "Biocompatibility",
+      "Implant materials"
+    ]
+  },
+  "biotech": {
+    "Recombinant DNA": [
+      "Gene organisation",
+      "Vector classification"
+    ],
+    "Bioprocess engineering": [
+      "Mass balances",
+      "Transport phenomena"
+    ],
+    "Microbial growth": [
+      "Population models",
+      "Growth phases"
+    ],
+    "Plant and animal biotechnology": [
+      "Cell differentiation",
+      "Genetic inheritance"
+    ]
+  },
+  "chemical": {
+    "Process calculations": [
+      "Material balances",
+      "Energy balances"
+    ],
+    "Transport phenomena": [
+      "Momentum transfer",
+      "Mass diffusion"
+    ],
+    "Reaction engineering": [
+      "Rate laws",
+      "Ideal reactor models"
+    ],
+    "Process dynamics and control": [
+      "Transfer functions",
+      "Feedback loops"
+    ]
+  },
+  "da": {
+    "Probability and inference": [
+      "Bayes rule",
+      "Hypothesis testing"
+    ],
+    "Linear algebra": [
+      "Matrix decompositions",
+      "Eigenspaces"
+    ],
+    "Calculus and optimisation": [
+      "Stationary points",
+      "Taylor expansion"
+    ],
+    "Python and algorithms": [
+      "Lists and dictionaries",
+      "Graph search"
+    ],
+    "Databases and warehousing": [
+      "SQL",
+      "Multidimensional models"
+    ],
+    "Supervised and unsupervised learning": [
+      "Regression and classification",
+      "Clustering and PCA"
+    ],
+    "Search and inference": [
+      "Informed search",
+      "Probabilistic reasoning"
+    ]
+  },
+  "environment": {
+    "Water treatment": [
+      "Sedimentation",
+      "Filtration principles"
+    ],
+    "Air pollution": [
+      "Emission sources",
+      "Atmospheric dispersion"
+    ],
+    "Waste management": [
+      "Waste classification",
+      "Resource recovery"
+    ],
+    "Environmental impact assessment": [
+      "Baseline studies",
+      "Impact prediction"
+    ]
+  },
+  "geomatics": {
+    "Remote sensing": [
+      "Spectral signatures",
+      "Image classification"
+    ],
+    "Spatial databases": [
+      "Raster and vector models",
+      "Spatial queries"
+    ],
+    "Photogrammetry": [
+      "Photo scale",
+      "Stereo geometry"
+    ],
+    "Satellite positioning": [
+      "Coordinate frames",
+      "Position uncertainty"
+    ]
+  },
+  "instrument": {
+    "Sensors and transducers": [
+      "Resistive sensing",
+      "Capacitive sensing"
+    ],
+    "Signal conditioning": [
+      "Amplification",
+      "Filtering"
+    ],
+    "Measurement systems": [
+      "Accuracy and precision",
+      "Dynamic response"
+    ],
+    "Optical instrumentation": [
+      "Interference",
+      "Fibre optics"
+    ]
+  },
+  "mining": {
+    "Mine surveying": [
+      "Coordinates and levelling",
+      "Volume estimation"
+    ],
+    "Rock mechanics": [
+      "Stress distribution",
+      "Rock strength"
+    ],
+    "Extraction methods": [
+      "Surface mining categories",
+      "Underground mining categories"
+    ],
+    "Mine ventilation": [
+      "Airflow principles",
+      "Heat balance"
+    ]
+  },
+  "metal": {
+    "Phase diagrams": [
+      "Lever rule",
+      "Eutectic reactions"
+    ],
+    "Extractive metallurgy": [
+      "Mass balance",
+      "Reduction thermodynamics"
+    ],
+    "Mechanical behaviour": [
+      "Dislocations",
+      "Fracture and fatigue"
+    ],
+    "Physical metallurgy": [
+      "Diffusion",
+      "Phase transformations"
+    ]
+  },
+  "naval": {
+    "Hydrostatics": [
+      "Buoyancy",
+      "Centre of flotation"
+    ],
+    "Ship stability": [
+      "Metacentric height",
+      "Righting moments"
+    ],
+    "Marine hydrodynamics": [
+      "Wave resistance",
+      "Fluid forces"
+    ],
+    "Ship structures": [
+      "Hull bending",
+      "Structural stress"
+    ]
+  },
+  "petro": {
+    "Reservoir engineering": [
+      "Porosity and permeability",
+      "Material balance"
+    ],
+    "Drilling": [
+      "Fluid rheology",
+      "Pressure concepts"
+    ],
+    "Well testing": [
+      "Pressure transient interpretation",
+      "Flow regimes"
+    ],
+    "Production engineering": [
+      "Multiphase flow",
+      "Production curves"
+    ]
+  },
+  "production": {
+    "Manufacturing processes": [
+      "Forming and casting",
+      "Machining principles"
+    ],
+    "Quality control": [
+      "Control charts",
+      "Acceptance sampling"
+    ],
+    "Operations research": [
+      "Linear programming",
+      "Queueing theory"
+    ],
+    "Production planning": [
+      "Forecasting",
+      "Inventory control"
+    ]
+  },
+  "textile": {
+    "Fibre science": [
+      "Fibre morphology",
+      "Mechanical properties"
+    ],
+    "Yarn manufacture": [
+      "Drafting",
+      "Twist and count"
+    ],
+    "Fabric manufacture": [
+      "Weave structures",
+      "Knitting principles"
+    ],
+    "Chemical processing": [
+      "Dye chemistry",
+      "Finishing methods"
+    ]
+  },
+  "xe": {
+    "Fluid mechanics": [
+      "Flow kinematics",
+      "Dimensional analysis"
+    ],
+    "Materials science": [
+      "Crystal defects",
+      "Phase equilibria"
+    ],
+    "Solid mechanics": [
+      "Elasticity",
+      "Beam bending"
+    ],
+    "Thermodynamics": [
+      "Entropy",
+      "Power cycles"
+    ],
+    "Polymer science": [
+      "Molecular weight",
+      "Glass transition"
+    ],
+    "Food technology": [
+      "Food composition",
+      "Preservation principles"
+    ],
+    "Atmospheric science": [
+      "Atmospheric stability",
+      "Weather systems"
+    ],
+    "Energy science": [
+      "Renewables",
+      "Energy conversion"
+    ]
+  },
+  "xh": {
+    "Reasoning and comprehension": [
+      "Argument analysis",
+      "Passage inference"
+    ],
+    "Economics": [
+      "Microeconomics",
+      "Macroeconomics"
+    ],
+    "English literature": [
+      "Literary periods",
+      "Critical theory"
+    ],
+    "Linguistics": [
+      "Phonology",
+      "Syntax"
+    ],
+    "Philosophy": [
+      "Epistemology",
+      "Ethics"
+    ],
+    "Psychology": [
+      "Cognition",
+      "Social psychology"
+    ],
+    "Sociology": [
+      "Stratification",
+      "Social change"
+    ]
+  },
+  "xl": {
+    "Chemistry": [
+      "Chemical equilibrium",
+      "Organic mechanisms"
+    ],
+    "Biochemistry": [
+      "Enzymes",
+      "Metabolism"
+    ],
+    "Botany": [
+      "Plant systematics",
+      "Plant physiology"
+    ],
+    "Microbiology": [
+      "Microbial diversity",
+      "Microbial ecology"
+    ],
+    "Zoology": [
+      "Animal diversity",
+      "Developmental biology"
+    ],
+    "Food technology": [
+      "Food chemistry",
+      "Food processing principles"
+    ]
+  },
+  "gmat": {
+    "Arithmetic problem solving": [
+      "Fraction and percentage relationships",
+      "Rates, ratios and estimation"
+    ],
+    "Algebraic problem solving": [
+      "Linear equations and constraints",
+      "Translating word problems into equations"
+    ]
+  },
+  "insights": {
+    "Data sufficiency": [
+      "Testing each statement separately",
+      "Combined sufficiency and uniqueness"
+    ],
+    "Multiple-source reasoning": [
+      "Reconciling sources",
+      "Identifying relevant evidence"
+    ],
+    "Table analysis": [
+      "Sorting rows",
+      "Testing conditions"
+    ],
+    "Graphics interpretation": [
+      "Interpreting axis scales",
+      "Reading trends and proportions"
+    ],
+    "Two-part analysis": [
+      "Linked constraints",
+      "Paired quantitative and verbal decisions"
+    ]
+  }
+}

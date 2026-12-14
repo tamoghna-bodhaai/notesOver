@@ -1,0 +1,3112 @@
+{
+  "JEE Main": [
+    {
+      "title": "Paper 1 · B.E. / B.Tech. · 3 h · Each subject has 20 MCQs and 5 numerical answers (+4 / −1)",
+      "sections": {
+        "Mathematics": 100,
+        "Physics": 100,
+        "Chemistry": 100
+      },
+      "url": "https://jeemain.nta.nic.in/documents/"
+    },
+    {
+      "title": "Paper 2A · B.Arch. · 3 h · Objective questions +4 / −1",
+      "sections": {
+        "Maths · 25 questions": 100,
+        "Aptitude · 50 questions": 200,
+        "Drawing · 2 tasks": 100
+      },
+      "url": "https://jeemain.nta.nic.in/documents/"
+    },
+    {
+      "title": "Paper 2B · B.Planning · 3 h · Objective questions +4 / −1",
+      "sections": {
+        "Maths · 25 questions": 100,
+        "Aptitude · 50 questions": 200,
+        "Planning · 25 questions": 100
+      },
+      "url": "https://jeemain.nta.nic.in/documents/"
+    }
+  ],
+  "JEE Advanced": [
+    {
+      "title": "2023 example · Two compulsory 3 h papers, each with 60 marks per subject. Multiple choice and numerical marking varies by section.",
+      "sections": {
+        "Physics": 120,
+        "Chemistry": 120,
+        "Mathematics": 120
+      },
+      "url": "https://jeeadv.ac.in/reports/2023.pdf"
+    }
+  ],
+  "BITSAT": [
+    {
+      "title": "3 h · 130 MCQs (+3 / −1) before 12 optional extra questions unlocked by answering all 130",
+      "sections": {
+        "Physics": 90,
+        "Chemistry": 90,
+        "English": 30,
+        "Logical reasoning": 60,
+        "Maths or biology": 120
+      },
+      "url": "https://www.bitsadmission.com/FD/downloads/BITSAT-2026_brochure.pdf"
+    }
+  ],
+  "VITEEE": [
+    {
+      "title": "2026 · 125 MCQs in 150 min (+4 / −1)",
+      "sections": {
+        "Maths or biology": 160,
+        "Physics": 140,
+        "Chemistry": 140,
+        "Aptitude": 40,
+        "English": 20
+      },
+      "url": "https://blogs.vit.ac.in/viteee-2026-is-here-new-pattern-new-game/"
+    }
+  ],
+  "SRMJEEE": [
+    {
+      "title": "Engineering · 130 single-choice questions",
+      "sections": {
+        "Maths or biology": 40,
+        "Physics": 35,
+        "Chemistry": 35,
+        "English": 5,
+        "Aptitude": 15
+      },
+      "url": "https://www.srmist.edu.in"
+    }
+  ],
+  "MET (Manipal)": [
+    {
+      "title": "B.Tech · 60 multiple choice and numerical answers in 2 h",
+      "sections": {
+        "Maths": 80,
+        "Physics": 60,
+        "Chemistry": 60,
+        "English": 40
+      },
+      "url": "https://www.manipal.edu"
+    }
+  ],
+  "COMEDK UGET": [
+    {
+      "title": "3 h · 180 MCQs · One mark each",
+      "sections": {
+        "Physics": 60,
+        "Chemistry": 60,
+        "Maths": 60
+      },
+      "url": "https://www.comedk.org"
+    }
+  ],
+  "AEEE": [
+    {
+      "title": "150 min · 100 MCQs (+3 / −1)",
+      "sections": {
+        "Maths": 120,
+        "Physics": 90,
+        "Chemistry": 75,
+        "English": 15
+      },
+      "url": "https://www.amrita.edu"
+    }
+  ],
+  "KIITEE": [
+    {
+      "title": "B.Tech · 120 MCQs (+4 / −1)",
+      "sections": {
+        "Physics": 160,
+        "Chemistry": 160,
+        "Maths": 160
+      },
+      "url": "https://kiitee.kiit.ac.in"
+    }
+  ],
+  "SITEEE": [
+    {
+      "title": "60 min · 60 MCQs worth two marks each",
+      "sections": {
+        "Physics": 30,
+        "Chemistry": 30,
+        "Maths": 60
+      },
+      "url": "https://www.set-test.org"
+    }
+  ],
+  "IIIT Hyderabad UGEE": [
+    {
+      "title": "Entrance test example · Subject screening followed by research aptitude, then interview",
+      "sections": {
+        "SUPR": 40,
+        "REAP": 120
+      },
+      "url": "https://ugadmissions.iiit.ac.in"
+    }
+  ],
+  "WBJEE": [
+    {
+      "title": "Two 2 h MCQ papers · 75 questions in Paper 1 and 80 in Paper 2 · One or two marks each",
+      "sections": {
+        "P1 Maths": 100,
+        "P2 Physics": 50,
+        "P2 Chemistry": 50
+      },
+      "url": "https://wbjeeb.in/wbjee/"
+    }
+  ],
+  "MHT CET": [
+    {
+      "title": "PCM · Two 90 min blocks · 50 MCQs per subject, double marks for maths",
+      "sections": {
+        "Physics": 50,
+        "Chemistry": 50,
+        "Maths": 100
+      },
+      "url": "https://cetcell.mahacet.org"
+    }
+  ],
+  "KCET": [
+    {
+      "title": "Engineering · Three 80 min papers of 60 MCQs each",
+      "sections": {
+        "Physics": 60,
+        "Chemistry": 60,
+        "Maths": 60
+      },
+      "url": "https://cetonline.karnataka.gov.in/kea/"
+    }
+  ],
+  "KEAM": [
+    {
+      "title": "Engineering · 150 min · 150 MCQs (+4 / −1)",
+      "sections": {
+        "Maths": 300,
+        "Physics": 180,
+        "Chemistry": 120
+      },
+      "url": "https://cee.kerala.gov.in"
+    }
+  ],
+  "AP EAPCET": [
+    {
+      "title": "Engineering · 3 h · 160 single-mark MCQs",
+      "sections": {
+        "Maths": 80,
+        "Physics": 40,
+        "Chemistry": 40
+      },
+      "url": "https://cets.apsche.ap.gov.in"
+    }
+  ],
+  "TG EAPCET": [
+    {
+      "title": "Engineering · 3 h · 160 single-mark MCQs",
+      "sections": {
+        "Maths": 80,
+        "Physics": 40,
+        "Chemistry": 40
+      },
+      "url": "https://eapcet.tgche.ac.in"
+    }
+  ],
+  "GUJCET": [
+    {
+      "title": "Group A · 120 MCQs (+1 / −0.25)",
+      "sections": {
+        "Physics": 40,
+        "Chemistry": 40,
+        "Maths": 40
+      },
+      "url": "https://www.gseb.org"
+    }
+  ],
+  "OJEE": [
+    {
+      "title": "MBA example · 120 MCQs (+4 / −1)",
+      "sections": {
+        "Verbal reasoning": 120,
+        "Analytical reasoning": 120,
+        "General knowledge": 120,
+        "Quantitative techniques": 120
+      },
+      "url": "https://ojee.nic.in"
+    }
+  ],
+  "Assam CEE": [
+    {
+      "title": "3 h · 120 MCQs (+4 / −1)",
+      "sections": {
+        "Maths": 160,
+        "Physics": 160,
+        "Chemistry": 160
+      },
+      "url": "https://astu.ac.in"
+    }
+  ],
+  "BCECE": [
+    {
+      "title": "PCB example · Three papers of 100 MCQs each",
+      "sections": {
+        "Physics": 400,
+        "Chemistry": 400,
+        "Biology": 400
+      },
+      "url": "https://bceceboard.bihar.gov.in"
+    }
+  ],
+  "AP ECET": [
+    {
+      "title": "Engineering diploma stream · 200 MCQs",
+      "sections": {
+        "Maths": 50,
+        "Physics": 25,
+        "Chemistry": 25,
+        "Branch subject": 100
+      },
+      "url": "https://cets.apsche.ap.gov.in"
+    }
+  ],
+  "TG ECET": [
+    {
+      "title": "Engineering diploma stream · 200 MCQs",
+      "sections": {
+        "Maths": 50,
+        "Physics": 25,
+        "Chemistry": 25,
+        "Branch subject": 100
+      },
+      "url": "https://ecet.tgche.ac.in"
+    }
+  ],
+  "JENPAS UG": [
+    {
+      "title": "Paper I · 100 MCQs worth one or two marks",
+      "sections": {
+        "Physics": 25,
+        "Chemistry": 25,
+        "Biology": 25,
+        "English": 20,
+        "Reasoning": 20
+      },
+      "url": "https://wbjeeb.in"
+    }
+  ],
+  "WB JELET": [
+    {
+      "title": "Paper I · Engineering diploma · 100 MCQs",
+      "sections": {
+        "Maths": 40,
+        "Physics": 30,
+        "Chemistry": 20,
+        "Electrical fundamentals": 30
+      },
+      "url": "https://wbjeeb.in"
+    }
+  ],
+  "JECA": [
+    {
+      "title": "MCA · Computing subjects · 2 h",
+      "sections": {
+        "80 one-mark MCQs": 80,
+        "20 two-mark MCQs": 40
+      },
+      "url": "https://wbjeeb.in"
+    }
+  ],
+  "NEET UG": [
+    {
+      "title": "3 h · 180 compulsory MCQs on an answer sheet (+4 correct / −1 wrong / 0 blank)",
+      "sections": {
+        "Physics · 45 questions": 180,
+        "Chemistry · 45 questions": 180,
+        "Biology · 90 questions": 360
+      },
+      "url": "https://neet.nta.nic.in"
+    }
+  ],
+  "NEET PG": [
+    {
+      "title": "200 medical MCQs (+4 / −1) · Five timed blocks of 40",
+      "sections": {
+        "Blocks 1–5 · 160 each": 800
+      },
+      "url": "https://natboard.edu.in"
+    }
+  ],
+  "NEET SS": [
+    {
+      "title": "150 specialty group MCQs (+4 / −1)",
+      "sections": {
+        "Three blocks · 50 questions each": 600
+      },
+      "url": "https://natboard.edu.in"
+    }
+  ],
+  "NEET MDS": [
+    {
+      "title": "3 h · 240 MCQs (+4 / −1)",
+      "sections": {
+        "Part A · 100 questions": 400,
+        "Part B · 140 questions": 560
+      },
+      "url": "https://natboard.edu.in"
+    }
+  ],
+  "INI CET": [
+    {
+      "title": "3 h · Medical or dental MCQs (+1 / −⅓)",
+      "sections": {
+        "Four timed blocks · 50 each": 200
+      },
+      "url": "https://www.aiimsexams.ac.in"
+    }
+  ],
+  "INI SS": [
+    {
+      "title": "Stage I · 90 min · MCQs (+1 / −⅓)",
+      "sections": {
+        "General and specialty medicine · 80 questions": 80
+      },
+      "url": "https://www.aiimsexams.ac.in"
+    }
+  ],
+  "FMGE": [
+    {
+      "title": "Two 150 min MCQ sessions",
+      "sections": {
+        "Preclinical and paraclinical": 100,
+        "Clinical": 200
+      },
+      "url": "https://natboard.edu.in"
+    }
+  ],
+  "AIAPGET": [
+    {
+      "title": "2 h · 120 MCQs (+4 / −1)",
+      "sections": {
+        "Selected AYUSH discipline": 480
+      },
+      "url": "https://exams.nta.ac.in/AIAPGET/"
+    }
+  ],
+  "AIIMS BSc Nursing": [
+    {
+      "title": "Honours · 2 h · 100 MCQs",
+      "sections": {
+        "Physics": 30,
+        "Chemistry": 30,
+        "Biology": 30,
+        "General knowledge": 10
+      },
+      "url": "https://www.aiimsexams.ac.in"
+    }
+  ],
+  "AIIMS NORCET": [
+    {
+      "title": "Stage I · 90 min · 100 MCQs",
+      "sections": {
+        "General knowledge and aptitude": 20,
+        "Nursing": 80
+      },
+      "url": "https://www.aiimsexams.ac.in"
+    }
+  ],
+  "CUET UG": [
+    {
+      "title": "Per selected subject · 60 min · 50 compulsory MCQs (+5 / −1)",
+      "sections": {
+        "One language / domain or aptitude test": 250
+      },
+      "url": "https://cuet.nta.nic.in"
+    }
+  ],
+  "IISER Aptitude Test (IAT)": [
+    {
+      "title": "3 h · 15 MCQs per subject (+4 / −1)",
+      "sections": {
+        "Biology": 60,
+        "Chemistry": 60,
+        "Maths": 60,
+        "Physics": 60
+      },
+      "url": "https://www.iiseradmission.in"
+    }
+  ],
+  "NEST": [
+    {
+      "title": "Four science sections offered · Best three qualifying sections count",
+      "sections": {
+        "Best subject": 60,
+        "Second": 60,
+        "Third": 60
+      },
+      "url": "https://www.nestexam.in"
+    }
+  ],
+  "CUET PG": [
+    {
+      "title": "90 min · 75 MCQs (+4 / −1)",
+      "sections": {
+        "Chosen test paper": 300
+      },
+      "url": "https://exams.nta.ac.in/CUET-PG/"
+    }
+  ],
+  "SET (Symbiosis)": [
+    {
+      "title": "60 min · 60 MCQs",
+      "sections": {
+        "English": 16,
+        "Quantitative": 16,
+        "General awareness": 16,
+        "Reasoning": 12
+      },
+      "url": "https://www.set-test.org"
+    }
+  ],
+  "Christ University Entrance Test": [
+    {
+      "title": "BBA example · 120 MCQs",
+      "sections": {
+        "English": 25,
+        "Reasoning": 25,
+        "Quantitative": 20,
+        "Data analysis": 20,
+        "General knowledge": 20,
+        "Accounting": 10
+      },
+      "url": "https://christuniversity.in"
+    }
+  ],
+  "AMU Entrance Exam": [
+    {
+      "title": "B.Tech example · 150 MCQs",
+      "sections": {
+        "Physics": 50,
+        "Chemistry": 50,
+        "Maths": 50
+      },
+      "url": "https://www.amucontrollerexams.com"
+    }
+  ],
+  "JMI Entrance Exam": [
+    {
+      "title": "BA LLB example · 150 MCQs",
+      "sections": {
+        "English": 30,
+        "Current affairs": 30,
+        "Legal aptitude": 40,
+        "Reasoning": 40,
+        "Maths": 10
+      },
+      "url": "https://admission.jmi.ac.in"
+    }
+  ],
+  "PUMDET": [
+    {
+      "title": "90 min · 50 subject MCQs (+2 / −0.5)",
+      "sections": {
+        "Selected subject": 100
+      },
+      "url": "https://wbjeeb.in"
+    }
+  ],
+  "PUBDET": [
+    {
+      "title": "90 min · 50 subject MCQs (+2 / −0.5)",
+      "sections": {
+        "Selected subject": 100
+      },
+      "url": "https://wbjeeb.in"
+    }
+  ],
+  "SAT": [
+    {
+      "title": "Digital · Two adaptive modules per section · Scaled scores",
+      "sections": {
+        "Reading and writing · 54 questions": 800,
+        "Math · 44 questions": 800
+      },
+      "url": "https://satsuite.collegeboard.org"
+    }
+  ],
+  "ACT": [
+    {
+      "title": "Enhanced ACT · Composite averages three 1–36 scores · Science optional",
+      "sections": {
+        "English · 50 questions": 36,
+        "Math · 45 questions": 36,
+        "Reading · 36 questions": 36
+      },
+      "url": "https://www.act.org",
+      "unit": "section maximum"
+    }
+  ],
+  "GATE": [
+    {
+      "title": "3 h · 65 single-choice, multiple-select and numerical questions · Only single-choice errors lose marks",
+      "sections": {
+        "General aptitude": 15,
+        "Subject including applicable maths": 85
+      },
+      "url": "https://gate2026.iitg.ac.in/doc/IB/GATE2026-IB-28092025.pdf"
+    }
+  ],
+  "IIT JAM": [
+    {
+      "title": "3 h · 60 questions · Negative marking only in A",
+      "sections": {
+        "A · 30 single-choice": 50,
+        "B · 10 multiple-select": 20,
+        "C · 20 numerical": 30
+      },
+      "url": "https://jam2026.iitb.ac.in"
+    }
+  ],
+  "JEST": [
+    {
+      "title": "Physics example · 50 questions",
+      "sections": {
+        "15 single-choice": 45,
+        "10 multiple-select": 30,
+        "25 short answers": 25
+      },
+      "url": "https://www.jest.org.in"
+    }
+  ],
+  "TIFR GS": [
+    {
+      "title": "Mathematics Stage I example · Objective questions",
+      "sections": {
+        "Part A · 20 × 2": 40,
+        "Part B · 10 × 4": 40
+      },
+      "url": "https://www.tifr.res.in"
+    }
+  ],
+  "GPAT": [
+    {
+      "title": "125 MCQs (+4 / −1)",
+      "sections": {
+        "Pharmaceutical chemistry": 152,
+        "Pharmaceutics": 152,
+        "Pharmacology": 112,
+        "Pharmacognosy": 40,
+        "Other": 44
+      },
+      "url": "https://natboard.edu.in"
+    }
+  ],
+  "NIPER JEE": [
+    {
+      "title": "Master’s entrance · 200 MCQs worth half a mark each",
+      "sections": {
+        "General aptitude and English": 20,
+        "Subject": 80
+      },
+      "url": "https://niper.gov.in"
+    }
+  ],
+  "NIMCET": [
+    {
+      "title": "2 h · 120 MCQs · Wrong answers cost 25% of question value",
+      "sections": {
+        "Maths · 50": 600,
+        "Reasoning · 40": 240,
+        "Computers · 20": 120,
+        "English · 10": 40
+      },
+      "url": "https://nimcet.admissions.nic.in"
+    }
+  ],
+  "BITS HD": [
+    {
+      "title": "Test I · 30 MCQs (+3 / −1) before discipline test",
+      "sections": {
+        "Core maths": 45,
+        "English and reasoning": 45
+      },
+      "url": "https://www.bitsadmission.com"
+    }
+  ],
+  "AP PGECET": [
+    {
+      "title": "2 h · 120 one-mark MCQs",
+      "sections": {
+        "Chosen engineering discipline": 120
+      },
+      "url": "https://cets.apsche.ap.gov.in"
+    }
+  ],
+  "TG PGECET": [
+    {
+      "title": "2 h · 120 one-mark MCQs",
+      "sections": {
+        "Chosen engineering discipline": 120
+      },
+      "url": "https://pgecet.tgche.ac.in"
+    }
+  ],
+  "Karnataka PGCET": [
+    {
+      "title": "MBA example · 100 MCQs",
+      "sections": {
+        "English": 25,
+        "General knowledge": 25,
+        "Reasoning": 25,
+        "Quantitative": 25
+      },
+      "url": "https://cetonline.karnataka.gov.in/kea/"
+    }
+  ],
+  "CEETA PG": [
+    {
+      "title": "Engineering · Objective paper · Up to 60 marks in Part III",
+      "sections": {
+        "Maths": 20,
+        "Basic engineering": 20,
+        "Specialisation": 60
+      },
+      "url": "https://tancet.annauniv.edu"
+    }
+  ],
+  "CAT": [
+    {
+      "title": "2024 example · Three 40 min sections · MCQs (+3 / −1) and typed answers (+3 / 0)",
+      "sections": {
+        "Verbal and reading · 24": 72,
+        "Data and logic · 22": 66,
+        "Quantitative · 22": 66
+      },
+      "url": "https://iimcat.ac.in"
+    }
+  ],
+  "XAT": [
+    {
+      "title": "2025 example · 95 MCQs · GK excluded from percentile",
+      "sections": {
+        "Verbal and logic": 26,
+        "Decision making": 21,
+        "Quantitative and data": 28,
+        "General knowledge": 20
+      },
+      "url": "https://xatonline.in"
+    }
+  ],
+  "MAT": [
+    {
+      "title": "150 MCQs · Raw marks before scaling",
+      "sections": {
+        "Language": 30,
+        "Reasoning": 30,
+        "Maths": 30,
+        "Data analysis": 30,
+        "Economics and business": 30
+      },
+      "url": "https://mat.aima.in"
+    }
+  ],
+  "CMAT": [
+    {
+      "title": "100 MCQs (+4 / −1)",
+      "sections": {
+        "Quantitative and data": 80,
+        "Reasoning": 80,
+        "Language": 80,
+        "General awareness": 80,
+        "Innovation": 80
+      },
+      "url": "https://exams.nta.ac.in/CMAT/"
+    }
+  ],
+  "NMAT": [
+    {
+      "title": "108 adaptive questions · Scaled 12–120 per section",
+      "sections": {
+        "Language": 120,
+        "Quantitative": 120,
+        "Logic": 120
+      },
+      "url": "https://www.mba.com"
+    }
+  ],
+  "SNAP": [
+    {
+      "title": "60 min · MCQs (+1 / −0.25)",
+      "sections": {
+        "English": 15,
+        "Reasoning": 25,
+        "Quantitative and data": 20
+      },
+      "url": "https://www.snaptest.org"
+    }
+  ],
+  "ATMA": [
+    {
+      "title": "180 MCQs in six blocks · Raw marks",
+      "sections": {
+        "Analytical": 60,
+        "Verbal": 60,
+        "Quantitative": 60
+      },
+      "url": "https://atmaaims.com"
+    }
+  ],
+  "GMAT": [
+    {
+      "title": "Three 45 min adaptive sections · Equally weighted in 205–805 score",
+      "sections": {
+        "Quantitative · 21 questions": 33.33,
+        "Verbal · 23 questions": 33.33,
+        "Data insights · 20 questions": 33.33
+      },
+      "url": "https://www.mba.com",
+      "unit": "%"
+    }
+  ],
+  "IPMAT Indore": [
+    {
+      "title": "Three 40 min blocks · +4 each, −1 only on MCQs",
+      "sections": {
+        "Short maths": 60,
+        "MCQ maths": 120,
+        "Verbal": 180
+      },
+      "url": "https://iimidr.ac.in"
+    }
+  ],
+  "IPMAT Rohtak": [
+    {
+      "title": "120 MCQs (+4 / −1)",
+      "sections": {
+        "Quantitative": 160,
+        "Logic": 160,
+        "Verbal": 160
+      },
+      "url": "https://www.iimrohtak.ac.in"
+    }
+  ],
+  "JIPMAT": [
+    {
+      "title": "100 MCQs (+4 / −1)",
+      "sections": {
+        "Quantitative": 132,
+        "Data and logic": 132,
+        "Verbal": 136
+      },
+      "url": "https://exams.nta.ac.in/JIPMAT/"
+    }
+  ],
+  "MAH MBA CET": [
+    {
+      "title": "150 min · 200 MCQs",
+      "sections": {
+        "Logic": 75,
+        "Abstract reasoning": 25,
+        "Quantitative": 50,
+        "Verbal": 50
+      },
+      "url": "https://cetcell.mahacet.org"
+    }
+  ],
+  "TANCET": [
+    {
+      "title": "MBA · 100 MCQs (+1 / −⅓)",
+      "sections": {
+        "Business situations": 20,
+        "Reading": 20,
+        "Maths": 20,
+        "Data sufficiency": 20,
+        "English": 20
+      },
+      "url": "https://tancet.annauniv.edu"
+    }
+  ],
+  "AP ICET": [
+    {
+      "title": "150 min · 200 MCQs",
+      "sections": {
+        "Analytical": 75,
+        "Mathematical": 75,
+        "Communication": 50
+      },
+      "url": "https://cets.apsche.ap.gov.in"
+    }
+  ],
+  "TG ICET": [
+    {
+      "title": "150 min · 200 MCQs",
+      "sections": {
+        "Analytical": 75,
+        "Mathematical": 75,
+        "Communication": 50
+      },
+      "url": "https://icet.tgche.ac.in"
+    }
+  ],
+  "KMAT Kerala": [
+    {
+      "title": "180 MCQs (+4 / −1)",
+      "sections": {
+        "English": 200,
+        "Quantitative": 200,
+        "Data and reasoning": 160,
+        "General knowledge and business": 160
+      },
+      "url": "https://cee.kerala.gov.in"
+    }
+  ],
+  "CLAT UG": [
+    {
+      "title": "2027 · 2 h · 120 passage-based MCQs (+1 / −0.25) · Approximate split",
+      "sections": {
+        "English": 24,
+        "Current affairs and GK": 30,
+        "Legal reasoning": 30,
+        "Logical reasoning": 24,
+        "Quantitative": 12
+      },
+      "url": "https://clat2027.consortiumofnlus.ac.in/clat-2027/ug-question-format.html"
+    }
+  ],
+  "CLAT PG": [
+    {
+      "title": "2027 · 2 h · 120 MCQs (+1 / −0.25)",
+      "sections": {
+        "Constitutional and other laws": 120
+      },
+      "url": "https://clat2027.consortiumofnlus.ac.in/clat-2027/pg-question-format.html"
+    }
+  ],
+  "AILET": [
+    {
+      "title": "BA LLB · 120 min · 150 MCQs (+1 / −0.25)",
+      "sections": {
+        "English": 50,
+        "Current affairs and GK": 30,
+        "Logic": 70
+      },
+      "url": "https://nationallawuniversitydelhi.in"
+    }
+  ],
+  "SLAT": [
+    {
+      "title": "60 min · 60 MCQs",
+      "sections": {
+        "Logic": 12,
+        "Legal reasoning": 12,
+        "Analytical": 12,
+        "Reading": 12,
+        "GK": 12
+      },
+      "url": "https://www.slat-test.org"
+    }
+  ],
+  "MH CET Law": [
+    {
+      "title": "Five-year LLB · 120 MCQs",
+      "sections": {
+        "Legal": 32,
+        "GK": 24,
+        "Logic": 32,
+        "English": 24,
+        "Maths": 8
+      },
+      "url": "https://cetcell.mahacet.org"
+    }
+  ],
+  "AIBE": [
+    {
+      "title": "100 MCQs · Illustrative subject grouping",
+      "sections": {
+        "Constitution": 10,
+        "Criminal procedure": 10,
+        "Civil procedure": 10,
+        "Other laws": 70
+      },
+      "url": "https://www.allindiabarexamination.com"
+    }
+  ],
+  "AP LAWCET": [
+    {
+      "title": "90 min · 120 MCQs",
+      "sections": {
+        "GK and mental ability": 30,
+        "Current affairs": 30,
+        "Law aptitude": 60
+      },
+      "url": "https://cets.apsche.ap.gov.in"
+    }
+  ],
+  "TG LAWCET": [
+    {
+      "title": "90 min · 120 MCQs",
+      "sections": {
+        "GK and mental ability": 30,
+        "Current affairs": 30,
+        "Law aptitude": 60
+      },
+      "url": "https://lawcet.tgche.ac.in"
+    }
+  ],
+  "KLEE": [
+    {
+      "title": "Integrated LLB · 120 MCQs (+3 / −1)",
+      "sections": {
+        "English": 108,
+        "GK": 81,
+        "Arithmetic and reasoning": 45,
+        "Law aptitude": 126
+      },
+      "url": "https://cee.kerala.gov.in"
+    }
+  ],
+  "NATA": [
+    {
+      "title": "2026 · Two 90 min parts",
+      "sections": {
+        "Drawing and composition": 80,
+        "Online · 42 MCQs and 8 numerical questions": 120
+      },
+      "url": "https://nata.in/assets/pdf/nata-brochure.pdf"
+    }
+  ],
+  "UCEED": [
+    {
+      "title": "3 h · Computer test followed by two drawn responses",
+      "sections": {
+        "Numerical": 56,
+        "Multiple-select": 60,
+        "Single-choice": 84,
+        "Sketching": 50,
+        "Design aptitude": 50
+      },
+      "url": "https://www.uceed.iitb.ac.in"
+    }
+  ],
+  "CEED": [
+    {
+      "title": "Computer screening then five written or drawn tasks · Final weighting",
+      "sections": {
+        "Part A": 25,
+        "Part B": 75
+      },
+      "url": "https://www.ceed.iitb.ac.in",
+      "unit": "%"
+    }
+  ],
+  "NID DAT": [
+    {
+      "title": "B.Des prelims · Past example · Split changes by year",
+      "sections": {
+        "Objective": 40,
+        "Subjective design tasks": 60
+      },
+      "url": "https://admissions.nid.edu"
+    }
+  ],
+  "NIFT Entrance Exam": [
+    {
+      "title": "B.Des · Final weighting across three tests",
+      "sections": {
+        "Creative ability": 50,
+        "General ability": 30,
+        "Situation test": 20
+      },
+      "url": "https://www.nift.ac.in",
+      "unit": "%"
+    }
+  ],
+  "FDDI AIST": [
+    {
+      "title": "B.Des example · 150 questions",
+      "sections": {
+        "Quantitative": 20,
+        "Verbal": 30,
+        "General awareness": 15,
+        "Business aptitude and design": 135
+      },
+      "url": "https://www.fddiindia.com"
+    }
+  ],
+  "NCHM JEE": [
+    {
+      "title": "200 MCQs (+4 / −1)",
+      "sections": {
+        "Numerical": 120,
+        "Reasoning": 120,
+        "GK": 120,
+        "English": 240,
+        "Service aptitude": 120
+      },
+      "url": "https://exams.nta.ac.in/NCHM/"
+    }
+  ],
+  "JEE Advanced AAT": [
+    {
+      "title": "3 h · Qualifying test · No fixed section split published",
+      "sections": {
+        "Drawing and architectural aptitude · entire paper": 100
+      },
+      "url": "https://jeeadv.ac.in",
+      "unit": "%"
+    }
+  ],
+  "CUET (ICAR UG)": [
+    {
+      "title": "Three-domain example · 50 MCQs each (+5 / −1) · Check eligible combination",
+      "sections": {
+        "Physics": 250,
+        "Chemistry": 250,
+        "Biology": 250
+      },
+      "url": "https://cuet.nta.nic.in"
+    }
+  ],
+  "ICAR AIEEA PG": [
+    {
+      "title": "120 MCQs (+4 / −1)",
+      "sections": {
+        "Major subject group": 480
+      },
+      "url": "https://exams.nta.ac.in/ICAR/"
+    }
+  ],
+  "ICAR AICE JRF/SRF": [
+    {
+      "title": "120 MCQs (+4 / −1)",
+      "sections": {
+        "General awareness": 80,
+        "Core group": 200,
+        "Specialisation": 200
+      },
+      "url": "https://exams.nta.ac.in/ICAR/"
+    }
+  ],
+  "ASRB NET": [
+    {
+      "title": "2 h · 150 MCQs (+1 / −⅓)",
+      "sections": {
+        "Chosen discipline": 150
+      },
+      "url": "https://www.asrb.org.in"
+    }
+  ],
+  "UPCATET": [
+    {
+      "title": "UG PCB · 200 MCQs (+3 / −1)",
+      "sections": {
+        "General studies": 60,
+        "Physics": 150,
+        "Chemistry": 150,
+        "Biology": 240
+      },
+      "url": "https://upcatet.net"
+    }
+  ],
+  "OUAT Entrance Exam": [
+    {
+      "title": "UG · 200 MCQs",
+      "sections": {
+        "Physics": 66,
+        "Chemistry": 66,
+        "Maths or biology": 68
+      },
+      "url": "https://ouat.ac.in"
+    }
+  ],
+  "CA Foundation": [
+    {
+      "title": "Two written papers followed by two objective papers with ¼ negative marking",
+      "sections": {
+        "Accounting": 100,
+        "Business laws": 100,
+        "Quantitative aptitude": 100,
+        "Business economics": 100
+      },
+      "url": "https://www.icai.org"
+    }
+  ],
+  "CA Intermediate": [
+    {
+      "title": "Six papers · Each group has three 100-mark papers",
+      "sections": {
+        "Group I": 300,
+        "Group II": 300
+      },
+      "url": "https://www.icai.org"
+    }
+  ],
+  "CA Final": [
+    {
+      "title": "Six papers · Each group has three 100-mark papers",
+      "sections": {
+        "Group I": 300,
+        "Group II": 300
+      },
+      "url": "https://www.icai.org"
+    }
+  ],
+  "CSEET": [
+    {
+      "title": "June 2026 onwards · Three written papers and one objective paper",
+      "sections": {
+        "Business communication": 100,
+        "Accounting": 100,
+        "Economics and business environment": 100,
+        "Business laws and management": 100
+      },
+      "url": "https://www.icsi.edu"
+    }
+  ],
+  "CS Executive": [
+    {
+      "title": "Syllabus 2022 · Seven 100-mark papers",
+      "sections": {
+        "Group 1 · four papers": 400,
+        "Group 2 · three papers": 300
+      },
+      "url": "https://www.icsi.edu"
+    }
+  ],
+  "CS Professional": [
+    {
+      "title": "Syllabus 2022 · Seven 100-mark papers",
+      "sections": {
+        "Group 1 · four papers": 400,
+        "Group 2 · three papers": 300
+      },
+      "url": "https://www.icsi.edu"
+    }
+  ],
+  "CMA Foundation": [
+    {
+      "title": "Four objective papers · 50 questions each",
+      "sections": {
+        "Laws and communication": 100,
+        "Accounting": 100,
+        "Maths and statistics": 100,
+        "Economics and management": 100
+      },
+      "url": "https://icmai.in"
+    }
+  ],
+  "CMA Intermediate": [
+    {
+      "title": "Eight papers in two groups · 100 marks per paper",
+      "sections": {
+        "First four papers": 400,
+        "Last four papers": 400
+      },
+      "url": "https://icmai.in"
+    }
+  ],
+  "CMA Final": [
+    {
+      "title": "Eight papers in two groups · 100 marks per paper",
+      "sections": {
+        "First four papers": 400,
+        "Last four papers": 400
+      },
+      "url": "https://icmai.in"
+    }
+  ],
+  "ACET": [
+    {
+      "title": "3 h · 70 MCQs worth 1–3 marks",
+      "sections": {
+        "Maths": 30,
+        "Statistics": 30,
+        "English": 15,
+        "Data interpretation": 15,
+        "Logic": 10
+      },
+      "url": "https://actuariesindia.org"
+    }
+  ],
+  "CFA Level I": [
+    {
+      "title": "180 MCQs in two sessions · Approximate topic weights",
+      "sections": {
+        "Ethics": 17,
+        "Financial statements": 13,
+        "Equity": 13,
+        "Fixed income": 13,
+        "Six other topics": 44
+      },
+      "url": "https://www.cfainstitute.org",
+      "unit": "%"
+    }
+  ],
+  "CFA Level II": [
+    {
+      "title": "22 vignette sets with four MCQs each · Includes two trial sets",
+      "sections": {
+        "Session 1": 50,
+        "Session 2": 50
+      },
+      "url": "https://www.cfainstitute.org",
+      "unit": "%"
+    }
+  ],
+  "CFA Level III": [
+    {
+      "title": "Item sets and constructed responses · Approximate weights",
+      "sections": {
+        "Specialised pathway": 35,
+        "Common core": 65
+      },
+      "url": "https://www.cfainstitute.org",
+      "unit": "%"
+    }
+  ],
+  "FRM Part I": [
+    {
+      "title": "4 h · 100 MCQs",
+      "sections": {
+        "Foundations": 20,
+        "Quantitative": 20,
+        "Markets": 30,
+        "Valuation and risk": 30
+      },
+      "url": "https://www.garp.org",
+      "unit": "%"
+    }
+  ],
+  "FRM Part II": [
+    {
+      "title": "4 h · 80 MCQs · Approximate weights",
+      "sections": {
+        "Market": 20,
+        "Credit": 20,
+        "Operational": 20,
+        "Liquidity": 15,
+        "Investments": 15,
+        "Current issues": 10
+      },
+      "url": "https://www.garp.org",
+      "unit": "%"
+    }
+  ],
+  "UPSC Civil Services (CSE)": [
+    {
+      "title": "Common prelims · Two 2 h objective papers · Paper II requires 33% and is qualifying only",
+      "sections": {
+        "General studies I": 200,
+        "Aptitude II": 200
+      },
+      "url": "https://upsc.gov.in"
+    }
+  ],
+  "UPSC Indian Forest Service (IFoS)": [
+    {
+      "title": "Common prelims · Two 2 h objective papers · Paper II requires 33% and is qualifying only",
+      "sections": {
+        "General studies I": 200,
+        "Aptitude II": 200
+      },
+      "url": "https://upsc.gov.in"
+    }
+  ],
+  "UPSC Engineering Services (ESE)": [
+    {
+      "title": "Stage I · Two objective papers",
+      "sections": {
+        "General studies and engineering aptitude": 200,
+        "Engineering discipline": 300
+      },
+      "url": "https://upsc.gov.in"
+    }
+  ],
+  "UPSC CMS": [
+    {
+      "title": "Two computer papers · 120 questions each",
+      "sections": {
+        "Medicine and paediatrics": 250,
+        "Surgery / obstetrics and preventive medicine": 250
+      },
+      "url": "https://upsc.gov.in"
+    }
+  ],
+  "UPSC IES / ISS": [
+    {
+      "title": "Written stage · Six papers",
+      "sections": {
+        "English": 100,
+        "General studies": 100,
+        "Four economics or statistics papers": 800
+      },
+      "url": "https://upsc.gov.in"
+    }
+  ],
+  "UPSC Combined Geo-Scientist": [
+    {
+      "title": "Stage I · Two objective papers",
+      "sections": {
+        "General studies": 100,
+        "Discipline": 300
+      },
+      "url": "https://upsc.gov.in"
+    }
+  ],
+  "UPSC EPFO EO/AO": [
+    {
+      "title": "Recruitment example · 120 objective questions then interview",
+      "sections": {
+        "Recruitment test": 300,
+        "Interview": 100
+      },
+      "url": "https://upsc.gov.in"
+    }
+  ],
+  "UPSC EPFO APFC": [
+    {
+      "title": "Recruitment example · 120 objective questions then interview",
+      "sections": {
+        "Recruitment test": 300,
+        "Interview": 100
+      },
+      "url": "https://upsc.gov.in"
+    }
+  ],
+  "IB ACIO": [
+    {
+      "title": "Tier I · 100 MCQs",
+      "sections": {
+        "Current affairs": 20,
+        "General studies": 20,
+        "Maths": 20,
+        "Reasoning": 20,
+        "English": 20
+      },
+      "url": "https://www.mha.gov.in"
+    }
+  ],
+  "ISRO Scientist Engineer": [
+    {
+      "title": "Written example · 120 min",
+      "sections": {
+        "Technical · 80 MCQs": 80,
+        "Aptitude · 15 questions": 20
+      },
+      "url": "https://www.isro.gov.in"
+    }
+  ],
+  "BARC OCES / DGFS": [
+    {
+      "title": "Screening · 2 h · 100 MCQs (+3 / −1)",
+      "sections": {
+        "Selected science or engineering discipline": 300
+      },
+      "url": "https://www.barc.gov.in"
+    }
+  ],
+  "APPSC Group 1": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://psc.ap.gov.in",
+      "sections": {
+        "General studies": 120.0,
+        "Aptitude": 120.0
+      }
+    }
+  ],
+  "Arunachal Pradesh PSC CCE": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://appsc.gov.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "APSC CCE": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://apsc.nic.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "BPSC CCE": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://bpsc.bihar.gov.in",
+      "sections": {
+        "General studies · 150 questions": 150.0
+      }
+    }
+  ],
+  "CGPSC SSE": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://psc.cg.gov.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "Goa Civil Service": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://gpsc.goa.gov.in",
+      "sections": {
+        "General studies": 150.0,
+        "English": 50.0
+      }
+    }
+  ],
+  "GPSC Class 1 & 2": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://gpsc.gujarat.gov.in",
+      "sections": {
+        "General studies · combined paper": 200.0
+      }
+    }
+  ],
+  "HPSC HCS": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://hpsc.gov.in",
+      "sections": {
+        "General studies": 100.0,
+        "Aptitude": 100.0
+      }
+    }
+  ],
+  "HPPSC HPAS": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://www.hppsc.hp.gov.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "JKPSC CCE": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://jkpsc.nic.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "JPSC CCE": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://www.jpsc.gov.in",
+      "sections": {
+        "General studies I": 200.0,
+        "Jharkhand studies": 200.0
+      }
+    }
+  ],
+  "Karnataka PSC Gazetted Probationers": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://kpsc.kar.nic.in",
+      "sections": {
+        "General studies and humanities": 200.0,
+        "State studies and aptitude": 200.0
+      }
+    }
+  ],
+  "Kerala KAS": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://www.keralapsc.gov.in",
+      "sections": {
+        "General studies I": 100.0,
+        "Studies and languages II": 100.0
+      }
+    }
+  ],
+  "MPPSC SSE": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://mppsc.mp.gov.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "MPSC Rajyaseva": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://mpsc.gov.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "Manipur Civil Services": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://mpscmanipur.gov.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "Meghalaya Civil Service": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://mpsc.meghalaya.gov.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "Mizoram Civil Services": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://mpsc.mizoram.gov.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "NPSC NCS": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://npsc.nagaland.gov.in",
+      "sections": {
+        "General studies · 200 questions": 200.0
+      }
+    }
+  ],
+  "OPSC OCS": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://www.opsc.gov.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "Punjab PCS": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://ppsc.gov.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "RPSC RAS": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://rpsc.rajasthan.gov.in",
+      "sections": {
+        "General knowledge and science · 150 questions": 200.0
+      }
+    }
+  ],
+  "Sikkim PSC Combined Exam": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://spsc.sikkim.gov.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "TNPSC Group 1": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://www.tnpsc.gov.in",
+      "sections": {
+        "General studies": 262.5,
+        "Aptitude": 37.5
+      }
+    }
+  ],
+  "TNPSC Group 2": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://www.tnpsc.gov.in",
+      "sections": {
+        "Language": 150.0,
+        "General studies": 112.5,
+        "Aptitude": 37.5
+      }
+    }
+  ],
+  "TNPSC Group 4": [
+    {
+      "title": "Objective written exam · Check which papers count for ranking",
+      "url": "https://www.tnpsc.gov.in",
+      "sections": {
+        "Tamil": 150.0,
+        "General studies": 112.5,
+        "Aptitude": 37.5
+      }
+    }
+  ],
+  "TGPSC Group 1": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://www.tgpsc.gov.in",
+      "sections": {
+        "General studies and mental ability · 150 questions": 150.0
+      }
+    }
+  ],
+  "TGPSC Group 2": [
+    {
+      "title": "Objective written exam · Check which papers count for ranking",
+      "url": "https://www.tgpsc.gov.in",
+      "sections": {
+        "General studies": 150.0,
+        "History and society": 150.0,
+        "Economy": 150.0,
+        "Telangana movement": 150.0
+      }
+    }
+  ],
+  "Tripura Civil Service": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://tpsc.tripura.gov.in",
+      "sections": {
+        "General studies · 200 questions": 200.0
+      }
+    }
+  ],
+  "UPPSC PCS": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://uppsc.up.nic.in",
+      "sections": {
+        "General studies": 200.0,
+        "Aptitude": 200.0
+      }
+    }
+  ],
+  "UKPSC PCS": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://psc.uk.gov.in",
+      "sections": {
+        "General studies": 150.0,
+        "Aptitude": 150.0
+      }
+    }
+  ],
+  "WBPSC WBCS": [
+    {
+      "title": "Prelims · Objective questions · Check which papers count for ranking",
+      "url": "https://psc.wb.gov.in",
+      "sections": {
+        "English": 25.0,
+        "Science": 25.0,
+        "Current events": 25.0,
+        "History": 25.0,
+        "Geography": 25.0,
+        "Polity and economy": 25.0,
+        "National movement": 25.0,
+        "Mental ability": 25.0
+      }
+    }
+  ],
+  "SSC CGL": [
+    {
+      "title": "Tier I · 100 MCQs (+2 / −0.5)",
+      "sections": {
+        "Reasoning": 50,
+        "General awareness": 50,
+        "Quantitative": 50,
+        "English": 50
+      },
+      "url": "https://ssc.gov.in"
+    }
+  ],
+  "SSC CHSL": [
+    {
+      "title": "Tier I · 100 MCQs (+2 / −0.5)",
+      "sections": {
+        "Reasoning": 50,
+        "General awareness": 50,
+        "Quantitative": 50,
+        "English": 50
+      },
+      "url": "https://ssc.gov.in"
+    }
+  ],
+  "SSC MTS & Havaldar": [
+    {
+      "title": "Two compulsory sessions · 40 then 50 questions",
+      "sections": {
+        "Numerical": 60,
+        "Reasoning": 60,
+        "General awareness": 75,
+        "English": 75
+      },
+      "url": "https://ssc.gov.in"
+    }
+  ],
+  "SSC GD Constable": [
+    {
+      "title": "80 MCQs · Two marks each",
+      "sections": {
+        "Reasoning": 40,
+        "General awareness": 40,
+        "Maths": 40,
+        "English or Hindi": 40
+      },
+      "url": "https://ssc.gov.in"
+    }
+  ],
+  "SSC CPO": [
+    {
+      "title": "Paper I · 200 MCQs",
+      "sections": {
+        "Reasoning": 50,
+        "GK": 50,
+        "Quantitative": 50,
+        "English": 50
+      },
+      "url": "https://ssc.gov.in"
+    }
+  ],
+  "SSC JE": [
+    {
+      "title": "Paper I · 200 MCQs",
+      "sections": {
+        "Reasoning": 50,
+        "General awareness": 50,
+        "Engineering": 100
+      },
+      "url": "https://ssc.gov.in"
+    }
+  ],
+  "SSC Stenographer": [
+    {
+      "title": "Computer test before skill test · 200 MCQs",
+      "sections": {
+        "Reasoning": 50,
+        "General awareness": 50,
+        "English": 100
+      },
+      "url": "https://ssc.gov.in"
+    }
+  ],
+  "SSC Selection Post": [
+    {
+      "title": "100 MCQs (+2 / −0.5)",
+      "sections": {
+        "Reasoning": 50,
+        "General awareness": 50,
+        "Quantitative": 50,
+        "English": 50
+      },
+      "url": "https://ssc.gov.in"
+    }
+  ],
+  "SSC Combined Hindi Translators": [
+    {
+      "title": "Paper I · 200 MCQs",
+      "sections": {
+        "Hindi": 100,
+        "English": 100
+      },
+      "url": "https://ssc.gov.in"
+    }
+  ],
+  "IBPS PO": [
+    {
+      "title": "2025 prelims · 100 MCQs in three timed sections",
+      "sections": {
+        "English": 30,
+        "Quantitative": 30,
+        "Reasoning": 40
+      },
+      "url": "https://www.ibps.in"
+    }
+  ],
+  "IBPS Clerk (CSA)": [
+    {
+      "title": "Prelims · 100 MCQs in 60 min",
+      "sections": {
+        "English": 30,
+        "Numerical": 35,
+        "Reasoning": 35
+      },
+      "url": "https://www.ibps.in"
+    }
+  ],
+  "IBPS SO": [
+    {
+      "title": "Prelims · IT officer example · 150 MCQs",
+      "sections": {
+        "English": 25,
+        "Reasoning": 50,
+        "Quantitative": 50
+      },
+      "url": "https://www.ibps.in"
+    }
+  ],
+  "IBPS RRB Officer Scale I": [
+    {
+      "title": "Prelims · 80 MCQs in 45 min",
+      "sections": {
+        "Reasoning": 40,
+        "Quantitative": 40
+      },
+      "url": "https://www.ibps.in"
+    }
+  ],
+  "IBPS RRB Officer Scale II": [
+    {
+      "title": "General banking · Single objective exam",
+      "sections": {
+        "Reasoning": 50,
+        "Computers": 20,
+        "Finance": 40,
+        "Language": 40,
+        "Quantitative and data": 50
+      },
+      "url": "https://www.ibps.in"
+    }
+  ],
+  "IBPS RRB Officer Scale III": [
+    {
+      "title": "General banking · Single objective exam",
+      "sections": {
+        "Reasoning": 50,
+        "Computers": 20,
+        "Finance": 40,
+        "Language": 40,
+        "Quantitative and data": 50
+      },
+      "url": "https://www.ibps.in"
+    }
+  ],
+  "IBPS RRB Office Assistant": [
+    {
+      "title": "Prelims · 80 MCQs in 45 min",
+      "sections": {
+        "Reasoning": 40,
+        "Numerical": 40
+      },
+      "url": "https://www.ibps.in"
+    }
+  ],
+  "SBI PO": [
+    {
+      "title": "Prelims · Three 20 min blocks · 100 MCQs",
+      "sections": {
+        "English": 40,
+        "Quantitative": 30,
+        "Reasoning": 30
+      },
+      "url": "https://sbi.co.in"
+    }
+  ],
+  "SBI Clerk": [
+    {
+      "title": "Prelims · Three 20 min blocks · 100 MCQs",
+      "sections": {
+        "English": 30,
+        "Numerical": 35,
+        "Reasoning": 35
+      },
+      "url": "https://sbi.co.in"
+    }
+  ],
+  "SBI SO": [
+    {
+      "title": "Assistant manager systems example · General aptitude qualifying",
+      "sections": {
+        "Reasoning": 50,
+        "Quantitative": 35,
+        "English": 35,
+        "Professional knowledge": 100
+      },
+      "url": "https://sbi.co.in"
+    }
+  ],
+  "RBI Grade B": [
+    {
+      "title": "General · Phase I · 200 MCQs",
+      "sections": {
+        "Awareness": 80,
+        "English": 30,
+        "Quantitative": 30,
+        "Reasoning": 60
+      },
+      "url": "https://www.rbi.org.in"
+    }
+  ],
+  "RBI Assistant": [
+    {
+      "title": "Prelims · 100 MCQs",
+      "sections": {
+        "English": 30,
+        "Numerical": 35,
+        "Reasoning": 35
+      },
+      "url": "https://www.rbi.org.in"
+    }
+  ],
+  "NABARD Grade A": [
+    {
+      "title": "Prelims · 200 MCQs · Only last three subjects determine merit",
+      "sections": {
+        "Qualifying sections": 100,
+        "Awareness": 20,
+        "Economy and society": 40,
+        "Agriculture": 40
+      },
+      "url": "https://www.nabard.org"
+    }
+  ],
+  "SEBI Grade A": [
+    {
+      "title": "Phase I · Two objective papers",
+      "sections": {
+        "General aptitude and awareness": 100,
+        "Stream paper": 100
+      },
+      "url": "https://www.sebi.gov.in"
+    }
+  ],
+  "SIDBI Grade A": [
+    {
+      "title": "Phase I · General stream MCQs",
+      "sections": {
+        "English": 30,
+        "Reasoning": 25,
+        "Quantitative": 25,
+        "Computers": 20,
+        "Awareness": 20,
+        "MSME": 30,
+        "Stream": 50
+      },
+      "url": "https://www.sidbi.in"
+    }
+  ],
+  "IRDAI Assistant Manager": [
+    {
+      "title": "Phase I · 160 MCQs",
+      "sections": {
+        "Reasoning": 40,
+        "English": 40,
+        "Awareness": 40,
+        "Quantitative": 40
+      },
+      "url": "https://irdai.gov.in"
+    }
+  ],
+  "LIC AAO": [
+    {
+      "title": "Prelims · English qualifying only",
+      "sections": {
+        "Reasoning": 35,
+        "Quantitative": 35,
+        "English": 30
+      },
+      "url": "https://licindia.in"
+    }
+  ],
+  "LIC ADO": [
+    {
+      "title": "Open market prelims · English qualifying only",
+      "sections": {
+        "Reasoning": 35,
+        "Numerical": 35,
+        "English": 30
+      },
+      "url": "https://licindia.in"
+    }
+  ],
+  "NIACL AO": [
+    {
+      "title": "Prelims · 100 MCQs in 60 min",
+      "sections": {
+        "English": 30,
+        "Reasoning": 35,
+        "Numerical": 35
+      },
+      "url": "https://www.newindia.co.in"
+    }
+  ],
+  "NIACL Assistant": [
+    {
+      "title": "Prelims · 100 MCQs in 60 min",
+      "sections": {
+        "English": 30,
+        "Reasoning": 35,
+        "Numerical": 35
+      },
+      "url": "https://www.newindia.co.in"
+    }
+  ],
+  "UIIC AO": [
+    {
+      "title": "Generalist · Objective portion",
+      "sections": {
+        "Reasoning": 50,
+        "English": 40,
+        "Quantitative": 50,
+        "Awareness": 40,
+        "Computers": 20
+      },
+      "url": "https://uiic.co.in"
+    }
+  ],
+  "NICL AO": [
+    {
+      "title": "Prelims · 100 MCQs",
+      "sections": {
+        "English": 30,
+        "Reasoning": 35,
+        "Quantitative": 35
+      },
+      "url": "https://nationalinsurance.nic.co.in"
+    }
+  ],
+  "GIC Assistant Manager": [
+    {
+      "title": "General stream · Objective and written test",
+      "sections": {
+        "Higher reasoning": 40,
+        "Common objective": 80,
+        "Written English": 30
+      },
+      "url": "https://www.gicre.in"
+    }
+  ],
+  "RRB NTPC Graduate": [
+    {
+      "title": "CBT 1 · 90 min · MCQs (+1 / −⅓)",
+      "sections": {
+        "Awareness": 40,
+        "Maths": 30,
+        "Reasoning": 30
+      },
+      "url": "https://www.rrbcdg.gov.in"
+    }
+  ],
+  "RRB NTPC Undergraduate": [
+    {
+      "title": "CBT 1 · 90 min · MCQs (+1 / −⅓)",
+      "sections": {
+        "Awareness": 40,
+        "Maths": 30,
+        "Reasoning": 30
+      },
+      "url": "https://www.rrbcdg.gov.in"
+    }
+  ],
+  "RRB Group D": [
+    {
+      "title": "90 min · 100 MCQs (+1 / −⅓)",
+      "sections": {
+        "Science": 25,
+        "Maths": 25,
+        "Reasoning": 30,
+        "Awareness": 20
+      },
+      "url": "https://www.rrbcdg.gov.in"
+    }
+  ],
+  "RRB ALP": [
+    {
+      "title": "CBT 1 · 60 min · 75 MCQs · Indicative split",
+      "sections": {
+        "Maths": 20,
+        "Reasoning": 25,
+        "Science": 20,
+        "Awareness": 10
+      },
+      "url": "https://www.rrbcdg.gov.in"
+    }
+  ],
+  "RRB JE": [
+    {
+      "title": "CBT 1 · 100 MCQs",
+      "sections": {
+        "Maths": 30,
+        "Reasoning": 25,
+        "Awareness": 15,
+        "Science": 30
+      },
+      "url": "https://www.rrbcdg.gov.in"
+    }
+  ],
+  "RRB Technician": [
+    {
+      "title": "Grade III · 100 MCQs",
+      "sections": {
+        "Maths": 25,
+        "Reasoning": 25,
+        "Science": 40,
+        "Awareness": 10
+      },
+      "url": "https://www.rrbcdg.gov.in"
+    }
+  ],
+  "RRB Paramedical": [
+    {
+      "title": "100 MCQs",
+      "sections": {
+        "Professional ability": 70,
+        "Awareness": 10,
+        "Arithmetic and reasoning": 10,
+        "Science": 10
+      },
+      "url": "https://www.rrbcdg.gov.in"
+    }
+  ],
+  "RPF Constable": [
+    {
+      "title": "90 min · 120 MCQs (+1 / −⅓)",
+      "sections": {
+        "Awareness": 50,
+        "Arithmetic": 35,
+        "Reasoning": 35
+      },
+      "url": "https://www.rrbcdg.gov.in"
+    }
+  ],
+  "RPF SI": [
+    {
+      "title": "90 min · 120 MCQs (+1 / −⅓)",
+      "sections": {
+        "Awareness": 50,
+        "Arithmetic": 35,
+        "Reasoning": 35
+      },
+      "url": "https://www.rrbcdg.gov.in"
+    }
+  ],
+  "UPSC NDA & NA": [
+    {
+      "title": "Two 150 min objective papers · Wrong answers cost ⅓ of question value",
+      "sections": {
+        "Paper I · Maths": 300,
+        "Paper II · English": 200,
+        "Paper II · General knowledge": 400
+      },
+      "url": "https://upsc.gov.in"
+    }
+  ],
+  "UPSC CDS": [
+    {
+      "title": "2 h per objective paper · OTA omits maths",
+      "sections": {
+        "English": 100,
+        "GK": 100,
+        "Maths": 100
+      },
+      "url": "https://upsc.gov.in"
+    }
+  ],
+  "UPSC CAPF AC": [
+    {
+      "title": "Written stage · Objective then descriptive",
+      "sections": {
+        "Ability and intelligence": 250,
+        "Studies and writing": 200
+      },
+      "url": "https://upsc.gov.in"
+    }
+  ],
+  "AFCAT": [
+    {
+      "title": "2 h · 100 MCQs (+3 / −1) · Indicative split",
+      "sections": {
+        "English": 90,
+        "Awareness": 75,
+        "Numerical": 60,
+        "Reasoning": 75
+      },
+      "url": "https://afcat.cdac.in"
+    }
+  ],
+  "Indian Army Agniveer CEE": [
+    {
+      "title": "General duty · 50 MCQs",
+      "sections": {
+        "GK": 30,
+        "Science": 30,
+        "Maths": 30,
+        "Reasoning": 10
+      },
+      "url": "https://joinindianarmy.nic.in"
+    }
+  ],
+  "Agniveervayu": [
+    {
+      "title": "Science stream · 60 min · 70 MCQs",
+      "sections": {
+        "English": 20,
+        "Physics": 25,
+        "Maths": 25
+      },
+      "url": "https://agnipathvayu.cdac.in"
+    }
+  ],
+  "Indian Navy Agniveer SSR": [
+    {
+      "title": "60 min · 100 MCQs",
+      "sections": {
+        "English": 25,
+        "Science": 25,
+        "Maths": 25,
+        "Awareness": 25
+      },
+      "url": "https://www.joinindiannavy.gov.in"
+    }
+  ],
+  "Indian Navy Agniveer MR": [
+    {
+      "title": "30 min · 50 MCQs",
+      "sections": {
+        "Science and maths": 25,
+        "Awareness": 25
+      },
+      "url": "https://www.joinindiannavy.gov.in"
+    }
+  ],
+  "Coast Guard CGEPT": [
+    {
+      "title": "Navik GD · Two objective sections",
+      "sections": {
+        "Section I · General": 60,
+        "Section II · Maths and physics": 50
+      },
+      "url": "https://joinindiancoastguard.cdac.in"
+    }
+  ],
+  "Delhi Police Constable": [
+    {
+      "title": "100 MCQs",
+      "sections": {
+        "GK": 50,
+        "Reasoning": 25,
+        "Numerical": 15,
+        "Computers": 10
+      },
+      "url": "https://ssc.gov.in"
+    }
+  ],
+  "UP Police Constable": [
+    {
+      "title": "150 MCQs · Two marks each · Indicative split",
+      "sections": {
+        "GK": 76,
+        "Hindi": 74,
+        "Numerical and mental ability": 76,
+        "Reasoning": 74
+      },
+      "url": "https://uppbpb.gov.in"
+    }
+  ],
+  "UP Police SI": [
+    {
+      "title": "160 MCQs",
+      "sections": {
+        "Hindi": 100,
+        "Law and GK": 100,
+        "Numerical": 100,
+        "Reasoning": 100
+      },
+      "url": "https://uppbpb.gov.in"
+    }
+  ],
+  "Bihar Police Constable": [
+    {
+      "title": "2 h · Qualifying written test",
+      "sections": {
+        "Languages and general studies · 100 MCQs": 100
+      },
+      "url": "https://csbc.bihar.gov.in"
+    }
+  ],
+  "West Bengal Police SI": [
+    {
+      "title": "Prelims · 100 MCQs",
+      "sections": {
+        "General studies": 100,
+        "Reasoning": 50,
+        "Arithmetic": 50
+      },
+      "url": "https://prb.wb.gov.in"
+    }
+  ],
+  "West Bengal Police Constable": [
+    {
+      "title": "Written test · 85 MCQs",
+      "sections": {
+        "Awareness": 25,
+        "English": 10,
+        "Maths": 25,
+        "Reasoning": 25
+      },
+      "url": "https://prb.wb.gov.in"
+    }
+  ],
+  "CTET": [
+    {
+      "title": "Paper I · Classes I–V · 150 MCQs in 150 min",
+      "sections": {
+        "Child development": 30,
+        "Language I": 30,
+        "Language II": 30,
+        "Maths": 30,
+        "Environmental studies": 30
+      },
+      "url": "https://ctet.nic.in"
+    },
+    {
+      "title": "Paper II · Classes VI–VIII · 150 MCQs in 150 min",
+      "sections": {
+        "Child development": 30,
+        "Language I": 30,
+        "Language II": 30,
+        "Maths and science or social studies": 60
+      },
+      "url": "https://ctet.nic.in"
+    }
+  ],
+  "UGC NET": [
+    {
+      "title": "3 h · 150 MCQs · Two marks each, no penalty",
+      "sections": {
+        "Paper I · Teaching and research": 100,
+        "Paper II · Subject": 200
+      },
+      "url": "https://ugcnet.nta.ac.in"
+    }
+  ],
+  "CSIR UGC NET": [
+    {
+      "title": "Life sciences · 3 h · Attempt up to 15 / 35 / 25 questions",
+      "sections": {
+        "A · Aptitude": 30,
+        "B · Subject": 70,
+        "C · Analysis": 100
+      },
+      "url": "https://csirnet.nta.ac.in"
+    }
+  ],
+  "GSET": [
+    {
+      "title": "Two objective papers · 50 then 100 questions",
+      "sections": {
+        "Teaching and research": 100,
+        "Chosen subject": 200
+      },
+      "url": "https://www.gujaratset.ac.in"
+    }
+  ],
+  "MH SET": [
+    {
+      "title": "Two objective papers · 50 then 100 questions",
+      "sections": {
+        "Teaching and research": 100,
+        "Chosen subject": 200
+      },
+      "url": "https://setexam.unipune.ac.in"
+    }
+  ],
+  "KSET": [
+    {
+      "title": "Two objective papers · 50 then 100 questions",
+      "sections": {
+        "Teaching and research": 100,
+        "Chosen subject": 200
+      },
+      "url": "https://cetonline.karnataka.gov.in/kea/"
+    }
+  ],
+  "WB SET": [
+    {
+      "title": "Two objective papers · 50 then 100 questions",
+      "sections": {
+        "Teaching and research": 100,
+        "Chosen subject": 200
+      },
+      "url": "https://www.wbcsconline.in"
+    }
+  ],
+  "Kerala SET": [
+    {
+      "title": "Two MCQ papers · 2 h each",
+      "sections": {
+        "General knowledge and teaching": 120,
+        "Subject": 120
+      },
+      "url": "https://lbscentre.kerala.gov.in"
+    }
+  ],
+  "AP SET": [
+    {
+      "title": "Two objective papers · 50 then 100 questions",
+      "sections": {
+        "Teaching and research": 100,
+        "Chosen subject": 200
+      },
+      "url": "https://apset.net.in"
+    }
+  ],
+  "NE SLET": [
+    {
+      "title": "Two objective papers · 50 then 100 questions",
+      "sections": {
+        "Teaching and research": 100,
+        "Chosen subject": 200
+      },
+      "url": "https://sletne.org"
+    }
+  ],
+  "UPTET": [
+    {
+      "title": "Primary level · 150 MCQs",
+      "sections": {
+        "Child development": 30,
+        "Language I": 30,
+        "Language II": 30,
+        "Maths": 30,
+        "Environmental studies": 30
+      },
+      "url": "https://updeled.gov.in"
+    }
+  ],
+  "REET": [
+    {
+      "title": "Primary level · 150 MCQs",
+      "sections": {
+        "Child development": 30,
+        "Language I": 30,
+        "Language II": 30,
+        "Maths": 30,
+        "Environmental studies": 30
+      },
+      "url": "https://rajeduboard.rajasthan.gov.in"
+    }
+  ],
+  "HTET": [
+    {
+      "title": "Level I · 150 MCQs",
+      "sections": {
+        "Child development": 30,
+        "Languages": 30,
+        "General studies": 30,
+        "Maths": 30,
+        "Environment": 30
+      },
+      "url": "https://bseh.org.in"
+    }
+  ],
+  "WB TET": [
+    {
+      "title": "Primary level · 150 MCQs",
+      "sections": {
+        "Child development": 30,
+        "Language I": 30,
+        "Language II": 30,
+        "Maths": 30,
+        "Environmental studies": 30
+      },
+      "url": "https://www.wbbpe.wb.gov.in"
+    }
+  ],
+  "MAHA TET": [
+    {
+      "title": "Primary level · 150 MCQs",
+      "sections": {
+        "Child development": 30,
+        "Language I": 30,
+        "Language II": 30,
+        "Maths": 30,
+        "Environmental studies": 30
+      },
+      "url": "https://mahatet.in"
+    }
+  ],
+  "TNTET": [
+    {
+      "title": "Primary level · 150 MCQs",
+      "sections": {
+        "Child development": 30,
+        "Language I": 30,
+        "Language II": 30,
+        "Maths": 30,
+        "Environmental studies": 30
+      },
+      "url": "https://trb.tn.gov.in"
+    }
+  ],
+  "KTET": [
+    {
+      "title": "Primary level · 150 MCQs",
+      "sections": {
+        "Child development": 30,
+        "Language I": 30,
+        "Language II": 30,
+        "Maths": 30,
+        "Environmental studies": 30
+      },
+      "url": "https://ktet.kerala.gov.in"
+    }
+  ],
+  "AP TET": [
+    {
+      "title": "Primary level · 150 MCQs",
+      "sections": {
+        "Child development": 30,
+        "Language I": 30,
+        "Language II": 30,
+        "Maths": 30,
+        "Environmental studies": 30
+      },
+      "url": "https://aptet.apcfss.in"
+    }
+  ],
+  "TG TET": [
+    {
+      "title": "Primary level · 150 MCQs",
+      "sections": {
+        "Child development": 30,
+        "Language I": 30,
+        "Language II": 30,
+        "Maths": 30,
+        "Environmental studies": 30
+      },
+      "url": "https://schooledu.telangana.gov.in"
+    }
+  ],
+  "OTET": [
+    {
+      "title": "Primary level · 150 MCQs",
+      "sections": {
+        "Child development": 30,
+        "Language I": 30,
+        "Language II": 30,
+        "Maths": 30,
+        "Environmental studies": 30
+      },
+      "url": "https://www.bseodisha.ac.in"
+    }
+  ],
+  "Bihar STET": [
+    {
+      "title": "Secondary · 150 MCQs",
+      "sections": {
+        "Subject": 100,
+        "Teaching and other skills": 50
+      },
+      "url": "https://biharboardonline.bihar.gov.in"
+    }
+  ],
+  "KVS PRT": [
+    {
+      "title": "2025 recruitment · Tier I · 100 MCQs (+3 / −1)",
+      "sections": {
+        "Reasoning": 60,
+        "Numerical": 60,
+        "Computers": 60,
+        "General knowledge": 60,
+        "English": 30,
+        "Modern Indian language": 30
+      },
+      "url": "https://www.cbse.gov.in/cbsenew/documents/Detailed_Notification_KVS_NVS_2025_13112025.pdf"
+    }
+  ],
+  "KVS TGT": [
+    {
+      "title": "2025 recruitment · Tier I · 100 MCQs (+3 / −1)",
+      "sections": {
+        "Reasoning": 60,
+        "Numerical": 60,
+        "Computers": 60,
+        "General knowledge": 60,
+        "English": 30,
+        "Modern Indian language": 30
+      },
+      "url": "https://www.cbse.gov.in/cbsenew/documents/Detailed_Notification_KVS_NVS_2025_13112025.pdf"
+    }
+  ],
+  "KVS PGT": [
+    {
+      "title": "2025 recruitment · Tier I · 100 MCQs (+3 / −1)",
+      "sections": {
+        "Reasoning": 60,
+        "Numerical": 60,
+        "Computers": 60,
+        "General knowledge": 60,
+        "English": 30,
+        "Modern Indian language": 30
+      },
+      "url": "https://www.cbse.gov.in/cbsenew/documents/Detailed_Notification_KVS_NVS_2025_13112025.pdf"
+    }
+  ],
+  "NVS TGT": [
+    {
+      "title": "2025 recruitment · Tier I · 100 MCQs (+3 / −1)",
+      "sections": {
+        "Reasoning": 60,
+        "Numerical": 60,
+        "Computers": 60,
+        "General knowledge": 60,
+        "English": 30,
+        "Modern Indian language": 30
+      },
+      "url": "https://www.cbse.gov.in/cbsenew/documents/Detailed_Notification_KVS_NVS_2025_13112025.pdf"
+    }
+  ],
+  "NVS PGT": [
+    {
+      "title": "2025 recruitment · Tier I · 100 MCQs (+3 / −1)",
+      "sections": {
+        "Reasoning": 60,
+        "Numerical": 60,
+        "Computers": 60,
+        "General knowledge": 60,
+        "English": 30,
+        "Modern Indian language": 30
+      },
+      "url": "https://www.cbse.gov.in/cbsenew/documents/Detailed_Notification_KVS_NVS_2025_13112025.pdf"
+    }
+  ],
+  "DSSSB TGT": [
+    {
+      "title": "One-tier objective example · Check post code",
+      "sections": {
+        "General ability and languages": 100,
+        "Subject and teaching": 100
+      },
+      "url": "https://dsssb.delhi.gov.in"
+    }
+  ],
+  "DSSSB PGT": [
+    {
+      "title": "One-tier objective example · Check post code",
+      "sections": {
+        "General ability and languages": 100,
+        "Subject and teaching": 100
+      },
+      "url": "https://dsssb.delhi.gov.in"
+    }
+  ],
+  "BEd Entrance (UP BEd JEE)": [
+    {
+      "title": "Two papers · 100 MCQs each (+2 / −⅓)",
+      "sections": {
+        "GK": 100,
+        "Language": 100,
+        "Aptitude": 100,
+        "Subject": 100
+      },
+      "url": "https://www.bujhansi.ac.in"
+    }
+  ],
+  "JNVST": [
+    {
+      "title": "Class VI · 80 MCQs in 2 h",
+      "sections": {
+        "Mental ability": 50,
+        "Arithmetic": 25,
+        "Language": 25
+      },
+      "url": "https://navodaya.gov.in"
+    }
+  ],
+  "AISSEE": [
+    {
+      "title": "Class VI · 125 MCQs",
+      "sections": {
+        "Maths": 150,
+        "Intelligence": 50,
+        "Language": 50,
+        "GK": 50
+      },
+      "url": "https://exams.nta.ac.in/AISSEE/"
+    }
+  ],
+  "Rashtriya Military Schools CET": [
+    {
+      "title": "Class VI · English qualifying only",
+      "sections": {
+        "English": 50,
+        "Intelligence": 50,
+        "Maths": 50,
+        "GK": 50
+      },
+      "url": "https://www.rashtriyamilitaryschools.edu.in"
+    }
+  ],
+  "NMMS": [
+    {
+      "title": "Two objective papers of 90 questions",
+      "sections": {
+        "Mental ability": 90,
+        "Scholastic aptitude": 90
+      },
+      "url": "https://dsel.education.gov.in"
+    }
+  ],
+  "SHRESHTA NETS": [
+    {
+      "title": "100 MCQs · Four marks each",
+      "sections": {
+        "Maths": 120,
+        "Science": 120,
+        "Social science": 100,
+        "GK": 60
+      },
+      "url": "https://exams.nta.ac.in/SHRESHTA/"
+    }
+  ],
+  "Vidyarthi Vigyan Manthan": [
+    {
+      "title": "School level · 100 objective questions",
+      "sections": {
+        "Science and maths": 50,
+        "Indian science": 20,
+        "Scientist profile": 20,
+        "Logic": 10
+      },
+      "url": "https://vvm.org.in"
+    }
+  ],
+  "IOQM": [
+    {
+      "title": "3 h · 30 integer answers · No negative marking",
+      "sections": {
+        "10 × 2 marks": 20,
+        "10 × 3 marks": 30,
+        "10 × 5 marks": 50
+      },
+      "url": "https://olympiads.hbcse.tifr.res.in"
+    }
+  ],
+  "RMO": [
+    {
+      "title": "3 h · Write complete mathematical proofs",
+      "sections": {
+        "Six problems × 17 marks": 102
+      },
+      "url": "https://olympiads.hbcse.tifr.res.in"
+    }
+  ],
+  "INMO": [
+    {
+      "title": "4½ h · Write complete mathematical proofs",
+      "sections": {
+        "Six problems × 17 marks": 102
+      },
+      "url": "https://olympiads.hbcse.tifr.res.in"
+    }
+  ],
+  "NSEP": [
+    {
+      "title": "2 h · A1 single-choice (+3 / −1), A2 multiple-select (+6 / 0)",
+      "sections": {
+        "A1 · 48 questions": 144,
+        "A2 · 12 questions": 72
+      },
+      "url": "https://www.iapt.org.in"
+    }
+  ],
+  "NSEC": [
+    {
+      "title": "2 h · A1 single-choice (+3 / −1), A2 multiple-select (+6 / 0)",
+      "sections": {
+        "A1 · 48 questions": 144,
+        "A2 · 12 questions": 72
+      },
+      "url": "https://www.iapt.org.in"
+    }
+  ],
+  "NSEB": [
+    {
+      "title": "2 h · A1 single-choice (+3 / −1), A2 multiple-select (+6 / 0)",
+      "sections": {
+        "A1 · 48 questions": 144,
+        "A2 · 12 questions": 72
+      },
+      "url": "https://www.iapt.org.in"
+    }
+  ],
+  "NSEA": [
+    {
+      "title": "2 h · A1 single-choice (+3 / −1), A2 multiple-select (+6 / 0)",
+      "sections": {
+        "A1 · 48 questions": 144,
+        "A2 · 12 questions": 72
+      },
+      "url": "https://www.iapt.org.in"
+    }
+  ],
+  "NSEJS": [
+    {
+      "title": "2 h · A1 single-choice (+3 / −1), A2 multiple-select (+6 / 0)",
+      "sections": {
+        "A1 · 48 questions": 144,
+        "A2 · 12 questions": 72
+      },
+      "url": "https://www.iapt.org.in"
+    }
+  ],
+  "INPhO": [
+    {
+      "title": "2025 · 3 h · Five written problems",
+      "sections": {
+        "Problem 1": 8,
+        "Problem 2": 14,
+        "Problem 3": 16,
+        "Problem 4": 22,
+        "Problem 5": 15
+      },
+      "url": "https://olympiads.hbcse.tifr.res.in/wp-content/uploads/2026/10/INPhO2025-Question.pdf"
+    }
+  ],
+  "INChO": [
+    {
+      "title": "2025 · 3 h · Theory paper",
+      "sections": {
+        "Written chemistry problems": 109
+      },
+      "url": "https://olympiads.hbcse.tifr.res.in/wp-content/uploads/2026/10/INChO2025-Question.pdf"
+    }
+  ],
+  "INBO": [
+    {
+      "title": "2025 · 2 h · 100 raw points scaled to 300 marks",
+      "sections": {
+        "A · 27 single-choice questions": 81,
+        "B · 29 questions": 219
+      },
+      "url": "https://olympiads.hbcse.tifr.res.in/wp-content/uploads/2025/02/INBO2025-Question.pdf"
+    }
+  ],
+  "INAO": [
+    {
+      "title": "2025 · 3 h · Show reasoning and assumptions",
+      "sections": {
+        "12 written problems with variable marks": 100
+      },
+      "url": "https://olympiads.hbcse.tifr.res.in/wp-content/uploads/2026/10/INAO2025-Question.pdf"
+    }
+  ],
+  "INJSO": [
+    {
+      "title": "Written national round · Problem count and marks vary. Use the marks printed beside each problem.",
+      "sections": {
+        "Subject problems · entire paper": 100
+      },
+      "url": "https://olympiads.hbcse.tifr.res.in",
+      "unit": "%"
+    }
+  ],
+  "SOF IMO": [
+    {
+      "title": "Class 5 · 50 MCQs",
+      "sections": {
+        "Logic": 15,
+        "Maths": 20,
+        "Everyday maths": 10,
+        "Achievers": 15
+      },
+      "url": "https://sofworld.org"
+    }
+  ],
+  "SOF IEO": [
+    {
+      "title": "Class 5 · 50 MCQs",
+      "sections": {
+        "Words and structure": 30,
+        "Reading": 10,
+        "Spoken and written expression": 5,
+        "Achievers": 15
+      },
+      "url": "https://sofworld.org"
+    }
+  ],
+  "SOF ISO": [
+    {
+      "title": "Class 5 · 50 MCQs",
+      "sections": {
+        "Logic": 10,
+        "Science": 35,
+        "Achievers": 15
+      },
+      "url": "https://sofworld.org"
+    }
+  ],
+  "SOF IGKO": [
+    {
+      "title": "Class 5 · 50 MCQs",
+      "sections": {
+        "General awareness": 30,
+        "Current affairs": 10,
+        "Life skills": 5,
+        "Achievers": 15
+      },
+      "url": "https://sofworld.org"
+    }
+  ],
+  "ZIO": [
+    {
+      "title": "Written algorithmic puzzles · Example with four problems",
+      "sections": {
+        "Four problems × 20": 80
+      },
+      "url": "https://www.iarcs.org.in"
+    }
+  ],
+  "ZCO": [
+    {
+      "title": "Programming round example · Partial credit for subtasks",
+      "sections": {
+        "Problem 1": 100,
+        "Problem 2": 100
+      },
+      "url": "https://www.iarcs.org.in"
+    }
+  ],
+  "INOI": [
+    {
+      "title": "Programming round example · Partial credit for subtasks",
+      "sections": {
+        "Problem 1": 100,
+        "Problem 2": 100
+      },
+      "url": "https://www.iarcs.org.in"
+    }
+  ],
+  "GRE": [
+    {
+      "title": "General test · Two sections each for verbal and quantitative · Separate issue essay scored 0–6",
+      "sections": {
+        "Verbal · 27 questions": 170,
+        "Quantitative · 27 questions": 170
+      },
+      "url": "https://www.ets.org/gre",
+      "unit": "section maximum"
+    }
+  ],
+  "IELTS Academic": [
+    {
+      "title": "Four bands averaged · 40 questions each for reading and listening, two writing tasks and a live interview",
+      "sections": {
+        "Listening": 9,
+        "Reading": 9,
+        "Writing": 9,
+        "Speaking": 9
+      },
+      "url": "https://ielts.org",
+      "unit": "section maximum"
+    }
+  ],
+  "IELTS General Training": [
+    {
+      "title": "Four bands averaged · 40 questions each for reading and listening, two writing tasks and a live interview",
+      "sections": {
+        "Listening": 9,
+        "Reading": 9,
+        "Writing": 9,
+        "Speaking": 9
+      },
+      "url": "https://ielts.org",
+      "unit": "section maximum"
+    }
+  ],
+  "TOEFL iBT": [
+    {
+      "title": "From January 2026 · Four section scores averaged on a 1–6 scale",
+      "sections": {
+        "Reading": 6,
+        "Listening": 6,
+        "Speaking": 6,
+        "Writing": 6
+      },
+      "url": "https://www.ets.org/toefl/test-takers/ibt/scores/understand-scores.htm.html",
+      "unit": "section maximum"
+    }
+  ],
+  "PTE Academic": [
+    {
+      "title": "Three timed parts · Integrated tasks contribute to multiple skills · Overall score 10–90",
+      "sections": {
+        "Speaking": 90,
+        "Writing": 90,
+        "Reading": 90,
+        "Listening": 90
+      },
+      "url": "https://www.pearsonpte.com",
+      "unit": "section maximum"
+    }
+  ],
+  "Duolingo English Test": [
+    {
+      "title": "Adaptive tasks · Four skill scores averaged and rounded to nearest five",
+      "sections": {
+        "Speaking": 160,
+        "Writing": 160,
+        "Reading": 160,
+        "Listening": 160
+      },
+      "url": "https://englishtest.duolingo.com",
+      "unit": "section maximum"
+    }
+  ],
+  "JLPT": [
+    {
+      "title": "N1–N3 · Multiple choice · Scaled scores with separate pass thresholds",
+      "sections": {
+        "Language knowledge": 60,
+        "Reading": 60,
+        "Listening": 60
+      },
+      "url": "https://www.jlpt.jp"
+    }
+  ],
+  "DELF": [
+    {
+      "title": "Four skills · Written tasks and oral interview",
+      "sections": {
+        "Listening": 25,
+        "Reading": 25,
+        "Writing": 25,
+        "Speaking": 25
+      },
+      "url": "https://www.france-education-international.fr"
+    }
+  ],
+  "TestDaF": [
+    {
+      "title": "Four independent proficiency ratings · TDN 3 to 5 or below 3",
+      "sections": {
+        "Reading": 5,
+        "Listening": 5,
+        "Writing": 5,
+        "Speaking": 5
+      },
+      "url": "https://www.testdaf.de",
+      "unit": "section maximum"
+    }
+  ]
+}
