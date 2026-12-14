@@ -7,8 +7,20 @@ export const PROFILE_BOARDS = [
   { id: "cisce", label: "ICSE / ISC" },
   { id: "other", label: "Other board" },
 ] as const;
-/** The syllabus catalogue covers these classes. */
-export const PROFILE_GRADES = [9, 10, 11, 12] as const;
+export const MIN_PROFILE_GRADE = 1;
+export const MAX_PROFILE_GRADE = 12;
+
+export function isProfileGrade(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= MIN_PROFILE_GRADE && value <= MAX_PROFILE_GRADE;
+}
+
+export function parseProfileGrades(text: string, student: boolean): number[] {
+  const entries = (student ? [text] : text.split(",")).map((entry) => entry.trim());
+  if (!entries.every((entry) => /^\d+$/.test(entry))) return [];
+  const grades = entries.map(Number);
+  if (!grades.every(isProfileGrade)) return [];
+  return [...new Set(grades)].sort((a, b) => a - b);
+}
 
 /** Check a submitted profile. Returns the cleaned values or a message to show. */
 export function cleanProfile(v: unknown): { ok: true; value: ProfileInput } | { ok: false; error: string } {
@@ -18,10 +30,10 @@ export function cleanProfile(v: unknown): { ok: true; value: ProfileInput } | { 
   const name = typeof b.name === "string" ? b.name.trim() : "";
   if (!name || name.length > 80) return fail("Enter a name up to 80 characters.");
   if (!PROFILE_BOARDS.some((x) => x.id === b.board)) return fail("Choose your board.");
-  const grades = [...new Set(Array.isArray(b.grades) ? b.grades : [])].sort((x, y) => Number(x) - Number(y));
-  if (!grades.length || !grades.every((g) => (PROFILE_GRADES as readonly unknown[]).includes(g))) return fail("Choose your class.");
-  if (b.role === "student" && grades.length > 1) return fail("Choose one class.");
-  return { ok: true, value: { role: b.role, name, board: b.board as string, grades: grades as number[] } };
+  const grades = [...new Set(Array.isArray(b.grades) ? b.grades : [])];
+  if (!grades.length || !grades.every(isProfileGrade)) return fail(`Enter class numbers from ${MIN_PROFILE_GRADE} to ${MAX_PROFILE_GRADE}.`);
+  if (b.role === "student" && grades.length > 1) return fail("Enter one class.");
+  return { ok: true, value: { role: b.role, name, board: b.board as string, grades: grades.sort((a, b) => a - b) } };
 }
 
 /** Crockford base 32: no I, L, O or U, so an ID read off a screen or a phone call survives. */

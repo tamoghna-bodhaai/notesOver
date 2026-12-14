@@ -328,13 +328,14 @@ export function AppFrame({ children, student, enrolled, fresh }: { children: Rea
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   useEffect(() => { setDrawer(false); }, [path]);
+  const inChat = path.startsWith(student ? "/s/chat/" : "/chat/");
   // On phones the header's quick action follows what the person is doing.
-  const inQuick = path === "/explain" || path.startsWith("/chat/");
+  const inQuick = path === "/explain" || inChat;
   const quick = student ? { href: "/s", label: "New explanation", Icon: SquarePen }
     : inQuick ? { href: "/explain", label: "New quick explanation", Icon: SquarePen } : { href: "/lessons/new", label: "Create lesson", Icon: Generate };
 
   return (
-    <div className="min-h-dvh md:flex">
+    <div className={`min-h-dvh md:flex ${inChat ? "max-md:flex max-md:h-dvh max-md:flex-col" : ""}`}>
       <a href="#main" className="skip-link">Skip to content</a>
       {/* Desktop sidebar */}
       <aside className={`hidden md:flex flex-col sticky top-0 z-30 h-dvh border-r border-subtle bg-canvas pb-3 transition-[width] duration-[200ms] ease-smooth ${collapsed ? "w-[72px]" : "w-64"}`}>
@@ -357,7 +358,7 @@ export function AppFrame({ children, student, enrolled, fresh }: { children: Rea
       </aside>
 
       {/* Mobile top bar + drawer */}
-      <header className="md:hidden sticky top-0 z-30 h-14 flex items-center justify-between px-2 bg-surface/90 backdrop-blur border-b border-subtle">
+      <header className="md:hidden sticky top-0 z-30 h-14 shrink-0 flex items-center justify-between px-2 bg-surface/90 backdrop-blur border-b border-subtle">
         <button onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer} className="size-11 grid place-items-center text-fg2"><Menu size={22} strokeWidth={1.75} /></button>
         <Logo student={student} />
         <div className="flex items-center">
@@ -367,8 +368,8 @@ export function AppFrame({ children, student, enrolled, fresh }: { children: Rea
       </header>
       {drawer && <Drawer path={path} onClose={() => setDrawer(false)} student={student} enrolled={enrolled} fresh={fresh} />}
 
-      <main id="main" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
-        <div className="mx-auto w-full max-w-[1200px] px-4 md:px-8 py-6 md:py-10">{children}</div>
+      <main id="main" tabIndex={-1} className="flex-1 min-h-0 min-w-0 focus:outline-none">
+        <div className={`mx-auto w-full max-w-[1200px] px-4 md:px-8 md:py-10 ${inChat ? "max-md:h-full" : "py-6"}`}>{children}</div>
       </main>
       <BloomToaster />
       <SupportWidget />

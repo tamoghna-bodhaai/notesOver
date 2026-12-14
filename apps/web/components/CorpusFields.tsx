@@ -23,7 +23,10 @@ export function CorpusFields({ value, onChange, disabled }: { value: CorpusDetai
       <label className="grid gap-1.5 t-small font-medium">Class
         <select className={input} value={value.grade ?? ""} disabled={disabled} onChange={(e) => onChange({ ...value, grade: Number(e.target.value) || null })}>
           <option value="">Any class</option>
-          {[9, 10, 11, 12].map((g) => <option key={g} value={g}>Class {g}</option>)}
+          {Array.from({ length: 12 }, (_, i) => {
+            const grade = i + 1;
+            return <option key={grade} value={grade}>Class {grade}</option>;
+          })}
         </select>
       </label>
       <label className="grid gap-1.5 t-small font-medium">Subject

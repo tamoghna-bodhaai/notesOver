@@ -43,16 +43,17 @@ export default function ChatPage() {
   const started = thread.messages.some((m) => m.videoIds?.length);
 
   return (
-    <div className="mx-auto w-full max-w-[760px] flex flex-col min-h-[calc(100dvh-7rem)] md:min-h-[calc(100dvh-5rem)]">
+    <div className="mx-auto w-full max-w-[760px] flex flex-col max-md:h-full md:min-h-[calc(100dvh-5rem)]">
       <h1 className="sr-only">{thread.title}</h1>
-      <div ref={body} className="flex-1 pb-8">
-        <ChatThread thread={thread} onSuggest={(text) => setSeed({ text, n: Date.now() })} />
-        {/* The margin clears the sticky composer. */}
-        <div ref={end} className="h-px scroll-mb-52" />
+      <div className="min-h-0 flex-1 max-md:-mx-4 max-md:overflow-y-auto max-md:px-4">
+        <div ref={body} className="pb-5 pt-4 md:pb-8 md:pt-0">
+          <ChatThread thread={thread} onSuggest={(text) => setSeed({ text, n: Date.now() })} />
+          <div ref={end} className="h-px md:scroll-mb-52" />
+        </div>
       </div>
-      <div className="sticky bottom-0 z-10 pb-4 pt-3 bg-canvas before:content-[''] before:absolute before:inset-x-0 before:-top-8 before:h-8 before:bg-gradient-to-t before:from-canvas before:to-transparent before:pointer-events-none">
+      <div className="relative z-10 shrink-0 bg-canvas pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 max-md:border-t max-md:border-subtle md:sticky md:bottom-0 md:pb-4 md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:-top-8 md:before:h-8 md:before:bg-gradient-to-t md:before:from-canvas md:before:to-transparent md:before:content-['']">
         <Composer busy={busy} seed={seed} mode={mode} onModeChange={(m) => setThreadMode(id, m)}
-          placeholder={mode === "chat" ? "Ask a follow-up, or say “make a video of this”…" : started ? "Ask about the video, or say “make it shorter”, “now explain Q5”…" : "Ask a question, or say what the next video should explain…"} onSend={(text, files, opts) => sendMessage(id, text, files, opts)} />
+          placeholder={mode === "chat" ? "Ask a follow-up…" : started ? "Ask about the video, or say “make it shorter”, “now explain Q5”…" : "Ask a question, or say what the next video should explain…"} onSend={(text, files, opts) => sendMessage(id, text, files, opts)} />
         {working && <p className="mt-2 text-center t-caption text-fg3 font-normal">Videos take a few minutes. You can leave; we&apos;ll keep working.</p>}
       </div>
     </div>

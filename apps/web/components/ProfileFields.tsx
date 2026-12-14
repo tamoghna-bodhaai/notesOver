@@ -1,39 +1,42 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { formatStudentCode, PROFILE_BOARDS, PROFILE_GRADES } from "@/lib/profile";
+import { formatStudentCode, MAX_PROFILE_GRADE, MIN_PROFILE_GRADE, PROFILE_BOARDS } from "@/lib/profile";
 
-function Choice({ type, name, checked, onChange, children }: { type: "radio" | "checkbox"; name: string; checked: boolean; onChange: () => void; children: React.ReactNode }) {
+function BoardChoice({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: React.ReactNode }) {
   return (
     <label className={`inline-flex h-11 md:h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 t-small transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue ${
       checked ? "border-blue bg-blue/10 font-medium text-fg" : "border-subtle bg-surface text-fg2 hover:border-fg3 hover:text-fg"}`}>
-      <input type={type} name={name} checked={checked} onChange={onChange} className="sr-only" />
+      <input type="radio" name="board" checked={checked} onChange={onChange} className="sr-only" />
       {checked && <Check size={14} strokeWidth={2.5} className="text-blue" aria-hidden />}{children}
     </label>
   );
 }
 
-/** Board and class pickers: one class for a student, any number for a teacher. */
-export function ProfileFields({ student, board, grades, onBoard, onGrades }: {
-  student: boolean; board: string; grades: number[]; onBoard: (b: string) => void; onGrades: (g: number[]) => void;
+/** Board and class fields. Students enter one class, and teachers can enter several. */
+export function ProfileFields({ student, board, classText, onBoard, onClassText }: {
+  student: boolean; board: string; classText: string; onBoard: (b: string) => void; onClassText: (value: string) => void;
 }) {
+  const classId = useId();
   return (
     <>
       <fieldset>
         <legend className="t-small font-medium">Board</legend>
         <div className="mt-2 flex flex-wrap gap-2">
-          {PROFILE_BOARDS.map((b) => <Choice key={b.id} type="radio" name="board" checked={board === b.id} onChange={() => onBoard(b.id)}>{b.label}</Choice>)}
+          {PROFILE_BOARDS.map((b) => <BoardChoice key={b.id} checked={board === b.id} onChange={() => onBoard(b.id)}>{b.label}</BoardChoice>)}
         </div>
       </fieldset>
-      <fieldset>
-        <legend className="t-small font-medium">{student ? "Class" : "Classes you teach"}</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {PROFILE_GRADES.map((g) => (
-            <Choice key={g} type={student ? "radio" : "checkbox"} name="grade" checked={grades.includes(g)}
-              onChange={() => onGrades(student ? [g] : grades.includes(g) ? grades.filter((x) => x !== g) : [...grades, g])}>Class {g}</Choice>
-          ))}
-        </div>
-      </fieldset>
+      <div>
+        <label htmlFor={classId} className="t-small font-medium">{student ? "Class" : "Classes you teach"}</label>
+        <input id={classId} name="grades" value={classText} onChange={(e) => onClassText(e.target.value)}
+          inputMode={student ? "numeric" : undefined} aria-describedby={`${classId}-hint`} required
+          className="mt-2 h-11 w-full max-w-md rounded-[8px] border border-subtle bg-canvas px-3 text-fg" />
+        <p id={`${classId}-hint`} className="mt-1 t-caption text-fg2">
+          {student
+            ? `Enter a class number from ${MIN_PROFILE_GRADE} to ${MAX_PROFILE_GRADE}.`
+            : `Enter class numbers from ${MIN_PROFILE_GRADE} to ${MAX_PROFILE_GRADE}, separated by commas.`}
+        </p>
+      </div>
     </>
   );
 }

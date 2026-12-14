@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { SparkMark } from "@/components/Logo";
 import { AlertTriangle, ArrowUpRight, Clapperboard, FileText, FileType, Image as ImageIcon, Loader2, MessageCircleQuestion, Pause, RotateCcw } from "lucide-react";
 import { AnswerMarkdown } from "@/components/AnswerMarkdown";
@@ -46,7 +46,7 @@ function UserBubble({ m }: { m: Message }) {
           })())}
         </div>
       )}
-      {m.text && <p className="max-w-[85%] rounded-[18px] rounded-br-[6px] bg-raised px-4 py-2.5 whitespace-pre-wrap break-words">{m.text}</p>}
+      {m.text && <p className="max-w-[90%] rounded-[18px] rounded-br-[6px] bg-raised px-3.5 py-2.5 whitespace-pre-wrap wrap-anywhere max-md:text-[15px] max-md:leading-6 md:max-w-[85%] md:px-4">{m.text}</p>}
     </div>
   );
 }
@@ -169,39 +169,50 @@ function VideoFromAnswer({ threadId, messageId }: { threadId: string; messageId:
   );
 }
 
+function AssistantTurn({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2 fade-up md:flex-row md:gap-3">
+      <div className="flex items-center gap-2 md:self-start md:mt-0.5">
+        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-blue/15 text-blue md:size-8" aria-hidden="true">
+          <SparkMark size={18} />
+        </span>
+        <span className="t-caption text-fg2 md:sr-only">Assistant</span>
+      </div>
+      <div className="flex-1 min-w-0 flex flex-col gap-3">{children}</div>
+    </div>
+  );
+}
+
 function AnswerTurn({ thread, m, onSuggest }: { thread: Thread; m: Message; onSuggest?: (text: string) => void }) {
   const thinking = m.status === "thinking";
   return (
-    <div className="flex gap-3 fade-up">
-      <span className="grid place-items-center size-8 rounded-full bg-blue/15 text-blue shrink-0 mt-0.5"><SparkMark size={18} /></span>
-      <div className="flex-1 min-w-0 flex flex-col gap-3">
-        {m.status === "failed" ? (
-          <>
-            <p className="pt-1 text-red whitespace-pre-wrap">{m.text}</p>
-            <button onClick={() => retryTurn(thread.id, m.id)} className="self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium bg-raised hover:bg-subtle">
-              <RotateCcw size={15} />Try again
-            </button>
-          </>
-        ) : m.offTopic ? (
-          <>
-            <div className="pt-1 t-small text-fg2 border-l-2 border-subtle pl-3">
-              <AnswerMarkdown text={m.text} />
-            </div>
-            <Suggestions items={suggestionsFor(thread)} onSuggest={onSuggest} />
-          </>
-        ) : (
-          <>
-            <div className="pt-1 min-w-0 overflow-x-auto leading-7" aria-live={thinking ? "polite" : undefined} aria-busy={thinking}>
-              {m.text ? <AnswerMarkdown text={m.text} /> : <span className="inline-flex items-center gap-2 text-fg2"><Loader2 size={16} className="animate-spin text-blue" />Thinking…</span>}
-              {thinking && m.text && <span className="inline-block w-1.5 h-4 ml-0.5 align-middle bg-blue animate-pulse" aria-hidden />}
-            </div>
-            {m.status === "done" && !m.videoIds?.length && m.proposal?.status !== "open" && <VideoFromAnswer threadId={thread.id} messageId={m.id} />}
-            {m.proposal && <VideoProposalCard threadId={thread.id} messageId={m.id} proposal={m.proposal} withSummary />}
-            {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} />}
-          </>
-        )}
-      </div>
-    </div>
+    <AssistantTurn>
+      {m.status === "failed" ? (
+        <>
+          <p className="pt-1 text-red whitespace-pre-wrap">{m.text}</p>
+          <button onClick={() => retryTurn(thread.id, m.id)} className="self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium bg-raised hover:bg-subtle">
+            <RotateCcw size={15} />Try again
+          </button>
+        </>
+      ) : m.offTopic ? (
+        <>
+          <div className="pt-1 t-small text-fg2 border-l-2 border-subtle pl-3">
+            <AnswerMarkdown text={m.text} />
+          </div>
+          <Suggestions items={suggestionsFor(thread)} onSuggest={onSuggest} />
+        </>
+      ) : (
+        <>
+            <div className="min-w-0 overflow-x-auto max-md:text-[15px] leading-6 md:pt-1 md:leading-7" aria-live={thinking ? "polite" : undefined} aria-busy={thinking}>
+            {m.text ? <AnswerMarkdown text={m.text} /> : <span className="inline-flex items-center gap-2 text-fg2"><Loader2 size={16} className="animate-spin text-blue" />Thinking…</span>}
+            {thinking && m.text && <span className="inline-block w-1.5 h-4 ml-0.5 align-middle bg-blue animate-pulse" aria-hidden />}
+          </div>
+          {m.status === "done" && !m.videoIds?.length && m.proposal?.status !== "open" && <VideoFromAnswer threadId={thread.id} messageId={m.id} />}
+          {m.proposal && <VideoProposalCard threadId={thread.id} messageId={m.id} proposal={m.proposal} withSummary />}
+          {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} />}
+        </>
+      )}
+    </AssistantTurn>
   );
 }
 
@@ -212,57 +223,54 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
   const hasVideos = !!m.videoIds?.length;
   const narr = m.opts ? presetById(m.opts.narrator)?.label ?? "My voice" : null;
   return (
-    <div className="flex gap-3 fade-up">
-      <span className="grid place-items-center size-8 rounded-full bg-blue/15 text-blue shrink-0 mt-0.5"><SparkMark size={18} /></span>
-      <div className="flex-1 min-w-0 flex flex-col gap-3">
-        <p className={`pt-1 flex items-center gap-2 ${m.status === "failed" ? "text-red" : ""}`}>
-          {m.status === "thinking" && <Loader2 size={16} className="animate-spin text-blue shrink-0" />}
-          <span className="whitespace-pre-wrap">{m.text}</span>
-        </p>
-        {m.status === "failed" && (
-          <button onClick={() => retryTurn(thread.id, m.id)} className="self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium bg-raised hover:bg-subtle">
-            <RotateCcw size={15} />Try again
-          </button>
-        )}
-        {m.proposal && <VideoProposalCard threadId={thread.id} messageId={m.id} proposal={m.proposal} />}
+    <AssistantTurn>
+      <p className={`flex items-center gap-2 max-md:text-[15px] max-md:leading-6 md:pt-1 ${m.status === "failed" ? "text-red" : ""}`}>
+        {m.status === "thinking" && <Loader2 size={16} className="animate-spin text-blue shrink-0" />}
+        <span className="min-w-0 whitespace-pre-wrap wrap-anywhere">{m.text}</span>
+      </p>
+      {m.status === "failed" && (
+        <button onClick={() => retryTurn(thread.id, m.id)} className="self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium bg-raised hover:bg-subtle">
+          <RotateCcw size={15} />Try again
+        </button>
+      )}
+      {m.proposal && <VideoProposalCard threadId={thread.id} messageId={m.id} proposal={m.proposal} />}
 
-        {m.instructions && m.status === "done" && (
-          <p className="t-small text-fg2 border-l-2 border-yellow/60 pl-3">Following your note: {m.instructions}</p>
-        )}
+      {m.instructions && m.status === "done" && (
+        <p className="t-small text-fg2 border-l-2 border-yellow/60 pl-3">Following your note: {m.instructions}</p>
+      )}
 
-        {m.status === "pick" && (
-          <div className="grid gap-2 grid-cols-1">
-            {shown.map((p, i) => {
-              const explanationStarted = hasVideos && videos.some((v) => v.problemId === p.id && v.status !== "failed" && m.videoIds?.includes(v.id));
-              return (
-                <div key={p.id} className="min-w-0 overflow-x-auto rounded-[10px] border border-subtle bg-surface p-4 flex flex-col gap-2">
-                  <span className="t-caption text-fg3">Problem {i + 1}</span>
-                  <ProblemReview problem={p}>
-                    {!explanationStarted && (
-                      <button type="button" onClick={() => pickProblem(thread.id, m.id, p.id)} className={`mt-auto self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium transition-colors ${hasVideos ? "bg-raised text-fg hover:bg-subtle" : "bg-blue text-on-accent hover:brightness-110"}`}>
-                        Explain this
-                      </button>
-                    )}
-                  </ProblemReview>
-                </div>
-              );
-            })}
-          </div>
-        )}
+      {m.status === "pick" && (
+        <div className="grid gap-2 grid-cols-1">
+          {shown.map((p, i) => {
+            const explanationStarted = hasVideos && videos.some((v) => v.problemId === p.id && v.status !== "failed" && m.videoIds?.includes(v.id));
+            return (
+              <div key={p.id} className="min-w-0 overflow-x-auto rounded-[10px] border border-subtle bg-surface p-4 flex flex-col gap-2">
+                <span className="t-caption text-fg3">Problem {i + 1}</span>
+                <ProblemReview problem={p}>
+                  {!explanationStarted && (
+                    <button type="button" onClick={() => pickProblem(thread.id, m.id, p.id)} className={`mt-auto self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium transition-colors ${hasVideos ? "bg-raised text-fg hover:bg-subtle" : "bg-blue text-on-accent hover:brightness-110"}`}>
+                      Explain this
+                    </button>
+                  )}
+                </ProblemReview>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
-        {m.status === "done" && !m.proposal && shown.length > 0 && (
-          <div className="flex flex-col gap-2">
-            {shown.map((p) => <div key={p.id} className="min-w-0 overflow-x-auto rounded-[10px] bg-surface border border-subtle px-4 py-3"><MathText text={p.text} className="t-small leading-6" previewLines={3} /></div>)}
-          </div>
-        )}
+      {m.status === "done" && !m.proposal && shown.length > 0 && (
+        <div className="flex flex-col gap-2">
+          {shown.map((p) => <div key={p.id} className="min-w-0 overflow-x-auto rounded-[10px] bg-surface border border-subtle px-4 py-3"><MathText text={p.text} className="t-small leading-6" previewLines={3} /></div>)}
+        </div>
+      )}
 
-        {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} />}
+      {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} />}
 
-        {m.opts && !m.kind && m.status !== "thinking" && m.status !== "failed" && (
-          <p className="t-caption text-fg3">{({ short: "Quick", medium: "Standard", deep: "Deep dive" })[m.opts.length]} · {m.opts.style} · {narr}</p>
-        )}
-      </div>
-    </div>
+      {m.opts && !m.kind && m.status !== "thinking" && m.status !== "failed" && (
+        <p className="t-caption text-fg3">{({ short: "Quick", medium: "Standard", deep: "Deep dive" })[m.opts.length]} · {m.opts.style} · {narr}</p>
+      )}
+    </AssistantTurn>
   );
 }
 
@@ -271,7 +279,7 @@ export function ChatThread({ thread, onSuggest }: { thread: Thread; onSuggest?: 
   // Once the latest turn's video is ready, show what can be done with it.
   const ready = useStore((s) => !!last?.videoIds?.length && s.videos.some((v) => last.videoIds!.includes(v.id) && v.status === "done"));
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6 md:gap-8">
       {thread.messages.map((m) => (m.role === "user" ? <UserBubble key={m.id} m={m} />
         : m.kind === "answer" ? <AnswerTurn key={m.id} thread={thread} m={m} onSuggest={onSuggest} />
         : <BotTurn key={m.id} thread={thread} m={m} />))}

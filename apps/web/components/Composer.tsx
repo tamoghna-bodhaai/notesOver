@@ -1,13 +1,15 @@
 "use client";
 import { inStudentApp } from "@/lib/workspace";
 import { isImageName, useImageUrl } from "@/components/AttachmentThumb";
+import { CameraDialog } from "@/components/CameraDialog";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUp, Check, ChevronDown, FileText, FileType, Gauge, Clapperboard, Image as ImageIcon, Loader2, MessageCircle, Mic2, Paperclip, Camera, X } from "lucide-react";
 import { PRESETS, SCRIPT_LANGUAGES, presetById } from "@/lib/presets";
 import { resolveNarrator, useCanClone, useStore } from "@/lib/store";
 import type { ExplainMode, SendOpts, Video } from "@/lib/types";
 
-const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.heic,.docx,.txt,.md,application/pdf,image/*,text/plain";
+const ACCEPT_IMAGES = "image/*,.heic";
+const ACCEPT_DOCUMENTS = ".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown";
 const MAX = 15 * 1024 * 1024;
 
 export const DEPTHS: { v: Video["length"]; label: string; hint: string }[] = [
@@ -28,7 +30,7 @@ function kindIcon(name: string) {
 }
 
 /** Small popover anchored above/below a pill trigger. Arrow keys move through options; Escape, Tab or an outside click closes it. */
-function Menu({ trigger, label, children, align = "left" }: { trigger: ReactNode; label: string; children: (close: () => void) => ReactNode; align?: "left" | "right" }) {
+function Menu({ trigger, label, children, align = "left", iconOnly = false }: { trigger: ReactNode; label: string; children: (close: () => void) => ReactNode; align?: "left" | "right"; iconOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   // Opens towards the side of the button with more room, and never taller than that room.
   const [room, setRoom] = useState({ up: true, max: 0 });
@@ -40,7 +42,7 @@ function Menu({ trigger, label, children, align = "left" }: { trigger: ReactNode
     setRoom({ up: above > below, max: Math.min(window.innerHeight * 0.6, Math.max(above, below) - 16) });
     setOpen((o) => !o);
   };
-  const options = () => [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])];
+  const options = () => [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]') ?? [])];
   const close = () => { setOpen(false); btn.current?.focus(); };
   useEffect(() => {
     if (!open) return;
@@ -63,12 +65,14 @@ function Menu({ trigger, label, children, align = "left" }: { trigger: ReactNode
   return (
     <div ref={ref} className="relative min-w-0" onKeyDown={open ? onKey : undefined}>
       <button ref={btn} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} onClick={toggle}
-        className={`h-9 max-w-full pl-3 pr-2.5 rounded-full border t-small font-medium flex items-center gap-1.5 transition-colors ${open ? "border-blue/60 bg-blue/10 text-fg" : "border-subtle bg-canvas/40 text-fg2 hover:text-fg hover:border-fg3"}`}>
+        className={iconOnly
+          ? `size-10 grid place-items-center rounded-full transition-colors ${open ? "bg-blue/10 text-blue" : "text-fg2 hover:text-fg hover:bg-raised"}`
+          : `h-9 max-w-full pl-3 pr-2.5 rounded-full border t-small font-medium flex items-center gap-1.5 transition-colors ${open ? "border-blue/60 bg-blue/10 text-fg" : "border-subtle bg-canvas/40 text-fg2 hover:text-fg hover:border-fg3"}`}>
         {trigger}
-        <ChevronDown size={14} className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+        {!iconOnly && <ChevronDown size={14} className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />}
       </button>
       {open && (
-        <div role="menu" aria-label={label} style={{ maxHeight: room.max }} className={`absolute z-50 ${room.up ? "bottom-full mb-2" : "top-full mt-2"} ${align === "right" ? "right-0" : "left-0"} w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-[10px] border border-subtle bg-surface shadow-2xl shadow-black/40 p-1.5 fade-up`}>
+        <div role="menu" aria-label={label} style={{ maxHeight: room.max }} className={`absolute z-50 ${room.up ? "bottom-full mb-2" : "top-full mt-2"} ${align === "right" ? "right-0" : "left-0"} ${iconOnly ? "w-56 rounded-2xl" : "w-72 rounded-[10px]"} max-w-[calc(100vw-2rem)] overflow-y-auto border border-subtle bg-surface elev-2 p-1.5 fade-up`}>
           {children(close)}
         </div>
       )}
@@ -90,6 +94,19 @@ function Item({ selected, onClick, title, hint }: { selected: boolean; onClick: 
 }
 
 const Section = ({ children }: { children: ReactNode }) => <p role="presentation" className="px-2.5 pt-2 pb-1 t-caption text-fg2">{children}</p>;
+
+function AttachmentAction({ icon: Icon, title, hint, onClick }: { icon: typeof Paperclip; title: string; hint?: string; onClick: () => void }) {
+  return (
+    <button type="button" role="menuitem" tabIndex={-1} onClick={onClick}
+      className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left hover:bg-raised focus-visible:bg-raised">
+      <Icon size={18} strokeWidth={1.75} className="shrink-0 text-blue" aria-hidden />
+      <span>
+        <span className="block t-small font-medium text-fg">{title}</span>
+        {hint && <span className="block t-caption text-fg3">{hint}</span>}
+      </span>
+    </button>
+  );
+}
 
 /** Narrator + depth/style pickers, shared by the chat composer and the lesson page. */
 export function VideoOptions({ narrator: n, length: len, style: sty, styleFrom, onChange }: {
@@ -187,9 +204,10 @@ export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus =
   const [narrator, setNarrator] = useState<string | null>(null);
   const [length, setLength] = useState<Video["length"] | null>(null);
   const [style, setStyle] = useState<Video["style"] | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const ta = useRef<HTMLTextAreaElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const camRef = useRef<HTMLInputElement>(null);
+  const imageInput = useRef<HTMLInputElement>(null);
+  const documentInput = useRef<HTMLInputElement>(null);
 
   // The narrator defaults to the one chosen on the Narrators page; depth and style to the last request. Any of them can be changed here per video.
   const defNarr = resolveNarrator(settings.narrator, canClone && cloneReady);
@@ -273,10 +291,18 @@ export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus =
             {mode === "video" && <VideoOptions narrator={n} length={len} style={sty} onChange={(o) => { if (o.narrator) setNarrator(o.narrator); if (o.length) setLength(o.length); if (o.style) setStyle(o.style); }} />}
           </div>
           <div className="ml-auto flex items-center gap-1 shrink-0">
-          <input ref={fileRef} type="file" multiple accept={ACCEPT} className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
-          <input ref={camRef} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
-          <button type="button" onClick={() => camRef.current?.click()} aria-label="Take a photo" className="md:hidden size-10 grid place-items-center rounded-full text-fg2 hover:text-fg hover:bg-raised"><Camera size={19} strokeWidth={1.75} /></button>
-          <button type="button" onClick={() => fileRef.current?.click()} aria-label="Attach files" title="Attach PDF, image, DOCX or text" className="size-10 grid place-items-center rounded-full text-fg2 hover:text-fg hover:bg-raised"><Paperclip size={19} strokeWidth={1.75} /></button>
+          <input ref={imageInput} type="file" multiple accept={ACCEPT_IMAGES} hidden onChange={(e) => { if (e.currentTarget.files?.length) add(e.currentTarget.files); e.currentTarget.value = ""; }} />
+          <input ref={documentInput} type="file" multiple accept={ACCEPT_DOCUMENTS} hidden onChange={(e) => { if (e.currentTarget.files?.length) add(e.currentTarget.files); e.currentTarget.value = ""; }} />
+          <Menu label="Attach files" align="right" iconOnly trigger={<Paperclip size={19} strokeWidth={1.75} aria-hidden />}>
+            {(close) => (
+              <>
+                <AttachmentAction icon={ImageIcon} title="Upload images" onClick={() => { close(); imageInput.current?.click(); }} />
+                <AttachmentAction icon={FileText} title="Upload documents" hint="PDF, DOCX, TXT, Markdown" onClick={() => { close(); documentInput.current?.click(); }} />
+                <div role="separator" className="mx-2 my-1 border-t border-subtle" />
+                <AttachmentAction icon={Camera} title="Take a photo" onClick={() => { close(); setCameraOpen(true); }} />
+              </>
+            )}
+          </Menu>
           <button type="button" onClick={send} disabled={!canSend} aria-label={busy ? "Working on your last request" : "Send"}
             className="size-10 grid place-items-center rounded-full bg-blue text-on-accent transition-[filter,transform,opacity] hover:brightness-110 active:scale-95 disabled:bg-raised disabled:text-fg3 disabled:hover:brightness-100 disabled:active:scale-100">
             {busy ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <ArrowUp size={19} strokeWidth={2.25} aria-hidden />}
@@ -285,6 +311,13 @@ export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus =
         </div>
       </div>
       {error && <p role="alert" className="mt-2 px-2 t-small text-red">{error}</p>}
+      {cameraOpen && (
+        <CameraDialog
+          onClose={() => setCameraOpen(false)}
+          onAttach={(photo) => { add([photo]); setCameraOpen(false); ta.current?.focus(); }}
+          onChooseImage={() => { setCameraOpen(false); imageInput.current?.click(); }}
+        />
+      )}
     </div>
   );
 }

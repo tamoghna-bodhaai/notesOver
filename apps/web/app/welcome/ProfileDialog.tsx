@@ -5,7 +5,7 @@ import { signOut } from "@/components/AppShell";
 import { postProfile, ProfileFields, StudentId } from "@/components/ProfileFields";
 import { BrandTile, Wordmark } from "@/components/Logo";
 import { Button, useDialog } from "@/components/ui";
-import type { ProfileRole } from "@/lib/profile";
+import { parseProfileGrades, type ProfileRole } from "@/lib/profile";
 import { STUDENT_HOME } from "@/lib/studentLinks";
 
 const ROLES = [
@@ -23,11 +23,12 @@ export function ProfileDialog({ next, name: initialName, locked, board: initialB
   const [step, setStep] = useState<"role" | "class" | "id">(locked ? "class" : "role");
   const [name, setName] = useState(initialName);
   const [board, setBoard] = useState(initialBoard);
-  const [grades, setGrades] = useState(initialGrades);
+  const [classText, setClassText] = useState(initialGrades.join(", "));
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const student = role === "student";
+  const grades = parseProfileGrades(classText, student);
   useDialog(ref, true, () => {});
   useEffect(() => { heading.current?.focus(); }, [step]);
 
@@ -38,7 +39,7 @@ export function ProfileDialog({ next, name: initialName, locked, board: initialB
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !grades.length) return;
     setBusy(true); setError(null);
     const r = await postProfile({ role, name, board, grades });
     if ("error" in r) { setError(r.error); setBusy(false); return; }
@@ -57,7 +58,7 @@ export function ProfileDialog({ next, name: initialName, locked, board: initialB
         <h1 id="welcome-title" ref={heading} tabIndex={-1} data-autofocus className="t-h1 mt-5 outline-none!">{title}</h1>
 
         {step === "role" && (
-          <form className="mt-5" onSubmit={(e) => { e.preventDefault(); if (role) { if (student && grades.length > 1) setGrades([]); setStep("class"); } }}>
+          <form className="mt-5" onSubmit={(e) => { e.preventDefault(); if (role) { if (student && classText.includes(",")) setClassText(""); setStep("class"); } }}>
             <fieldset className="grid gap-3">
               <legend className="sr-only">I am a</legend>
               {ROLES.map(({ id, Icon, title, body }) => (
@@ -79,7 +80,7 @@ export function ProfileDialog({ next, name: initialName, locked, board: initialB
               <input id="welcome-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" required
                 className="mt-2 h-11 w-full rounded-[8px] border border-subtle bg-canvas px-3 text-fg" />
             </div>
-            <ProfileFields student={student} board={board} grades={grades} onBoard={setBoard} onGrades={setGrades} />
+            <ProfileFields student={student} board={board} classText={classText} onBoard={setBoard} onClassText={setClassText} />
             {error && <p role="alert" className="t-small text-red">{error}</p>}
             <div className="flex gap-2">
               {!locked && <Button type="button" variant="secondary" onClick={() => { setError(null); setStep("role"); }}>Back</Button>}

@@ -6,6 +6,7 @@ import { NewLessonForm } from "./NewLessonForm";
 import { Breadcrumbs } from "@/components/ui";
 import { currentUserFromCookies } from "@/lib/server/auth";
 import { subtopicKey, topicKeys } from "@/lib/lessonOrder";
+import { isProfileGrade } from "@/lib/profile";
 
 export const metadata = { title: "Create lesson" };
 
@@ -25,7 +26,8 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
   // Start on the teacher's own board and first class until they pick another.
   const me = await currentUserFromCookies();
   const board = BOARDS.find((b) => b.id === one("board"))?.id ?? BOARDS.find((b) => b.id === me?.board)?.id ?? "cbse";
-  const grade = GRADES.includes(Number(one("grade"))) ? Number(one("grade")) : me?.grades?.[0] ?? 10;
+  const requestedGrade = Number(one("grade"));
+  const grade = isProfileGrade(requestedGrade) ? requestedGrade : me?.grades?.[0] ?? 10;
   const subjects = subjectsFor(board, grade).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
   const subject = subjects.includes(one("subject") ?? "") ? one("subject")! : subjects[0];
   const syllabus = subject ? getSyllabus(board, grade, subject) : undefined;

@@ -65,8 +65,9 @@ export function HomeDashboard({ board, grades }: { board: string | null; grades:
         <p className="mt-2 text-fg2">Chat about a question, get a short video, or build a full lesson from a chapter.</p>
       </header>
 
-      <section aria-labelledby="quick-ask" className="relative mt-6 overflow-hidden rounded-[16px] border border-subtle bg-surface p-4 md:p-6">
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-blue/10 blur-3xl" />
+      <section aria-labelledby="quick-ask" className="relative mt-6 rounded-[16px] border border-subtle bg-surface p-4 md:p-6">
+        {/* Only the glow is clipped: clipping the card would cut off the composer's menus. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[16px]"><div className="absolute -right-16 -top-20 size-64 rounded-full bg-blue/10 blur-3xl" /></div>
         <div className="relative flex flex-wrap items-center justify-between gap-2">
           <h2 id="quick-ask" className="font-medium flex items-center gap-2"><SquarePen size={17} className="text-blue" aria-hidden />Quick explanation</h2>
           <Link href="/lessons/new" className="t-small font-medium text-blue hover:underline underline-offset-4 flex items-center gap-1.5"><Plus size={15} aria-hidden />Create lesson instead</Link>
