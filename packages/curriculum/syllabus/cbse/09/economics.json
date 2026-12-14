@@ -1,0 +1,47 @@
+{
+  "board": "cbse",
+  "grade": 9,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "economics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Social Science · CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/SocialScience_SecP1IX_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Economics",
+      "chapters": [
+        {
+          "id": "building-blocks-in-economics-40e7a8",
+          "name": "Building Blocks in Economics",
+          "topics": [
+            "Scarcity and choice",
+            "Opportunity cost"
+          ]
+        },
+        {
+          "id": "the-price-puzzle-5caea0",
+          "name": "The Price Puzzle",
+          "topics": [
+            "Supply and demand",
+            "Market equilibrium"
+          ]
+        },
+        {
+          "id": "from-ideas-to-startups-7a4d1e",
+          "name": "From Ideas to Startups",
+          "topics": [
+            "Entrepreneurship",
+            "Startups and MSMEs"
+          ]
+        }
+      ]
+    }
+  ]
+}

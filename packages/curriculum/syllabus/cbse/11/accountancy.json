@@ -1,0 +1,51 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "accountancy",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Accountancy_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Financial Accounting",
+      "chapters": [
+        {
+          "id": "theoretical-framework-fedcb8",
+          "name": "Theoretical Framework",
+          "topics": [
+            "Accounting concepts",
+            "Standards and GST"
+          ]
+        },
+        {
+          "id": "accounting-process-c124ba",
+          "name": "Accounting Process",
+          "topics": [
+            "Accounting equation and journal",
+            "Ledger and subsidiary books",
+            "Bank reconciliation",
+            "Depreciation and reserves",
+            "Trial balance and error correction"
+          ]
+        },
+        {
+          "id": "financial-statements-of-sole-proprietorship-98da3d",
+          "name": "Financial Statements of Sole Proprietorship",
+          "topics": [
+            "Trading and profit and loss account",
+            "Balance sheet adjustments",
+            "Incomplete records"
+          ]
+        }
+      ]
+    }
+  ]
+}

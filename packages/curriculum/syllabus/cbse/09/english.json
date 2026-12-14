@@ -1,0 +1,172 @@
+{
+  "board": "cbse",
+  "grade": 9,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/English_LL_SecP1IX_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Kaveri",
+      "chapters": [
+        {
+          "id": "how-i-taught-my-grandmother-to-read-afc98f",
+          "name": "How I Taught My Grandmother to Read",
+          "topics": [
+            "Why the grandmother wants to read Kashi Yatre",
+            "The reversal of teacher and pupil"
+          ]
+        },
+        {
+          "id": "bharat-our-land-f9d049",
+          "name": "Bharat Our Land",
+          "topics": [
+            "Bharat Our Land · themes and interpretation",
+            "Bharat Our Land · close reading and language"
+          ]
+        },
+        {
+          "id": "the-pot-maker-16aa18",
+          "name": "The Pot Maker",
+          "topics": [
+            "The Pot Maker · themes and interpretation",
+            "The Pot Maker · close reading and language"
+          ]
+        },
+        {
+          "id": "gifts-of-grace-honouring-our-vocations-b0401e",
+          "name": "Gifts of Grace: Honouring Our Vocations",
+          "topics": [
+            "Gifts of Grace: Honouring Our Vocations · themes and interpretation",
+            "Gifts of Grace: Honouring Our Vocations · close reading and language"
+          ]
+        },
+        {
+          "id": "winds-of-change-ee0763",
+          "name": "Winds of Change",
+          "topics": [
+            "Winds of Change · themes and interpretation",
+            "Winds of Change · close reading and language"
+          ]
+        },
+        {
+          "id": "canvas-of-soil-19c883",
+          "name": "Canvas of Soil",
+          "topics": [
+            "Canvas of Soil · themes and interpretation",
+            "Canvas of Soil · close reading and language"
+          ]
+        },
+        {
+          "id": "vitamin-m-c832ce",
+          "name": "Vitamin-M",
+          "topics": [
+            "Vitamin-M · themes and interpretation",
+            "Vitamin-M · close reading and language"
+          ]
+        },
+        {
+          "id": "i-cannot-remember-my-mother-dca753",
+          "name": "I Cannot Remember My Mother",
+          "topics": [
+            "I Cannot Remember My Mother · themes and interpretation",
+            "I Cannot Remember My Mother · close reading and language"
+          ]
+        },
+        {
+          "id": "the-world-of-limitless-possibilities-b7937d",
+          "name": "The World of Limitless Possibilities",
+          "topics": [
+            "The World of Limitless Possibilities · themes and interpretation",
+            "The World of Limitless Possibilities · close reading and language"
+          ]
+        },
+        {
+          "id": "nine-gold-medals-d887a6",
+          "name": "Nine Gold Medals",
+          "topics": [
+            "Nine Gold Medals · themes and interpretation",
+            "Nine Gold Medals · close reading and language"
+          ]
+        },
+        {
+          "id": "twin-melodies-7a307f",
+          "name": "Twin Melodies",
+          "topics": [
+            "Twin Melodies · themes and interpretation",
+            "Twin Melodies · close reading and language"
+          ]
+        },
+        {
+          "id": "a-friend-found-in-music-1bf7c1",
+          "name": "A Friend Found in Music",
+          "topics": [
+            "A Friend Found in Music · themes and interpretation",
+            "A Friend Found in Music · close reading and language"
+          ]
+        },
+        {
+          "id": "carrier-of-words-53c0e8",
+          "name": "Carrier of Words",
+          "topics": [
+            "Carrier of Words · themes and interpretation",
+            "Carrier of Words · close reading and language"
+          ]
+        },
+        {
+          "id": "words-a67fbe",
+          "name": "Words",
+          "topics": [
+            "Words · themes and interpretation",
+            "Words · close reading and language"
+          ]
+        },
+        {
+          "id": "follow-that-dream-d6441c",
+          "name": "Follow That Dream",
+          "topics": [
+            "Follow That Dream · themes and interpretation",
+            "Follow That Dream · close reading and language"
+          ]
+        },
+        {
+          "id": "believe-in-yourself-bdeae9",
+          "name": "Believe in Yourself",
+          "topics": [
+            "Believe in Yourself · themes and interpretation",
+            "Believe in Yourself · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Language",
+      "chapters": [
+        {
+          "id": "reading-047c0f",
+          "name": "Reading",
+          "topics": [
+            "Unseen prose",
+            "Poetry comprehension"
+          ]
+        },
+        {
+          "id": "writing-and-grammar-d89916",
+          "name": "Writing and grammar",
+          "topics": [
+            "Descriptive writing",
+            "Editing and sentence structure"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "board": "cisce",
+  "grade": 9,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "computer-applications",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/02/18.-Computer-Applications.pdf"
+  },
+  "units": [
+    {
+      "name": "Java",
+      "chapters": [
+        {
+          "id": "object-oriented-programming-70dda7",
+          "name": "Object-Oriented Programming",
+          "topics": [
+            "Objects and classes",
+            "Abstraction and encapsulation"
+          ]
+        },
+        {
+          "id": "java-basics-b1d53f",
+          "name": "Java Basics",
+          "topics": [
+            "Data types",
+            "Variables and casting"
+          ]
+        },
+        {
+          "id": "operators-0f404c",
+          "name": "Operators",
+          "topics": [
+            "Precedence",
+            "Expressions"
+          ]
+        },
+        {
+          "id": "input-15cc3f",
+          "name": "Input",
+          "topics": [
+            "Scanner",
+            "Library methods"
+          ]
+        },
+        {
+          "id": "mathematical-methods-72cf52",
+          "name": "Mathematical Methods",
+          "topics": [
+            "Math functions",
+            "Numeric results"
+          ]
+        },
+        {
+          "id": "conditional-constructs-c2e8cf",
+          "name": "Conditional Constructs",
+          "topics": [
+            "If statements",
+            "Switch"
+          ]
+        },
+        {
+          "id": "iteration-d07daf",
+          "name": "Iteration",
+          "topics": [
+            "For and while",
+            "Nested loops"
+          ]
+        },
+        {
+          "id": "computing-ethics-dda223",
+          "name": "Computing Ethics",
+          "topics": [
+            "Privacy",
+            "Copyright"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

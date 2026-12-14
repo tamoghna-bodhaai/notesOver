@@ -1,0 +1,50 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "computer-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Computer_Science_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Computer Science",
+      "chapters": [
+        {
+          "id": "computational-thinking-and-programming-ii-811ec2",
+          "name": "Computational Thinking and Programming II",
+          "topics": [
+            "Python functions and scope",
+            "Exception handling",
+            "Text, binary and CSV files",
+            "Stacks"
+          ]
+        },
+        {
+          "id": "computer-networks-f3299c",
+          "name": "Computer Networks",
+          "topics": [
+            "Transmission media and devices",
+            "Topologies and protocols"
+          ]
+        },
+        {
+          "id": "database-management-eee624",
+          "name": "Database Management",
+          "topics": [
+            "Relational keys",
+            "SQL queries, joins and aggregates",
+            "Python database connectivity"
+          ]
+        }
+      ]
+    }
+  ]
+}

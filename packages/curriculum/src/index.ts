@@ -1,5 +1,8 @@
-import { syllabi, concepts, boards, visualTypes } from "./data";
+import { commonSyllabi } from "./common";
+import { syllabi as existing, concepts, boards, visualTypes } from "./data";
 import type { BoardId, Chapter, Concept, Syllabus, TopicEntry } from "./types";
+
+const syllabi = [...existing, ...commonSyllabi(existing)];
 
 export * from "./types";
 export { syllabi, concepts, boards, visualTypes };

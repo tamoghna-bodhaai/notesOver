@@ -1,0 +1,79 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "psychology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Psychology_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Psychology",
+      "chapters": [
+        {
+          "id": "variations-in-psychological-attributes-04d45e",
+          "name": "Variations in Psychological Attributes",
+          "topics": [
+            "Intelligence theories",
+            "Aptitude and creativity"
+          ]
+        },
+        {
+          "id": "self-and-personality-71e144",
+          "name": "Self and Personality",
+          "topics": [
+            "Self-concept",
+            "Theories and assessment"
+          ]
+        },
+        {
+          "id": "meeting-life-challenges-fc527a",
+          "name": "Meeting Life Challenges",
+          "topics": [
+            "Stress",
+            "Coping"
+          ]
+        },
+        {
+          "id": "psychological-disorders-c64c09",
+          "name": "Psychological Disorders",
+          "topics": [
+            "Classification",
+            "Patterns of behaviour"
+          ]
+        },
+        {
+          "id": "therapeutic-approaches-6c7ff1",
+          "name": "Therapeutic Approaches",
+          "topics": [
+            "Psychotherapy models",
+            "Therapeutic relationship"
+          ]
+        },
+        {
+          "id": "attitude-and-social-cognition-f95980",
+          "name": "Attitude and Social Cognition",
+          "topics": [
+            "Formation and change",
+            "Prejudice"
+          ]
+        },
+        {
+          "id": "social-influence-and-group-processes-d78fc8",
+          "name": "Social Influence and Group Processes",
+          "topics": [
+            "Group formation",
+            "Cooperation and conflict"
+          ]
+        }
+      ]
+    }
+  ]
+}

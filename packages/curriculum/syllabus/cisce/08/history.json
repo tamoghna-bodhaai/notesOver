@@ -1,0 +1,88 @@
+{
+  "board": "cisce",
+  "grade": 8,
+  "stage": "middle",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://www.cisce.org/wp-content/uploads/2022/10/UpperPrimary.pdf"
+  },
+  "units": [
+    {
+      "name": "History",
+      "chapters": [
+        {
+          "id": "a-period-of-transition-aca8d3",
+          "name": "A Period of Transition",
+          "topics": [
+            "Renaissance and Reformation",
+            "Industrial Revolution"
+          ]
+        },
+        {
+          "id": "growth-of-nationalism-162228",
+          "name": "Growth of Nationalism",
+          "topics": [
+            "French Revolution",
+            "American independence"
+          ]
+        },
+        {
+          "id": "india-in-the-eighteenth-century-fd1c69",
+          "name": "India in the Eighteenth Century",
+          "topics": [
+            "Mughal decline",
+            "Regional powers"
+          ]
+        },
+        {
+          "id": "traders-to-rulers-e19d2f",
+          "name": "Traders to Rulers",
+          "topics": [
+            "European trading companies",
+            "British expansion"
+          ]
+        },
+        {
+          "id": "british-policies-and-impacts-c2454a",
+          "name": "British Policies and Impacts",
+          "topics": [
+            "Revenue settlements",
+            "Economic change"
+          ]
+        },
+        {
+          "id": "the-great-uprising-of-1857-bf3ff2",
+          "name": "The Great Uprising of 1857",
+          "topics": [
+            "Causes",
+            "Consequences"
+          ]
+        },
+        {
+          "id": "socio-religious-reforms-e64b38",
+          "name": "Socio-Religious Reforms",
+          "topics": [
+            "Reform movements",
+            "Women’s education"
+          ]
+        },
+        {
+          "id": "india-s-struggle-for-freedom-73aff5",
+          "name": "India’s Struggle for Freedom",
+          "topics": [
+            "Early nationalism",
+            "Gandhian movements and independence"
+          ]
+        }
+      ]
+    }
+  ]
+}

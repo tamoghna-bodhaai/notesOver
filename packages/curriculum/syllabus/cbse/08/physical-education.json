@@ -1,0 +1,71 @@
+{
+  "board": "cbse",
+  "grade": 8,
+  "stage": "middle",
+  "session": "2026-27",
+  "subject": "physical-education",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://ncert.nic.in/textbook.php?heky1=0-6"
+  },
+  "units": [
+    {
+      "name": "Khel Yatra",
+      "chapters": [
+        {
+          "id": "foundations-of-physical-education-and-well-being-a54ee8",
+          "name": "Foundations of Physical Education and Well-being",
+          "topics": [
+            "Team activities",
+            "Movement games"
+          ]
+        },
+        {
+          "id": "physical-and-motor-fitness-a82a1e",
+          "name": "Physical and Motor Fitness",
+          "topics": [
+            "Endurance",
+            "Agility and coordination"
+          ]
+        },
+        {
+          "id": "athletics-7af579",
+          "name": "Athletics",
+          "topics": [
+            "Running",
+            "Jumping and throwing"
+          ]
+        },
+        {
+          "id": "table-tennis-f6aba1",
+          "name": "Table Tennis",
+          "topics": [
+            "Grip and stance",
+            "Service and returns"
+          ]
+        },
+        {
+          "id": "volleyball-e29701",
+          "name": "Volleyball",
+          "topics": [
+            "Passing",
+            "Serving"
+          ]
+        },
+        {
+          "id": "yoga-a55d95",
+          "name": "Yoga",
+          "topics": [
+            "Postures",
+            "Breathing and concentration"
+          ]
+        }
+      ]
+    }
+  ]
+}

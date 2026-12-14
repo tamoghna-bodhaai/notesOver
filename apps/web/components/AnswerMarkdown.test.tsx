@@ -37,3 +37,12 @@ test("multiline math and Markdown tables render while code stays literal", () =>
   assert.match(html, /<table>[\s\S]*<td><span role="math"[\s\S]*<td>Moment of inertia<\/td>/);
   assert.match(html, /<code>\$literal\$<\/code>/);
 });
+
+test("an equation spread over lines doesn't swallow the text after it", () => {
+  const text = "Then\n$$\\frac{4}{6}=\\frac{2}{3}\n\\quad\\text{and}\\quad\n\\frac{6}{9}=\\frac{2}{3}.$$\n\nSo $D$ is **level** with $E$.";
+  const html = renderToStaticMarkup(<AnswerMarkdown text={text} />);
+
+  assert.match(html, /class="katex-display"/);
+  assert.doesNotMatch(html, /katex-error/);
+  assert.match(html, /<strong>level<\/strong>/);
+});

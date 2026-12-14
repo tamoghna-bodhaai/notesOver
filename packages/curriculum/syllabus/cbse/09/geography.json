@@ -1,0 +1,55 @@
+{
+  "board": "cbse",
+  "grade": 9,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Social Science · CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/SocialScience_SecP1IX_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Geography",
+      "chapters": [
+        {
+          "id": "shaping-of-the-earth-s-surface-9a3e27",
+          "name": "Shaping of the Earth’s Surface",
+          "topics": [
+            "Plate movements",
+            "Weathering and erosion"
+          ]
+        },
+        {
+          "id": "atmosphere-and-climate-ed68e4",
+          "name": "Atmosphere and Climate",
+          "topics": [
+            "Atmospheric layers",
+            "Temperature, wind and rainfall"
+          ]
+        },
+        {
+          "id": "oceans-and-life-b25b9e",
+          "name": "Oceans and Life",
+          "topics": [
+            "Ocean relief",
+            "Tides and currents"
+          ]
+        },
+        {
+          "id": "life-on-earth-11f25f",
+          "name": "Life on Earth",
+          "topics": [
+            "Biomes in India",
+            "Forests and forest communities"
+          ]
+        }
+      ]
+    }
+  ]
+}

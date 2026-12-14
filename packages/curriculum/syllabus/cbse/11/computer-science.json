@@ -1,0 +1,50 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "computer-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Computer_Science_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Computer Science",
+      "chapters": [
+        {
+          "id": "computer-systems-and-organisation-602ccb",
+          "name": "Computer Systems and Organisation",
+          "topics": [
+            "Hardware, software and memory",
+            "Boolean logic",
+            "Number systems and encoding"
+          ]
+        },
+        {
+          "id": "computational-thinking-and-programming-i-ba4bd9",
+          "name": "Computational Thinking and Programming I",
+          "topics": [
+            "Algorithms and flowcharts",
+            "Python expressions and control flow",
+            "Strings, lists, tuples and dictionaries",
+            "Modules"
+          ]
+        },
+        {
+          "id": "society-law-and-ethics-a5ece1",
+          "name": "Society, Law and Ethics",
+          "topics": [
+            "Digital footprints and copyright",
+            "Cyber safety and e-waste"
+          ]
+        }
+      ]
+    }
+  ]
+}

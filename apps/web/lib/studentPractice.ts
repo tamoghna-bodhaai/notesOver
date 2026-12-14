@@ -14,6 +14,8 @@ export const progressSchema = z.object({
   responses: z.record(z.uuid(), responseSchema).optional(),
   /** Video steps the student has opened, by lesson item id. */
   watched: z.record(z.uuid(), z.literal(true)).optional(),
+  /** Study videos: which twentieths have played, one bit each (lib/study.ts). */
+  played: z.record(z.uuid(), z.number().int().min(0).max(0xfffff)).optional(),
 });
 
 export type StudentResponse = z.infer<typeof responseSchema>;
@@ -28,6 +30,7 @@ export type StudentQuestion = {
 export function mergeProgress(current: StudentProgress, patch: StudentProgress): StudentProgress {
   const merged: StudentProgress = { ...current, ...patch, responses: { ...current.responses, ...patch.responses } };
   if (current.watched || patch.watched) merged.watched = { ...current.watched, ...patch.watched };
+  if (current.played || patch.played) merged.played = { ...current.played, ...patch.played };
   return merged;
 }
 

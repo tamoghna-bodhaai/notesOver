@@ -1,0 +1,76 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "accountancy",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · ACCT",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/ACCT.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester III",
+      "chapters": [
+        {
+          "id": "partnership-i-548c43",
+          "name": "Partnership I",
+          "topics": [
+            "Appropriation",
+            "Goodwill"
+          ]
+        },
+        {
+          "id": "company-accounts-i-e16146",
+          "name": "Company Accounts I",
+          "topics": [
+            "Share issue",
+            "Allotment"
+          ]
+        },
+        {
+          "id": "financial-statement-analysis-aaf62c",
+          "name": "Financial Statement Analysis",
+          "topics": [
+            "Comparative statements",
+            "Ratios"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "partnership-ii-7a52d2",
+          "name": "Partnership II",
+          "topics": [
+            "Changes in partnership",
+            "Dissolution"
+          ]
+        },
+        {
+          "id": "company-accounts-ii-5abed8",
+          "name": "Company Accounts II",
+          "topics": [
+            "Share forfeiture",
+            "Reissue"
+          ]
+        },
+        {
+          "id": "cash-flow-fd01aa",
+          "name": "Cash Flow",
+          "topics": [
+            "Operating activities",
+            "Investing and financing"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "board": "cbse",
+  "grade": 9,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "physical-education",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/PEWB_SecP1_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Physical Education and Well-being",
+      "chapters": [
+        {
+          "id": "physical-culture-in-india-b78273",
+          "name": "Physical Culture in India",
+          "topics": [
+            "History",
+            "Objectives"
+          ]
+        },
+        {
+          "id": "health-and-fitness-72426c",
+          "name": "Health and Fitness",
+          "topics": [
+            "Fitness components",
+            "Wellness"
+          ]
+        },
+        {
+          "id": "sports-science-cdbbed",
+          "name": "Sports Science",
+          "topics": [
+            "Body systems",
+            "Exercise"
+          ]
+        },
+        {
+          "id": "technology-in-sport-530374",
+          "name": "Technology in Sport",
+          "topics": [
+            "Digital literacy",
+            "Fitness tracking"
+          ]
+        },
+        {
+          "id": "olympic-movement-a565ee",
+          "name": "Olympic Movement",
+          "topics": [
+            "Olympism",
+            "Olympic values"
+          ]
+        },
+        {
+          "id": "yoga-441335",
+          "name": "Yoga",
+          "topics": [
+            "Holistic health",
+            "Concentration"
+          ]
+        },
+        {
+          "id": "indigenous-sports-3feb2e",
+          "name": "Indigenous Sports",
+          "topics": [
+            "Wrestling",
+            "Traditional games"
+          ]
+        }
+      ]
+    }
+  ]
+}

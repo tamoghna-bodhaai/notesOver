@@ -1,0 +1,60 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "sociology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · SOCG",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/SOCG.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester III",
+      "chapters": [
+        {
+          "id": "sociology-in-india-3602de",
+          "name": "Sociology in India",
+          "topics": [
+            "Origins",
+            "Indian sociologists"
+          ]
+        },
+        {
+          "id": "social-change-2babd4",
+          "name": "Social Change",
+          "topics": [
+            "Rural communities",
+            "Urban communities"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "changing-social-institutions-9dc2a1",
+          "name": "Changing Social Institutions",
+          "topics": [
+            "Caste",
+            "Family"
+          ]
+        },
+        {
+          "id": "contemporary-social-issues-b58d59",
+          "name": "Contemporary Social Issues",
+          "topics": [
+            "Population growth",
+            "Poverty"
+          ]
+        }
+      ]
+    }
+  ]
+}

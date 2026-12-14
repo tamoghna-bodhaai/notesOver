@@ -1,0 +1,76 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · HIST",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/HIST.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester III",
+      "chapters": [
+        {
+          "id": "society-and-polity-of-india-7a7cd2",
+          "name": "Society and Polity of India",
+          "topics": [
+            "Bhakti and Sufi movements",
+            "Vijayanagara, Bahmani and Bengal"
+          ]
+        },
+        {
+          "id": "early-modern-world-69cab6",
+          "name": "Early Modern World",
+          "topics": [
+            "Seventeenth and eighteenth centuries",
+            "Colonial expansion"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "revolt-and-nationalism-7007c0",
+          "name": "Revolt and Nationalism",
+          "topics": [
+            "1857 and its representations",
+            "National movement"
+          ]
+        },
+        {
+          "id": "communal-politics-and-partition-4a1059",
+          "name": "Communal Politics and Partition",
+          "topics": [
+            "Aligarh movement",
+            "Muslim League and partition"
+          ]
+        },
+        {
+          "id": "independent-india-f4c2ec",
+          "name": "Independent India",
+          "topics": [
+            "Nation building",
+            "India after 75 years"
+          ]
+        },
+        {
+          "id": "indo-pak-war-of-1971-3c11e2",
+          "name": "Indo-Pak War of 1971",
+          "topics": [
+            "Bangladesh liberation",
+            "Regional consequences"
+          ]
+        }
+      ]
+    }
+  ]
+}

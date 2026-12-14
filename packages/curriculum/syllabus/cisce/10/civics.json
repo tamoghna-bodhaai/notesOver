@@ -1,0 +1,51 @@
+{
+  "board": "cisce",
+  "grade": 10,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "civics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/ICSE-History-Civics.pdf"
+  },
+  "units": [
+    {
+      "name": "HCG Paper 1",
+      "chapters": [
+        {
+          "id": "union-legislature-6c849d",
+          "name": "Union Legislature",
+          "topics": [
+            "Lok Sabha",
+            "Rajya Sabha",
+            "Powers of Parliament"
+          ]
+        },
+        {
+          "id": "union-executive-9c6323",
+          "name": "Union Executive",
+          "topics": [
+            "President and Vice-President",
+            "Prime Minister and cabinet"
+          ]
+        },
+        {
+          "id": "judiciary-7b6174",
+          "name": "Judiciary",
+          "topics": [
+            "Supreme Court",
+            "High Courts",
+            "Subordinate courts"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

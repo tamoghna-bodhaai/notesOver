@@ -10,7 +10,7 @@ import type { Video } from "@/lib/types";
 export type TopicItem = { name: string; subtopics: string[] };
 export type ChapterItem = { id: string; name: string; discipline?: string; formative: boolean; topics: TopicItem[] };
 type Unit = { name: string; marks?: number; chapters: ChapterItem[] };
-type Context = { board: string; boardLabel: string; grade: number; subject: string; subjectId: string };
+type Context = { board: string; boardLabel: string; grade: number; subject: string; subjectId: string; exam?: string };
 
 /**
  * Pick mode replaces the action buttons with checkboxes. Selection keys are
@@ -61,35 +61,15 @@ export function TopicList({ units, context, picker, initialTopic }: { units: Uni
                 const mine = picker?.chapterId === ch.id;
                 const count = mine ? picker!.picked.size : 0;
                 return (
-                  <li key={ch.id} className={`rounded-[10px] border bg-surface elev-1 ${count ? "border-blue" : "border-subtle"}`}>
-                    <div className="flex items-center">
-                    {picker && (
-                      <Check picker={picker} chapter={ch} keys={chapterKeys(ch)} label={`Add all topics and subtopics in ${ch.name} to the lesson`} className="ml-4" />
-                    )}
-                    <button onClick={() => {
+                  <ChapterCard key={ch.id} name={ch.name} count={count} open={isOpen}
+                    meta={`${ch.discipline && context.subject === "Science" ? `${ch.discipline} · ` : ""}${ch.topics.length} topic${ch.topics.length === 1 ? "" : "s"}${ch.formative ? " · not in board exam" : ""}`}
+                    onToggle={() => {
                       if (q) setClosedResults((closed) => isOpen ? [...closed, ch.id] : closed.filter((id) => id !== ch.id));
                       else setOpen(isOpen ? null : ch.id);
-                    }} aria-expanded={isOpen}
-                      className="w-full flex items-center gap-3 px-4 py-3 text-left">
-                      <span className="flex-1 min-w-0">
-                        <span className="font-medium">{ch.name}</span>
-                        <span className="ml-2 t-caption text-fg3">
-                          {ch.discipline && context.subject === "Science" ? `${ch.discipline} · ` : ""}{ch.topics.length} topic{ch.topics.length === 1 ? "" : "s"}{ch.formative ? " · not in board exam" : ""}
-                        </span>
-                      </span>
-                      {count > 0 && <span className="t-caption text-blue">{count} selected</span>}
-                      <ChevronDown size={18} aria-hidden className={`text-fg3 transition-transform ${isOpen ? "rotate-180" : ""}`} />
-                    </button>
-                    </div>
-                    {isOpen && (
-                      <div className="px-4 pb-4">
-                        <p className="t-caption text-fg3 uppercase tracking-wide">Topics &amp; subtopics</p>
-                        <ul className="mt-1.5 flex flex-col divide-y divide-subtle rounded-[8px] border border-subtle bg-canvas">
-                          {topics.map(({ topic, subtopics, reveal }) => <TopicRow key={topic.name} topic={topic} subtopics={subtopics} chapter={ch} context={context} reveal={reveal ? q : undefined} picker={picker} initiallyOpen={topic.name === initialTopic} />)}
-                        </ul>
-                      </div>
-                    )}
-                  </li>
+                    }}
+                    check={picker && <Check picker={picker} chapter={ch} keys={chapterKeys(ch)} label={`Add all topics and subtopics in ${ch.name} to the lesson`} className="ml-4" />}>
+                    {topics.map(({ topic, subtopics, reveal }) => <TopicRow key={topic.name} topic={topic} subtopics={subtopics} chapter={ch} context={context} reveal={reveal ? q : undefined} picker={picker} initiallyOpen={topic.name === initialTopic} />)}
+                  </ChapterCard>
                 );
               })}
             </ul>
@@ -98,6 +78,31 @@ export function TopicList({ units, context, picker, initialTopic }: { units: Uni
       })}
       {q && results.every((u) => !u.chapters.length) && <p role="status" className="mt-8 text-fg2">Nothing matches “{query}”.</p>}
     </div>
+  );
+}
+
+/** Expandable card of topic rows, shared by the school syllabus and competitive exam pickers. */
+export function ChapterCard({ name, meta, count, open, onToggle, check, children }: { name: string; meta: string; count: number; open: boolean; onToggle: () => void; check?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <li className={`rounded-[10px] border bg-surface elev-1 ${count ? "border-blue" : "border-subtle"}`}>
+      <div className="flex items-center">
+        {check}
+        <button type="button" onClick={onToggle} aria-expanded={open} className="w-full flex items-center gap-3 px-4 py-3 text-left">
+          <span className="flex-1 min-w-0">
+            <span className="font-medium">{name}</span>
+            <span className="ml-2 t-caption text-fg3">{meta}</span>
+          </span>
+          {count > 0 && <span className="t-caption text-blue">{count} selected</span>}
+          <ChevronDown size={18} aria-hidden className={`text-fg3 transition-transform ${open ? "rotate-180" : ""}`} />
+        </button>
+      </div>
+      {open && (
+        <div className="px-4 pb-4">
+          <p className="t-caption text-fg3 uppercase tracking-wide">Topics &amp; subtopics</p>
+          <ul className="mt-1.5 flex flex-col divide-y divide-subtle rounded-[8px] border border-subtle bg-canvas">{children}</ul>
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -113,7 +118,9 @@ function useCreateVideo(context: Context, chapter: ChapterItem) {
     const length: Video["length"] = settings.length ?? "medium";
     const style: Video["style"] = settings.style ?? "intuitive";
     const where = within ? `chapter: ${chapter.name}, topic: ${within}` : `chapter: ${chapter.name}`;
-    const text = `Explain "${subject}" for a ${context.boardLabel} Class ${context.grade} ${context.subject} student (${where}).`;
+    const text = context.exam
+      ? `Explain "${[chapter.name, within, subject].filter(Boolean).join(" — ")}" for a student preparing for ${context.exam} (${context.subject}). Match the exam's level and question style.`
+      : `Explain "${subject}" for a ${context.boardLabel} Class ${context.grade} ${context.subject} student (${where}).`;
     router.push(`/chat/${sendMessage(null, text, [], { narrator, length, style, studyText: subject }, subject)}`);
   };
   return { busy, create };
@@ -127,7 +134,7 @@ function Check({ picker, chapter, keys, label, className = "" }: { picker: Picke
     onChange={() => picker.toggle(chapter, keys)} className={`size-4 shrink-0 ${className}`} />;
 }
 
-function TopicRow({ topic, subtopics, chapter, context, reveal, picker, initiallyOpen }: { topic: TopicItem; subtopics: string[]; chapter: ChapterItem; context: Context; reveal?: string; picker?: Picker; initiallyOpen: boolean }) {
+export function TopicRow({ topic, subtopics, chapter, context, reveal, picker, initiallyOpen }: { topic: TopicItem; subtopics: string[]; chapter: ChapterItem; context: Context; reveal?: string; picker?: Picker; initiallyOpen: boolean }) {
   const [open, setOpen] = useState({ reveal, value: initiallyOpen || !!reveal });
   const { busy, create } = useCreateVideo(context, chapter);
   const shown = open.reveal === reveal ? open.value : initiallyOpen || !!reveal;

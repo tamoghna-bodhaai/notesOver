@@ -1,0 +1,82 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/10.-ISC-Geography-1.pdf"
+  },
+  "units": [
+    {
+      "name": "Geography of India",
+      "chapters": [
+        {
+          "id": "physical-environment-1746f4",
+          "name": "Physical Environment",
+          "topics": [
+            "Relief and drainage",
+            "Climate",
+            "Soil and forests"
+          ]
+        },
+        {
+          "id": "population-and-settlements-6a0051",
+          "name": "Population and Settlements",
+          "topics": [
+            "Demography",
+            "Urbanisation"
+          ]
+        },
+        {
+          "id": "resources-and-utilisation-df1b63",
+          "name": "Resources and Utilisation",
+          "topics": [
+            "Agriculture",
+            "Energy and water"
+          ]
+        },
+        {
+          "id": "transport-and-communication-f8e35b",
+          "name": "Transport and Communication",
+          "topics": [
+            "Transport networks",
+            "Trade"
+          ]
+        },
+        {
+          "id": "industries-46a92f",
+          "name": "Industries",
+          "topics": [
+            "Location factors",
+            "Steel plants"
+          ]
+        },
+        {
+          "id": "regional-economic-development-a7c91f",
+          "name": "Regional Economic Development",
+          "topics": [
+            "Chhattisgarh",
+            "Bengaluru and Haldia"
+          ]
+        },
+        {
+          "id": "map-work-6b585f",
+          "name": "Map Work",
+          "topics": [
+            "Distribution maps",
+            "Physical features"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

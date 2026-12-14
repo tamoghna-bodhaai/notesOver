@@ -1,0 +1,103 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "physical-education",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/PhysicalEducation_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Physical Education",
+      "chapters": [
+        {
+          "id": "changing-trends-and-careers-782113",
+          "name": "Changing Trends and Careers",
+          "topics": [
+            "History",
+            "Careers"
+          ]
+        },
+        {
+          "id": "olympic-values-f1ae9a",
+          "name": "Olympic Values",
+          "topics": [
+            "Olympism",
+            "Olympic movement"
+          ]
+        },
+        {
+          "id": "yoga-1c17f2",
+          "name": "Yoga",
+          "topics": [
+            "Elements",
+            "Practices"
+          ]
+        },
+        {
+          "id": "inclusive-sport-d40870",
+          "name": "Inclusive Sport",
+          "topics": [
+            "Disability",
+            "Adapted activities"
+          ]
+        },
+        {
+          "id": "fitness-and-wellness-9ae8f7",
+          "name": "Fitness and Wellness",
+          "topics": [
+            "Components",
+            "Lifestyle"
+          ]
+        },
+        {
+          "id": "testing-and-evaluation-6363a2",
+          "name": "Testing and Evaluation",
+          "topics": [
+            "Measurements",
+            "Fitness tests"
+          ]
+        },
+        {
+          "id": "anatomy-and-physiology-850b71",
+          "name": "Anatomy and Physiology",
+          "topics": [
+            "Skeleton",
+            "Muscles and circulation"
+          ]
+        },
+        {
+          "id": "kinesiology-and-biomechanics-17b114",
+          "name": "Kinesiology and Biomechanics",
+          "topics": [
+            "Planes and axes",
+            "Movement types"
+          ]
+        },
+        {
+          "id": "psychology-and-sports-ed8e12",
+          "name": "Psychology and Sports",
+          "topics": [
+            "Adolescence",
+            "Team cohesion"
+          ]
+        },
+        {
+          "id": "training-and-doping-03a975",
+          "name": "Training and Doping",
+          "topics": [
+            "Training principles",
+            "Fair play"
+          ]
+        }
+      ]
+    }
+  ]
+}

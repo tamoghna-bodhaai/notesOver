@@ -33,12 +33,26 @@ async function lessonNarration(userId: string, ref: unknown) {
   return script ? `Video "${script.title ?? "explainer"}"\nWhat the video says:\n${sceneText(script)}` : "";
 }
 
+/** The Study topic the chat is on, with its video once there is one. Only the user's own study chapter is readable. */
+async function studyContext(userId: string, ref: unknown) {
+  if (!ref || typeof ref !== "object") return "";
+  const { topic, lessonId, itemId } = ref as Record<string, unknown>;
+  const name = str(topic, 400).trim();
+  if (!name) return "";
+  let script: Script | null = null;
+  if (typeof lessonId === "string" && typeof itemId === "string") {
+    const { itemVideoJob } = await import("./lessons");
+    script = ((await itemVideoJob({ userId, lessonId }, itemId).catch(() => null))?.script as Script | null) ?? null;
+  }
+  return `TOPIC BEING STUDIED: ${name}\nTake "this", "this topic" and short questions to mean this topic unless the message says otherwise.${script ? `\nThe topic's video, "${script.title ?? "explainer"}", says:\n${sceneText(script)}` : ""}`;
+}
+
 function sceneText(script: Script | null) {
   return (script?.scenes ?? []).map((sc) => `[Scene ${sc.idx + 1}: ${sc.title}] ${sc.narration}`).join("\n").slice(0, 6000);
 }
 
 /** Problems and videos as reference text. Solutions and narration come from the user's own render jobs, never from the client. */
-export async function chatContext(userId: string, problems: ChatProblem[], current: number, videoIds: string[], lessonVideo?: unknown): Promise<string> {
+export async function chatContext(userId: string, problems: ChatProblem[], current: number, videoIds: string[], lessonVideo?: unknown, study?: unknown): Promise<string> {
   const jobs = (await Promise.all(videoIds.map((id) => getJob(userId, id).catch(() => null)))).filter(Boolean);
   const videos = jobs.map((j) => {
     const s = j!.script as Script | null;
@@ -50,7 +64,9 @@ export async function chatContext(userId: string, problems: ChatProblem[], curre
   });
   const lesson = await lessonNarration(userId, lessonVideo);
   if (lesson) videos.unshift(lesson);
+  const topic = await studyContext(userId, study);
   return [
+    ...(topic ? [topic] : []),
     ...(problems.length ? ["PROBLEMS:"] : []),
     ...problems.map((p, i) =>
       `${problems.length > 1 ? `Q${i + 1}${i === current ? " (current)" : ""}: ` : ""}${p.text}${p.answer ? `\nGiven answer: ${p.answer}` : ""}${p.solution ? `\nSolution from the sheet:\n${p.solution}` : ""}`),

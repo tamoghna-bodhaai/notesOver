@@ -1,0 +1,88 @@
+{
+  "board": "cisce",
+  "grade": 8,
+  "stage": "middle",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://www.cisce.org/wp-content/uploads/2022/10/UpperPrimary.pdf"
+  },
+  "units": [
+    {
+      "name": "Geography",
+      "chapters": [
+        {
+          "id": "representation-of-geographical-features-df945e",
+          "name": "Representation of Geographical Features",
+          "topics": [
+            "Contours",
+            "Map symbols"
+          ]
+        },
+        {
+          "id": "population-dynamics-c9556a",
+          "name": "Population Dynamics",
+          "topics": [
+            "Distribution",
+            "Density"
+          ]
+        },
+        {
+          "id": "migration-bbe867",
+          "name": "Migration",
+          "topics": [
+            "Types",
+            "Push and pull factors"
+          ]
+        },
+        {
+          "id": "urbanisation-57a7cc",
+          "name": "Urbanisation",
+          "topics": [
+            "Growth of towns",
+            "Urban challenges"
+          ]
+        },
+        {
+          "id": "natural-and-human-made-disasters-2d2698",
+          "name": "Natural and Human-made Disasters",
+          "topics": [
+            "Types",
+            "Preparedness"
+          ]
+        },
+        {
+          "id": "asia-6e7f81",
+          "name": "Asia",
+          "topics": [
+            "Location and relief",
+            "Climate"
+          ]
+        },
+        {
+          "id": "india-geographical-features-3b47d4",
+          "name": "India — Geographical Features",
+          "topics": [
+            "Relief and drainage",
+            "Climate and vegetation"
+          ]
+        },
+        {
+          "id": "india-human-resources-a0e038",
+          "name": "India — Human Resources",
+          "topics": [
+            "Population",
+            "Skills and occupations"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "economics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Economics_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Macroeconomics",
+      "chapters": [
+        {
+          "id": "national-income-a135d7",
+          "name": "National Income",
+          "topics": [
+            "GDP and related aggregates",
+            "Income, output and expenditure methods"
+          ]
+        },
+        {
+          "id": "money-and-banking-a76a44",
+          "name": "Money and Banking",
+          "topics": [
+            "Credit creation",
+            "Central banking"
+          ]
+        },
+        {
+          "id": "income-and-employment-25a829",
+          "name": "Income and Employment",
+          "topics": [
+            "Aggregate demand",
+            "Multiplier and demand gaps"
+          ]
+        },
+        {
+          "id": "government-budget-39bd71",
+          "name": "Government Budget",
+          "topics": [
+            "Receipts and expenditure",
+            "Deficits"
+          ]
+        },
+        {
+          "id": "balance-of-payments-692438",
+          "name": "Balance of Payments",
+          "topics": [
+            "Current and capital accounts",
+            "Exchange rates"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Indian Economic Development",
+      "chapters": [
+        {
+          "id": "development-experience-and-reforms-ebc250",
+          "name": "Development Experience and Reforms",
+          "topics": [
+            "1947–90 planning",
+            "Liberalisation after 1991"
+          ]
+        },
+        {
+          "id": "current-challenges-61f3ee",
+          "name": "Current Challenges",
+          "topics": [
+            "Human capital",
+            "Rural development and employment",
+            "Sustainability"
+          ]
+        },
+        {
+          "id": "comparative-development-6c5bdc",
+          "name": "Comparative Development",
+          "topics": [
+            "India and China",
+            "India and Pakistan"
+          ]
+        }
+      ]
+    }
+  ]
+}

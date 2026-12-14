@@ -1,0 +1,73 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "accountancy",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/15.-ISC-Accounts.pdf"
+  },
+  "units": [
+    {
+      "name": "Accounts",
+      "chapters": [
+        {
+          "id": "partnership-fundamentals-2388b4",
+          "name": "Partnership Fundamentals",
+          "topics": [
+            "Appropriation",
+            "Goodwill"
+          ]
+        },
+        {
+          "id": "reconstitution-0e7a66",
+          "name": "Reconstitution",
+          "topics": [
+            "Admission",
+            "Retirement and death"
+          ]
+        },
+        {
+          "id": "dissolution-5a5679",
+          "name": "Dissolution",
+          "topics": [
+            "Realisation account",
+            "Settlement"
+          ]
+        },
+        {
+          "id": "company-accounts-660720",
+          "name": "Company Accounts",
+          "topics": [
+            "Shares",
+            "Debentures"
+          ]
+        },
+        {
+          "id": "financial-statement-analysis-6fc049",
+          "name": "Financial Statement Analysis",
+          "topics": [
+            "Comparative statements",
+            "Ratios"
+          ]
+        },
+        {
+          "id": "cash-flow-7facbe",
+          "name": "Cash Flow",
+          "topics": [
+            "Operating activities",
+            "Financing and investing"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

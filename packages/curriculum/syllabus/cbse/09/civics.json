@@ -1,0 +1,47 @@
+{
+  "board": "cbse",
+  "grade": 9,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "civics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Social Science · CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/SocialScience_SecP1IX_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Civics",
+      "chapters": [
+        {
+          "id": "democracy-7733d4",
+          "name": "Democracy",
+          "topics": [
+            "Parliamentary and presidential systems",
+            "Democracy in India"
+          ]
+        },
+        {
+          "id": "elections-d029e0",
+          "name": "Elections",
+          "topics": [
+            "Delimitation and the Election Commission",
+            "Party systems and coalitions"
+          ]
+        },
+        {
+          "id": "authority-08c1cd",
+          "name": "Authority",
+          "topics": [
+            "Kautilya and statecraft",
+            "Sources of legitimacy"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9,13 +9,15 @@ import type { Video } from "@/lib/types";
  * Video player. With a URL it drives a real <video> (custom controls, chapters, captions and
  * transcript follow its clock); otherwise it plays a time-driven Manim-style preview.
  */
-export function Player({ video, caption, onRegenerate, compact = false, autoPlay = false, downloadable = true, tutorEndpoints, ink = false }: {
+export function Player({ video, caption, onRegenerate, compact = false, autoPlay = false, downloadable = true, tutorEndpoints, ink = false, onPlayed }: {
   video: Pick<Video, "id" | "title" | "scenes" | "url">;
   caption?: React.ReactNode;
   compact?: boolean;
   autoPlay?: boolean;
   downloadable?: boolean;
   tutorEndpoints?: TutorEndpoints;
+  /** Called while the video plays, never while it is scrubbed: the current time and the length in seconds. */
+  onPlayed?: (time: number, duration: number) => void;
   /** Present mode: controls float as an ink panel inside the frame, matching the Present dock. */
   ink?: boolean;
   onRegenerate?: (idx: number, instructions?: string) => void | Promise<void>;
@@ -114,7 +116,8 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
       }} className={`relative aspect-video bg-black overflow-hidden select-none ${compact ? "rounded-[10px]" : "-mx-4 md:mx-0 rounded-none md:rounded-[10px]"} ${showControls ? "" : "cursor-none"}`}>
         {video.url ? (
           <>
-            <video ref={vid} src={video.url} preload="metadata" playsInline className="w-full h-full" onEnded={() => { setPlaying(false); setT(total); }} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />
+            <video ref={vid} src={video.url} preload="metadata" playsInline className="w-full h-full" onEnded={() => { setPlaying(false); setT(total); }} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)}
+              onTimeUpdate={(e) => { const el = e.currentTarget; if (!el.paused && !el.seeking) onPlayed?.(el.currentTime, el.duration); }} />
             {!playing && t === 0 && (
               <video src={`${video.url}#t=2`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden className="absolute inset-0 size-full object-contain pointer-events-none" />
             )}

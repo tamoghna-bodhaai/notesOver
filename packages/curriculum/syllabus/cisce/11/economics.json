@@ -1,0 +1,66 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "economics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/02/13.-ISC-Economics.pdf"
+  },
+  "units": [
+    {
+      "name": "Economics",
+      "chapters": [
+        {
+          "id": "understanding-economics-738520",
+          "name": "Understanding Economics",
+          "topics": [
+            "Definitions",
+            "Economic systems"
+          ]
+        },
+        {
+          "id": "basic-concepts-cc207b",
+          "name": "Basic Concepts",
+          "topics": [
+            "Scarcity",
+            "Production possibilities"
+          ]
+        },
+        {
+          "id": "indian-economic-development-f9a3da",
+          "name": "Indian Economic Development",
+          "topics": [
+            "Growth indicators",
+            "Planning and reforms"
+          ]
+        },
+        {
+          "id": "indian-economic-problems-5897b2",
+          "name": "Indian Economic Problems",
+          "topics": [
+            "Poverty",
+            "Unemployment"
+          ]
+        },
+        {
+          "id": "statistics-289911",
+          "name": "Statistics",
+          "topics": [
+            "Data collection and presentation",
+            "Central tendency and dispersion",
+            "Correlation and index numbers"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

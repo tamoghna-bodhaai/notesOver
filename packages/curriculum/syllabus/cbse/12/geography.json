@@ -1,0 +1,164 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Geography_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Fundamentals of Human Geography",
+      "chapters": [
+        {
+          "id": "human-geography-e6f7f3",
+          "name": "Human Geography",
+          "topics": [
+            "Nature",
+            "Scope"
+          ]
+        },
+        {
+          "id": "world-population-234d8c",
+          "name": "World Population",
+          "topics": [
+            "Density",
+            "Growth"
+          ]
+        },
+        {
+          "id": "human-development-7e230b",
+          "name": "Human Development",
+          "topics": [
+            "Indicators",
+            "Development approaches"
+          ]
+        },
+        {
+          "id": "primary-activities-eb3b4d",
+          "name": "Primary Activities",
+          "topics": [
+            "Farming",
+            "Mining"
+          ]
+        },
+        {
+          "id": "secondary-activities-649480",
+          "name": "Secondary Activities",
+          "topics": [
+            "Industry location",
+            "Manufacturing types"
+          ]
+        },
+        {
+          "id": "tertiary-and-quaternary-activities-691204",
+          "name": "Tertiary and Quaternary Activities",
+          "topics": [
+            "Services",
+            "Knowledge economy"
+          ]
+        },
+        {
+          "id": "transport-and-communication-dee499",
+          "name": "Transport and Communication",
+          "topics": [
+            "Routes",
+            "Digital networks"
+          ]
+        },
+        {
+          "id": "international-trade-fa8228",
+          "name": "International Trade",
+          "topics": [
+            "Trade balance",
+            "Ports"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "India — People and Economy",
+      "chapters": [
+        {
+          "id": "population-1f44d6",
+          "name": "Population",
+          "topics": [
+            "Distribution",
+            "Composition"
+          ]
+        },
+        {
+          "id": "human-settlements-00ae6a",
+          "name": "Human Settlements",
+          "topics": [
+            "Rural settlements",
+            "Urbanisation"
+          ]
+        },
+        {
+          "id": "land-resources-and-agriculture-ccbf91",
+          "name": "Land Resources and Agriculture",
+          "topics": [
+            "Land use",
+            "Cropping patterns"
+          ]
+        },
+        {
+          "id": "water-resources-45f397",
+          "name": "Water Resources",
+          "topics": [
+            "Irrigation",
+            "Conservation"
+          ]
+        },
+        {
+          "id": "mineral-and-energy-resources-895571",
+          "name": "Mineral and Energy Resources",
+          "topics": [
+            "Mineral belts",
+            "Power generation"
+          ]
+        },
+        {
+          "id": "planning-and-sustainable-development-5f1b7e",
+          "name": "Planning and Sustainable Development",
+          "topics": [
+            "Target area planning",
+            "Regional case studies"
+          ]
+        },
+        {
+          "id": "transport-and-communication-in-india-4313cc",
+          "name": "Transport and Communication in India",
+          "topics": [
+            "Roads and railways",
+            "Waterways"
+          ]
+        },
+        {
+          "id": "india-s-international-trade-40f5f4",
+          "name": "India’s International Trade",
+          "topics": [
+            "Imports and exports",
+            "Ports"
+          ]
+        },
+        {
+          "id": "selected-issues-and-problems-6896d3",
+          "name": "Selected Issues and Problems",
+          "topics": [
+            "Pollution",
+            "Slums and land degradation"
+          ]
+        }
+      ]
+    }
+  ]
+}

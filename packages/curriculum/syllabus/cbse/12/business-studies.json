@@ -1,0 +1,124 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "business-studies",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/BusinessStudies_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Principles and Functions",
+      "chapters": [
+        {
+          "id": "nature-and-significance-of-management-37f97e",
+          "name": "Nature and Significance of Management",
+          "topics": [
+            "Objectives",
+            "Levels and functions"
+          ]
+        },
+        {
+          "id": "principles-of-management-1ef441",
+          "name": "Principles of Management",
+          "topics": [
+            "Fayol",
+            "Taylor"
+          ]
+        },
+        {
+          "id": "business-environment-878bbd",
+          "name": "Business Environment",
+          "topics": [
+            "Dimensions",
+            "Policy changes"
+          ]
+        },
+        {
+          "id": "planning-d3f138",
+          "name": "Planning",
+          "topics": [
+            "Process",
+            "Types of plans"
+          ]
+        },
+        {
+          "id": "organising-cfa215",
+          "name": "Organising",
+          "topics": [
+            "Structures",
+            "Delegation and decentralisation"
+          ]
+        },
+        {
+          "id": "staffing-2f7401",
+          "name": "Staffing",
+          "topics": [
+            "Recruitment and selection",
+            "Training"
+          ]
+        },
+        {
+          "id": "directing-20ccfc",
+          "name": "Directing",
+          "topics": [
+            "Leadership and motivation",
+            "Communication"
+          ]
+        },
+        {
+          "id": "controlling-2dc94c",
+          "name": "Controlling",
+          "topics": [
+            "Performance standards",
+            "Corrective action"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Finance and Marketing",
+      "chapters": [
+        {
+          "id": "financial-management-c68d24",
+          "name": "Financial Management",
+          "topics": [
+            "Capital structure",
+            "Working capital"
+          ]
+        },
+        {
+          "id": "financial-markets-994164",
+          "name": "Financial Markets",
+          "topics": [
+            "Money and capital markets",
+            "Stock exchange"
+          ]
+        },
+        {
+          "id": "marketing-c82dbf",
+          "name": "Marketing",
+          "topics": [
+            "Product and price",
+            "Place and promotion"
+          ]
+        },
+        {
+          "id": "consumer-protection-4bc41f",
+          "name": "Consumer Protection",
+          "topics": [
+            "Rights and responsibilities",
+            "Redressal"
+          ]
+        }
+      ]
+    }
+  ]
+}

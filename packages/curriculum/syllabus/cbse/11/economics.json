@@ -1,0 +1,85 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "economics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Economics_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Statistics for Economics",
+      "chapters": [
+        {
+          "id": "introduction-to-statistics-cadf9f",
+          "name": "Introduction to Statistics",
+          "topics": [
+            "Economic data",
+            "Uses of statistics"
+          ]
+        },
+        {
+          "id": "collection-organisation-and-presentation-7d6b88",
+          "name": "Collection, Organisation and Presentation",
+          "topics": [
+            "Sampling and classification",
+            "Tables and diagrams"
+          ]
+        },
+        {
+          "id": "statistical-tools-780ca7",
+          "name": "Statistical Tools",
+          "topics": [
+            "Mean, median and mode",
+            "Correlation",
+            "Index numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Microeconomics",
+      "chapters": [
+        {
+          "id": "introduction-to-microeconomics-e6a1a9",
+          "name": "Introduction to Microeconomics",
+          "topics": [
+            "Scarcity and choice",
+            "Production possibility curve"
+          ]
+        },
+        {
+          "id": "consumer-equilibrium-and-demand-dca3a3",
+          "name": "Consumer Equilibrium and Demand",
+          "topics": [
+            "Utility and indifference curves",
+            "Elasticity of demand"
+          ]
+        },
+        {
+          "id": "producer-behaviour-and-supply-618872",
+          "name": "Producer Behaviour and Supply",
+          "topics": [
+            "Production and costs",
+            "Revenue and supply"
+          ]
+        },
+        {
+          "id": "perfect-competition-9c85c2",
+          "name": "Perfect Competition",
+          "topics": [
+            "Price determination",
+            "Price ceiling and floor"
+          ]
+        }
+      ]
+    }
+  ]
+}

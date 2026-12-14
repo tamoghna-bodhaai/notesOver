@@ -1,0 +1,103 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://brainbuildhub.com/ISCfiles/Class_12/Syllabus/2027/ISC2027History.pdf"
+  },
+  "units": [
+    {
+      "name": "Indian History",
+      "chapters": [
+        {
+          "id": "national-movement-1935-47-94e3e4",
+          "name": "National Movement 1935–47",
+          "topics": [
+            "Provincial ministries",
+            "Quit India",
+            "Partition"
+          ]
+        },
+        {
+          "id": "establishment-of-indian-democracy-20216a",
+          "name": "Establishment of Indian Democracy",
+          "topics": [
+            "Integration of states",
+            "First elections"
+          ]
+        },
+        {
+          "id": "development-of-indian-democracy-45c2a7",
+          "name": "Development of Indian Democracy",
+          "topics": [
+            "Political changes",
+            "Emergency"
+          ]
+        },
+        {
+          "id": "independent-india-adcfa8",
+          "name": "Independent India",
+          "topics": [
+            "Social movements",
+            "Foreign relations"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "World History",
+      "chapters": [
+        {
+          "id": "second-world-war-661bc6",
+          "name": "Second World War",
+          "topics": [
+            "Expansionism",
+            "Allied victory"
+          ]
+        },
+        {
+          "id": "decolonisation-53afcb",
+          "name": "Decolonisation",
+          "topics": [
+            "Asia",
+            "Africa"
+          ]
+        },
+        {
+          "id": "cold-war-068c96",
+          "name": "Cold War",
+          "topics": [
+            "Origins",
+            "Cuban missile crisis"
+          ]
+        },
+        {
+          "id": "protest-movements-b61555",
+          "name": "Protest Movements",
+          "topics": [
+            "Civil rights",
+            "Women’s movement"
+          ]
+        },
+        {
+          "id": "middle-east-5274cb",
+          "name": "Middle East",
+          "topics": [
+            "Arab-Israeli conflicts",
+            "Peace efforts"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

@@ -1,0 +1,131 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "hindi",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Prescribed books · 2028",
+    "url": "https://cisce.org/wp-content/uploads/2026/01/40.-Appendix-I-List-of-Prescribed-Textbooks.pdf"
+  },
+  "units": [
+    {
+      "name": "ISC · Book options",
+      "chapters": [
+        {
+          "id": "text-f42899",
+          "name": "सारा आकाश",
+          "topics": [
+            "सारा आकाश — मूल भाव और संदर्भ",
+            "सारा आकाश — भाषा और शैली"
+          ]
+        },
+        {
+          "id": "text-6897c7",
+          "name": "आषाढ़ का एक दिन",
+          "topics": [
+            "आषाढ़ का एक दिन — मूल भाव और संदर्भ",
+            "आषाढ़ का एक दिन — भाषा और शैली"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "गद्य संकलन",
+      "chapters": [
+        {
+          "id": "text-1bb9e0",
+          "name": "पुत्र प्रेम",
+          "topics": [
+            "पुत्र प्रेम — मूल भाव और संदर्भ",
+            "पुत्र प्रेम — भाषा और शैली"
+          ]
+        },
+        {
+          "id": "text-7b57c7",
+          "name": "गौरी",
+          "topics": [
+            "गौरी — मूल भाव और संदर्भ",
+            "गौरी — भाषा और शैली"
+          ]
+        },
+        {
+          "id": "text-75d1c6",
+          "name": "शरणागत",
+          "topics": [
+            "शरणागत — मूल भाव और संदर्भ",
+            "शरणागत — भाषा और शैली"
+          ]
+        },
+        {
+          "id": "text-b7c7bb",
+          "name": "सती",
+          "topics": [
+            "सती — मूल भाव और संदर्भ",
+            "सती — भाषा और शैली"
+          ]
+        },
+        {
+          "id": "text-09c4b0",
+          "name": "आउटसाइडर",
+          "topics": [
+            "आउटसाइडर — मूल भाव और संदर्भ",
+            "आउटसाइडर — भाषा और शैली"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "काव्य मंजरी",
+      "chapters": [
+        {
+          "id": "text-fe0fd6",
+          "name": "साखी",
+          "topics": [
+            "साखी — मूल भाव और संदर्भ",
+            "साखी — भाषा और शैली"
+          ]
+        },
+        {
+          "id": "text-cbc155",
+          "name": "बाललीला",
+          "topics": [
+            "बाललीला — मूल भाव और संदर्भ",
+            "बाललीला — भाषा और शैली"
+          ]
+        },
+        {
+          "id": "text-8338bd",
+          "name": "एक फूल की चाह",
+          "topics": [
+            "एक फूल की चाह — मूल भाव और संदर्भ",
+            "एक फूल की चाह — भाषा और शैली"
+          ]
+        },
+        {
+          "id": "text-b4fefe",
+          "name": "आह धरती कितना देती है",
+          "topics": [
+            "आह धरती कितना देती है — मूल भाव और संदर्भ",
+            "आह धरती कितना देती है — भाषा और शैली"
+          ]
+        },
+        {
+          "id": "text-47b9cf",
+          "name": "नदी के द्वीप",
+          "topics": [
+            "नदी के द्वीप — मूल भाव और संदर्भ",
+            "नदी के द्वीप — भाषा और शैली"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

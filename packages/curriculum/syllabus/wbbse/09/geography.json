@@ -1,0 +1,95 @@
+{
+  "board": "wbbse",
+  "grade": 9,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://learneasystepbystep.com/wbchse-wbbse/syllabus/Class-9-and-Class-10-Syllabus-IX-X-WBBSE.pdf"
+  },
+  "units": [
+    {
+      "name": "Geography and Environment",
+      "chapters": [
+        {
+          "id": "earth-as-a-planet-25e5af",
+          "name": "Earth as a Planet",
+          "topics": [
+            "Shape",
+            "Evidence of curvature"
+          ]
+        },
+        {
+          "id": "movements-of-earth-d0197f",
+          "name": "Movements of Earth",
+          "topics": [
+            "Rotation",
+            "Revolution and seasons"
+          ]
+        },
+        {
+          "id": "determination-of-location-7934ae",
+          "name": "Determination of Location",
+          "topics": [
+            "Latitude and longitude",
+            "Local and standard time"
+          ]
+        },
+        {
+          "id": "geomorphic-processes-and-landforms-bfc8ea",
+          "name": "Geomorphic Processes and Landforms",
+          "topics": [
+            "Internal forces",
+            "Mountains and plateaus"
+          ]
+        },
+        {
+          "id": "weathering-59fe8c",
+          "name": "Weathering",
+          "topics": [
+            "Mechanical",
+            "Chemical and biological"
+          ]
+        },
+        {
+          "id": "hazards-and-disasters-62dd71",
+          "name": "Hazards and Disasters",
+          "topics": [
+            "Floods",
+            "Cyclones"
+          ]
+        },
+        {
+          "id": "resources-of-india-d5fe36",
+          "name": "Resources of India",
+          "topics": [
+            "Minerals",
+            "Power resources"
+          ]
+        },
+        {
+          "id": "west-bengal-1d2f26",
+          "name": "West Bengal",
+          "topics": [
+            "Relief and drainage",
+            "Agriculture and industry"
+          ]
+        },
+        {
+          "id": "maps-and-scale-070d16",
+          "name": "Maps and Scale",
+          "topics": [
+            "Scale conversion",
+            "Map interpretation"
+          ]
+        }
+      ]
+    }
+  ]
+}

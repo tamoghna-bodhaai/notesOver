@@ -1,0 +1,124 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "english-a",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · ENGA",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/ENGA.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester III",
+      "chapters": [
+        {
+          "id": "war-3a6689",
+          "name": "War",
+          "topics": [
+            "War · themes and interpretation",
+            "War · close reading and language"
+          ]
+        },
+        {
+          "id": "india-through-a-traveller-s-eyes-b30101",
+          "name": "India through a Traveller’s Eyes",
+          "topics": [
+            "India through a Traveller’s Eyes · themes and interpretation",
+            "India through a Traveller’s Eyes · close reading and language"
+          ]
+        },
+        {
+          "id": "the-legends-of-pensam-8f3945",
+          "name": "The Legends of Pensam",
+          "topics": [
+            "The Legends of Pensam · themes and interpretation",
+            "The Legends of Pensam · close reading and language"
+          ]
+        },
+        {
+          "id": "ode-to-the-west-wind-2f67fd",
+          "name": "Ode to the West Wind",
+          "topics": [
+            "Ode to the West Wind · themes and interpretation",
+            "Ode to the West Wind · close reading and language"
+          ]
+        },
+        {
+          "id": "my-grandmother-s-house-e848cf",
+          "name": "My Grandmother’s House",
+          "topics": [
+            "My Grandmother’s House · themes and interpretation",
+            "My Grandmother’s House · close reading and language"
+          ]
+        },
+        {
+          "id": "the-glass-menagerie-87e760",
+          "name": "The Glass Menagerie",
+          "topics": [
+            "Tom as narrator",
+            "Laura and the glass unicorn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "when-mr-pirzada-came-to-dine-d0bf01",
+          "name": "When Mr Pirzada Came to Dine",
+          "topics": [
+            "When Mr Pirzada Came to Dine · themes and interpretation",
+            "When Mr Pirzada Came to Dine · close reading and language"
+          ]
+        },
+        {
+          "id": "a-clean-well-lighted-place-d3a683",
+          "name": "A Clean Well Lighted Place",
+          "topics": [
+            "A Clean Well Lighted Place · themes and interpretation",
+            "A Clean Well Lighted Place · close reading and language"
+          ]
+        },
+        {
+          "id": "the-last-ride-together-dd81f6",
+          "name": "The Last Ride Together",
+          "topics": [
+            "The Last Ride Together · themes and interpretation",
+            "The Last Ride Together · close reading and language"
+          ]
+        },
+        {
+          "id": "i-cannot-live-with-thee-38358e",
+          "name": "I Cannot Live with Thee",
+          "topics": [
+            "I Cannot Live with Thee · themes and interpretation",
+            "I Cannot Live with Thee · close reading and language"
+          ]
+        },
+        {
+          "id": "this-is-a-photograph-of-me-5c83de",
+          "name": "This Is a Photograph of Me",
+          "topics": [
+            "This Is a Photograph of Me · themes and interpretation",
+            "This Is a Photograph of Me · close reading and language"
+          ]
+        },
+        {
+          "id": "the-glass-menagerie-529a00",
+          "name": "The Glass Menagerie",
+          "topics": [
+            "Tom as narrator",
+            "Laura and the glass unicorn"
+          ]
+        }
+      ]
+    }
+  ]
+}

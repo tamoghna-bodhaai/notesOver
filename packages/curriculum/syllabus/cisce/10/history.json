@@ -1,0 +1,135 @@
+{
+  "board": "cisce",
+  "grade": 10,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/ICSE-History-Civics.pdf"
+  },
+  "units": [
+    {
+      "name": "Indian National Movement",
+      "chapters": [
+        {
+          "id": "first-war-of-independence-19bdc7",
+          "name": "First War of Independence",
+          "topics": [
+            "Causes of 1857",
+            "Consequences"
+          ]
+        },
+        {
+          "id": "growth-of-nationalism-eeaf6e",
+          "name": "Growth of Nationalism",
+          "topics": [
+            "Early associations",
+            "Congress"
+          ]
+        },
+        {
+          "id": "early-nationalists-a34868",
+          "name": "Early Nationalists",
+          "topics": [
+            "Methods",
+            "Leaders"
+          ]
+        },
+        {
+          "id": "assertive-nationalism-67facd",
+          "name": "Assertive Nationalism",
+          "topics": [
+            "Partition of Bengal",
+            "Swadeshi"
+          ]
+        },
+        {
+          "id": "muslim-league-cd911d",
+          "name": "Muslim League",
+          "topics": [
+            "Formation",
+            "Objectives"
+          ]
+        },
+        {
+          "id": "mahatma-gandhi-c340eb",
+          "name": "Mahatma Gandhi",
+          "topics": [
+            "Non-Cooperation",
+            "Civil Disobedience",
+            "Quit India"
+          ]
+        },
+        {
+          "id": "forward-bloc-and-ina-1220aa",
+          "name": "Forward Bloc and INA",
+          "topics": [
+            "Subhas Chandra Bose",
+            "Indian National Army"
+          ]
+        },
+        {
+          "id": "independence-and-partition-137c86",
+          "name": "Independence and Partition",
+          "topics": [
+            "Cabinet Mission",
+            "Mountbatten Plan"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contemporary World",
+      "chapters": [
+        {
+          "id": "first-world-war-9442c2",
+          "name": "First World War",
+          "topics": [
+            "Causes",
+            "Treaty of Versailles"
+          ]
+        },
+        {
+          "id": "rise-of-dictatorships-53f701",
+          "name": "Rise of Dictatorships",
+          "topics": [
+            "Fascism",
+            "Nazism"
+          ]
+        },
+        {
+          "id": "second-world-war-603731",
+          "name": "Second World War",
+          "topics": [
+            "Causes",
+            "Consequences"
+          ]
+        },
+        {
+          "id": "united-nations-624b23",
+          "name": "United Nations",
+          "topics": [
+            "Principal organs",
+            "Agencies"
+          ]
+        },
+        {
+          "id": "non-aligned-movement-51701f",
+          "name": "Non-Aligned Movement",
+          "topics": [
+            "Principles",
+            "Nehru’s role"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

@@ -1,0 +1,163 @@
+{
+  "board": "cbse",
+  "grade": 8,
+  "stage": "middle",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://ncert.philoid.app/book/hepr1"
+  },
+  "units": [
+    {
+      "name": "Poorvi · Wit and Wisdom",
+      "chapters": [
+        {
+          "id": "the-wit-that-won-hearts-958417",
+          "name": "The Wit that Won Hearts",
+          "topics": [
+            "The Wit that Won Hearts · themes and interpretation",
+            "The Wit that Won Hearts · close reading and language"
+          ]
+        },
+        {
+          "id": "a-concrete-example-f88f70",
+          "name": "A Concrete Example",
+          "topics": [
+            "A Concrete Example · themes and interpretation",
+            "A Concrete Example · close reading and language"
+          ]
+        },
+        {
+          "id": "wisdom-paves-the-way-6a7c47",
+          "name": "Wisdom Paves the Way",
+          "topics": [
+            "Wisdom Paves the Way · themes and interpretation",
+            "Wisdom Paves the Way · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Values and Dispositions",
+      "chapters": [
+        {
+          "id": "a-tale-of-valour-2ab201",
+          "name": "A Tale of Valour",
+          "topics": [
+            "A Tale of Valour · themes and interpretation",
+            "A Tale of Valour · close reading and language"
+          ]
+        },
+        {
+          "id": "somebody-s-mother-39d29a",
+          "name": "Somebody’s Mother",
+          "topics": [
+            "Somebody’s Mother · themes and interpretation",
+            "Somebody’s Mother · close reading and language"
+          ]
+        },
+        {
+          "id": "verghese-kurien-90d42d",
+          "name": "Verghese Kurien",
+          "topics": [
+            "Verghese Kurien · themes and interpretation",
+            "Verghese Kurien · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mystery and Magic",
+      "chapters": [
+        {
+          "id": "the-case-of-the-fifth-word-fa2d1a",
+          "name": "The Case of the Fifth Word",
+          "topics": [
+            "The Case of the Fifth Word · themes and interpretation",
+            "The Case of the Fifth Word · close reading and language"
+          ]
+        },
+        {
+          "id": "the-magic-brush-of-dreams-5063c2",
+          "name": "The Magic Brush of Dreams",
+          "topics": [
+            "The Magic Brush of Dreams · themes and interpretation",
+            "The Magic Brush of Dreams · close reading and language"
+          ]
+        },
+        {
+          "id": "spectacular-wonders-913eea",
+          "name": "Spectacular Wonders",
+          "topics": [
+            "Spectacular Wonders · themes and interpretation",
+            "Spectacular Wonders · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Environment",
+      "chapters": [
+        {
+          "id": "the-cherry-tree-f86d2c",
+          "name": "The Cherry Tree",
+          "topics": [
+            "The Cherry Tree · themes and interpretation",
+            "The Cherry Tree · close reading and language"
+          ]
+        },
+        {
+          "id": "harvest-hymn-8bde49",
+          "name": "Harvest Hymn",
+          "topics": [
+            "Harvest Hymn · themes and interpretation",
+            "Harvest Hymn · close reading and language"
+          ]
+        },
+        {
+          "id": "waiting-for-the-rain-ce12d4",
+          "name": "Waiting for the Rain",
+          "topics": [
+            "Waiting for the Rain · themes and interpretation",
+            "Waiting for the Rain · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Science and Curiosity",
+      "chapters": [
+        {
+          "id": "feathered-friend-75953e",
+          "name": "Feathered Friend",
+          "topics": [
+            "Feathered Friend · themes and interpretation",
+            "Feathered Friend · close reading and language"
+          ]
+        },
+        {
+          "id": "magnifying-glass-d66ce6",
+          "name": "Magnifying Glass",
+          "topics": [
+            "Magnifying Glass · themes and interpretation",
+            "Magnifying Glass · close reading and language"
+          ]
+        },
+        {
+          "id": "bibha-chowdhuri-93edec",
+          "name": "Bibha Chowdhuri",
+          "topics": [
+            "Bibha Chowdhuri · themes and interpretation",
+            "Bibha Chowdhuri · close reading and language"
+          ]
+        }
+      ]
+    }
+  ]
+}

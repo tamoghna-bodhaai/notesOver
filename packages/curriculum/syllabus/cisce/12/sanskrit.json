@@ -1,0 +1,41 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "sanskrit",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Prescribed books · 2027",
+    "url": "https://cisce.org/wp-content/uploads/2026/04/40.-ISC-Appendix-I-List-of-Prescribed-Textbooks.pdf"
+  },
+  "units": [
+    {
+      "name": "Classical Sanskrit",
+      "chapters": [
+        {
+          "id": "chandrapid-katha-7c15d8",
+          "name": "Chandrapid Katha",
+          "topics": [
+            "Chandrapid Katha — पदच्छेद और शब्दार्थ",
+            "Chandrapid Katha — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "raghuvamsa-canto-i-c6d815",
+          "name": "Raghuvamsa — Canto I",
+          "topics": [
+            "Raghuvamsa — Canto I — पदच्छेद और शब्दार्थ",
+            "Raghuvamsa — Canto I — अन्वय और भावार्थ"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

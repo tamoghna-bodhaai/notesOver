@@ -1,0 +1,126 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "political-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/02/9.-ISC-Political-Science.pdf"
+  },
+  "units": [
+    {
+      "name": "Political Theory",
+      "chapters": [
+        {
+          "id": "introduction-to-political-science-0a9330",
+          "name": "Introduction to Political Science",
+          "topics": [
+            "Scope",
+            "Methods"
+          ]
+        },
+        {
+          "id": "state-aedeaf",
+          "name": "State",
+          "topics": [
+            "Elements",
+            "Nation and society"
+          ]
+        },
+        {
+          "id": "sovereignty-f18084",
+          "name": "Sovereignty",
+          "topics": [
+            "Types",
+            "Pluralism"
+          ]
+        },
+        {
+          "id": "law-6fae56",
+          "name": "Law",
+          "topics": [
+            "Sources",
+            "Kinds"
+          ]
+        },
+        {
+          "id": "liberty-3d58ee",
+          "name": "Liberty",
+          "topics": [
+            "Positive and negative",
+            "Safeguards"
+          ]
+        },
+        {
+          "id": "equality-cbfe22",
+          "name": "Equality",
+          "topics": [
+            "Forms",
+            "Relation to liberty"
+          ]
+        },
+        {
+          "id": "justice-3c46eb",
+          "name": "Justice",
+          "topics": [
+            "Social justice",
+            "Economic justice"
+          ]
+        },
+        {
+          "id": "rights-and-duties-475300",
+          "name": "Rights and Duties",
+          "topics": [
+            "Classification",
+            "Relationship"
+          ]
+        },
+        {
+          "id": "citizenship-5c8b57",
+          "name": "Citizenship",
+          "topics": [
+            "Acquisition",
+            "Loss"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Indian Government",
+      "chapters": [
+        {
+          "id": "constitution-41dd69",
+          "name": "Constitution",
+          "topics": [
+            "Preamble",
+            "Salient features"
+          ]
+        },
+        {
+          "id": "fundamental-rights-c0a11f",
+          "name": "Fundamental Rights",
+          "topics": [
+            "Protections",
+            "Remedies"
+          ]
+        },
+        {
+          "id": "directive-principles-24980a",
+          "name": "Directive Principles",
+          "topics": [
+            "Objectives",
+            "Fundamental duties"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

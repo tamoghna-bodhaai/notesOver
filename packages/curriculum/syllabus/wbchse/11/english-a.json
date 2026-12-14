@@ -1,0 +1,108 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "english-a",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · ENGA",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/ENGA.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "the-last-leaf-c6db53",
+          "name": "The Last Leaf",
+          "topics": [
+            "Johnsy’s illness and the ivy vine",
+            "Behrman’s masterpiece"
+          ]
+        },
+        {
+          "id": "one-of-these-days-118414",
+          "name": "One of These Days",
+          "topics": [
+            "One of These Days · themes and interpretation",
+            "One of These Days · close reading and language"
+          ]
+        },
+        {
+          "id": "to-autumn-3afbe8",
+          "name": "To Autumn",
+          "topics": [
+            "To Autumn · themes and interpretation",
+            "To Autumn · close reading and language"
+          ]
+        },
+        {
+          "id": "all-the-world-s-a-stage-1bab22",
+          "name": "All the World’s a Stage",
+          "topics": [
+            "All the World’s a Stage · themes and interpretation",
+            "All the World’s a Stage · close reading and language"
+          ]
+        },
+        {
+          "id": "in-the-bazaars-of-hyderabad-4c578c",
+          "name": "In the Bazaars of Hyderabad",
+          "topics": [
+            "In the Bazaars of Hyderabad · themes and interpretation",
+            "In the Bazaars of Hyderabad · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "shooting-an-elephant-813264",
+          "name": "Shooting an Elephant",
+          "topics": [
+            "Shooting an Elephant · themes and interpretation",
+            "Shooting an Elephant · close reading and language"
+          ]
+        },
+        {
+          "id": "the-portrait-of-a-lady-70ee4a",
+          "name": "The Portrait of a Lady",
+          "topics": [
+            "The changing bond between grandmother and grandson",
+            "The sparrows at the funeral"
+          ]
+        },
+        {
+          "id": "araby-0c6ef5",
+          "name": "Araby",
+          "topics": [
+            "Araby · themes and interpretation",
+            "Araby · close reading and language"
+          ]
+        },
+        {
+          "id": "i-know-why-the-caged-bird-sings-422fe7",
+          "name": "I Know Why the Caged Bird Sings",
+          "topics": [
+            "I Know Why the Caged Bird Sings · themes and interpretation",
+            "I Know Why the Caged Bird Sings · close reading and language"
+          ]
+        },
+        {
+          "id": "dover-beach-93240f",
+          "name": "Dover Beach",
+          "topics": [
+            "Dover Beach · themes and interpretation",
+            "Dover Beach · close reading and language"
+          ]
+        }
+      ]
+    }
+  ]
+}

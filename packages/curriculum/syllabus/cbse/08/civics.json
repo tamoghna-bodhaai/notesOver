@@ -1,0 +1,55 @@
+{
+  "board": "cbse",
+  "grade": 8,
+  "stage": "middle",
+  "session": "2026-27",
+  "subject": "civics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Social Science · school plan",
+    "url": "https://weblaravelpubitems01.s3.ap-south-1.amazonaws.com/stjosephdibiyapur/local/images/2026-10-27-094908.pdf#page=42"
+  },
+  "units": [
+    {
+      "name": "Civics",
+      "chapters": [
+        {
+          "id": "universal-franchise-and-india-s-electoral-system-0b4cae",
+          "name": "Universal Franchise and India’s Electoral System",
+          "topics": [
+            "Voting rights",
+            "Electoral process"
+          ]
+        },
+        {
+          "id": "the-parliamentary-system-46c904",
+          "name": "The Parliamentary System",
+          "topics": [
+            "Legislature",
+            "Executive"
+          ]
+        },
+        {
+          "id": "the-role-of-the-judiciary-in-our-society-4ed5fc",
+          "name": "The Role of the Judiciary in Our Society",
+          "topics": [
+            "Court hierarchy",
+            "Access to justice"
+          ]
+        },
+        {
+          "id": "citizenship-rights-and-duties-0d7d65",
+          "name": "Citizenship, Rights and Duties",
+          "topics": [
+            "Fundamental rights",
+            "Civic duties"
+          ]
+        }
+      ]
+    }
+  ]
+}

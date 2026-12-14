@@ -1,6 +1,27 @@
 /** One vocabulary for the whole app: what teachers read for boards, subjects and video options. */
 export const BOARD_LABEL: Record<string, string> = { competitive: "Competitive", cbse: "CBSE", cisce: "ICSE / ISC", wbbse: "West Bengal (WBBSE)", wbchse: "West Bengal (WBCHSE)" };
-export const SUBJECT_LABEL: Record<string, string> = { mathematics: "Maths", science: "Science", physics: "Physics", chemistry: "Chemistry", biology: "Biology", "physical-science": "Physical Science", "life-science": "Life Science" };
+export const SUBJECT_LABEL: Record<string, string> = { mathematics: "Maths", science: "Science", physics: "Physics", chemistry: "Chemistry", biology: "Biology", "physical-science": "Physical Science", "life-science": "Life Science",
+  "english": "English",
+  "english-a": "English A",
+  "bengali": "Bengali",
+  "bengali-b": "Bengali B",
+  "hindi": "Hindi",
+  "hindi-b": "Hindi B",
+  "sanskrit": "Sanskrit",
+  "social-science": "Social Science",
+  "history": "History",
+  "geography": "Geography",
+  "civics": "Civics",
+  "economics": "Economics",
+  "computer-applications": "Computer Applications",
+  "computer-science": "Computer Science",
+  "political-science": "Political Science",
+  "accountancy": "Accountancy",
+  "business-studies": "Business Studies",
+  "psychology": "Psychology",
+  "sociology": "Sociology",
+  "physical-education": "Physical Education",
+};
 export const LENGTH_LABEL: Record<string, string> = { short: "Quick", medium: "Standard", deep: "Deep dive" };
 export const LENGTH_HINT: Record<string, string> = { short: "~2 min", medium: "~4 min", deep: "~7 min" };
 export const STYLE_LABEL: Record<string, string> = { intuitive: "Intuitive", rigorous: "Rigorous" };

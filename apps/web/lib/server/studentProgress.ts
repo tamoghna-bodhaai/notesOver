@@ -41,7 +41,8 @@ export async function saveStudentProgress(lessonId: string, studentId: string, p
     target: [table.lessonId, table.studentId],
     set: { progress: sql`${table.progress} || excluded.progress || jsonb_build_object(
       'responses', coalesce(${table.progress}->'responses', '{}') || coalesce(excluded.progress->'responses', '{}'),
-      'watched', coalesce(${table.progress}->'watched', '{}') || coalesce(excluded.progress->'watched', '{}')
+      'watched', coalesce(${table.progress}->'watched', '{}') || coalesce(excluded.progress->'watched', '{}'),
+      'played', coalesce(${table.progress}->'played', '{}') || coalesce(excluded.progress->'played', '{}')
     )` },
   });
 }

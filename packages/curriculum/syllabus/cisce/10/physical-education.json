@@ -1,0 +1,110 @@
+{
+  "board": "cisce",
+  "grade": 10,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "physical-education",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/29.-ICSE-Physical-Education_25.pdf"
+  },
+  "units": [
+    {
+      "name": "Theory",
+      "chapters": [
+        {
+          "id": "human-growth-8b5372",
+          "name": "Human Growth",
+          "topics": [
+            "Stages",
+            "Factors"
+          ]
+        },
+        {
+          "id": "physical-education-9a5c1a",
+          "name": "Physical Education",
+          "topics": [
+            "Objectives",
+            "Body types"
+          ]
+        },
+        {
+          "id": "physical-fitness-490dfa",
+          "name": "Physical Fitness",
+          "topics": [
+            "Components",
+            "Testing"
+          ]
+        },
+        {
+          "id": "sports-training-0ae09a",
+          "name": "Sports Training",
+          "topics": [
+            "Methods",
+            "Safety in sport"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Games · options",
+      "chapters": [
+        {
+          "id": "cricket-1fae88",
+          "name": "Cricket",
+          "topics": [
+            "Rules",
+            "Skills"
+          ]
+        },
+        {
+          "id": "football-1700c5",
+          "name": "Football",
+          "topics": [
+            "Rules",
+            "Positions"
+          ]
+        },
+        {
+          "id": "hockey-740b82",
+          "name": "Hockey",
+          "topics": [
+            "Rules",
+            "Skills"
+          ]
+        },
+        {
+          "id": "basketball-02dd71",
+          "name": "Basketball",
+          "topics": [
+            "Rules",
+            "Techniques"
+          ]
+        },
+        {
+          "id": "volleyball-98c179",
+          "name": "Volleyball",
+          "topics": [
+            "Rotation",
+            "Scoring"
+          ]
+        },
+        {
+          "id": "badminton-60c64a",
+          "name": "Badminton",
+          "topics": [
+            "Service",
+            "Scoring"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

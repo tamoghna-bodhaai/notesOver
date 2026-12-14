@@ -1,0 +1,63 @@
+{
+  "board": "cbse",
+  "grade": 10,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "economics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Social Science · CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/SocialScience_SecP1X_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Economics",
+      "chapters": [
+        {
+          "id": "development-4cbd8a",
+          "name": "Development",
+          "topics": [
+            "Income and public facilities",
+            "Sustainability"
+          ]
+        },
+        {
+          "id": "sectors-of-the-indian-economy-c2e827",
+          "name": "Sectors of the Indian Economy",
+          "topics": [
+            "Sectoral employment",
+            "Organised and unorganised work"
+          ]
+        },
+        {
+          "id": "money-and-credit-233fdd",
+          "name": "Money and Credit",
+          "topics": [
+            "Banks and deposits",
+            "Self-help groups"
+          ]
+        },
+        {
+          "id": "globalisation-and-the-indian-economy-ae9e81",
+          "name": "Globalisation and the Indian Economy",
+          "topics": [
+            "Trade and multinational firms",
+            "Enablers of globalisation"
+          ]
+        },
+        {
+          "id": "consumer-rights-6056f9",
+          "name": "Consumer Rights (project)",
+          "topics": [
+            "Consumer awareness project",
+            "Redressal mechanisms"
+          ]
+        }
+      ]
+    }
+  ]
+}

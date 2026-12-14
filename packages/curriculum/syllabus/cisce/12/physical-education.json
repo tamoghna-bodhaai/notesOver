@@ -1,0 +1,73 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "physical-education",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/30.-ISC-Physical-Education.pdf"
+  },
+  "units": [
+    {
+      "name": "Physical Education",
+      "chapters": [
+        {
+          "id": "sociological-aspects-12fcf5",
+          "name": "Sociological Aspects",
+          "topics": [
+            "Culture",
+            "Social integration"
+          ]
+        },
+        {
+          "id": "training-methods-e369d2",
+          "name": "Training Methods",
+          "topics": [
+            "Conditioning",
+            "Warm-up and recovery"
+          ]
+        },
+        {
+          "id": "career-aspects-b4b068",
+          "name": "Career Aspects",
+          "topics": [
+            "Institutions",
+            "Career paths"
+          ]
+        },
+        {
+          "id": "competitions-and-tournaments-1bc05a",
+          "name": "Competitions and Tournaments",
+          "topics": [
+            "Fixtures",
+            "Organisation"
+          ]
+        },
+        {
+          "id": "health-education-4311b4",
+          "name": "Health Education",
+          "topics": [
+            "Community health",
+            "Disability and rehabilitation"
+          ]
+        },
+        {
+          "id": "sports-injuries-and-first-aid-0c5954",
+          "name": "Sports Injuries and First Aid",
+          "topics": [
+            "Classification",
+            "Prevention"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

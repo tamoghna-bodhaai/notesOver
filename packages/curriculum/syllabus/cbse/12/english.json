@@ -1,0 +1,207 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/English_core_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "English Core · Flamingo · Prose",
+      "chapters": [
+        {
+          "id": "the-last-lesson-ca0791",
+          "name": "The Last Lesson",
+          "topics": [
+            "Franz and M. Hamel",
+            "Language and identity"
+          ]
+        },
+        {
+          "id": "lost-spring-772dd0",
+          "name": "Lost Spring",
+          "topics": [
+            "Saheb and ragpicking",
+            "Mukesh and the glass industry"
+          ]
+        },
+        {
+          "id": "deep-water-217e1c",
+          "name": "Deep Water",
+          "topics": [
+            "Douglas’s experience at the YMCA pool",
+            "Learning to overcome fear"
+          ]
+        },
+        {
+          "id": "the-rattrap-228a5f",
+          "name": "The Rattrap",
+          "topics": [
+            "The peddler’s metaphor for temptation",
+            "Edla’s trust and the Christmas gift"
+          ]
+        },
+        {
+          "id": "indigo-1c7afe",
+          "name": "Indigo",
+          "topics": [
+            "The Champaran sharecroppers and the indigo contract",
+            "Gandhi’s civil disobedience and the settlement"
+          ]
+        },
+        {
+          "id": "poets-and-pancakes-7fbf7c",
+          "name": "Poets and Pancakes",
+          "topics": [
+            "Poets and Pancakes · themes and interpretation",
+            "Poets and Pancakes · close reading and language"
+          ]
+        },
+        {
+          "id": "the-interview-870a36",
+          "name": "The Interview",
+          "topics": [
+            "The Interview · themes and interpretation",
+            "The Interview · close reading and language"
+          ]
+        },
+        {
+          "id": "going-places-d063a3",
+          "name": "Going Places",
+          "topics": [
+            "Going Places · themes and interpretation",
+            "Going Places · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flamingo · Poetry",
+      "chapters": [
+        {
+          "id": "my-mother-at-sixty-six-18a32a",
+          "name": "My Mother at Sixty-Six",
+          "topics": [
+            "My Mother at Sixty-Six · themes and interpretation",
+            "My Mother at Sixty-Six · close reading and language"
+          ]
+        },
+        {
+          "id": "keeping-quiet-3094f2",
+          "name": "Keeping Quiet",
+          "topics": [
+            "Keeping Quiet · themes and interpretation",
+            "Keeping Quiet · close reading and language"
+          ]
+        },
+        {
+          "id": "a-thing-of-beauty-5820b8",
+          "name": "A Thing of Beauty",
+          "topics": [
+            "A Thing of Beauty · themes and interpretation",
+            "A Thing of Beauty · close reading and language"
+          ]
+        },
+        {
+          "id": "a-roadside-stand-45b9d2",
+          "name": "A Roadside Stand",
+          "topics": [
+            "A Roadside Stand · themes and interpretation",
+            "A Roadside Stand · close reading and language"
+          ]
+        },
+        {
+          "id": "aunt-jennifer-s-tigers-70b1fa",
+          "name": "Aunt Jennifer’s Tigers",
+          "topics": [
+            "Aunt Jennifer’s Tigers · themes and interpretation",
+            "Aunt Jennifer’s Tigers · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vistas",
+      "chapters": [
+        {
+          "id": "the-third-level-ed6d1f",
+          "name": "The Third Level",
+          "topics": [
+            "Charley’s search for Galesburg",
+            "Sam’s letter and the boundary between fantasy and reality"
+          ]
+        },
+        {
+          "id": "the-tiger-king-5e599a",
+          "name": "The Tiger King",
+          "topics": [
+            "The astrologer’s prophecy",
+            "The irony of the wooden tiger"
+          ]
+        },
+        {
+          "id": "journey-to-the-end-of-the-earth-802dac",
+          "name": "Journey to the End of the Earth",
+          "topics": [
+            "Journey to the End of the Earth · themes and interpretation",
+            "Journey to the End of the Earth · close reading and language"
+          ]
+        },
+        {
+          "id": "the-enemy-85a5b9",
+          "name": "The Enemy",
+          "topics": [
+            "The Enemy · themes and interpretation",
+            "The Enemy · close reading and language"
+          ]
+        },
+        {
+          "id": "on-the-face-of-it-74daa7",
+          "name": "On the Face of It",
+          "topics": [
+            "On the Face of It · themes and interpretation",
+            "On the Face of It · close reading and language"
+          ]
+        },
+        {
+          "id": "memories-of-childhood-d9471c",
+          "name": "Memories of Childhood",
+          "topics": [
+            "The Cutting of My Long Hair",
+            "We Too Are Human Beings"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Language",
+      "chapters": [
+        {
+          "id": "reading-047c0f",
+          "name": "Reading",
+          "topics": [
+            "Unseen passages",
+            "Case-based comprehension"
+          ]
+        },
+        {
+          "id": "writing-72f571",
+          "name": "Writing",
+          "topics": [
+            "Notice and invitation",
+            "Letters and replies",
+            "Article and report"
+          ]
+        }
+      ]
+    }
+  ]
+}

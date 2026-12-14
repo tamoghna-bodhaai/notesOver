@@ -1,0 +1,288 @@
+{
+  "board": "cbse",
+  "grade": 10,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/English_LL_SecP1_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "First Flight · Prose",
+      "chapters": [
+        {
+          "id": "a-letter-to-god-99c66c",
+          "name": "A Letter to God",
+          "topics": [
+            "Lencho’s faith",
+            "Irony in the post office"
+          ]
+        },
+        {
+          "id": "nelson-mandela-long-walk-to-freedom-249042",
+          "name": "Nelson Mandela — Long Walk to Freedom",
+          "topics": [
+            "The inauguration",
+            "Freedom and responsibility"
+          ]
+        },
+        {
+          "id": "stories-about-flying-0fffc6",
+          "name": "Stories About Flying",
+          "topics": [
+            "His First Flight",
+            "The Black Aeroplane"
+          ]
+        },
+        {
+          "id": "from-the-diary-of-anne-frank-ab24bc",
+          "name": "From the Diary of Anne Frank",
+          "topics": [
+            "From the Diary of Anne Frank · themes and interpretation",
+            "From the Diary of Anne Frank · close reading and language"
+          ]
+        },
+        {
+          "id": "glimpses-of-india-6af3bf",
+          "name": "Glimpses of India",
+          "topics": [
+            "A Baker from Goa",
+            "Coorg",
+            "Tea from Assam"
+          ]
+        },
+        {
+          "id": "mijbil-the-otter-c69778",
+          "name": "Mijbil the Otter",
+          "topics": [
+            "Mijbil the Otter · themes and interpretation",
+            "Mijbil the Otter · close reading and language"
+          ]
+        },
+        {
+          "id": "madam-rides-the-bus-7722e4",
+          "name": "Madam Rides the Bus",
+          "topics": [
+            "Madam Rides the Bus · themes and interpretation",
+            "Madam Rides the Bus · close reading and language"
+          ]
+        },
+        {
+          "id": "the-sermon-at-benares-d3be70",
+          "name": "The Sermon at Benares",
+          "topics": [
+            "The Sermon at Benares · themes and interpretation",
+            "The Sermon at Benares · close reading and language"
+          ]
+        },
+        {
+          "id": "the-proposal-bb5078",
+          "name": "The Proposal",
+          "topics": [
+            "The Proposal · themes and interpretation",
+            "The Proposal · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "First Flight · Poetry",
+      "chapters": [
+        {
+          "id": "dust-of-snow-53ea25",
+          "name": "Dust of Snow",
+          "topics": [
+            "Dust of Snow · themes and interpretation",
+            "Dust of Snow · close reading and language"
+          ]
+        },
+        {
+          "id": "fire-and-ice-ed7aec",
+          "name": "Fire and Ice",
+          "topics": [
+            "Fire and Ice · themes and interpretation",
+            "Fire and Ice · close reading and language"
+          ]
+        },
+        {
+          "id": "a-tiger-in-the-zoo-779b18",
+          "name": "A Tiger in the Zoo",
+          "topics": [
+            "A Tiger in the Zoo · themes and interpretation",
+            "A Tiger in the Zoo · close reading and language"
+          ]
+        },
+        {
+          "id": "how-to-tell-wild-animals-61bc82",
+          "name": "How to Tell Wild Animals",
+          "topics": [
+            "How to Tell Wild Animals · themes and interpretation",
+            "How to Tell Wild Animals · close reading and language"
+          ]
+        },
+        {
+          "id": "the-ball-poem-512c63",
+          "name": "The Ball Poem",
+          "topics": [
+            "The Ball Poem · themes and interpretation",
+            "The Ball Poem · close reading and language"
+          ]
+        },
+        {
+          "id": "amanda-9dbc60",
+          "name": "Amanda!",
+          "topics": [
+            "Amanda! · themes and interpretation",
+            "Amanda! · close reading and language"
+          ]
+        },
+        {
+          "id": "the-trees-27ec1c",
+          "name": "The Trees",
+          "topics": [
+            "The Trees · themes and interpretation",
+            "The Trees · close reading and language"
+          ]
+        },
+        {
+          "id": "fog-869238",
+          "name": "Fog",
+          "topics": [
+            "Fog · themes and interpretation",
+            "Fog · close reading and language"
+          ]
+        },
+        {
+          "id": "the-tale-of-custard-the-dragon-7ed294",
+          "name": "The Tale of Custard the Dragon",
+          "topics": [
+            "The Tale of Custard the Dragon · themes and interpretation",
+            "The Tale of Custard the Dragon · close reading and language"
+          ]
+        },
+        {
+          "id": "for-anne-gregory-0de5a8",
+          "name": "For Anne Gregory",
+          "topics": [
+            "For Anne Gregory · themes and interpretation",
+            "For Anne Gregory · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Footprints Without Feet",
+      "chapters": [
+        {
+          "id": "a-triumph-of-surgery-871ec5",
+          "name": "A Triumph of Surgery",
+          "topics": [
+            "A Triumph of Surgery · themes and interpretation",
+            "A Triumph of Surgery · close reading and language"
+          ]
+        },
+        {
+          "id": "the-thief-s-story-87bcf4",
+          "name": "The Thief’s Story",
+          "topics": [
+            "The Thief’s Story · themes and interpretation",
+            "The Thief’s Story · close reading and language"
+          ]
+        },
+        {
+          "id": "the-midnight-visitor-df5fee",
+          "name": "The Midnight Visitor",
+          "topics": [
+            "The Midnight Visitor · themes and interpretation",
+            "The Midnight Visitor · close reading and language"
+          ]
+        },
+        {
+          "id": "a-question-of-trust-e2e7e7",
+          "name": "A Question of Trust",
+          "topics": [
+            "A Question of Trust · themes and interpretation",
+            "A Question of Trust · close reading and language"
+          ]
+        },
+        {
+          "id": "footprints-without-feet-ce2cb4",
+          "name": "Footprints Without Feet",
+          "topics": [
+            "Footprints Without Feet · themes and interpretation",
+            "Footprints Without Feet · close reading and language"
+          ]
+        },
+        {
+          "id": "the-making-of-a-scientist-5fa6d4",
+          "name": "The Making of a Scientist",
+          "topics": [
+            "The Making of a Scientist · themes and interpretation",
+            "The Making of a Scientist · close reading and language"
+          ]
+        },
+        {
+          "id": "the-necklace-1e4252",
+          "name": "The Necklace",
+          "topics": [
+            "The Necklace · themes and interpretation",
+            "The Necklace · close reading and language"
+          ]
+        },
+        {
+          "id": "bholi-3878d0",
+          "name": "Bholi",
+          "topics": [
+            "Bholi · themes and interpretation",
+            "Bholi · close reading and language"
+          ]
+        },
+        {
+          "id": "the-book-that-saved-the-earth-a5b913",
+          "name": "The Book that Saved the Earth",
+          "topics": [
+            "The Book that Saved the Earth · themes and interpretation",
+            "The Book that Saved the Earth · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Language and Literature",
+      "chapters": [
+        {
+          "id": "reading-a06839",
+          "name": "Reading",
+          "topics": [
+            "Discursive passage",
+            "Case-based passage"
+          ]
+        },
+        {
+          "id": "grammar-81d348",
+          "name": "Grammar",
+          "topics": [
+            "Determiners and tenses",
+            "Modals and subject–verb agreement",
+            "Reported speech"
+          ]
+        },
+        {
+          "id": "writing-6d1b64",
+          "name": "Writing",
+          "topics": [
+            "Formal letter",
+            "Analytical paragraph"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "bengali",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Prescribed books · 2028",
+    "url": "https://cisce.org/wp-content/uploads/2026/01/40.-Appendix-I-List-of-Prescribed-Textbooks.pdf"
+  },
+  "units": [
+    {
+      "name": "ISC · Book options",
+      "chapters": [
+        {
+          "id": "text-889433",
+          "name": "কোনি",
+          "topics": [
+            "কোনি — মূলভাব ও প্রেক্ষাপট",
+            "কোনি — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-93d2ba",
+          "name": "মুকুট",
+          "topics": [
+            "মুকুট — মূলভাব ও প্রেক্ষাপট",
+            "মুকুট — ভাষা ও শৈলী"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "গদ্য সংকলন",
+      "chapters": [
+        {
+          "id": "text-2034f3",
+          "name": "ঠাকুরদা",
+          "topics": [
+            "ঠাকুরদা — মূলভাব ও প্রেক্ষাপট",
+            "ঠাকুরদা — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-57b5ff",
+          "name": "জোড়াসাঁকোর ধারে",
+          "topics": [
+            "জোড়াসাঁকোর ধারে — মূলভাব ও প্রেক্ষাপট",
+            "জোড়াসাঁকোর ধারে — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-c02883",
+          "name": "তাসের ঘর",
+          "topics": [
+            "তাসের ঘর — মূলভাব ও প্রেক্ষাপট",
+            "তাসের ঘর — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-9a146f",
+          "name": "অনাচার",
+          "topics": [
+            "অনাচার — মূলভাব ও প্রেক্ষাপট",
+            "অনাচার — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-f3eabf",
+          "name": "রেকর্ড",
+          "topics": [
+            "রেকর্ড — মূলভাব ও প্রেক্ষাপট",
+            "রেকর্ড — ভাষা ও শৈলী"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "কবিতা সংকলন",
+      "chapters": [
+        {
+          "id": "text-3d1f0e",
+          "name": "ওরা কাজ করে",
+          "topics": [
+            "ওরা কাজ করে — মূলভাব ও প্রেক্ষাপট",
+            "ওরা কাজ করে — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-f9c1ee",
+          "name": "পুব-পশ্চিম",
+          "topics": [
+            "পুব-পশ্চিম — মূলভাব ও প্রেক্ষাপট",
+            "পুব-পশ্চিম — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-bac8f0",
+          "name": "বনলতা সেন",
+          "topics": [
+            "বনলতা সেন — মূলভাব ও প্রেক্ষাপট",
+            "বনলতা সেন — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-69115e",
+          "name": "বর্ণপরিচয়",
+          "topics": [
+            "বর্ণপরিচয় — মূলভাব ও প্রেক্ষাপট",
+            "বর্ণপরিচয় — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-39cea1",
+          "name": "সালোমনের মা",
+          "topics": [
+            "সালোমনের মা — মূলভাব ও প্রেক্ষাপট",
+            "সালোমনের মা — ভাষা ও শৈলী"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

@@ -1,0 +1,124 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "political-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · POLS",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/POLS.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "political-science-fd5710",
+          "name": "Political Science",
+          "topics": [
+            "Scope",
+            "Methods"
+          ]
+        },
+        {
+          "id": "state-4f4eae",
+          "name": "State",
+          "topics": [
+            "Elements",
+            "Sovereignty"
+          ]
+        },
+        {
+          "id": "citizenship-3f11ee",
+          "name": "Citizenship",
+          "topics": [
+            "Acquisition",
+            "Rights"
+          ]
+        },
+        {
+          "id": "constitutions-ed4747",
+          "name": "Constitutions",
+          "topics": [
+            "Types",
+            "Functions"
+          ]
+        },
+        {
+          "id": "making-the-indian-constitution-dab1c3",
+          "name": "Making the Indian Constitution",
+          "topics": [
+            "Assembly",
+            "Preamble"
+          ]
+        },
+        {
+          "id": "constitutional-features-cc935b",
+          "name": "Constitutional Features",
+          "topics": [
+            "Rights",
+            "Directive principles"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "law-75bfe1",
+          "name": "Law",
+          "topics": [
+            "Sources",
+            "Classification"
+          ]
+        },
+        {
+          "id": "nationality-b0ff3a",
+          "name": "Nationality",
+          "topics": [
+            "Nation",
+            "Nationalism"
+          ]
+        },
+        {
+          "id": "political-ideologies-5bd122",
+          "name": "Political Ideologies",
+          "topics": [
+            "Basic principles",
+            "Comparing ideologies"
+          ]
+        },
+        {
+          "id": "gandhism-0c67de",
+          "name": "Gandhism",
+          "topics": [
+            "Satyagraha and non-violence",
+            "Trusteeship"
+          ]
+        },
+        {
+          "id": "democracy-0cb55d",
+          "name": "Democracy",
+          "topics": [
+            "Direct",
+            "Indirect"
+          ]
+        },
+        {
+          "id": "elections-4bb5e9",
+          "name": "Elections",
+          "topics": [
+            "First past the post",
+            "Representation"
+          ]
+        }
+      ]
+    }
+  ]
+}

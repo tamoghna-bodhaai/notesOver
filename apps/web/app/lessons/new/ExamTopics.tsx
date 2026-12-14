@@ -2,6 +2,8 @@
 
 import { ExamFormat } from "./ExamFormat";
 import { useState } from "react";
+import { ChapterCard, TopicRow, type ChapterItem, type Picker } from "@/app/topics/TopicList";
+import { subtopicKey, topicKey } from "@/lib/lessonOrder";
 import { examOutline, examSelection, jeePapers } from "@/lib/exam-outline";
 
 const references: Record<string, string> = {
@@ -40,7 +42,7 @@ const referenceLabels: Record<string, string> = {
   "CLAT UG": "2027 syllabus",
 };
 
-export function ExamTopics({ exam, onChange }: { exam: string; onChange: (keys: Set<string>) => void }) {
+export function ExamTopics({ exam, type, onChange }: { exam: string; type: string; onChange: (keys: Set<string>) => void }) {
   const reference = references[exam] ?? (["IOQM", "RMO", "INMO", "NSEP", "NSEC", "NSEB", "NSEA", "NSEJS",
     "INPhO", "INChO", "INBO", "INAO", "INJSO"].includes(exam) ? "https://olympiads.hbcse.tifr.res.in/syllabus/" : undefined);
   const [search, setSearch] = useState("");
@@ -48,7 +50,11 @@ export function ExamTopics({ exam, onChange }: { exam: string; onChange: (keys: 
   const [extra, setExtra] = useState("");
   const query = search.trim().toLowerCase();
   const [paper, setPaper] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
+  const [closedResults, setClosedResults] = useState<string[]>([]);
   const sections = examOutline(exam, query, paper);
+  const full = new Map(examOutline(exam, "", paper).map(section => [section.id, section]));
+  const context = { board: "competitive", boardLabel: "Competitive", grade: 0, subject: type, subjectId: type, exam };
   function toggle(name: string) {
     const next = new Set(checked);
     if (next.has(name)) next.delete(name);
@@ -73,42 +79,56 @@ export function ExamTopics({ exam, onChange }: { exam: string; onChange: (keys: 
       <option value="">All papers</option>
       {Object.keys(jeePapers).map(label => <option key={label}>{label}</option>)}
     </select>}
-    <p className="t-small text-fg2">Expand a topic to pick subtopics. Each checkbox creates a separate video.</p>
+    <p className="t-small text-fg2">Ticking a topic adds its overview and all its subtopics. Each one becomes a separate video.</p>
     <input type="search" aria-label="Search syllabus" placeholder="Search subjects, topics and subtopics"
-      className="h-10 rounded-lg border border-subtle bg-surface px-3" value={search} onChange={e => setSearch(e.target.value)} />
+      className="w-full h-10 px-3.5 rounded-[8px] border border-subtle bg-surface t-small placeholder:text-fg3 focus:outline-none focus:border-fg3"
+      value={search} onChange={e => { setSearch(e.target.value); setClosedResults([]); }} />
     {checked.size > 0 && <details className="rounded-lg border border-subtle p-3">
       <summary className="cursor-pointer t-small">{checked.size} selected across all filters · Review</summary>
       {[...checked].map(name => <button type="button" key={name} className="block text-left t-small py-2 text-blue"
         aria-label={`Remove ${name}`} onClick={() => toggle(name)}>× {name}</button>)}
     </details>}
     {!sections.length && <p role="status">No matches. Try another term or add your own below.</p>}
-    {sections.map(({ id, title, topics }) => {
-      const count = [...checked].filter(key => key.startsWith(title + " — ")).length;
-      return <details key={id + Boolean(query)} open={Boolean(query)}
-        className="rounded-xl border border-subtle bg-surface px-4">
-        <summary className="cursor-pointer py-3 font-medium">{title}
-          <span className="ml-2 t-small text-fg2">{topics.length} {topics.length === 1 ? "topic" : "topics"}{count ? ` · ${count} selected` : ""}</span>
-        </summary>
-        {topics.map(({ name, topic, items }) => <div key={name} className="flex gap-3 border-t border-subtle py-3">
-          <input type="checkbox" className="mt-1 size-4 shrink-0" aria-label={`${name} overview`}
-            checked={checked.has(name)} onChange={() => toggle(name)} />
-          <details className="flex-1" open={Boolean(query)}>
-            <summary className="cursor-pointer t-small">{topic}
-              <span className="ml-2 text-fg2">{items.length} {items.length === 1 ? "subtopic" : "subtopics"}</span>
-            </summary>
-            <div className="grid sm:grid-cols-2 gap-x-4 pt-2">
-              {items.map(child => {
-                const key = name + " — " + child;
-                return <label key={key} className="flex cursor-pointer gap-2 py-2 t-small">
-                  <input type="checkbox" className="size-4 shrink-0" checked={checked.has(key)} onChange={() => toggle(key)} />
-                  {child}
-                </label>;
-              })}
-            </div>
-          </details>
-        </div>)}
-      </details>;
-    })}
+    <ul className="flex flex-col gap-2">
+      {sections.map(({ id, title, topics }) => {
+        const chapter: ChapterItem = { id, name: title, formative: false,
+          topics: full.get(id)!.topics.map(({ topic, items }) => ({ name: topic, subtopics: items })) };
+        // The shared rows use keys local to a card; a selection here is stored as its full "Subject — Topic — Subtopic" path.
+        const paths = new Map(chapter.topics.flatMap(topic => {
+          const path = `${title} — ${topic.name}`;
+          return [[topicKey(topic.name), path] as const,
+            ...topic.subtopics.map(name => [subtopicKey(topic.name, name), `${path} — ${name}`] as const)];
+        }));
+        const picker: Picker = {
+          chapterId: id,
+          picked: new Set([...paths].filter(([, path]) => checked.has(path)).map(([key]) => key)),
+          toggle: (_, keys) => {
+            const names = keys.map(key => paths.get(key)!);
+            const all = names.every(name => checked.has(name));
+            const next = new Set(checked);
+            for (const name of names) {
+              if (all) next.delete(name);
+              else next.add(name);
+            }
+            update(next, extra);
+          },
+        };
+        const isOpen = query ? !closedResults.includes(id) : open === id;
+        // No select-all per subject: a whole subject can exceed the number of videos a lesson holds.
+        return <ChapterCard key={id} name={title} meta={`${topics.length} topic${topics.length === 1 ? "" : "s"}`}
+          count={picker.picked.size} open={isOpen}
+          onToggle={() => {
+            if (query) setClosedResults(closed => isOpen ? [...closed, id] : closed.filter(x => x !== id));
+            else setOpen(isOpen ? null : id);
+          }}>
+          {topics.map(({ topic: name, items }) => {
+            const topic = chapter.topics.find(t => t.name === name)!;
+            return <TopicRow key={name} topic={topic} subtopics={items} chapter={chapter} context={context} picker={picker}
+              reveal={items.length < topic.subtopics.length ? query : undefined} initiallyOpen={false} />;
+          })}
+        </ChapterCard>;
+      })}
+    </ul>
     <label className="grid gap-2">
       <span>Additional topics (optional)</span>
       <span className="t-small text-fg2">Enter one topic per line. Each selected or added topic gets its own video.</span>

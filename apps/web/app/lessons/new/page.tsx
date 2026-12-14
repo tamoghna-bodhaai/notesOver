@@ -19,7 +19,7 @@ const BOARDS: { id: BoardId; label: string }[] = [
 ];
 const GRADES = [8, 9, 10, 11, 12];
 import { SUBJECT_LABEL } from "@/lib/labels";
-const ORDER = ["physics", "chemistry", "mathematics", "biology", "science", "physical-science", "life-science"];
+const ORDER = Array.from(new Set(["physics", "chemistry", "mathematics", "biology", "science", "physical-science", "life-science", ...Object.keys(SUBJECT_LABEL)]));
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 /** Lesson builder, step 1: the syllabus browser (/topics redirects here), with topics to tick and Quick video per topic. */
@@ -70,7 +70,18 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
   const initial = chapter && selected ? { chapterId: chapter.id, ...selected } : undefined;
   const selectedUnits = initial && unit && chapter ? [{ ...unit, chapters: [chapter] }] : units;
   const competitive = one("section") === "competitive";
-  const subjectLabel = SUBJECT_LABEL[subject] ?? subject;
+  function courseLabel(id: string) {
+    const label = SUBJECT_LABEL[id] ?? id;
+    if (board === "cbse" && grade === 8 && id === "computer-applications")
+      return "Computational Thinking & AI";
+    if (board === "wbchse" && ["english", "bengali", "hindi"].includes(id))
+      return label + (id === "english" ? " B" : " A");
+    if (board === "cbse" && grade === 10 && id === "hindi") return "Hindi A";
+    if (board === "cbse" && grade >= 11 && ["english", "hindi", "sanskrit"].includes(id))
+      return label + " Core";
+    return label;
+  }
+  const subjectLabel = courseLabel(subject);
 
   return (
     <div className="w-full max-w-[920px] mx-auto pt-6 md:pt-10 pb-20">
@@ -110,13 +121,13 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
         <Row label="Class">
           {GRADES.map((g) => <Chip key={g} href={href({ grade: g })} active={g === grade}>{g}</Chip>)}
         </Row>
-        <Row label="Subject">{subjects.map((s) => <Chip key={s} href={href({ subject: s })} active={s === subject}>{SUBJECT_LABEL[s] ?? s}</Chip>)}</Row>
+        <Row label="Subject">{subjects.map((s) => <Chip key={s} href={href({ subject: s })} active={s === subject}>{courseLabel(s)}</Chip>)}</Row>
       </div></details>}
       {syllabus ? (
         <>
           {!material && <p className="mt-6 t-small text-fg3">
-            {certificate} Class {grade} · {syllabus.status === "wip" ? "Draft topics" : `${syllabus.session} syllabus`} ·{" "}
-            <a href={syllabus.source.url} target="_blank" rel="noreferrer" className="underline hover:text-fg2">{syllabus.status === "wip" ? syllabus.source.title : "official source"}</a>
+            {certificate} Class {grade} · {syllabus.status === "wip" ? (syllabus.source.url ? "Draft topics" : "Practice only") : `${syllabus.session} syllabus`} ·{" "}
+            {syllabus.source.url ? <a href={syllabus.source.url} target="_blank" rel="noreferrer" className="underline hover:text-fg2">{syllabus.status === "wip" ? syllabus.source.title : "official source"}</a> : syllabus.source.title}
           </p>}
           <NewLessonForm material={material} key={`${material?.id ?? ""}-${board}-${grade}-${subject}-${initial?.chapterId ?? ""}-${initial?.keys[0] ?? ""}`}
             board={board} grade={grade} subject={subject} units={selectedUnits} initial={initial} initialSource={source}
@@ -132,7 +143,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <div role="group" aria-label={label} className="flex items-center gap-3 flex-wrap">
       <span className="w-16 t-caption text-fg2 shrink-0" aria-hidden>{label}</span>
-      <div className="flex flex-wrap gap-2">{children}</div>
+      <div className="flex flex-1 min-w-0 flex-wrap gap-2">{children}</div>
     </div>
   );
 }

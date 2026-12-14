@@ -1,0 +1,188 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Geography_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Fundamentals of Physical Geography",
+      "chapters": [
+        {
+          "id": "geography-as-a-discipline-fa117c",
+          "name": "Geography as a Discipline",
+          "topics": [
+            "Branches",
+            "Physical and human geography"
+          ]
+        },
+        {
+          "id": "origin-and-evolution-of-the-earth-aab30b",
+          "name": "Origin and Evolution of the Earth",
+          "topics": [
+            "Origin of planets",
+            "Early Earth"
+          ]
+        },
+        {
+          "id": "interior-of-the-earth-38c480",
+          "name": "Interior of the Earth",
+          "topics": [
+            "Seismic waves",
+            "Volcanoes"
+          ]
+        },
+        {
+          "id": "distribution-of-oceans-and-continents-1c7680",
+          "name": "Distribution of Oceans and Continents",
+          "topics": [
+            "Continental drift",
+            "Plate tectonics"
+          ]
+        },
+        {
+          "id": "geomorphic-processes-51adeb",
+          "name": "Geomorphic Processes",
+          "topics": [
+            "Weathering",
+            "Mass movement"
+          ]
+        },
+        {
+          "id": "landforms-and-their-evolution-3cf1fe",
+          "name": "Landforms and their Evolution",
+          "topics": [
+            "Erosion",
+            "Deposition"
+          ]
+        },
+        {
+          "id": "composition-and-structure-of-atmosphere-13392f",
+          "name": "Composition and Structure of Atmosphere",
+          "topics": [
+            "Gases",
+            "Layers"
+          ]
+        },
+        {
+          "id": "solar-radiation-and-heat-balance-9d4954",
+          "name": "Solar Radiation and Heat Balance",
+          "topics": [
+            "Insolation",
+            "Temperature distribution"
+          ]
+        },
+        {
+          "id": "atmospheric-circulation-4d7bef",
+          "name": "Atmospheric Circulation",
+          "topics": [
+            "Pressure belts",
+            "Cyclones"
+          ]
+        },
+        {
+          "id": "water-in-the-atmosphere-f88c91",
+          "name": "Water in the Atmosphere",
+          "topics": [
+            "Condensation",
+            "Rainfall"
+          ]
+        },
+        {
+          "id": "world-climate-and-climate-change-850864",
+          "name": "World Climate and Climate Change",
+          "topics": [
+            "Classification",
+            "Global warming"
+          ]
+        },
+        {
+          "id": "water-oceans-479532",
+          "name": "Water (Oceans)",
+          "topics": [
+            "Ocean relief",
+            "Salinity"
+          ]
+        },
+        {
+          "id": "movements-of-ocean-water-bff023",
+          "name": "Movements of Ocean Water",
+          "topics": [
+            "Tides",
+            "Currents"
+          ]
+        },
+        {
+          "id": "biodiversity-and-conservation-f213c8",
+          "name": "Biodiversity and Conservation",
+          "topics": [
+            "Ecosystems",
+            "Conservation strategies"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "India — Physical Environment",
+      "chapters": [
+        {
+          "id": "india-location-143fac",
+          "name": "India — Location",
+          "topics": [
+            "Latitude and longitude",
+            "Neighbours"
+          ]
+        },
+        {
+          "id": "structure-and-physiography-fb3bb6",
+          "name": "Structure and Physiography",
+          "topics": [
+            "Himalayas",
+            "Peninsular plateau"
+          ]
+        },
+        {
+          "id": "drainage-system-c71803",
+          "name": "Drainage System",
+          "topics": [
+            "Himalayan rivers",
+            "Peninsular rivers"
+          ]
+        },
+        {
+          "id": "climate-96b9ee",
+          "name": "Climate",
+          "topics": [
+            "Monsoon",
+            "Seasons"
+          ]
+        },
+        {
+          "id": "natural-vegetation-33a416",
+          "name": "Natural Vegetation",
+          "topics": [
+            "Forest types",
+            "Wildlife"
+          ]
+        },
+        {
+          "id": "natural-hazards-and-disasters-cdd683",
+          "name": "Natural Hazards and Disasters",
+          "topics": [
+            "Floods and droughts",
+            "Earthquakes and landslides"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "board": "cisce",
+  "grade": 9,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "sanskrit",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Prescribed books · 2028",
+    "url": "https://cisce.org/wp-content/uploads/2026/04/ICSE-2028-Appendix-I-List-of-Prescribed-Textbooks.pdf"
+  },
+  "units": [
+    {
+      "name": "Prescribed text",
+      "chapters": [
+        {
+          "id": "sanskrit-vani-book-4-a774c8",
+          "name": "Sanskrit Vani — Book 4",
+          "topics": [
+            "Reading and translation",
+            "Vocabulary and grammatical constructions"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

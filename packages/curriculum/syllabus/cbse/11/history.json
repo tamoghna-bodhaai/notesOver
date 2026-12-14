@@ -1,0 +1,79 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/History_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Themes in World History",
+      "chapters": [
+        {
+          "id": "writing-and-city-life-01bdc6",
+          "name": "Writing and City Life",
+          "topics": [
+            "Mesopotamian cities",
+            "Cuneiform and trade"
+          ]
+        },
+        {
+          "id": "an-empire-across-three-continents-2a2eec",
+          "name": "An Empire Across Three Continents",
+          "topics": [
+            "Roman administration",
+            "Labour and economy"
+          ]
+        },
+        {
+          "id": "nomadic-empires-8adfc2",
+          "name": "Nomadic Empires",
+          "topics": [
+            "Genghis Khan",
+            "Mongol expansion"
+          ]
+        },
+        {
+          "id": "the-three-orders-5e41be",
+          "name": "The Three Orders",
+          "topics": [
+            "Clergy and nobility",
+            "Peasant obligations"
+          ]
+        },
+        {
+          "id": "changing-cultural-traditions-24366c",
+          "name": "Changing Cultural Traditions",
+          "topics": [
+            "Humanism and Renaissance art",
+            "Scientific thought"
+          ]
+        },
+        {
+          "id": "displacing-indigenous-peoples-26aa54",
+          "name": "Displacing Indigenous Peoples",
+          "topics": [
+            "Colonisation of North America",
+            "Australia and native communities"
+          ]
+        },
+        {
+          "id": "paths-to-modernisation-2caca7",
+          "name": "Paths to Modernisation",
+          "topics": [
+            "Meiji Japan",
+            "China and Korea"
+          ]
+        }
+      ]
+    }
+  ]
+}

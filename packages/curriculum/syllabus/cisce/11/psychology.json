@@ -1,0 +1,81 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "psychology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/12.-Psychology.pdf"
+  },
+  "units": [
+    {
+      "name": "Psychology",
+      "chapters": [
+        {
+          "id": "the-subject-of-psychology-fc3038",
+          "name": "The Subject of Psychology",
+          "topics": [
+            "Perspectives",
+            "Heredity and environment"
+          ]
+        },
+        {
+          "id": "methods-b89ff0",
+          "name": "Methods",
+          "topics": [
+            "Research designs",
+            "Statistics"
+          ]
+        },
+        {
+          "id": "attention-and-perception-05c548",
+          "name": "Attention and Perception",
+          "topics": [
+            "Attention factors",
+            "Perceptual organisation"
+          ]
+        },
+        {
+          "id": "emotions-and-motivation-dc2fe6",
+          "name": "Emotions and Motivation",
+          "topics": [
+            "Needs",
+            "Emotional processes"
+          ]
+        },
+        {
+          "id": "learning-16e69b",
+          "name": "Learning",
+          "topics": [
+            "Conditioning",
+            "Cognitive learning"
+          ]
+        },
+        {
+          "id": "remembering-and-forgetting-94122d",
+          "name": "Remembering and Forgetting",
+          "topics": [
+            "Memory stages",
+            "Forgetting theories"
+          ]
+        },
+        {
+          "id": "thinking-and-creativity-c71225",
+          "name": "Thinking and Creativity",
+          "topics": [
+            "Problem solving",
+            "Reasoning"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

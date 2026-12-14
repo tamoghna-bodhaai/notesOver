@@ -1,0 +1,92 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "accountancy",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · ACCT",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/ACCT.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "theory-base-of-accounting-18430a",
+          "name": "Theory Base of Accounting",
+          "topics": [
+            "Concepts",
+            "Accounting standards"
+          ]
+        },
+        {
+          "id": "fundamental-accounting-process-i-a547b0",
+          "name": "Fundamental Accounting Process I",
+          "topics": [
+            "Journal and ledger",
+            "Trial balance"
+          ]
+        },
+        {
+          "id": "reserves-and-provisions-24b6d4",
+          "name": "Reserves and Provisions",
+          "topics": [
+            "Types",
+            "Distinctions"
+          ]
+        },
+        {
+          "id": "bills-of-exchange-d798d3",
+          "name": "Bills of Exchange",
+          "topics": [
+            "Drawing and acceptance",
+            "Dishonour"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "fundamental-accounting-process-ii-9aee41",
+          "name": "Fundamental Accounting Process II",
+          "topics": [
+            "Bank reconciliation",
+            "Depreciation"
+          ]
+        },
+        {
+          "id": "sole-proprietorship-3a3480",
+          "name": "Sole Proprietorship",
+          "topics": [
+            "Final accounts",
+            "Adjustments"
+          ]
+        },
+        {
+          "id": "non-profit-organisations-881180",
+          "name": "Non-profit Organisations",
+          "topics": [
+            "Receipts and payments",
+            "Income and expenditure"
+          ]
+        },
+        {
+          "id": "incomplete-records-5c1e16",
+          "name": "Incomplete Records",
+          "topics": [
+            "Statement of affairs",
+            "Profit calculation"
+          ]
+        }
+      ]
+    }
+  ]
+}

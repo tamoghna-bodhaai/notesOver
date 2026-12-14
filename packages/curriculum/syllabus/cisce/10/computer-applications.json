@@ -1,0 +1,81 @@
+{
+  "board": "cisce",
+  "grade": 10,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "computer-applications",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/02/18.-Computer-Applications.pdf"
+  },
+  "units": [
+    {
+      "name": "Java",
+      "chapters": [
+        {
+          "id": "class-as-the-basis-of-computation-794123",
+          "name": "Class as the Basis of Computation",
+          "topics": [
+            "Fields",
+            "Objects"
+          ]
+        },
+        {
+          "id": "user-defined-methods-029e59",
+          "name": "User-defined Methods",
+          "topics": [
+            "Parameters and return values",
+            "Overloading"
+          ]
+        },
+        {
+          "id": "constructors-5c656e",
+          "name": "Constructors",
+          "topics": [
+            "Default and parameterised",
+            "Overloading"
+          ]
+        },
+        {
+          "id": "library-classes-7baa61",
+          "name": "Library Classes",
+          "topics": [
+            "Wrapper classes",
+            "Character methods"
+          ]
+        },
+        {
+          "id": "encapsulation-755075",
+          "name": "Encapsulation",
+          "topics": [
+            "Access modifiers",
+            "Scope"
+          ]
+        },
+        {
+          "id": "arrays-3f54c6",
+          "name": "Arrays",
+          "topics": [
+            "Searching and sorting",
+            "Two-dimensional arrays"
+          ]
+        },
+        {
+          "id": "string-handling-2e4840",
+          "name": "String Handling",
+          "topics": [
+            "String methods",
+            "Character processing"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

@@ -6,6 +6,8 @@ import { isEnrolled, listStudentLessons, newLessons } from "@/lib/server/student
 import { ExplainHome } from "./ExplainHome";
 import { nextLesson, Resume } from "./Resume";
 import { FromTeachers } from "./FromTeachers";
+import { ContinueStudy } from "./ContinueStudy";
+import { lastStudied } from "@/lib/server/study";
 
 export const metadata = { title: "Home" };
 
@@ -25,7 +27,7 @@ function starters(board: string | null, grade: number) {
 /** Student home: quick explanation, progress and history. Requests and new lessons from teachers sit on top when there are any. */
 export default async function StudentHome() {
   const user = (await currentUserFromCookies())!;
-  const [teachers, fresh, lessons, enrolled] = await Promise.all([listTeachers(user.id), newLessons(user.id), listStudentLessons(user.id), isEnrolled(user.id)]);
+  const [teachers, fresh, lessons, enrolled, studied] = await Promise.all([listTeachers(user.id), newLessons(user.id), listStudentLessons(user.id), isEnrolled(user.id), lastStudied(user)]);
   const resume = nextLesson(lessons);
   const sum = (pick: (l: (typeof lessons)[number]) => number) => lessons.reduce((n, l) => n + pick(l), 0);
   const grade = user.grades?.[0];
@@ -37,6 +39,7 @@ export default async function StudentHome() {
         level={grade ? `${user.board && user.board !== "other" ? `${boardLabel(user.board)} ` : ""}Class ${grade}` : null}
         starters={starters(user.board, grade ?? 10)}
         progress={enrolled ? { lessons: lessons.length, finished: lessons.filter((l) => l.finished).length, questions: sum((l) => l.questions), answered: sum((l) => l.answered) } : null}>
+        <ContinueStudy chapter={studied} />
         {/* A lesson not opened yet is already at the top of the page. */}
         {resume && !resume.isNew && <Resume lesson={resume} />}
       </ExplainHome>

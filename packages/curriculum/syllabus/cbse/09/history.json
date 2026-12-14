@@ -1,0 +1,56 @@
+{
+  "board": "cbse",
+  "grade": 9,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Social Science · CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/SocialScience_SecP1IX_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "History",
+      "chapters": [
+        {
+          "id": "early-humans-and-the-beginning-of-civilisation-6c296c",
+          "name": "Early Humans and the Beginning of Civilisation",
+          "topics": [
+            "Hunter-gatherers and farming",
+            "Early cities and the Indus civilisation"
+          ]
+        },
+        {
+          "id": "state-and-society-up-to-1000-ce-453ce6",
+          "name": "State and Society up to 1000 CE",
+          "topics": [
+            "Vedic society and janapadas",
+            "Mauryas and Guptas",
+            "Regional kingdoms"
+          ]
+        },
+        {
+          "id": "resistance-and-resilience-fd16de",
+          "name": "Resistance and Resilience",
+          "topics": [
+            "Regional powers and invasions",
+            "Art, architecture and cultural change"
+          ]
+        },
+        {
+          "id": "india-and-the-world-i-d79a33",
+          "name": "India and the World I",
+          "topics": [
+            "Trade routes",
+            "Cultural exchange with Asia"
+          ]
+        }
+      ]
+    }
+  ]
+}

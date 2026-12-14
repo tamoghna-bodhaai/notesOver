@@ -106,7 +106,7 @@ export function NewLessonForm({ exam, board, grade, subject, units, context, ini
   const select = "h-9 rounded-[7px] border border-subtle bg-surface px-2 t-small";
   return (
     <div className="flex flex-col gap-6">
-      {exam ? <ExamTopics exam={exam} onChange={setPicked} /> : material ? <div className="grid gap-4 mt-5">
+      {exam ? <ExamTopics exam={exam} type={subject} onChange={setPicked} /> : material ? <div className="grid gap-4 mt-5">
         <input type="search" placeholder="Search files and topics" aria-label="Search files and topics" className={select} value={search} onChange={e => setSearch(e.target.value)} />
         {shown?.map(({ file, list }) => {
           const checked = list.every(t => picked.has(t.section.id));

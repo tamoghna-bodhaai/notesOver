@@ -1,0 +1,89 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "psychology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/12.-Psychology.pdf"
+  },
+  "units": [
+    {
+      "name": "Psychology",
+      "chapters": [
+        {
+          "id": "intelligence-and-ability-8e4234",
+          "name": "Intelligence and Ability",
+          "topics": [
+            "Theories",
+            "Assessment"
+          ]
+        },
+        {
+          "id": "personality-198374",
+          "name": "Personality",
+          "topics": [
+            "Trait theories",
+            "Self-concept"
+          ]
+        },
+        {
+          "id": "lifespan-development-1abbfd",
+          "name": "Lifespan Development",
+          "topics": [
+            "Stages",
+            "Development tasks"
+          ]
+        },
+        {
+          "id": "stress-management-b35672",
+          "name": "Stress Management",
+          "topics": [
+            "Sources",
+            "Coping"
+          ]
+        },
+        {
+          "id": "disorders-and-psychotherapy-b20e03",
+          "name": "Disorders and Psychotherapy",
+          "topics": [
+            "Classification",
+            "Therapy approaches"
+          ]
+        },
+        {
+          "id": "social-thought-and-behaviour-2fe073",
+          "name": "Social Thought and Behaviour",
+          "topics": [
+            "Attribution",
+            "Group processes"
+          ]
+        },
+        {
+          "id": "attitudes-c327e8",
+          "name": "Attitudes",
+          "topics": [
+            "Components",
+            "Change"
+          ]
+        },
+        {
+          "id": "environmental-psychology-8366c4",
+          "name": "Environmental Psychology",
+          "topics": [
+            "Crowding",
+            "Noise"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

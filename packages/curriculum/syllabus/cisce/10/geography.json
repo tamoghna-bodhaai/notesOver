@@ -1,0 +1,113 @@
+{
+  "board": "cisce",
+  "grade": 10,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/ICSE-Geography.pdf"
+  },
+  "units": [
+    {
+      "name": "HCG Paper 2",
+      "chapters": [
+        {
+          "id": "topographical-maps-c76ffa",
+          "name": "Topographical Maps",
+          "topics": [
+            "Grid references",
+            "Contours and drainage"
+          ]
+        },
+        {
+          "id": "map-of-india-da1957",
+          "name": "Map of India",
+          "topics": [
+            "Physical features",
+            "Cities and transport"
+          ]
+        },
+        {
+          "id": "climate-4760b0",
+          "name": "Climate",
+          "topics": [
+            "Monsoon",
+            "Climate graphs"
+          ]
+        },
+        {
+          "id": "soil-resources-25768e",
+          "name": "Soil Resources",
+          "topics": [
+            "Types",
+            "Conservation"
+          ]
+        },
+        {
+          "id": "natural-vegetation-3fea23",
+          "name": "Natural Vegetation",
+          "topics": [
+            "Forests",
+            "Distribution"
+          ]
+        },
+        {
+          "id": "water-resources-cdfdc0",
+          "name": "Water Resources",
+          "topics": [
+            "Irrigation",
+            "Harvesting"
+          ]
+        },
+        {
+          "id": "mineral-and-energy-resources-65ec10",
+          "name": "Mineral and Energy Resources",
+          "topics": [
+            "Mineral belts",
+            "Renewables"
+          ]
+        },
+        {
+          "id": "agriculture-717e32",
+          "name": "Agriculture",
+          "topics": [
+            "Seasons",
+            "Food and cash crops"
+          ]
+        },
+        {
+          "id": "manufacturing-industries-77fc7f",
+          "name": "Manufacturing Industries",
+          "topics": [
+            "Agro-based",
+            "Mineral-based"
+          ]
+        },
+        {
+          "id": "transport-3ae7b0",
+          "name": "Transport",
+          "topics": [
+            "Road and rail",
+            "Air and water"
+          ]
+        },
+        {
+          "id": "waste-management-6a68f0",
+          "name": "Waste Management",
+          "topics": [
+            "Impact",
+            "Disposal methods"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

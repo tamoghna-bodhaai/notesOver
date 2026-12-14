@@ -1,0 +1,95 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "political-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/02/9.-ISC-Political-Science.pdf"
+  },
+  "units": [
+    {
+      "name": "Comparative Government",
+      "chapters": [
+        {
+          "id": "forms-of-government-0be2cc",
+          "name": "Forms of Government",
+          "topics": [
+            "Democratic and authoritarian",
+            "Federal and unitary",
+            "Parliamentary and presidential"
+          ]
+        },
+        {
+          "id": "constitution-9aa77a",
+          "name": "Constitution",
+          "topics": [
+            "Types",
+            "Amendments"
+          ]
+        },
+        {
+          "id": "franchise-and-representation-8dc346",
+          "name": "Franchise and Representation",
+          "topics": [
+            "Electoral systems",
+            "Political parties"
+          ]
+        },
+        {
+          "id": "legislature-86475f",
+          "name": "Legislature",
+          "topics": [
+            "Indian Parliament",
+            "US Congress"
+          ]
+        },
+        {
+          "id": "executive-13408a",
+          "name": "Executive",
+          "topics": [
+            "Indian executive",
+            "US presidency"
+          ]
+        },
+        {
+          "id": "judiciary-6d6e52",
+          "name": "Judiciary",
+          "topics": [
+            "Judicial review",
+            "Independence"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Indian Democracy",
+      "chapters": [
+        {
+          "id": "local-self-government-64e699",
+          "name": "Local Self-Government",
+          "topics": [
+            "Panchayats",
+            "Municipalities"
+          ]
+        },
+        {
+          "id": "democracy-and-challenges-b1e47c",
+          "name": "Democracy and Challenges",
+          "topics": [
+            "Communalism",
+            "Regionalism"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

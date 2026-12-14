@@ -33,9 +33,10 @@ export async function lockedRole(q: Q, userId: string): Promise<ProfileRole | nu
   const { rows } = await q.execute(sql`select
     (exists(select 1 from student_lessons where student_id = ${userId})
       or exists(select 1 from enrollments where student_id = ${userId} and status <> 'declined')
+      or exists(select 1 from lessons where user_id = ${userId} and kind = 'study')
       or exists(select 1 from org_members where user_id = ${userId} and role = 'student')) as student,
     (exists(select 1 from users where id = ${userId} and platform_role = 'admin')
-      or exists(select 1 from lessons where user_id = ${userId})
+      or exists(select 1 from lessons where user_id = ${userId} and kind <> 'study')
       or exists(select 1 from enrollments where teacher_id = ${userId})
       or exists(select 1 from org_members m join organizations o on o.id = m.org_id where m.user_id = ${userId} and m.role <> 'student' and o.kind <> 'personal')) as teacher`);
   const r = rows[0] as { student: boolean; teacher: boolean };

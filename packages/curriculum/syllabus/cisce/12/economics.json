@@ -1,0 +1,126 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "economics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/02/13.-ISC-Economics.pdf"
+  },
+  "units": [
+    {
+      "name": "Microeconomics",
+      "chapters": [
+        {
+          "id": "demand-6cd229",
+          "name": "Demand",
+          "topics": [
+            "Utility",
+            "Elasticity"
+          ]
+        },
+        {
+          "id": "supply-7a689f",
+          "name": "Supply",
+          "topics": [
+            "Supply curve",
+            "Elasticity of supply"
+          ]
+        },
+        {
+          "id": "market-mechanism-d86350",
+          "name": "Market Mechanism",
+          "topics": [
+            "Equilibrium",
+            "Price controls"
+          ]
+        },
+        {
+          "id": "production-e83e85",
+          "name": "Production",
+          "topics": [
+            "Variable proportions",
+            "Returns to scale"
+          ]
+        },
+        {
+          "id": "cost-and-revenue-ae69b2",
+          "name": "Cost and Revenue",
+          "topics": [
+            "Cost curves",
+            "Revenue relationships"
+          ]
+        },
+        {
+          "id": "market-forms-77c82b",
+          "name": "Market Forms",
+          "topics": [
+            "Competition",
+            "Monopoly and oligopoly"
+          ]
+        },
+        {
+          "id": "producer-equilibrium-ce75de",
+          "name": "Producer Equilibrium",
+          "topics": [
+            "Marginal analysis",
+            "Price determination"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Macroeconomics",
+      "chapters": [
+        {
+          "id": "income-and-employment-25a829",
+          "name": "Income and Employment",
+          "topics": [
+            "Demand",
+            "Multiplier"
+          ]
+        },
+        {
+          "id": "money-and-banking-a76a44",
+          "name": "Money and Banking",
+          "topics": [
+            "Credit",
+            "Central bank"
+          ]
+        },
+        {
+          "id": "balance-of-payments-692438",
+          "name": "Balance of Payments",
+          "topics": [
+            "Accounts",
+            "Exchange rates"
+          ]
+        },
+        {
+          "id": "public-finance-0d1ff7",
+          "name": "Public Finance",
+          "topics": [
+            "Taxation",
+            "Budget"
+          ]
+        },
+        {
+          "id": "national-income-a135d7",
+          "name": "National Income",
+          "topics": [
+            "Aggregates",
+            "Measurement"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

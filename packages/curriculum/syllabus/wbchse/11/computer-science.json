@@ -1,0 +1,77 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "computer-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · COMS",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/COMS.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "computer-system-and-organisation-36c927",
+          "name": "Computer System and Organisation",
+          "topics": [
+            "Memory and devices",
+            "Number systems and logic"
+          ]
+        },
+        {
+          "id": "programming-fundamentals-2ece07",
+          "name": "Programming Fundamentals",
+          "topics": [
+            "Algorithms",
+            "Time and space complexity"
+          ]
+        },
+        {
+          "id": "introduction-to-c-c6a49c",
+          "name": "Introduction to C",
+          "topics": [
+            "Control flow",
+            "Arrays and strings",
+            "Structures"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "data-structures-e97519",
+          "name": "Data Structures",
+          "topics": [
+            "Arrays and linked lists",
+            "Stacks and queues"
+          ]
+        },
+        {
+          "id": "computer-networks-9361d5",
+          "name": "Computer Networks",
+          "topics": [
+            "Network types",
+            "Protocols and web hosting"
+          ]
+        },
+        {
+          "id": "ethics-beca83",
+          "name": "Ethics",
+          "topics": [
+            "Privacy",
+            "Intellectual property"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "board": "wbbse",
+  "grade": 9,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://learneasystepbystep.com/wbchse-wbbse/syllabus/Class-9-and-Class-10-Syllabus-IX-X-WBBSE.pdf"
+  },
+  "units": [
+    {
+      "name": "History and Environment",
+      "chapters": [
+        {
+          "id": "some-aspects-of-the-french-revolution-7bd0f3",
+          "name": "Some Aspects of the French Revolution",
+          "topics": [
+            "The three estates",
+            "Reign of Terror"
+          ]
+        },
+        {
+          "id": "revolutionary-ideals-and-napoleon-e1a9fc",
+          "name": "Revolutionary Ideals and Napoleon",
+          "topics": [
+            "Napoleonic Code",
+            "European nationalism"
+          ]
+        },
+        {
+          "id": "europe-in-the-nineteenth-century-288ed9",
+          "name": "Europe in the Nineteenth Century",
+          "topics": [
+            "Vienna settlement",
+            "Unification of Germany and Italy"
+          ]
+        },
+        {
+          "id": "industrial-revolution-colonialism-and-imperialism-7665e2",
+          "name": "Industrial Revolution, Colonialism and Imperialism",
+          "topics": [
+            "Industrial Britain",
+            "Competition for colonies"
+          ]
+        },
+        {
+          "id": "twentieth-century-europe-65aa83",
+          "name": "Twentieth-Century Europe",
+          "topics": [
+            "First World War",
+            "Russian Revolution and fascism"
+          ]
+        },
+        {
+          "id": "second-world-war-and-its-aftermath-e2319e",
+          "name": "Second World War and its Aftermath",
+          "topics": [
+            "Causes and course",
+            "Cold War"
+          ]
+        },
+        {
+          "id": "international-organisations-815a3c",
+          "name": "International Organisations",
+          "topics": [
+            "League of Nations",
+            "United Nations"
+          ]
+        }
+      ]
+    }
+  ]
+}

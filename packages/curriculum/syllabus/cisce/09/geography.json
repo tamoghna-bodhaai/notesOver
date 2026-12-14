@@ -1,0 +1,83 @@
+{
+  "board": "cisce",
+  "grade": 9,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/ICSE-Geography.pdf"
+  },
+  "units": [
+    {
+      "name": "HCG Paper 2",
+      "chapters": [
+        {
+          "id": "our-world-52e236",
+          "name": "Our World",
+          "topics": [
+            "Latitude and longitude",
+            "Rotation and revolution"
+          ]
+        },
+        {
+          "id": "lithosphere-909f4b",
+          "name": "Lithosphere",
+          "topics": [
+            "Rocks and landforms",
+            "Volcanoes and earthquakes",
+            "Weathering and denudation"
+          ]
+        },
+        {
+          "id": "hydrosphere-a6843c",
+          "name": "Hydrosphere",
+          "topics": [
+            "Tides",
+            "Ocean currents"
+          ]
+        },
+        {
+          "id": "atmosphere-e5fc2e",
+          "name": "Atmosphere",
+          "topics": [
+            "Insolation",
+            "Pressure and wind",
+            "Humidity"
+          ]
+        },
+        {
+          "id": "pollution-97bff8",
+          "name": "Pollution",
+          "topics": [
+            "Sources",
+            "Control"
+          ]
+        },
+        {
+          "id": "natural-regions-31e187",
+          "name": "Natural Regions",
+          "topics": [
+            "Climate",
+            "Vegetation and occupations"
+          ]
+        },
+        {
+          "id": "map-work-094ef3",
+          "name": "Map Work",
+          "topics": [
+            "Mountains and rivers",
+            "Seas and straits"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

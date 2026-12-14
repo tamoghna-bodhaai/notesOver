@@ -1,0 +1,78 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · GEGR",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/GEGR.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "physical-geography-ea46b7",
+          "name": "Physical Geography",
+          "topics": [
+            "Nature and classification",
+            "Earth structure and processes",
+            "Atmosphere"
+          ]
+        },
+        {
+          "id": "human-geography-bd9629",
+          "name": "Human Geography",
+          "topics": [
+            "Scope",
+            "Primary activities"
+          ]
+        },
+        {
+          "id": "india-f66e71",
+          "name": "India",
+          "topics": [
+            "Location and administrative divisions",
+            "Physiographic divisions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "geomorphology-e5c460",
+          "name": "Geomorphology",
+          "topics": [
+            "Isostasy",
+            "Folds and faults"
+          ]
+        },
+        {
+          "id": "climatology-and-hydrology-e40bdb",
+          "name": "Climatology and Hydrology",
+          "topics": [
+            "Temperature",
+            "Hydrological cycle"
+          ]
+        },
+        {
+          "id": "economic-activities-be6aa7",
+          "name": "Economic Activities",
+          "topics": [
+            "Agro-based industry",
+            "Trade",
+            "Quaternary and quinary services"
+          ]
+        }
+      ]
+    }
+  ]
+}

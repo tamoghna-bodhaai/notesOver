@@ -54,7 +54,7 @@ function Stat({ label, value, hint, ready, total }: { label: string; value: stri
 }
 
 /** Student home: quick explanation first, then progress, then everything asked and made before. */
-export function ExplainHome({ first, level, starters, progress, children }: { first: string; level: string | null; starters: string[]; /** Lessons and practice, once enrolled with a teacher. */ progress: StudentProgress | null; /** The lesson to continue. */ children?: ReactNode }) {
+export function ExplainHome({ first, level, starters, progress, children }: { first: string; level: string | null; starters: string[]; /** Lessons and practice, once enrolled with a teacher. */ progress: StudentProgress | null; /** The chapter and the lesson to continue. */ children?: ReactNode }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const threads = useStore((s) => s.threads);
@@ -110,7 +110,7 @@ export function ExplainHome({ first, level, starters, progress, children }: { fi
             <Stat label="Practice answered" value={progress.questions ? `${progress.answered} of ${progress.questions}` : "0"} hint={progress.questions ? "" : "Practice comes with lessons"} ready={progress.answered} total={progress.questions} />
           </>}
         </dl>
-        {children && <div className="mt-5">{children}</div>}
+        {children && <div className="mt-5 space-y-5">{children}</div>}
       </section>
 
       <section aria-labelledby="history-h" className="mt-10">

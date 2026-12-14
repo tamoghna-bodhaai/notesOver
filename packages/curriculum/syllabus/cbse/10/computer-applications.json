@@ -1,0 +1,48 @@
+{
+  "board": "cbse",
+  "grade": 10,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "computer-applications",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Computer_Applications_SecP1X_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Computer Applications",
+      "chapters": [
+        {
+          "id": "networking-fd0b95",
+          "name": "Networking",
+          "topics": [
+            "Internet protocols and services",
+            "Web browsers and mobile communication"
+          ]
+        },
+        {
+          "id": "html-bc2500",
+          "name": "HTML",
+          "topics": [
+            "Page structure and lists",
+            "Tables, forms and links",
+            "CSS formatting"
+          ]
+        },
+        {
+          "id": "cyber-ethics-633bf5",
+          "name": "Cyber ethics",
+          "topics": [
+            "Netiquette and privacy",
+            "Intellectual property and plagiarism"
+          ]
+        }
+      ]
+    }
+  ]
+}

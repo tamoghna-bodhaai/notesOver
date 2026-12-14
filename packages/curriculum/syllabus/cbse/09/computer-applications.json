@@ -1,0 +1,49 @@
+{
+  "board": "cbse",
+  "grade": 9,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "computer-applications",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/Computer_Applications_SecP1IX_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Computer Applications",
+      "chapters": [
+        {
+          "id": "basics-of-information-technology-fe3bd7",
+          "name": "Basics of Information Technology",
+          "topics": [
+            "Hardware and memory",
+            "Software and operating systems",
+            "Networking and multimedia"
+          ]
+        },
+        {
+          "id": "cyber-safety-b4a3e3",
+          "name": "Cyber-safety",
+          "topics": [
+            "Privacy and digital footprints",
+            "Safe online communication"
+          ]
+        },
+        {
+          "id": "office-tools-0858b3",
+          "name": "Office tools",
+          "topics": [
+            "Word processing",
+            "Spreadsheets and formulas",
+            "Presentations"
+          ]
+        }
+      ]
+    }
+  ]
+}

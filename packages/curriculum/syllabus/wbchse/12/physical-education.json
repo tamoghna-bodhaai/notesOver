@@ -1,0 +1,93 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "physical-education",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · HPED",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/HPED.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester III",
+      "chapters": [
+        {
+          "id": "olympic-values-9679ac",
+          "name": "Olympic Values",
+          "topics": [
+            "Olympism",
+            "Principles"
+          ]
+        },
+        {
+          "id": "biological-basis-12f37d",
+          "name": "Biological Basis",
+          "topics": [
+            "Body systems",
+            "Exercise"
+          ]
+        },
+        {
+          "id": "health-and-hygiene-3dd077",
+          "name": "Health and Hygiene",
+          "topics": [
+            "Personal hygiene",
+            "Communicable diseases"
+          ]
+        },
+        {
+          "id": "sports-nutrition-170674",
+          "name": "Sports Nutrition",
+          "topics": [
+            "Nutrients",
+            "Balanced diet"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "physical-education-in-society-96c59d",
+          "name": "Physical Education in Society",
+          "topics": [
+            "Career paths",
+            "Modern Olympics"
+          ]
+        },
+        {
+          "id": "fitness-87c01a",
+          "name": "Fitness",
+          "topics": [
+            "Lifestyle",
+            "Posture",
+            "Yoga"
+          ]
+        },
+        {
+          "id": "sports-training-1400c9",
+          "name": "Sports Training",
+          "topics": [
+            "Organisation",
+            "Scientific principles"
+          ]
+        },
+        {
+          "id": "sports-injuries-5dd006",
+          "name": "Sports Injuries",
+          "topics": [
+            "Classification",
+            "Emergency care concepts"
+          ]
+        }
+      ]
+    }
+  ]
+}

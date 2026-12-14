@@ -1,0 +1,124 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · ENGB",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/ENGB.pdf"
+  },
+  "units": [
+    {
+      "name": "English B · Semester III",
+      "chapters": [
+        {
+          "id": "the-night-train-at-deoli-a6f63d",
+          "name": "The Night Train at Deoli",
+          "topics": [
+            "The Night Train at Deoli · themes and interpretation",
+            "The Night Train at Deoli · close reading and language"
+          ]
+        },
+        {
+          "id": "strong-roots-314278",
+          "name": "Strong Roots",
+          "topics": [
+            "Kalam’s childhood in Rameswaram",
+            "His father’s understanding of prayer"
+          ]
+        },
+        {
+          "id": "the-bet-3e1a90",
+          "name": "The Bet",
+          "topics": [
+            "The banker’s wager",
+            "The lawyer’s final letter"
+          ]
+        },
+        {
+          "id": "our-casuarina-tree-5ef746",
+          "name": "Our Casuarina Tree",
+          "topics": [
+            "Our Casuarina Tree · themes and interpretation",
+            "Our Casuarina Tree · close reading and language"
+          ]
+        },
+        {
+          "id": "ulysses-d5e5c7",
+          "name": "Ulysses",
+          "topics": [
+            "Ulysses · themes and interpretation",
+            "Ulysses · close reading and language"
+          ]
+        },
+        {
+          "id": "riders-to-the-sea-5f84d5",
+          "name": "Riders to the Sea",
+          "topics": [
+            "Maurya’s losses",
+            "The sea as a force in the play"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "alice-in-wonderland-down-the-rabbit-hole-d40349",
+          "name": "Alice in Wonderland — Down the Rabbit Hole",
+          "topics": [
+            "Alice in Wonderland — Down the Rabbit Hole · themes and interpretation",
+            "Alice in Wonderland — Down the Rabbit Hole · close reading and language"
+          ]
+        },
+        {
+          "id": "three-questions-7c51b2",
+          "name": "Three Questions",
+          "topics": [
+            "Three Questions · themes and interpretation",
+            "Three Questions · close reading and language"
+          ]
+        },
+        {
+          "id": "hawk-roosting-f3e90f",
+          "name": "Hawk Roosting",
+          "topics": [
+            "Hawk Roosting · themes and interpretation",
+            "Hawk Roosting · close reading and language"
+          ]
+        },
+        {
+          "id": "sonnet-73-that-time-of-year-501f20",
+          "name": "Sonnet 73 — That Time of Year",
+          "topics": [
+            "Sonnet 73 — That Time of Year · themes and interpretation",
+            "Sonnet 73 — That Time of Year · close reading and language"
+          ]
+        },
+        {
+          "id": "the-greenhouse-effect-cd70fe",
+          "name": "The Greenhouse Effect",
+          "topics": [
+            "The Greenhouse Effect · themes and interpretation",
+            "The Greenhouse Effect · close reading and language"
+          ]
+        },
+        {
+          "id": "riders-to-the-sea-7ed2cc",
+          "name": "Riders to the Sea",
+          "topics": [
+            "Maurya’s losses",
+            "The sea as a force in the play"
+          ]
+        }
+      ]
+    }
+  ]
+}

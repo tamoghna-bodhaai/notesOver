@@ -1,0 +1,83 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "computer-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/02/25.-ISC-Computer-Science.doc.pdf"
+  },
+  "units": [
+    {
+      "name": "Computer Science",
+      "chapters": [
+        {
+          "id": "boolean-algebra-c3bfcc",
+          "name": "Boolean Algebra",
+          "topics": [
+            "Laws and simplification",
+            "Karnaugh maps"
+          ]
+        },
+        {
+          "id": "hardware-72b1e0",
+          "name": "Hardware",
+          "topics": [
+            "Logic gates",
+            "Combinational circuits"
+          ]
+        },
+        {
+          "id": "java-programming-119701",
+          "name": "Java Programming",
+          "topics": [
+            "Classes and objects",
+            "Methods and constructors",
+            "Strings and arrays"
+          ]
+        },
+        {
+          "id": "recursion-c1c71b",
+          "name": "Recursion",
+          "topics": [
+            "Base cases",
+            "Tracing recursive calls"
+          ]
+        },
+        {
+          "id": "inheritance-545f10",
+          "name": "Inheritance",
+          "topics": [
+            "Subclasses",
+            "Interfaces and polymorphism"
+          ]
+        },
+        {
+          "id": "data-structures-b5ac56",
+          "name": "Data Structures",
+          "topics": [
+            "Stacks and queues",
+            "Linked lists",
+            "Trees"
+          ]
+        },
+        {
+          "id": "complexity-dce288",
+          "name": "Complexity",
+          "topics": [
+            "Time complexity",
+            "Asymptotic notation"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

@@ -1,0 +1,93 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "sanskrit",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · SNSK",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/SNSK.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester III",
+      "chapters": [
+        {
+          "id": "rajavahanacharitam-5b6d14",
+          "name": "Rajavahanacharitam",
+          "topics": [
+            "Rajavahanacharitam — पदच्छेद और शब्दार्थ",
+            "Rajavahanacharitam — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "yogah-karmasu-kausalam-ad5f75",
+          "name": "Yogah Karmasu Kausalam",
+          "topics": [
+            "Yogah Karmasu Kausalam — पदच्छेद और शब्दार्थ",
+            "Yogah Karmasu Kausalam — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "durvasasah-abhisapah-c603d8",
+          "name": "Durvasasah Abhisapah",
+          "topics": [
+            "Durvasasah Abhisapah — पदच्छेद और शब्दार्थ",
+            "Durvasasah Abhisapah — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "grammar-ee04bd",
+          "name": "Grammar",
+          "topics": [
+            "Suffixes",
+            "Case endings and compounds"
+          ]
+        },
+        {
+          "id": "literary-history-609b47",
+          "name": "Literary history",
+          "topics": [
+            "Puranas",
+            "Bhasa, Kalidasa and Bhavabhuti",
+            "Aryabhata and Brahmagupta"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "hasavidyakatha-a09ca9",
+          "name": "Hasavidyakatha",
+          "topics": [
+            "Hasavidyakatha — पदच्छेद और शब्दार्थ",
+            "Hasavidyakatha — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "vanecharabhashanam-b0b921",
+          "name": "Vanecharabhashanam",
+          "topics": [
+            "Vanecharabhashanam — पदच्छेद और शब्दार्थ",
+            "Vanecharabhashanam — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "atreyi-and-vanadevata-bdd79e",
+          "name": "Atreyi and Vanadevata",
+          "topics": [
+            "Atreyi and Vanadevata — पदच्छेद और शब्दार्थ",
+            "Atreyi and Vanadevata — अन्वय और भावार्थ"
+          ]
+        }
+      ]
+    }
+  ]
+}

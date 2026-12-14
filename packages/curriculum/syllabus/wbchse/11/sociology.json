@@ -1,0 +1,76 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "sociology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · SOCG",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/SOCG.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "introducing-sociology-78eb57",
+          "name": "Introducing Sociology",
+          "topics": [
+            "Sociological imagination",
+            "Scope"
+          ]
+        },
+        {
+          "id": "sociological-concepts-945745",
+          "name": "Sociological Concepts",
+          "topics": [
+            "Groups and associations",
+            "Status and role"
+          ]
+        },
+        {
+          "id": "culture-6c0930",
+          "name": "Culture",
+          "topics": [
+            "Material culture",
+            "Values"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "socialisation-92d61b",
+          "name": "Socialisation",
+          "topics": [
+            "Agencies",
+            "Importance"
+          ]
+        },
+        {
+          "id": "social-institutions-4fb7da",
+          "name": "Social Institutions",
+          "topics": [
+            "Kinship",
+            "Family and marriage"
+          ]
+        },
+        {
+          "id": "social-control-a7f7f6",
+          "name": "Social Control",
+          "topics": [
+            "Norms",
+            "Deviance"
+          ]
+        }
+      ]
+    }
+  ]
+}

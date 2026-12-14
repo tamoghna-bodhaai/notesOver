@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { Player } from "@/components/Player";
 import type { Scene } from "@/lib/types";
 
-type Props = { expectedId?: string; caption?: React.ReactNode; itemId: string; title: string; ink?: boolean } & ({ lessonId: string; token?: never } | { token: string; lessonId?: never });
+type Props = { expectedId?: string; caption?: React.ReactNode; itemId: string; title: string; ink?: boolean; onPlayed?: (time: number, duration: number) => void } & ({ lessonId: string; token?: never } | { token: string; lessonId?: never });
 
-export function LessonVideo({ expectedId, caption, lessonId, token, itemId, title, ink }: Props) {
+export function LessonVideo({ expectedId, caption, lessonId, token, itemId, title, ink, onPlayed }: Props) {
   const itemUrl = token ? `/api/share/${token}/items/${itemId}` : `/api/lessons/${lessonId}/items/${itemId}`;
   const src = token ? itemUrl : `${itemUrl}/file`;
   const metadataUrl = token ? `${itemUrl}/tutor/video` : itemUrl;
@@ -30,7 +30,8 @@ export function LessonVideo({ expectedId, caption, lessonId, token, itemId, titl
   if (playback === "unavailable") {
     return (
       <>
-        <video src={src} controls playsInline aria-label={title} className="w-full rounded-[10px] bg-black aspect-video" />
+        <video src={src} controls playsInline aria-label={title} className="w-full rounded-[10px] bg-black aspect-video"
+          onTimeUpdate={(e) => { const el = e.currentTarget; if (!el.paused && !el.seeking) onPlayed?.(el.currentTime, el.duration); }} />
         <p role="status" className="t-small text-fg2 mt-2">Ask tutor is unavailable because the scene details couldn’t be loaded.</p>
       </>
     );
@@ -40,5 +41,5 @@ export function LessonVideo({ expectedId, caption, lessonId, token, itemId, titl
     session: `${itemUrl}/tutor/session${query}`,
     ...(token ? { history: `${itemUrl}/tutor/history${query}`, usage: `${itemUrl}/tutor/usage${query}` } : {}),
   };
-  return <Player caption={caption} compact ink={ink} downloadable={false} video={{ ...playback, title, url: src }} tutorEndpoints={tutorEndpoints} />;
+  return <Player caption={caption} compact ink={ink} onPlayed={onPlayed} downloadable={false} video={{ ...playback, title, url: src }} tutorEndpoints={tutorEndpoints} />;
 }

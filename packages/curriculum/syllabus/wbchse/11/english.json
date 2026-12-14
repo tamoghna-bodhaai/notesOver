@@ -1,0 +1,230 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · ENGB",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/ENGB.pdf"
+  },
+  "units": [
+    {
+      "name": "English B · Semester I · Prose and verse",
+      "chapters": [
+        {
+          "id": "an-astrologer-s-day-552aed",
+          "name": "An Astrologer’s Day",
+          "topics": [
+            "How the astrologer reads his clients",
+            "Guru Nayak and the final revelation"
+          ]
+        },
+        {
+          "id": "the-swami-and-mother-worship-6a7767",
+          "name": "The Swami and Mother-Worship",
+          "topics": [
+            "The Swami and Mother-Worship · themes and interpretation",
+            "The Swami and Mother-Worship · close reading and language"
+          ]
+        },
+        {
+          "id": "amarnath-4680e6",
+          "name": "Amarnath",
+          "topics": [
+            "Amarnath · themes and interpretation",
+            "Amarnath · close reading and language"
+          ]
+        },
+        {
+          "id": "the-model-millionaire-0abc20",
+          "name": "The Model Millionaire",
+          "topics": [
+            "Hughie’s gift to the beggar",
+            "The Baron’s disguise and Wilde’s irony"
+          ]
+        },
+        {
+          "id": "composed-upon-westminster-bridge-b521be",
+          "name": "Composed Upon Westminster Bridge",
+          "topics": [
+            "Composed Upon Westminster Bridge · themes and interpretation",
+            "Composed Upon Westminster Bridge · close reading and language"
+          ]
+        },
+        {
+          "id": "the-bangle-sellers-90c727",
+          "name": "The Bangle Sellers",
+          "topics": [
+            "The Bangle Sellers · themes and interpretation",
+            "The Bangle Sellers · close reading and language"
+          ]
+        },
+        {
+          "id": "the-second-coming-2948b2",
+          "name": "The Second Coming",
+          "topics": [
+            "The Second Coming · themes and interpretation",
+            "The Second Coming · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester I · Rapid reader options",
+      "chapters": [
+        {
+          "id": "macbeth-d72202",
+          "name": "Macbeth",
+          "topics": [
+            "The witches and the prophecy",
+            "Ambition and guilt"
+          ]
+        },
+        {
+          "id": "othello-dffd50",
+          "name": "Othello",
+          "topics": [
+            "Iago’s manipulation",
+            "The handkerchief and jealousy"
+          ]
+        },
+        {
+          "id": "as-you-like-it-115142",
+          "name": "As You Like It",
+          "topics": [
+            "As You Like It · themes and interpretation",
+            "As You Like It · close reading and language"
+          ]
+        },
+        {
+          "id": "the-story-of-an-hour-5e8719",
+          "name": "The Story of an Hour",
+          "topics": [
+            "The Story of an Hour · themes and interpretation",
+            "The Story of an Hour · close reading and language"
+          ]
+        },
+        {
+          "id": "the-open-window-5e5aaf",
+          "name": "The Open Window",
+          "topics": [
+            "Vera’s invented tragedy",
+            "The final twist"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II · Prose and verse",
+      "chapters": [
+        {
+          "id": "the-garden-party-764e2b",
+          "name": "The Garden Party",
+          "topics": [
+            "The Garden Party · themes and interpretation",
+            "The Garden Party · close reading and language"
+          ]
+        },
+        {
+          "id": "alias-jimmy-valentine-a85ced",
+          "name": "Alias Jimmy Valentine",
+          "topics": [
+            "Alias Jimmy Valentine · themes and interpretation",
+            "Alias Jimmy Valentine · close reading and language"
+          ]
+        },
+        {
+          "id": "of-studies-35010f",
+          "name": "Of Studies",
+          "topics": [
+            "Of Studies · themes and interpretation",
+            "Of Studies · close reading and language"
+          ]
+        },
+        {
+          "id": "nobel-lecture-f28fb4",
+          "name": "Nobel Lecture",
+          "topics": [
+            "Nobel Lecture · themes and interpretation",
+            "Nobel Lecture · close reading and language"
+          ]
+        },
+        {
+          "id": "the-fly-a5d4a0",
+          "name": "The Fly",
+          "topics": [
+            "The Fly · themes and interpretation",
+            "The Fly · close reading and language"
+          ]
+        },
+        {
+          "id": "my-last-duchess-16a058",
+          "name": "My Last Duchess",
+          "topics": [
+            "What the Duke reveals about himself",
+            "The portrait as a symbol of control"
+          ]
+        },
+        {
+          "id": "and-still-i-rise-144b32",
+          "name": "And Still I Rise",
+          "topics": [
+            "And Still I Rise · themes and interpretation",
+            "And Still I Rise · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II · Rapid reader options",
+      "chapters": [
+        {
+          "id": "the-ghost-brahman-dd7fdb",
+          "name": "The Ghost Brahman",
+          "topics": [
+            "The Ghost Brahman · themes and interpretation",
+            "The Ghost Brahman · close reading and language"
+          ]
+        },
+        {
+          "id": "a-ghostly-wife-302cc7",
+          "name": "A Ghostly Wife",
+          "topics": [
+            "A Ghostly Wife · themes and interpretation",
+            "A Ghostly Wife · close reading and language"
+          ]
+        },
+        {
+          "id": "the-man-who-wished-to-be-perfect-94384a",
+          "name": "The Man Who Wished to Be Perfect",
+          "topics": [
+            "The Man Who Wished to Be Perfect · themes and interpretation",
+            "The Man Who Wished to Be Perfect · close reading and language"
+          ]
+        },
+        {
+          "id": "at-school-1-77208e",
+          "name": "At School (1)",
+          "topics": [
+            "At School (1) · themes and interpretation",
+            "At School (1) · close reading and language"
+          ]
+        },
+        {
+          "id": "the-parrot-s-tale-29f2c9",
+          "name": "The Parrot’s Tale",
+          "topics": [
+            "The Parrot’s Tale · themes and interpretation",
+            "The Parrot’s Tale · close reading and language"
+          ]
+        }
+      ]
+    }
+  ]
+}

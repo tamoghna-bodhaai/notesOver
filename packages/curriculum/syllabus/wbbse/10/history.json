@@ -1,0 +1,87 @@
+{
+  "board": "wbbse",
+  "grade": 10,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://learneasystepbystep.com/wbchse-wbbse/syllabus/Class-9-and-Class-10-Syllabus-IX-X-WBBSE.pdf"
+  },
+  "units": [
+    {
+      "name": "History and Environment",
+      "chapters": [
+        {
+          "id": "ideas-of-history-88d96a",
+          "name": "Ideas of History",
+          "topics": [
+            "New fields of history",
+            "Sources of modern Indian history"
+          ]
+        },
+        {
+          "id": "reform-2673ac",
+          "name": "Reform",
+          "topics": [
+            "Bengal Renaissance",
+            "Education and social reform"
+          ]
+        },
+        {
+          "id": "resistance-and-rebellion-13dae0",
+          "name": "Resistance and Rebellion",
+          "topics": [
+            "Tribal and peasant movements",
+            "Indigo rebellion"
+          ]
+        },
+        {
+          "id": "early-stages-of-collective-action-bf6aef",
+          "name": "Early Stages of Collective Action",
+          "topics": [
+            "1857 revolt",
+            "National associations"
+          ]
+        },
+        {
+          "id": "alternative-ideas-and-initiatives-ebbf8b",
+          "name": "Alternative Ideas and Initiatives",
+          "topics": [
+            "Printing and science",
+            "National education"
+          ]
+        },
+        {
+          "id": "peasant-working-class-and-left-movements-84adee",
+          "name": "Peasant, Working Class and Left Movements",
+          "topics": [
+            "Peasant organisations",
+            "Trade unions"
+          ]
+        },
+        {
+          "id": "women-students-and-marginal-people-88cc23",
+          "name": "Women, Students and Marginal People",
+          "topics": [
+            "Participation in anti-colonial struggles",
+            "Dalit movements"
+          ]
+        },
+        {
+          "id": "post-colonial-india-f8b7a1",
+          "name": "Post-Colonial India",
+          "topics": [
+            "Refugees and rehabilitation",
+            "Linguistic reorganisation"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "board": "wbbse",
+  "grade": 8,
+  "stage": "middle",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://visioninstitute.in/pages/wbbse/class-8/history/"
+  },
+  "units": [
+    {
+      "name": "Our Past and Heritage",
+      "chapters": [
+        {
+          "id": "concept-of-history-598d1f",
+          "name": "Concept of History",
+          "topics": [
+            "Sources",
+            "Periodisation"
+          ]
+        },
+        {
+          "id": "rise-of-regional-powers-c18620",
+          "name": "Rise of Regional Powers",
+          "topics": [
+            "Bengal",
+            "Marathas"
+          ]
+        },
+        {
+          "id": "establishment-of-colonial-authority-a1064f",
+          "name": "Establishment of Colonial Authority",
+          "topics": [
+            "Plassey",
+            "Diwani"
+          ]
+        },
+        {
+          "id": "colonial-economy-and-poverty-225bff",
+          "name": "Colonial Economy and Poverty",
+          "topics": [
+            "Land settlements",
+            "Decline of crafts"
+          ]
+        },
+        {
+          "id": "reactions-to-colonial-rule-1c2835",
+          "name": "Reactions to Colonial Rule",
+          "topics": [
+            "Cooperation",
+            "Rebellion"
+          ]
+        },
+        {
+          "id": "early-nationalism-12a85f",
+          "name": "Early Nationalism",
+          "topics": [
+            "Associations",
+            "Congress"
+          ]
+        },
+        {
+          "id": "indian-national-movement-58c636",
+          "name": "Indian National Movement",
+          "topics": [
+            "Swadeshi",
+            "Gandhian movements"
+          ]
+        },
+        {
+          "id": "communalism-and-partition-f8216b",
+          "name": "Communalism and Partition",
+          "topics": [
+            "Communal politics",
+            "Partition of Bengal"
+          ]
+        },
+        {
+          "id": "indian-constitution-c60e22",
+          "name": "Indian Constitution",
+          "topics": [
+            "Democratic institutions",
+            "Rights"
+          ]
+        }
+      ]
+    }
+  ]
+}

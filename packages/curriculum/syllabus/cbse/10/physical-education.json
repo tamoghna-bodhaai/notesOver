@@ -1,0 +1,47 @@
+{
+  "board": "cbse",
+  "grade": 10,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "physical-education",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/HPE_SecP1_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Health and Physical Education",
+      "chapters": [
+        {
+          "id": "games-and-sports-b41ee1",
+          "name": "Games and Sports",
+          "topics": [
+            "Team sports",
+            "Individual events"
+          ]
+        },
+        {
+          "id": "health-and-fitness-30c895",
+          "name": "Health and Fitness",
+          "topics": [
+            "Fitness assessment",
+            "Yoga"
+          ]
+        },
+        {
+          "id": "sewa-ccff80",
+          "name": "SEWA",
+          "topics": [
+            "Community service",
+            "Activity records"
+          ]
+        }
+      ]
+    }
+  ]
+}

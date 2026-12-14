@@ -1,0 +1,116 @@
+{
+  "board": "cbse",
+  "grade": 8,
+  "stage": "middle",
+  "session": "2026-27",
+  "subject": "computer-applications",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/CTAI_Pri8SH_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Computational Thinking",
+      "chapters": [
+        {
+          "id": "a-square-and-a-cube-5a854e",
+          "name": "A Square and a Cube",
+          "topics": [
+            "Square patterns",
+            "Cube arrangements"
+          ]
+        },
+        {
+          "id": "power-play-a42344",
+          "name": "Power Play",
+          "topics": [
+            "Powers",
+            "Repeated operations"
+          ]
+        },
+        {
+          "id": "a-story-of-numbers-a2a7fd",
+          "name": "A Story of Numbers",
+          "topics": [
+            "Number systems",
+            "Pattern recognition"
+          ]
+        },
+        {
+          "id": "quadrilaterals-265417",
+          "name": "Quadrilaterals",
+          "topics": [
+            "Shape classification",
+            "Geometric constraints"
+          ]
+        },
+        {
+          "id": "number-play-5d1c10",
+          "name": "Number Play",
+          "topics": [
+            "Divisibility patterns",
+            "Algorithm design"
+          ]
+        },
+        {
+          "id": "we-distribute-yet-things-multiply-87417f",
+          "name": "We Distribute Yet Things Multiply",
+          "topics": [
+            "Distributive property",
+            "Breaking down calculations"
+          ]
+        },
+        {
+          "id": "proportional-reasoning-7f9224",
+          "name": "Proportional Reasoning",
+          "topics": [
+            "Ratios",
+            "Scaling"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Artificial Intelligence",
+      "chapters": [
+        {
+          "id": "ai-project-lifecycle-b9c05e",
+          "name": "AI Project Lifecycle",
+          "topics": [
+            "Problem scoping and data collection",
+            "Model building and evaluation"
+          ]
+        },
+        {
+          "id": "artificial-intelligence-and-its-applications-ed0dfa",
+          "name": "Artificial Intelligence and Its Applications",
+          "topics": [
+            "Everyday uses",
+            "AI-assisted decisions"
+          ]
+        },
+        {
+          "id": "data-and-fairness-in-ai-500f65",
+          "name": "Data and Fairness in AI",
+          "topics": [
+            "Sampling",
+            "Bias"
+          ]
+        },
+        {
+          "id": "ethics-and-responsible-ai-2caba4",
+          "name": "Ethics and Responsible AI",
+          "topics": [
+            "Privacy",
+            "Accountability"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "board": "wbbse",
+  "grade": 10,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://learneasystepbystep.com/wbchse-wbbse/syllabus/Class-9-and-Class-10-Syllabus-IX-X-WBBSE.pdf"
+  },
+  "units": [
+    {
+      "name": "Bliss",
+      "chapters": [
+        {
+          "id": "father-s-help-3a496a",
+          "name": "Father’s Help",
+          "topics": [
+            "Swami’s excuses for missing school",
+            "The letter and Swami’s view of Samuel"
+          ]
+        },
+        {
+          "id": "fable-a165f5",
+          "name": "Fable",
+          "topics": [
+            "The mountain and the squirrel",
+            "Different abilities and mutual respect"
+          ]
+        },
+        {
+          "id": "the-passing-away-of-bapu-280f4a",
+          "name": "The Passing Away of Bapu",
+          "topics": [
+            "The Passing Away of Bapu · themes and interpretation",
+            "The Passing Away of Bapu · close reading and language"
+          ]
+        },
+        {
+          "id": "my-own-true-family-22a9b7",
+          "name": "My Own True Family",
+          "topics": [
+            "My Own True Family · themes and interpretation",
+            "My Own True Family · close reading and language"
+          ]
+        },
+        {
+          "id": "our-runaway-kite-e9c686",
+          "name": "Our Runaway Kite",
+          "topics": [
+            "Our Runaway Kite · themes and interpretation",
+            "Our Runaway Kite · close reading and language"
+          ]
+        },
+        {
+          "id": "sea-fever-6a9338",
+          "name": "Sea Fever",
+          "topics": [
+            "Sea Fever · themes and interpretation",
+            "Sea Fever · close reading and language"
+          ]
+        },
+        {
+          "id": "the-cat-c97950",
+          "name": "The Cat",
+          "topics": [
+            "The cat’s behaviour at the dinner table",
+            "The contrast between daytime and night"
+          ]
+        },
+        {
+          "id": "the-snail-e9ec18",
+          "name": "The Snail",
+          "topics": [
+            "The shell as a home",
+            "Solitude and self-sufficiency"
+          ]
+        }
+      ]
+    }
+  ]
+}

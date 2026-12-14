@@ -22,6 +22,8 @@ export type User = {
   status: string;
   board: string | null;
   grades: number[] | null;
+  /** Competitive exams a student studies for. Null until they've been asked. */
+  exams: string[] | null;
   studentCode: string | null;
   /** Null until they've said who they are at /welcome. */
   profileCompletedAt: Date | null;
@@ -43,7 +45,7 @@ export class AuthError extends Error { constructor(msg: string, public status = 
 const userCols = {
   id: schema.users.id, email: schema.users.email, phone: schema.users.phone, name: schema.users.name, avatarUrl: schema.users.avatarUrl,
   isDemo: schema.users.isDemo, role: schema.users.role, platformRole: schema.users.platformRole, status: schema.users.status,
-  board: schema.users.board, grades: schema.users.grades, studentCode: schema.users.studentCode, profileCompletedAt: schema.users.profileCompletedAt,
+  board: schema.users.board, grades: schema.users.grades, exams: schema.users.exams, studentCode: schema.users.studentCode, profileCompletedAt: schema.users.profileCompletedAt,
 };
 
 let demoId: string | null = null;

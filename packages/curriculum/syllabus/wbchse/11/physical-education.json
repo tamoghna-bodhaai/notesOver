@@ -1,0 +1,101 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "physical-education",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · HPED",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/HPED.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "ancient-olympics-870dfb",
+          "name": "Ancient Olympics",
+          "topics": [
+            "Origins",
+            "Events and oath"
+          ]
+        },
+        {
+          "id": "yoga-0f101e",
+          "name": "Yoga",
+          "topics": [
+            "Modern society",
+            "Concentration"
+          ]
+        },
+        {
+          "id": "programme-management-7e78bf",
+          "name": "Programme Management",
+          "topics": [
+            "Organisation",
+            "Planning"
+          ]
+        },
+        {
+          "id": "sports-rules-e0423a",
+          "name": "Sports Rules",
+          "topics": [
+            "Games",
+            "Officiating"
+          ]
+        },
+        {
+          "id": "sports-in-west-bengal-254bac",
+          "name": "Sports in West Bengal",
+          "topics": [
+            "Clubs",
+            "Associations"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "physical-literacy-4ac634",
+          "name": "Physical Literacy",
+          "topics": [
+            "Folk games",
+            "Movement skills"
+          ]
+        },
+        {
+          "id": "scientific-foundations-4d24b9",
+          "name": "Scientific Foundations",
+          "topics": [
+            "Biological basis",
+            "Fitness tests"
+          ]
+        },
+        {
+          "id": "health-education-824fc9",
+          "name": "Health Education",
+          "topics": [
+            "Stress and adolescence",
+            "School health",
+            "Wellness"
+          ]
+        },
+        {
+          "id": "life-skills-8a7c84",
+          "name": "Life Skills",
+          "topics": [
+            "Communication",
+            "Leadership"
+          ]
+        }
+      ]
+    }
+  ]
+}

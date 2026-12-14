@@ -1,0 +1,73 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "physical-education",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/30.-ISC-Physical-Education.pdf"
+  },
+  "units": [
+    {
+      "name": "Physical Education",
+      "chapters": [
+        {
+          "id": "concept-of-physical-education-9b3fb1",
+          "name": "Concept of Physical Education",
+          "topics": [
+            "Aims",
+            "Games and recreation"
+          ]
+        },
+        {
+          "id": "individual-and-group-dynamics-de3022",
+          "name": "Individual and Group Dynamics",
+          "topics": [
+            "Motivation",
+            "Team cohesion"
+          ]
+        },
+        {
+          "id": "exercise-and-the-body-4ad470",
+          "name": "Exercise and the Body",
+          "topics": [
+            "Skeletal system",
+            "Respiratory and circulatory responses"
+          ]
+        },
+        {
+          "id": "nutrition-and-weight-control-15fdbe",
+          "name": "Nutrition and Weight Control",
+          "topics": [
+            "Diet",
+            "Energy needs"
+          ]
+        },
+        {
+          "id": "fitness-and-wellness-9ae8f7",
+          "name": "Fitness and Wellness",
+          "topics": [
+            "Health-related fitness",
+            "Skill-related fitness"
+          ]
+        },
+        {
+          "id": "international-games-c35869",
+          "name": "International Games",
+          "topics": [
+            "Olympics",
+            "Asian Games"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

@@ -1,0 +1,73 @@
+{
+  "board": "cisce",
+  "grade": 9,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "economics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2026/01/13.-Economics.pdf"
+  },
+  "units": [
+    {
+      "name": "Economics",
+      "chapters": [
+        {
+          "id": "introduction-to-economics-6c6010",
+          "name": "Introduction to Economics",
+          "topics": [
+            "Definitions",
+            "Micro and macroeconomics"
+          ]
+        },
+        {
+          "id": "types-of-economies-0ab6c9",
+          "name": "Types of Economies",
+          "topics": [
+            "Economic systems",
+            "Development levels"
+          ]
+        },
+        {
+          "id": "problems-of-an-economy-f683ba",
+          "name": "Problems of an Economy",
+          "topics": [
+            "Scarcity",
+            "Resource allocation"
+          ]
+        },
+        {
+          "id": "indian-economy-86e8cb",
+          "name": "Indian Economy",
+          "topics": [
+            "Primary sector",
+            "Industry and services"
+          ]
+        },
+        {
+          "id": "major-problems-12d023",
+          "name": "Major Problems",
+          "topics": [
+            "Poverty",
+            "Unemployment"
+          ]
+        },
+        {
+          "id": "reforms-and-emerging-trends-762f3e",
+          "name": "Reforms and Emerging Trends",
+          "topics": [
+            "Liberalisation",
+            "Globalisation"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

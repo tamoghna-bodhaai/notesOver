@@ -33,6 +33,7 @@ export const users = pgTable("users", {
   limits: jsonb("limits").$type<UsageLimits>(),
   board: text("board"), // cbse | cisce | other, chosen at sign-up
   grades: integer("grades").array(), // students have one class, teachers one or more
+  exams: text("exams").array(), // students: competitive exams they study for. null = not asked yet, empty = none
   studentCode: text("student_code").unique(), // 8 characters, shown as XP-XXXX-XXXX; teachers enrol a student with it
   profileCompletedAt: ts("profile_completed_at"), // null until the person has said who they are (/welcome)
   lastSeenAt: ts("last_seen_at"),
@@ -295,6 +296,7 @@ export const tutorChats = pgTable("tutor_chats", {
 export const lessons = pgTable("lessons", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: owner(),
+  kind: text("kind").notNull().default("lesson"), // lesson (teacher-built) | study (one chapter a student studies alone, see study.ts)
   title: text("title").notNull(),
   board: text("board").notNull(),
   grade: integer("grade").notNull(),
@@ -308,7 +310,10 @@ export const lessons = pgTable("lessons", {
   // What scripts are written from. null = AI generated. No foreign key: a deleted or unshared material must be noticed, not silently dropped.
   source: jsonb("source").$type<LessonSource>(),
   createdAt: created(), updatedAt: updated(),
-}, (t) => [index("lessons_user_idx").on(t.userId)]);
+}, (t) => [
+  index("lessons_user_idx").on(t.userId),
+  uniqueIndex("lessons_study_chapter_idx").on(t.userId, t.chapterRef, t.chapterId).where(sql`${t.kind} = 'study'`),
+]);
 
 /**
  * A worked example is a problem attached to an explainer via exampleFor.

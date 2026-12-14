@@ -1,0 +1,105 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "accountancy",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/15.-ISC-Accounts.pdf"
+  },
+  "units": [
+    {
+      "name": "Accounts",
+      "chapters": [
+        {
+          "id": "introduction-to-accounting-71997c",
+          "name": "Introduction to Accounting",
+          "topics": [
+            "Concepts",
+            "Accounting equation"
+          ]
+        },
+        {
+          "id": "journal-ledger-and-trial-balance-648985",
+          "name": "Journal, Ledger and Trial Balance",
+          "topics": [
+            "Double entry",
+            "Posting and balancing"
+          ]
+        },
+        {
+          "id": "bank-reconciliation-1deb9d",
+          "name": "Bank Reconciliation",
+          "topics": [
+            "Timing differences",
+            "Cash book"
+          ]
+        },
+        {
+          "id": "depreciation-1bf8e6",
+          "name": "Depreciation",
+          "topics": [
+            "Straight line",
+            "Diminishing balance"
+          ]
+        },
+        {
+          "id": "bills-of-exchange-897662",
+          "name": "Bills of Exchange",
+          "topics": [
+            "Acceptance",
+            "Dishonour"
+          ]
+        },
+        {
+          "id": "final-accounts-182a92",
+          "name": "Final Accounts",
+          "topics": [
+            "Trading account",
+            "Profit and loss and balance sheet"
+          ]
+        },
+        {
+          "id": "rectification-of-errors-71576e",
+          "name": "Rectification of Errors",
+          "topics": [
+            "Error types",
+            "Suspense account"
+          ]
+        },
+        {
+          "id": "incomplete-records-ddeebe",
+          "name": "Incomplete Records",
+          "topics": [
+            "Statement of affairs",
+            "Profit calculation"
+          ]
+        },
+        {
+          "id": "non-trading-organisations-1c156d",
+          "name": "Non-trading Organisations",
+          "topics": [
+            "Receipts and payments",
+            "Income and expenditure"
+          ]
+        },
+        {
+          "id": "computerised-accounting-3af7be",
+          "name": "Computerised Accounting",
+          "topics": [
+            "Software",
+            "Accounting information systems"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

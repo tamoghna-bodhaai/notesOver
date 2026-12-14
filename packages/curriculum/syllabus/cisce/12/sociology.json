@@ -1,0 +1,81 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "sociology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/02/11.-ISC-Sociology.pdf"
+  },
+  "units": [
+    {
+      "name": "Indian Society",
+      "chapters": [
+        {
+          "id": "social-institutions-0372ad",
+          "name": "Social Institutions",
+          "topics": [
+            "Kinship",
+            "Marriage and family"
+          ]
+        },
+        {
+          "id": "religion-and-society-85afed",
+          "name": "Religion and Society",
+          "topics": [
+            "Beliefs",
+            "Social functions"
+          ]
+        },
+        {
+          "id": "political-organisation-c76aec",
+          "name": "Political Organisation",
+          "topics": [
+            "Authority",
+            "Traditional governance"
+          ]
+        },
+        {
+          "id": "economic-organisation-dbb6da",
+          "name": "Economic Organisation",
+          "topics": [
+            "Subsistence",
+            "Exchange"
+          ]
+        },
+        {
+          "id": "tribal-india-53527c",
+          "name": "Tribal India",
+          "topics": [
+            "Tribal communities",
+            "Integration and development"
+          ]
+        },
+        {
+          "id": "social-stratification-a70d9f",
+          "name": "Social Stratification",
+          "topics": [
+            "Caste",
+            "Class and mobility"
+          ]
+        },
+        {
+          "id": "social-change-eb37f0",
+          "name": "Social Change",
+          "topics": [
+            "Modernisation",
+            "Social movements"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

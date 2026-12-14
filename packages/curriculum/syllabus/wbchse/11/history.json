@@ -1,0 +1,76 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · HIST",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/HIST.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "understanding-history-efc319",
+          "name": "Understanding History",
+          "topics": [
+            "Sources",
+            "Chronology"
+          ]
+        },
+        {
+          "id": "empires-across-three-continents-1adb7d",
+          "name": "Empires Across Three Continents",
+          "topics": [
+            "Imperial expansion",
+            "Administration"
+          ]
+        },
+        {
+          "id": "concept-of-governance-ad4f85",
+          "name": "Concept of Governance",
+          "topics": [
+            "Kingship",
+            "Political institutions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "state-and-its-apparatus-a19857",
+          "name": "State and its Apparatus",
+          "topics": [
+            "Administration",
+            "Society"
+          ]
+        },
+        {
+          "id": "the-crusades-27e4b9",
+          "name": "The Crusades",
+          "topics": [
+            "Religious conflict",
+            "Cultural contacts"
+          ]
+        },
+        {
+          "id": "changing-cultural-traditions-9bb02f",
+          "name": "Changing Cultural Traditions",
+          "topics": [
+            "Renaissance",
+            "From astrology to astronomy"
+          ]
+        }
+      ]
+    }
+  ]
+}

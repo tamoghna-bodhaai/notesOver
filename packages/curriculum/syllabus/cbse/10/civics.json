@@ -1,0 +1,63 @@
+{
+  "board": "cbse",
+  "grade": 10,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "civics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Social Science · CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/SocialScience_SecP1X_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Civics",
+      "chapters": [
+        {
+          "id": "power-sharing-a35c73",
+          "name": "Power Sharing",
+          "topics": [
+            "Belgium and Sri Lanka",
+            "Forms of power sharing"
+          ]
+        },
+        {
+          "id": "federalism-a7c8aa",
+          "name": "Federalism",
+          "topics": [
+            "Division of powers",
+            "Decentralisation"
+          ]
+        },
+        {
+          "id": "gender-religion-and-caste-8d2ecb",
+          "name": "Gender, Religion and Caste",
+          "topics": [
+            "Representation",
+            "Communalism and caste politics"
+          ]
+        },
+        {
+          "id": "political-parties-4fe181",
+          "name": "Political Parties",
+          "topics": [
+            "Party systems",
+            "Challenges and reforms"
+          ]
+        },
+        {
+          "id": "outcomes-of-democracy-793638",
+          "name": "Outcomes of Democracy",
+          "topics": [
+            "Accountability",
+            "Social diversity and dignity"
+          ]
+        }
+      ]
+    }
+  ]
+}

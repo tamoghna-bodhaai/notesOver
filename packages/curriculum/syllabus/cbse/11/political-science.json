@@ -1,0 +1,172 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "political-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/PoliticalScience_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Indian Constitution at Work",
+      "chapters": [
+        {
+          "id": "constitution-why-and-how-7f20a6",
+          "name": "Constitution — Why and How?",
+          "topics": [
+            "Constituent Assembly",
+            "Constitutional authority"
+          ]
+        },
+        {
+          "id": "rights-in-the-indian-constitution-9448d5",
+          "name": "Rights in the Indian Constitution",
+          "topics": [
+            "Fundamental rights",
+            "Directive principles"
+          ]
+        },
+        {
+          "id": "election-and-representation-4cb2d0",
+          "name": "Election and Representation",
+          "topics": [
+            "Electoral systems",
+            "Election Commission"
+          ]
+        },
+        {
+          "id": "executive-c9c4e9",
+          "name": "Executive",
+          "topics": [
+            "President",
+            "Prime Minister and cabinet"
+          ]
+        },
+        {
+          "id": "legislature-b29f9b",
+          "name": "Legislature",
+          "topics": [
+            "Two houses",
+            "Lawmaking"
+          ]
+        },
+        {
+          "id": "judiciary-b3022f",
+          "name": "Judiciary",
+          "topics": [
+            "Judicial review",
+            "Independence"
+          ]
+        },
+        {
+          "id": "federalism-48c016",
+          "name": "Federalism",
+          "topics": [
+            "Union and states",
+            "Centre-state tensions"
+          ]
+        },
+        {
+          "id": "local-governments-f87940",
+          "name": "Local Governments",
+          "topics": [
+            "Panchayats",
+            "Municipalities"
+          ]
+        },
+        {
+          "id": "constitution-as-a-living-document-393358",
+          "name": "Constitution as a Living Document",
+          "topics": [
+            "Amendments",
+            "Basic structure"
+          ]
+        },
+        {
+          "id": "philosophy-of-the-constitution-bbc34a",
+          "name": "Philosophy of the Constitution",
+          "topics": [
+            "Justice",
+            "Secularism"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Political Theory",
+      "chapters": [
+        {
+          "id": "introduction-to-political-theory-110d55",
+          "name": "Introduction to Political Theory",
+          "topics": [
+            "Political ideas",
+            "Theory in everyday life"
+          ]
+        },
+        {
+          "id": "freedom-c5fa0f",
+          "name": "Freedom",
+          "topics": [
+            "Constraints",
+            "Liberty"
+          ]
+        },
+        {
+          "id": "equality-cbfe22",
+          "name": "Equality",
+          "topics": [
+            "Inequality",
+            "Affirmative action"
+          ]
+        },
+        {
+          "id": "social-justice-de4c44",
+          "name": "Social Justice",
+          "topics": [
+            "Distribution",
+            "Rawls"
+          ]
+        },
+        {
+          "id": "rights-a931a9",
+          "name": "Rights",
+          "topics": [
+            "Legal rights",
+            "Duties"
+          ]
+        },
+        {
+          "id": "citizenship-5c8b57",
+          "name": "Citizenship",
+          "topics": [
+            "Membership",
+            "Equal citizenship"
+          ]
+        },
+        {
+          "id": "nationalism-06d8bb",
+          "name": "Nationalism",
+          "topics": [
+            "Self-determination",
+            "Pluralism"
+          ]
+        },
+        {
+          "id": "secularism-f64c8d",
+          "name": "Secularism",
+          "topics": [
+            "Religious domination",
+            "Indian secularism"
+          ]
+        }
+      ]
+    }
+  ]
+}

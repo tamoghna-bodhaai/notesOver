@@ -1,0 +1,108 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "sociology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Sociology_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Indian Society",
+      "chapters": [
+        {
+          "id": "introducing-indian-society-8a470e",
+          "name": "Introducing Indian Society",
+          "topics": [
+            "Social location",
+            "Self-reflexivity"
+          ]
+        },
+        {
+          "id": "demographic-structure-4f8ae7",
+          "name": "Demographic Structure",
+          "topics": [
+            "Population change",
+            "Age and sex ratios"
+          ]
+        },
+        {
+          "id": "social-institutions-0372ad",
+          "name": "Social Institutions",
+          "topics": [
+            "Caste and tribe",
+            "Family and kinship"
+          ]
+        },
+        {
+          "id": "inequality-and-exclusion-5490c1",
+          "name": "Inequality and Exclusion",
+          "topics": [
+            "Prejudice",
+            "Gender and disability"
+          ]
+        },
+        {
+          "id": "cultural-diversity-588664",
+          "name": "Cultural Diversity",
+          "topics": [
+            "Communalism",
+            "Regionalism"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Social Change and Development",
+      "chapters": [
+        {
+          "id": "structural-change-961e26",
+          "name": "Structural Change",
+          "topics": [
+            "Colonialism",
+            "Industrialisation"
+          ]
+        },
+        {
+          "id": "cultural-change-7da2f0",
+          "name": "Cultural Change",
+          "topics": [
+            "Sanskritisation",
+            "Westernisation"
+          ]
+        },
+        {
+          "id": "rural-society-498d1e",
+          "name": "Rural Society",
+          "topics": [
+            "Agrarian structure",
+            "Green Revolution"
+          ]
+        },
+        {
+          "id": "industrial-society-ca42ab",
+          "name": "Industrial Society",
+          "topics": [
+            "Work organisation",
+            "Labour relations"
+          ]
+        },
+        {
+          "id": "social-movements-810965",
+          "name": "Social Movements",
+          "topics": [
+            "Types of movements",
+            "Environmental and social struggles"
+          ]
+        }
+      ]
+    }
+  ]
+}

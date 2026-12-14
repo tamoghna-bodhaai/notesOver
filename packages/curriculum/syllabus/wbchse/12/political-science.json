@@ -1,0 +1,124 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "political-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · POLS",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/POLS.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester III",
+      "chapters": [
+        {
+          "id": "international-relations-e0cbe4",
+          "name": "International Relations",
+          "topics": [
+            "Cold War",
+            "Post-war order"
+          ]
+        },
+        {
+          "id": "international-organisations-f70048",
+          "name": "International Organisations",
+          "topics": [
+            "UN",
+            "International institutions"
+          ]
+        },
+        {
+          "id": "security-9ffe5d",
+          "name": "Security",
+          "topics": [
+            "Traditional",
+            "Non-traditional"
+          ]
+        },
+        {
+          "id": "nation-building-7b64db",
+          "name": "Nation Building",
+          "topics": [
+            "Partition",
+            "Integration"
+          ]
+        },
+        {
+          "id": "political-parties-be0229",
+          "name": "Political Parties",
+          "topics": [
+            "Party systems",
+            "Coalitions"
+          ]
+        },
+        {
+          "id": "foreign-policy-86b094",
+          "name": "Foreign Policy",
+          "topics": [
+            "Non-alignment",
+            "Neighbours"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "political-doctrines-b214a8",
+          "name": "Political Doctrines",
+          "topics": [
+            "Core principles",
+            "Comparative analysis"
+          ]
+        },
+        {
+          "id": "regional-organisations-3748e7",
+          "name": "Regional Organisations",
+          "topics": [
+            "European Union",
+            "Regional integration"
+          ]
+        },
+        {
+          "id": "government-1e59f5",
+          "name": "Government",
+          "topics": [
+            "Types",
+            "Features"
+          ]
+        },
+        {
+          "id": "indian-executive-290fba",
+          "name": "Indian Executive",
+          "topics": [
+            "President and Prime Minister",
+            "Governor and Chief Minister"
+          ]
+        },
+        {
+          "id": "civil-society-b98a3e",
+          "name": "Civil Society",
+          "topics": [
+            "Movements",
+            "Public participation"
+          ]
+        },
+        {
+          "id": "constitutional-amendments-4f82c4",
+          "name": "Constitutional Amendments",
+          "topics": [
+            "Article 368",
+            "Amendment procedures"
+          ]
+        }
+      ]
+    }
+  ]
+}

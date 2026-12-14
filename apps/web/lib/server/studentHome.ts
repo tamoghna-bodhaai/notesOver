@@ -94,6 +94,8 @@ export async function clearStudentData(studentId: string) {
     await tx.delete(schema.studentLessonProgress).where(eq(schema.studentLessonProgress.studentId, studentId));
     await tx.delete(schema.tutorChats).where(eq(schema.tutorChats.userId, studentId));
     await tx.delete(schema.studentLessons).where(eq(schema.studentLessons.studentId, studentId));
+    await tx.delete(schema.lessons).where(and(eq(schema.lessons.userId, studentId), eq(schema.lessons.kind, "study")));
+    await tx.update(schema.users).set({ exams: null }).where(eq(schema.users.id, studentId));
     // Old invite links stop opening this account's data.
     await tx.update(schema.users).set({ inviteTokenHash: null, updatedAt: new Date() }).where(eq(schema.users.claimedBy, studentId));
   });

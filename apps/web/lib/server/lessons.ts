@@ -10,7 +10,7 @@ import { isDeepStrictEqual } from "node:util";
 import { and, asc, desc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { chapterRef, getConcept, getSyllabus, normalizeTopics, type BoardId } from "@xplain/curriculum";
-import { LESSON_BATCH_LIMIT, LESSON_ITEM_LIMIT, PROBLEM_SOLVE_BATCH_LIMIT, lessonOutline, lessonSteps, topicName } from "../lessonOrder";
+import { LESSON_BATCH_LIMIT, LESSON_ITEM_LIMIT, PROBLEM_SOLVE_BATCH_LIMIT, lessonOutline, lessonSteps, topicName, examTopicPrompt } from "../lessonOrder";
 import { parseExerciseDraft } from "../exerciseDraft";
 import {
   DEFAULT_EXERCISE_COUNTS, DEFAULT_WORKED_EXAMPLE_COUNTS, EXERCISE_TYPES, LESSON_WORKED_EXAMPLE_LIMIT, MAX_EXERCISE_QUESTIONS,
@@ -110,7 +110,7 @@ const generationKey = (userId: string, lesson: LessonRow, settings: LessonSettin
 };
 
 /** Same wording as the Quick video buttons in Create lesson, so a lesson topic and a topic video are the same request. */
-const topicPrompt = (name: string, within: string | undefined, l: Pick<LessonRow, "board" | "grade" | "subject">, chapterName: string) =>
+export const topicPrompt = (name: string, within: string | undefined, l: Pick<LessonRow, "board" | "grade" | "subject">, chapterName: string) =>
   `Explain "${name}" for a ${BOARD_LABEL[l.board] ?? l.board} Class ${l.grade} ${SUBJECT_LABEL[l.subject] ?? l.subject} student (chapter: ${chapterName}${within ? `, topic: ${within}` : ""}).`;
 
 /* ---------------- CRUD ---------------- */
@@ -158,7 +158,7 @@ export async function createLesson(userId: string, b: { board: string; grade: nu
     for (const item of b.selection ?? []) {
       if (item?.kind !== "topic" || typeof item.name !== "string" || !item.name.trim() || item.name.length > 300)
         throw new LessonError("Enter a topic of up to 300 characters per line.");
-      rows.push({ kind: "topic", text: `Explain "${item.name.trim()}" for a student preparing for ${chapterName} (${group.type}). Match the exam's level and question style.` });
+      rows.push({ kind: "topic", text: examTopicPrompt(item.name.trim(), chapterName, group.type) });
     }
   } else if (b.materialTopics !== undefined) {
     if (!source || !Array.isArray(b.materialTopics) || !b.materialTopics.length || !getSyllabus(b.board as BoardId, b.grade, b.subject))
@@ -376,7 +376,8 @@ export async function addWorkedExample(userId: string, id: string, exampleFor: s
   return { added };
 }
 
-export async function suggestWorkedExamples(userId: string, id: string, exampleFor?: string, wanted = DEFAULT_WORKED_EXAMPLE_COUNTS) {
+/** `guidance`: extra instructions on level and style, written by the app and never by the person asking. */
+export async function suggestWorkedExamples(userId: string, id: string, exampleFor?: string, wanted = DEFAULT_WORKED_EXAMPLE_COUNTS, guidance?: string) {
   const lesson = await ownLesson(userId, id);
   const rows = await items(id);
   const missing = lessonOutline(rows)
@@ -412,6 +413,7 @@ export async function suggestWorkedExamples(userId: string, id: string, exampleF
         "Use concrete, solvable questions with all necessary givens and use $...$ for math. A conceptCheck has exactly four distinct single-line options without letter prefixes and one correct answer. Apply uses the concept directly, explain justifies a claim or diagnoses an error, and transfer uses the concept in a new situation.",
         "Give a concise final answer (just A, B, C or D for conceptCheck) and a complete worked solution of 2–12 logical steps. Each step is a single-line string without numbering. Verify that the answer, steps, question and any options agree. Use no figures or references to unprovided material.",
         'Return {"examples":[{"number":1,"questions":[{"type":"apply","question":"question text","answer":"final answer","steps":["Reasoning for the first step","Reasoning for the next step"]}]}]}. Include "options" only for conceptCheck. Use the input numbers exactly once.',
+        ...(guidance ? [guidance] : []),
         ...(material ? [QUESTIONS_LIKE_MATERIAL] : []),
       ].join(" ") },
       { role: "user", content: JSON.stringify({
@@ -490,13 +492,15 @@ function exerciseCapacity(rows: ItemRow[], questionCount: number) {
   }
 }
 
-export async function generateExercise(userId: string, id: string, topicId: string, counts: ExerciseCounts = DEFAULT_EXERCISE_COUNTS) {
+/** `replace` swaps an existing exercise once the new one is written; `publish` makes it answerable straight away. Both are for a student's own study. */
+export async function generateExercise(userId: string, id: string, topicId: string, counts: ExerciseCounts = DEFAULT_EXERCISE_COUNTS, opts: { guidance?: string; replace?: boolean; publish?: boolean } = {}) {
   const questionCount = exerciseSize(counts);
   const lesson = await ownLesson(userId, id);
   const rows = await items(id);
   const topic = exerciseTopic(rows, topicId);
-  if (rows.some((row) => row.exerciseFor === topicId)) return { created: false };
-  exerciseCapacity(rows, questionCount);
+  const previous = rows.filter((row) => row.exerciseFor === topicId);
+  if (previous.length && !opts.replace) return { created: false };
+  if (lesson.kind !== "study") exerciseCapacity(rows, questionCount);
   if (!hasKey()) throw new LessonError("Exercise generation is unavailable. The model provider isn't configured.", 503);
   if (!(await rateLimit(userId, "lesson-exercises", 30, 3600))) {
     throw new LessonError("You've generated several exercises this hour. Try again later.", 429);
@@ -519,7 +523,7 @@ Each figure is {"description":"what the figure shows","marks":[...]} using these
 {"kind":"ellipse","center":[x,y],"rx":30,"ry":20,"fill":false,"color":"blue"}
 {"kind":"label","at":[x,y],"text":"A","align":"middle"} (y is the text baseline, align can be start, middle or end)
 Colors are ink, blue, teal and orange. Colors, booleans and alignment are optional. Use plain Unicode labels. No markup or image URLs.
-Return {"questions":[{"type":"conceptCheck","question":"question text","options":["four","distinct","plain-text","choices"],"answer":"B","steps":["Explain how to reach the answer."],"figure":null}]}. Set type to conceptCheck, apply, explain or transfer. Only conceptCheck questions have options. Give exactly four single-line options without letter prefixes, with exactly one correct choice, and put just its letter (A, B, C or D) in answer. Use the actual final result in answer for the other question types. Provide 1 to 12 single-line steps without numbering. Replace figure null with the figure object for that question when needed.${material ? `\n${QUESTIONS_LIKE_MATERIAL}` : ""}` },
+Return {"questions":[{"type":"conceptCheck","question":"question text","options":["four","distinct","plain-text","choices"],"answer":"B","steps":["Explain how to reach the answer."],"figure":null}]}. Set type to conceptCheck, apply, explain or transfer. Only conceptCheck questions have options. Give exactly four single-line options without letter prefixes, with exactly one correct choice, and put just its letter (A, B, C or D) in answer. Use the actual final result in answer for the other question types. Provide 1 to 12 single-line steps without numbering. Replace figure null with the figure object for that question when needed.${opts.guidance ? `\n${opts.guidance}` : ""}${material ? `\n${QUESTIONS_LIKE_MATERIAL}` : ""}` },
       { role: "user", content: JSON.stringify({
         board: BOARD_LABEL[lesson.board] ?? lesson.board,
         class: lesson.grade || undefined,
@@ -528,7 +532,7 @@ Return {"questions":[{"type":"conceptCheck","question":"question text","options"
         taughtScope: topic.text,
         questionCounts: missing,
         workedExamples,
-        ...(fromBook.length ? { existingQuestions: fromBook.map((q) => q.text.slice(0, 600)) } : {}),
+        ...(fromBook.length || previous.length ? { existingQuestions: [...fromBook, ...previous].map((q) => q.text.slice(0, 600)) } : {}),
         teacherMaterial: material?.blocks.get(topicId),
       }) },
     ], { maxTokens: 1500 * writing + 1000, timeoutMs: 90_000, signal: AbortSignal.timeout(110_000) });
@@ -548,8 +552,13 @@ Return {"questions":[{"type":"conceptCheck","question":"question text","options"
     const currentLesson = await ownLesson(userId, id, tx);
     const currentRows = await items(id, tx);
     exerciseTopic(currentRows, topicId);
-    if (currentRows.some((row) => row.exerciseFor === topicId)) return { created: false };
-    exerciseCapacity(currentRows, questions.length);
+    const t = schema.lessonItems;
+    if (currentRows.some((row) => row.exerciseFor === topicId)) {
+      if (!opts.replace) return { created: false };
+      await tx.delete(t).where(and(eq(t.lessonId, id), eq(t.exerciseFor, topicId)));
+    }
+    if (currentLesson.kind !== "study") exerciseCapacity(currentRows, questions.length);
+    if (opts.publish) await tx.update(t).set({ exercisePublishedAt: new Date() }).where(eq(t.id, topicId));
     await tx.insert(schema.lessonItems).values(questions.map((draft, index) => {
       const question = { ...draft, kind: "problem", exerciseFor: topicId, pos: index + 1 };
       return { userId, lessonId: id, ...question, cacheKey: cacheKey(userId, currentLesson, currentLesson.settings as LessonSettings, question) };
@@ -644,7 +653,7 @@ export async function deleteItem(userId: string, lessonId: string, itemId: strin
 
 type ItemState = { status: "idle" | "running" | "paused" | "failed" | "done"; stage?: string; subStatus?: string; error?: string; title?: string; cost?: number; cached?: boolean };
 
-async function stateOf(userId: string, it: ItemRow): Promise<ItemState> {
+export async function stateOf(userId: string, it: ItemRow): Promise<ItemState> {
   if (!it.videoId || !it.videoUserId) return { status: "idle" };
   if (it.videoUserId !== userId) {
     const job = await getJob(it.videoUserId, it.videoId);
@@ -852,7 +861,11 @@ export async function sharedLessonAccess(token: string): Promise<{ lesson: typeo
       .from(schema.studentLessons).innerJoin(schema.lessons, eq(schema.studentLessons.lessonId, schema.lessons.id))
       .where(and(eq(schema.studentLessons.studentId, user.id), account ? eq(schema.lessons.id, account[1]) : undefined))
       .orderBy(asc(schema.studentLessons.assignedAt)).limit(1);
-    return row ?? null;
+    if (row || !account) return row ?? null;
+    // A chapter the student is studying on their own.
+    const [own] = await db().select().from(schema.lessons)
+      .where(and(eq(schema.lessons.id, account[1]), eq(schema.lessons.userId, user.id), eq(schema.lessons.kind, "study"))).limit(1);
+    return own ? { lesson: own, studentId: user.id } : null;
   }
   if (/^[A-Za-z0-9_-]{43}$/.test(token)) {
     const [row] = await db().select({ lesson: schema.lessons, inviteId: schema.users.id, claimedBy: schema.users.claimedBy })

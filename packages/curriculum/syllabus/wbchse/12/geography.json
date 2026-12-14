@@ -1,0 +1,76 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · GEGR",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/GEGR.pdf"
+  },
+  "units": [
+    {
+      "name": "Physical Geography",
+      "chapters": [
+        {
+          "id": "landforms-6001b7",
+          "name": "Landforms",
+          "topics": [
+            "Davis’s cycle",
+            "Erosion"
+          ]
+        },
+        {
+          "id": "atmospheric-processes-4d7ca6",
+          "name": "Atmospheric Processes",
+          "topics": [
+            "Tropical cyclones",
+            "Temperate cyclones"
+          ]
+        },
+        {
+          "id": "oceanography-7305c4",
+          "name": "Oceanography",
+          "topics": [
+            "Ocean currents",
+            "Effects of currents"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Regional and Practical Geography",
+      "chapters": [
+        {
+          "id": "indian-resources-7625a7",
+          "name": "Indian Resources",
+          "topics": [
+            "Forest industries",
+            "Land use and holdings"
+          ]
+        },
+        {
+          "id": "statistical-maps-91a5ab",
+          "name": "Statistical Maps",
+          "topics": [
+            "Ogives",
+            "Divided circles"
+          ]
+        },
+        {
+          "id": "fieldwork-1892eb",
+          "name": "Fieldwork",
+          "topics": [
+            "Pebble measurements",
+            "Market survey"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "board": "cbse",
+  "grade": 10,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Social Science · CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/SocialScience_SecP1X_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Geography",
+      "chapters": [
+        {
+          "id": "resources-and-development-1c70f7",
+          "name": "Resources and Development",
+          "topics": [
+            "Land use",
+            "Soil types and conservation"
+          ]
+        },
+        {
+          "id": "forest-and-wildlife-resources-63ea39",
+          "name": "Forest and Wildlife Resources",
+          "topics": [
+            "Biodiversity",
+            "Community conservation"
+          ]
+        },
+        {
+          "id": "water-resources-6f892b",
+          "name": "Water Resources",
+          "topics": [
+            "Dams",
+            "Rainwater harvesting"
+          ]
+        },
+        {
+          "id": "agriculture-ae3dfa",
+          "name": "Agriculture",
+          "topics": [
+            "Cropping seasons",
+            "Food and cash crops"
+          ]
+        },
+        {
+          "id": "minerals-and-energy-resources-f4edee",
+          "name": "Minerals and Energy Resources",
+          "topics": [
+            "Mineral distribution",
+            "Conventional and renewable energy"
+          ]
+        },
+        {
+          "id": "manufacturing-industries-851225",
+          "name": "Manufacturing Industries",
+          "topics": [
+            "Location factors",
+            "Industrial pollution"
+          ]
+        },
+        {
+          "id": "lifelines-of-national-economy-3d8308",
+          "name": "Lifelines of National Economy",
+          "topics": [
+            "Transport networks",
+            "Trade and communication"
+          ]
+        }
+      ]
+    }
+  ]
+}

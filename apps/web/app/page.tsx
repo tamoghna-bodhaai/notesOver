@@ -1,8 +1,9 @@
 import {
   ArrowRight,
   Check,
-  ClipboardCheck,
+  ClipboardList,
   ChevronDown,
+  BookOpen,
   Languages,
   LineChart,
   Link2,
@@ -12,11 +13,11 @@ import {
   PlayCircle,
   Presentation,
   Upload,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { SparkMark } from "@/components/Logo";
 import type { Metadata } from "next";
+import { examGroups, popularExams } from "@/lib/competitive";
 import { LandingVideo } from "./LandingVideo";
 import { TutorDemo } from "./TutorDemo";
 import "./welcome.css";
@@ -24,39 +25,50 @@ import "./welcome.css";
 export const metadata: Metadata = {
   title: { absolute: "xplAIn — On-demand video lessons with live AI tutor" },
   description:
-    "Turn any CBSE or ICSE / ISC chapter or worksheet into an animated, step-by-step video lesson, explained in Hindi, Hinglish, Bengali, Gujarati, Marathi, or Indian English, with a live AI voice tutor for students.",
+    "Turn any CBSE, ICSE / ISC or West Bengal chapter, JEE, NEET or other exam topic, or your own worksheet into an animated, step-by-step video lesson, explained in Hindi, Hinglish, Bengali, Gujarati, Marathi, or Indian English, with a live AI voice tutor for students.",
 };
 
-/** Real chapter titles from packages/curriculum (CBSE classes 11–12). */
-const CHAPTERS: [subject: "phy" | "chem" | "math" | "bio", title: string][] = [
+/** Real chapter titles from packages/curriculum and exams from lib/competitive, mixed so the strip shows the range. */
+const CHAPTERS: [kind: "phy" | "chem" | "math" | "bio" | "arts" | "exam", title: string][] = [
   ["phy", "Laws of Motion"],
-  ["chem", "Chemical Bonding and Molecular Structure"],
+  ["exam", "JEE Main"],
   ["math", "Trigonometric Functions"],
   ["bio", "Cell – The Unit of Life"],
-  ["phy", "Electric Charges and Fields"],
+  ["exam", "NEET UG"],
+  ["arts", "The Last Lesson"],
   ["chem", "Chemical Kinetics"],
-  ["math", "Integrals"],
-  ["bio", "Principles of Inheritance and Variation"],
-  ["phy", "Work, Energy and Power"],
+  ["math", "Quadratic Equations"],
+  ["exam", "WBJEE"],
+  ["phy", "Current Electricity"],
+  ["bio", "Photosynthesis"],
+  ["exam", "CUET UG"],
   ["chem", "Electrochemistry"],
-  ["math", "Complex Numbers and Quadratic Equations"],
-  ["bio", "Human Health and Disease"],
+  ["math", "Integrals"],
 ];
+
+/** The boards and classes offered in /lessons/new. West Bengal switches council after Class 10. */
+const BOARDS = [
+  { name: "CBSE", detail: "All-India syllabus", classes: "Classes 8–12", href: "/lessons/new?board=cbse" },
+  { name: "ICSE / ISC", detail: "CISCE", classes: "Classes 8–12", href: "/lessons/new?board=cisce" },
+  { name: "West Bengal", detail: "WBBSE and WBCHSE", classes: "Classes 8–12", href: "/lessons/new?board=wbbse" },
+];
+const EXAM_COUNT = `${Math.floor(examGroups.reduce((n, g) => n + g.exams.length, 0) / 10) * 10}+`;
 
 const FEATURES = [
   { icon: LineChart, title: "Step-by-step animation", body: "Equations, graphs and diagrams appear in the order you’d write them." },
-  { icon: Languages, title: "Narrated in their language", body: "Choose Hindi, Hinglish, Bengali, Gujarati, Marathi, or Indian English for each lesson." },
-  { icon: MonitorPlay, title: "Classroom present mode", body: "Go through problems one at a time on the projector, pausing to discuss." },
-  { icon: Users, title: "Links for homework", body: "Students open a share link on any phone. No sign-up, no app." },
+  { icon: Languages, title: "Narrated in their language", body: "Choose Hindi, Hinglish, Bengali, Gujarati, Marathi or Indian English for each lesson." },
+  { icon: BookOpen, title: "Follows your textbook", body: "Upload your book or notes, and scripts and examples follow the way you teach it." },
+  { icon: ClipboardList, title: "Practice and worksheets", body: "Review practice questions before you publish them, or export a PDF or Word worksheet." },
+  { icon: MonitorPlay, title: "Present or share", body: "Go through a lesson on the projector, then send the same lesson as a link." },
   { icon: Mic, title: "Live AI voice tutor", body: "Students pause and ask out loud; the tutor answers about the step on screen." },
-  { icon: ClipboardCheck, title: "You review first", body: "Check the extracted problems and solution steps before any video is made." },
 ];
 
 const FAQS = [
-  { q: "Which boards and classes does it cover?", a: "CBSE and CISCE (ICSE and ISC) syllabi for classes 9 to 12. You can also upload any worksheet or textbook exercise, whatever its source." },
-  { q: "Do my students need an account?", a: "No. You share a link and students watch on any phone or laptop, in class or at home." },
-  { q: "Which languages can the narration use?", a: "Hindi, Hinglish, Bengali, Gujarati, Marathi, and Indian English. You choose the narrator for each lesson." },
-  { q: "Can I check a video before showing it?", a: "Yes. You review the extracted problems and the step-by-step solution before the video is made, and can edit anything that looks off." },
+  { q: "Which boards and classes does it cover?", a: "CBSE, ICSE / ISC and West Bengal (WBBSE and WBCHSE), for Classes 8 to 12. Maths and science for CBSE and ICSE / ISC Classes 9 to 12 follow the published syllabus. Class 8, West Bengal and other subjects use draft topic lists, marked as drafts when you pick them. You can also upload any worksheet or textbook exercise." },
+  { q: "Can I use it for JEE, NEET and other competitive exams?", a: `Yes. Pick from ${EXAM_COUNT} exams, including JEE Main, JEE Advanced, NEET UG, CUET UG and WBJEE, then tick the topics you want. Most exam topic lists are study outlines, so check the official syllabus for your exam and year.` },
+  { q: "Do my students need an account?", a: "Not to watch. You share a link and students open the lesson on any phone or laptop. To save progress and use the live voice tutor, send each student a personal link or have them sign in." },
+  { q: "Which languages can the narration use?", a: "Hindi, Hinglish, Bengali, Gujarati, Marathi and Indian English. You choose the narrator for each lesson." },
+  { q: "Can I check the questions before students see them?", a: "Yes. You review problems taken from your worksheet and can correct them before making a video. Practice questions stay hidden from students until you publish them." },
 ];
 
 function Brand() {
@@ -102,6 +114,7 @@ export default function Landing() {
         <div className="wl-wrap wl-nav">
           <Brand />
           <nav aria-label="Page sections" className="wl-navlinks">
+            <a href="#coverage">Boards &amp; exams</a>
             <a href="#how">How it works</a>
             <a href="#lesson">What you get</a>
             <a href="#tutor">Live tutor</a>
@@ -119,13 +132,13 @@ export default function Landing() {
         <section className="wl-hero">
           <div className="wl-wrap wl-hero-grid">
             <div className="wl-hero-copy">
-              <p className="wl-pill"><span aria-hidden="true" />For CBSE &amp; ICSE / ISC · Classes 9–12</p>
+              <p className="wl-pill"><span aria-hidden="true" />Classes 8–12 · JEE, NEET and more</p>
               <h1>On-demand video lessons with <span className="wl-marker">live AI tutor</span>.</h1>
-              <p className="wl-lede">Any chapter or worksheet, animated step by step and explained in your students’ language.</p>
+              <p className="wl-lede">Any chapter, exam topic or worksheet, animated step by step and explained in your students’ language.</p>
               <ul role="list" className="wl-tags">
                 <li className="is-blue"><Play size={14} fill="currentColor" aria-hidden="true" />Video lessons on demand</li>
                 <li className="is-yellow"><Bars n={3} />Live AI voice tutor</li>
-                <li className="is-green"><span aria-hidden="true" className="wl-glyph">अ</span>Hindi · Hinglish · বাংলা · English</li>
+                <li className="is-green"><span aria-hidden="true" className="wl-glyph">अ</span>Six narration languages</li>
               </ul>
               <div className="wl-actions">
                 <Link href="/lessons/new" className="wl-btn">
@@ -139,7 +152,7 @@ export default function Landing() {
 
             <div className="wl-sample" id="sample" tabIndex={-1}>
               <ul role="list" className="wl-langs" aria-label="Narration languages">
-                <li>हिन्दी</li><li className="is-on">Hinglish</li><li>বাংলা</li><li>English</li>
+                <li>हिन्दी</li><li className="is-on">Hinglish</li><li>বাংলা</li><li>ગુજરાતી</li><li>मराठी</li><li>English</li>
               </ul>
               <figure className="wl-video">
                 <LandingVideo />
@@ -160,7 +173,7 @@ export default function Landing() {
         {/* Syllabus marquee */}
         <section aria-label="Syllabus coverage" className="wl-strip">
           <div className="wl-wrap wl-strip-inner">
-            <p><strong>Mapped to your syllabus</strong>CBSE · ICSE · ISC · Classes 9–12</p>
+            <p><strong>From school to entrance exams</strong>CBSE · ICSE / ISC · West Bengal</p>
             <div className="wl-marquee">
               <div className="wl-marquee-track">
                 <ChapterPills />
@@ -170,11 +183,44 @@ export default function Landing() {
           </div>
         </section>
 
+        {/* Boards and exams */}
+        <section id="coverage" className="wl-section wl-coverage">
+          <div className="wl-wrap">
+            <p className="wl-label">Boards &amp; exams</p>
+            <h2 className="wl-h2 wl-narrow">For board classes and competitive exams.</h2>
+            <div className="wl-cover-grid">
+              <div className="wl-cover-card">
+                <h3>School syllabus</h3>
+                <p>Maths, sciences, languages, humanities, commerce and computer subjects, chapter by chapter.</p>
+                <ul role="list" className="wl-boards">
+                  {BOARDS.map((b) => (
+                    <li key={b.name}>
+                      <Link href={b.href}>
+                        <span><strong>{b.name}</strong><small>{b.detail}</small></span>
+                        <span className="wl-classes">{b.classes}</span>
+                        <ArrowRight size={17} aria-hidden="true" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="wl-cover-card">
+                <h3>Competitive exams</h3>
+                <p>{EXAM_COUNT} exams, from engineering and medical entrance to olympiads, law and government jobs.</p>
+                <ul role="list" className="wl-chips wl-exams">
+                  {popularExams.map((exam) => <li key={exam}>{exam}</li>)}
+                </ul>
+                <Link href="/lessons/new?section=competitive" className="wl-ghost">See all exams <ArrowRight size={17} aria-hidden="true" /></Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* How it works */}
         <section id="how" className="wl-section">
           <div className="wl-wrap">
             <p className="wl-label">How it works</p>
-            <h2 className="wl-h2 wl-narrow">From a syllabus chapter to a ready lesson in three steps.</h2>
+            <h2 className="wl-h2 wl-narrow">From a chapter or exam topic to a ready lesson in three steps.</h2>
             <ol className="wl-steps" role="list">
               <li>
                 <div className="wl-step-art" aria-hidden="true">
@@ -188,8 +234,8 @@ export default function Landing() {
                 </div>
                 <div className="wl-step-body">
                   <p className="wl-mono">01</p>
-                  <h3>Pick the chapter you’re teaching</h3>
-                  <p>Choose board, class and chapter, then tick the topics for this week.</p>
+                  <h3>Pick what you’re teaching</h3>
+                  <p>Choose a board, class and chapter, or a competitive exam, then tick the topics.</p>
                 </div>
               </li>
               <li>
@@ -306,7 +352,7 @@ export default function Landing() {
                 <span>∫</span><span>π</span><span>Δ</span><span>√x</span><span>Σ</span>
               </div>
               <h2 className="wl-h2">Ready for your next class?</h2>
-              <p>Pick a chapter, add a worksheet, and have the videos ready before the bell.</p>
+              <p>Pick a chapter or exam, add a worksheet, and have the videos ready before the bell.</p>
               <div className="wl-actions">
                 <Link href="/lessons/new" className="wl-btn wl-btn-marker">Create your first lesson</Link>
                 <Link href="/lessons/new" className="wl-ghost">Browse the syllabus <ArrowRight size={17} aria-hidden="true" /></Link>

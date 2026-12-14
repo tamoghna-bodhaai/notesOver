@@ -1,0 +1,129 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/History_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Themes in Indian History I",
+      "chapters": [
+        {
+          "id": "bricks-beads-and-bones-75a599",
+          "name": "Bricks, Beads and Bones",
+          "topics": [
+            "Harappan towns",
+            "Archaeological evidence"
+          ]
+        },
+        {
+          "id": "kings-farmers-and-towns-848804",
+          "name": "Kings, Farmers and Towns",
+          "topics": [
+            "States and agriculture",
+            "Inscriptions and coins"
+          ]
+        },
+        {
+          "id": "kinship-caste-and-class-3007ad",
+          "name": "Kinship, Caste and Class",
+          "topics": [
+            "Mahabharata and lineage",
+            "Social hierarchy"
+          ]
+        },
+        {
+          "id": "thinkers-beliefs-and-buildings-867357",
+          "name": "Thinkers, Beliefs and Buildings",
+          "topics": [
+            "Buddhism and Jainism",
+            "Sanchi and stupas"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Themes in Indian History II",
+      "chapters": [
+        {
+          "id": "through-the-eyes-of-travellers-4018fe",
+          "name": "Through the Eyes of Travellers",
+          "topics": [
+            "Al-Biruni and Ibn Battuta",
+            "Bernier"
+          ]
+        },
+        {
+          "id": "bhakti-sufi-traditions-5f559e",
+          "name": "Bhakti-Sufi Traditions",
+          "topics": [
+            "Devotional poetry",
+            "Sufi orders"
+          ]
+        },
+        {
+          "id": "an-imperial-capital-vijayanagara-693a61",
+          "name": "An Imperial Capital — Vijayanagara",
+          "topics": [
+            "Hampi",
+            "Sacred and royal centres"
+          ]
+        },
+        {
+          "id": "peasants-zamindars-and-the-state-73c6df",
+          "name": "Peasants, Zamindars and the State",
+          "topics": [
+            "Mughal land revenue",
+            "Ain-i-Akbari"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Themes in Indian History III",
+      "chapters": [
+        {
+          "id": "colonialism-and-the-countryside-1bf5af",
+          "name": "Colonialism and the Countryside",
+          "topics": [
+            "Permanent Settlement",
+            "Deccan riots"
+          ]
+        },
+        {
+          "id": "rebels-and-the-raj-241748",
+          "name": "Rebels and the Raj",
+          "topics": [
+            "Revolt of 1857",
+            "Colonial representations"
+          ]
+        },
+        {
+          "id": "mahatma-gandhi-and-the-nationalist-movement-91b5b3",
+          "name": "Mahatma Gandhi and the Nationalist Movement",
+          "topics": [
+            "Salt March",
+            "Quit India"
+          ]
+        },
+        {
+          "id": "framing-the-constitution-69b30e",
+          "name": "Framing the Constitution",
+          "topics": [
+            "Assembly debates",
+            "Rights and federalism"
+          ]
+        }
+      ]
+    }
+  ]
+}

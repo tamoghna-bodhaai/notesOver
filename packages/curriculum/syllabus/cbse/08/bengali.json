@@ -1,0 +1,116 @@
+{
+  "board": "cbse",
+  "grade": 8,
+  "stage": "middle",
+  "session": "2026-27",
+  "subject": "bengali",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "School example · GD Goenka Dakshineswar 2026–27",
+    "url": "https://cdn.gdgdakshineswar.com/syllabus/CLASS-VIII-SYLLABUS-26-27.pdf#page=12"
+  },
+  "units": [
+    {
+      "name": "Bengali L2 · Term I",
+      "chapters": [
+        {
+          "id": "text-c62aae",
+          "name": "এভারেস্ট বিজয়",
+          "topics": [
+            "এভারেস্ট বিজয় — মূলভাব ও প্রেক্ষাপট",
+            "এভারেস্ট বিজয় — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-7ec3c3",
+          "name": "আদাব",
+          "topics": [
+            "আদাব — মূলভাব ও প্রেক্ষাপট",
+            "আদাব — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-d33eae",
+          "name": "ধুলামন্দির",
+          "topics": [
+            "ধুলামন্দির — মূলভাব ও প্রেক্ষাপট",
+            "ধুলামন্দির — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-5ec044",
+          "name": "ওই ছেলেটা",
+          "topics": [
+            "ওই ছেলেটা — মূলভাব ও প্রেক্ষাপট",
+            "ওই ছেলেটা — ভাষা ও শৈলী"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Term II",
+      "chapters": [
+        {
+          "id": "text-1721d4",
+          "name": "বিরসা মুন্ডা",
+          "topics": [
+            "বিরসা মুন্ডা — মূলভাব ও প্রেক্ষাপট",
+            "বিরসা মুন্ডা — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-d75682",
+          "name": "আবার আসিব ফিরে",
+          "topics": [
+            "আবার আসিব ফিরে — মূলভাব ও প্রেক্ষাপট",
+            "আবার আসিব ফিরে — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-3a5c36",
+          "name": "শত্রু",
+          "topics": [
+            "শত্রু — মূলভাব ও প্রেক্ষাপট",
+            "শত্রু — ভাষা ও শৈলী"
+          ]
+        },
+        {
+          "id": "text-0aa5a9",
+          "name": "নাটোরের কথা",
+          "topics": [
+            "নাটোরের কথা — মূলভাব ও প্রেক্ষাপট",
+            "নাটোরের কথা — ভাষা ও শৈলী"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ভাষা",
+      "chapters": [
+        {
+          "id": "text-c78389",
+          "name": "ব্যাকরণ",
+          "topics": [
+            "বিসর্গসন্ধি",
+            "সমাস",
+            "অশুদ্ধি সংশোধন",
+            "বাক্য পরিবর্তন"
+          ]
+        },
+        {
+          "id": "text-467f46",
+          "name": "লিখন",
+          "topics": [
+            "প্রতিবেদন",
+            "ব্যক্তিগত পত্র",
+            "সম্পাদককে পত্র"
+          ]
+        }
+      ]
+    }
+  ]
+}

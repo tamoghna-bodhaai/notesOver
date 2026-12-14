@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useDialog } from "@/components/ui";
 import { BrandTile, Wordmark } from "@/components/Logo";
-import { BookOpen, ChevronsUpDown, House, Library, Mic, Settings, PanelLeftClose, PanelLeftOpen, SquarePen, MessageSquare, Trash2, Menu, X, Loader2, Pause, ShieldCheck, LogOut, Stamp, Users, MessageCircleQuestion, UserRound, LifeBuoy } from "lucide-react";
+import { BookOpen, ChevronsUpDown, GraduationCap, House, Library, Mic, Settings, PanelLeftClose, PanelLeftOpen, SquarePen, MessageSquare, Trash2, Menu, X, Loader2, Pause, ShieldCheck, LogOut, Stamp, Users, MessageCircleQuestion, UserRound, LifeBuoy } from "lucide-react";
 import { Generate, Lesson, type SproutIcon } from "@/components/icons/sprout";
 import { isStudentPath, studentPath } from "@/lib/workspace";
 import { clearLocalCache, deleteThread, scripts, startSync, useCanClone, useHydrated, useStore } from "@/lib/store";
@@ -28,9 +28,10 @@ const PREFERENCE_LINKS: NavLink[] = [
   { href: "/branding", label: "School branding", icon: Stamp },
 ];
 
-/** The student app uses the same sidebar with its own pages. Lessons and doubts join once a teacher has enrolled them. */
+/** The student app uses the same sidebar with its own pages. Study is open to everyone. Lessons and doubts join once a teacher has enrolled them. */
 const studentLinks = (enrolled?: boolean): NavLink[] => [
   { href: "/s", label: "Home", icon: House },
+  { href: "/s/study", label: "Study", icon: GraduationCap },
   ...(enrolled ? [
     { href: "/s/lessons", label: "My lessons", icon: Lesson },
     { href: "/s/doubts", label: "My doubts", icon: MessageCircleQuestion },

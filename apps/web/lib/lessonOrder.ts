@@ -37,6 +37,9 @@ export function lessonOutline<T extends AttachedItem>(items: T[]) {
   }));
 }
 
+/** The request for an exam topic. `path` is "Subject — Topic — Subtopic". Teachers and students share videos through this exact wording. */
+export const examTopicPrompt = (path: string, exam: string, type: string) =>
+  `Explain "${path}" for a student preparing for ${exam} (${type}). Match the exam's level and question style.`;
 export const topicName = (text: string) => text.match(/^Explain "(.*?)" for a /)?.[1] ?? text;
 export const topicParentName = (text: string) => text.match(/, topic: (.+)\)\.$/)?.[1];
 

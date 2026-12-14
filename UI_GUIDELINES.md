@@ -149,7 +149,8 @@ Proposed next (designs on the "xplAIn green theme" canvas, not built yet): step 
 7. **Settings:** voice (re-record, delete voice), theme, notifications, data and privacy.
 
 8. **Profile dialog (`/welcome`):** first stop after sign-up. Teacher or student, then board and class, then the student ID. One `cta` per step.
-9. **Student home (`/s`):** quick explanation is the highlight, with videos left this month. Below it: progress, then history. Teacher requests and new lessons sit on top. The sidebar has Home and Library; My lessons and My doubts appear once a teacher enrols them.
+9. **Student home (`/s`):** quick explanation is the highlight, with videos left this month. Below it: progress, then history. Teacher requests and new lessons sit on top. The sidebar has Home, Study and Library; My lessons and My doubts appear once a teacher enrols them.
+   **Study (`/s/study`):** the student's own syllabus. Track pills switch between school and each exam; subjects are underlined tabs; chapters show a Leaf meter. A chapter lists its topics on the Chapter vine, where a leaf turns green once watched. A topic page has one `cta` (Create video or Watch), then two underlined tabs: Ask (the quick explanation chat, about this topic) and Practice.
 10. **Students (`/students`):** the teacher's list. Add by student ID, filter by class.
 11. **Textbooks & notes (`/textbooks`):** materials a lesson can be written from. Files and what was read come first, then the editable teaching style, details and sharing. In lessons, the script source picker (`components/ScriptSource.tsx`) always starts on "AI generated"; topics a material doesn't cover get a yellow icon and "Not in this material".
 

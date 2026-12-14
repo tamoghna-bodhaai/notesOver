@@ -1,0 +1,112 @@
+{
+  "board": "cisce",
+  "grade": 9,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/ICSE-History-Civics.pdf"
+  },
+  "units": [
+    {
+      "name": "Indian History",
+      "chapters": [
+        {
+          "id": "harappan-civilisation-28a2c8",
+          "name": "Harappan Civilisation",
+          "topics": [
+            "Town planning",
+            "Trade"
+          ]
+        },
+        {
+          "id": "vedic-period-f6ba97",
+          "name": "Vedic Period",
+          "topics": [
+            "Early Vedic society",
+            "Later Vedic changes"
+          ]
+        },
+        {
+          "id": "jainism-and-buddhism-fdd027",
+          "name": "Jainism and Buddhism",
+          "topics": [
+            "Mahavira",
+            "Buddha"
+          ]
+        },
+        {
+          "id": "mauryan-empire-27065c",
+          "name": "Mauryan Empire",
+          "topics": [
+            "Chandragupta",
+            "Ashoka"
+          ]
+        },
+        {
+          "id": "sangam-age-bd7aad",
+          "name": "Sangam Age",
+          "topics": [
+            "Literature",
+            "Society"
+          ]
+        },
+        {
+          "id": "gupta-age-a26b99",
+          "name": "Gupta Age",
+          "topics": [
+            "Administration",
+            "Culture"
+          ]
+        },
+        {
+          "id": "medieval-india-0f8384",
+          "name": "Medieval India",
+          "topics": [
+            "Cholas",
+            "Delhi Sultanate",
+            "Mughals",
+            "Bhakti and Sufi traditions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Modern Age",
+      "chapters": [
+        {
+          "id": "renaissance-700f7c",
+          "name": "Renaissance",
+          "topics": [
+            "Humanism",
+            "Art and science"
+          ]
+        },
+        {
+          "id": "reformation-071159",
+          "name": "Reformation",
+          "topics": [
+            "Causes",
+            "Counter-Reformation"
+          ]
+        },
+        {
+          "id": "industrial-revolution-75be1c",
+          "name": "Industrial Revolution",
+          "topics": [
+            "Inventions",
+            "Social impact"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

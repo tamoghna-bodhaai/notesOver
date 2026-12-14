@@ -14,7 +14,7 @@ export function Credits() {
     <Card className="p-5 sm:p-6">
       <h2 className="t-h2">Videos</h2>
       <CreditMeter credits={credits} className="mt-3" />
-      <p className="mt-2 t-small text-fg2">Your count starts again on {credits.resetsOn}. Deleting a video doesn’t give it back. Follow-up questions and lessons from teachers don’t use any.</p>
+      <p className="mt-2 t-small text-fg2">Your count starts again on {credits.resetsOn}. Deleting a video doesn’t give it back. Follow-up questions, written practice and lessons from teachers don’t use any.</p>
     </Card>
   );
 }
@@ -38,7 +38,7 @@ export function AccountForm({ signIn, canSignOut }: { signIn: string; canSignOut
     <>
       <Card className="p-5 sm:p-6 space-y-3">
         <h2 className="t-h2">Your data</h2>
-        <p className="t-small text-fg2">Clearing removes your explanations, videos, uploads, saved lessons, answers and tutor conversations from this account. Old lesson links from your teachers stop working. Your profile and teachers stay. You can’t undo this.</p>
+        <p className="t-small text-fg2">Clearing removes your explanations, videos, uploads, Study progress and exams, saved lessons, answers and tutor conversations from this account. Old lesson links from your teachers stop working. Your profile and teachers stay. You can’t undo this.</p>
         {confirming ? (
           <div role="alertdialog" aria-label="Clear all your data?" className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" onClick={() => setConfirming(false)} disabled={busy}>Keep my data</Button>

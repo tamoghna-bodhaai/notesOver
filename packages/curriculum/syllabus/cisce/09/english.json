@@ -1,0 +1,131 @@
+{
+  "board": "cisce",
+  "grade": 9,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Prescribed books · 2028",
+    "url": "https://cisce.org/wp-content/uploads/2026/04/ICSE-2028-Appendix-I-List-of-Prescribed-Textbooks.pdf"
+  },
+  "units": [
+    {
+      "name": "Julius Caesar",
+      "chapters": [
+        {
+          "id": "act-i-b728c0",
+          "name": "Act I",
+          "topics": [
+            "The soothsayer’s warning",
+            "Cassius persuades Brutus"
+          ]
+        },
+        {
+          "id": "act-ii-f78cfe",
+          "name": "Act II",
+          "topics": [
+            "Brutus joins the conspiracy",
+            "Calpurnia’s dream"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Treasure Chest · Stories",
+      "chapters": [
+        {
+          "id": "bonku-babu-s-friend-e7fe11",
+          "name": "Bonku Babu’s Friend",
+          "topics": [
+            "Bonku Babu’s Friend · themes and interpretation",
+            "Bonku Babu’s Friend · close reading and language"
+          ]
+        },
+        {
+          "id": "oliver-asks-for-more-cc36dc",
+          "name": "Oliver Asks for More",
+          "topics": [
+            "Oliver Asks for More · themes and interpretation",
+            "Oliver Asks for More · close reading and language"
+          ]
+        },
+        {
+          "id": "the-model-millionaire-bdbe0c",
+          "name": "The Model Millionaire",
+          "topics": [
+            "Hughie’s gift to the beggar",
+            "The Baron’s disguise and Wilde’s irony"
+          ]
+        },
+        {
+          "id": "the-home-coming-ae6a50",
+          "name": "The Home-coming",
+          "topics": [
+            "Phatik’s move to Calcutta",
+            "Homesickness and the meaning of home"
+          ]
+        },
+        {
+          "id": "the-boy-who-broke-the-bank-7d5dbc",
+          "name": "The Boy Who Broke the Bank",
+          "topics": [
+            "The Boy Who Broke the Bank · themes and interpretation",
+            "The Boy Who Broke the Bank · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Treasure Chest · Poems",
+      "chapters": [
+        {
+          "id": "the-night-mail-491189",
+          "name": "The Night Mail",
+          "topics": [
+            "Rhythm and the movement of the train",
+            "The people connected by letters"
+          ]
+        },
+        {
+          "id": "skimbleshanks-the-railway-cat-18054d",
+          "name": "Skimbleshanks — The Railway Cat",
+          "topics": [
+            "Skimbleshanks — The Railway Cat · themes and interpretation",
+            "Skimbleshanks — The Railway Cat · close reading and language"
+          ]
+        },
+        {
+          "id": "i-remember-i-remember-4aacfd",
+          "name": "I Remember, I Remember",
+          "topics": [
+            "I Remember, I Remember · themes and interpretation",
+            "I Remember, I Remember · close reading and language"
+          ]
+        },
+        {
+          "id": "a-doctor-s-journal-entry-for-august-6-1945-dd688a",
+          "name": "A Doctor’s Journal Entry for August 6, 1945",
+          "topics": [
+            "A Doctor’s Journal Entry for August 6, 1945 · themes and interpretation",
+            "A Doctor’s Journal Entry for August 6, 1945 · close reading and language"
+          ]
+        },
+        {
+          "id": "a-work-of-artifice-d63702",
+          "name": "A Work of Artifice",
+          "topics": [
+            "A Work of Artifice · themes and interpretation",
+            "A Work of Artifice · close reading and language"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

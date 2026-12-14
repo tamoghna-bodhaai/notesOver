@@ -1,0 +1,119 @@
+{
+  "board": "wbbse",
+  "grade": 9,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://learneasystepbystep.com/wbchse-wbbse/syllabus/Class-9-and-Class-10-Syllabus-IX-X-WBBSE.pdf"
+  },
+  "units": [
+    {
+      "name": "Bliss",
+      "chapters": [
+        {
+          "id": "tales-of-bhola-grandpa-d07609",
+          "name": "Tales of Bhola Grandpa",
+          "topics": [
+            "Tales of Bhola Grandpa · themes and interpretation",
+            "Tales of Bhola Grandpa · close reading and language"
+          ]
+        },
+        {
+          "id": "autumn-8f1760",
+          "name": "Autumn",
+          "topics": [
+            "Autumn · themes and interpretation",
+            "Autumn · close reading and language"
+          ]
+        },
+        {
+          "id": "all-about-a-dog-bb98c3",
+          "name": "All About a Dog",
+          "topics": [
+            "All About a Dog · themes and interpretation",
+            "All About a Dog · close reading and language"
+          ]
+        },
+        {
+          "id": "a-day-in-the-zoo-563c3a",
+          "name": "A Day in the Zoo",
+          "topics": [
+            "A Day in the Zoo · themes and interpretation",
+            "A Day in the Zoo · close reading and language"
+          ]
+        },
+        {
+          "id": "all-summer-in-a-day-a121b4",
+          "name": "All Summer in a Day",
+          "topics": [
+            "All Summer in a Day · themes and interpretation",
+            "All Summer in a Day · close reading and language"
+          ]
+        },
+        {
+          "id": "mild-the-mist-upon-the-hill-416f9f",
+          "name": "Mild the Mist upon the Hill",
+          "topics": [
+            "Mild the Mist upon the Hill · themes and interpretation",
+            "Mild the Mist upon the Hill · close reading and language"
+          ]
+        },
+        {
+          "id": "tom-loses-a-tooth-bd4f31",
+          "name": "Tom Loses a Tooth",
+          "topics": [
+            "Tom Loses a Tooth · themes and interpretation",
+            "Tom Loses a Tooth · close reading and language"
+          ]
+        },
+        {
+          "id": "his-first-flight-066b6b",
+          "name": "His First Flight",
+          "topics": [
+            "His First Flight · themes and interpretation",
+            "His First Flight · close reading and language"
+          ]
+        },
+        {
+          "id": "the-north-ship-932cae",
+          "name": "The North Ship",
+          "topics": [
+            "The North Ship · themes and interpretation",
+            "The North Ship · close reading and language"
+          ]
+        },
+        {
+          "id": "the-price-of-bananas-1f1fba",
+          "name": "The Price of Bananas",
+          "topics": [
+            "The Price of Bananas · themes and interpretation",
+            "The Price of Bananas · close reading and language"
+          ]
+        },
+        {
+          "id": "a-shipwrecked-sailor-664ed1",
+          "name": "A Shipwrecked Sailor",
+          "topics": [
+            "A Shipwrecked Sailor · themes and interpretation",
+            "A Shipwrecked Sailor · close reading and language"
+          ]
+        },
+        {
+          "id": "hunting-snake-b92f62",
+          "name": "Hunting Snake",
+          "topics": [
+            "Hunting Snake · themes and interpretation",
+            "Hunting Snake · close reading and language"
+          ]
+        }
+      ]
+    }
+  ]
+}

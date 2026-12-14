@@ -1,0 +1,177 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/English_core_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "English Core · Hornbill",
+      "chapters": [
+        {
+          "id": "the-portrait-of-a-lady-36c83a",
+          "name": "The Portrait of a Lady",
+          "topics": [
+            "The changing bond between grandmother and grandson",
+            "The sparrows at the funeral"
+          ]
+        },
+        {
+          "id": "a-photograph-1a0f1e",
+          "name": "A Photograph",
+          "topics": [
+            "A Photograph · themes and interpretation",
+            "A Photograph · close reading and language"
+          ]
+        },
+        {
+          "id": "we-re-not-afraid-to-die-if-we-can-all-be-together-843e8a",
+          "name": "We’re Not Afraid to Die… if We Can All Be Together",
+          "topics": [
+            "We’re Not Afraid to Die… if We Can All Be Together · themes and interpretation",
+            "We’re Not Afraid to Die… if We Can All Be Together · close reading and language"
+          ]
+        },
+        {
+          "id": "discovering-tut-the-saga-continues-a9f85e",
+          "name": "Discovering Tut — The Saga Continues",
+          "topics": [
+            "Discovering Tut — The Saga Continues · themes and interpretation",
+            "Discovering Tut — The Saga Continues · close reading and language"
+          ]
+        },
+        {
+          "id": "the-laburnum-top-c88a23",
+          "name": "The Laburnum Top",
+          "topics": [
+            "The Laburnum Top · themes and interpretation",
+            "The Laburnum Top · close reading and language"
+          ]
+        },
+        {
+          "id": "the-voice-of-the-rain-46a682",
+          "name": "The Voice of the Rain",
+          "topics": [
+            "The Voice of the Rain · themes and interpretation",
+            "The Voice of the Rain · close reading and language"
+          ]
+        },
+        {
+          "id": "childhood-5582d0",
+          "name": "Childhood",
+          "topics": [
+            "Childhood · themes and interpretation",
+            "Childhood · close reading and language"
+          ]
+        },
+        {
+          "id": "the-adventure-4d7db8",
+          "name": "The Adventure",
+          "topics": [
+            "The Adventure · themes and interpretation",
+            "The Adventure · close reading and language"
+          ]
+        },
+        {
+          "id": "silk-road-35b3b3",
+          "name": "Silk Road",
+          "topics": [
+            "Silk Road · themes and interpretation",
+            "Silk Road · close reading and language"
+          ]
+        },
+        {
+          "id": "father-to-son-674ab4",
+          "name": "Father to Son",
+          "topics": [
+            "Father to Son · themes and interpretation",
+            "Father to Son · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Snapshots",
+      "chapters": [
+        {
+          "id": "the-summer-of-the-beautiful-white-horse-ea82dc",
+          "name": "The Summer of the Beautiful White Horse",
+          "topics": [
+            "The Summer of the Beautiful White Horse · themes and interpretation",
+            "The Summer of the Beautiful White Horse · close reading and language"
+          ]
+        },
+        {
+          "id": "the-address-0d6cae",
+          "name": "The Address",
+          "topics": [
+            "The Address · themes and interpretation",
+            "The Address · close reading and language"
+          ]
+        },
+        {
+          "id": "mother-s-day-0d3dd7",
+          "name": "Mother’s Day",
+          "topics": [
+            "Mother’s Day · themes and interpretation",
+            "Mother’s Day · close reading and language"
+          ]
+        },
+        {
+          "id": "birth-145d11",
+          "name": "Birth",
+          "topics": [
+            "Birth · themes and interpretation",
+            "Birth · close reading and language"
+          ]
+        },
+        {
+          "id": "the-tale-of-melon-city-ab8452",
+          "name": "The Tale of Melon City",
+          "topics": [
+            "The Tale of Melon City · themes and interpretation",
+            "The Tale of Melon City · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Language",
+      "chapters": [
+        {
+          "id": "reading-047c0f",
+          "name": "Reading",
+          "topics": [
+            "Unseen passages",
+            "Note-making and summary"
+          ]
+        },
+        {
+          "id": "grammar-7d0beb",
+          "name": "Grammar",
+          "topics": [
+            "Clauses and tenses",
+            "Sentence transformation"
+          ]
+        },
+        {
+          "id": "writing-72f571",
+          "name": "Writing",
+          "topics": [
+            "Classified advertisements and posters",
+            "Speech and debate"
+          ]
+        }
+      ]
+    }
+  ]
+}

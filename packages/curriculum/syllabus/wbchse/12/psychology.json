@@ -1,0 +1,92 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "psychology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · PSYC",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/PSYC.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester III",
+      "chapters": [
+        {
+          "id": "psychological-attributes-0259f0",
+          "name": "Psychological Attributes",
+          "topics": [
+            "Individual differences",
+            "Intelligence"
+          ]
+        },
+        {
+          "id": "social-influence-1d5c34",
+          "name": "Social Influence",
+          "topics": [
+            "Group types",
+            "Group formation"
+          ]
+        },
+        {
+          "id": "identity-development-9d7606",
+          "name": "Identity Development",
+          "topics": [
+            "Self-identity",
+            "Psychosocial stages"
+          ]
+        },
+        {
+          "id": "life-challenges-d1ea25",
+          "name": "Life Challenges",
+          "topics": [
+            "Stress",
+            "Coping"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "attitude-and-social-cognition-3ebc84",
+          "name": "Attitude and Social Cognition",
+          "topics": [
+            "Components",
+            "Formation"
+          ]
+        },
+        {
+          "id": "self-and-personality-b79465",
+          "name": "Self and Personality",
+          "topics": [
+            "Social self",
+            "Personality theories"
+          ]
+        },
+        {
+          "id": "psychological-disorders-1f1cac",
+          "name": "Psychological Disorders",
+          "topics": [
+            "Classification",
+            "Behavioural patterns"
+          ]
+        },
+        {
+          "id": "therapeutic-approaches-0d77dd",
+          "name": "Therapeutic Approaches",
+          "topics": [
+            "Therapeutic relationship",
+            "Types of therapy"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -18,7 +18,7 @@ import { normalizeProblemText } from "./problem-text";
 import { figureSourceKind } from "./problem-figures";
 import { localRoute, resolveAction, type Route } from "./chatRouting";
 import { proposalInstructions, type ProposalDraft } from "./videoProposal";
-import type { Attachment, Caps, ExplainMode, Material, Message, Problem, SendOpts, Settings, Thread, Video, VideoProposal, VideoStage, VoicePrompt, VoiceProfile, Scene } from "./types";
+import type { Attachment, Caps, ExplainMode, Material, Message, Problem, SendOpts, Settings, Thread, ThreadStudy, Video, VideoProposal, VideoStage, VoicePrompt, VoiceProfile, Scene } from "./types";
 
 type State = {
   materials: Material[];
@@ -594,7 +594,7 @@ async function answerTurn(tid: string, user: Message, botId: string, problems: P
   const history = chatHistory(before);
   const about = fresh ? undefined : problems[current];
   patchMessage(tid, botId, { kind: "answer", offTopic: undefined, text: "", opts, problemIds: about && [about.id] });
-  const request = JSON.stringify({ message: user.text, problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, ...videoContext(before), history });
+  const request = JSON.stringify({ message: user.text, problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, ...videoContext(before), history, study: thread.study });
   const files = await recentFiles(thread.messages.slice(0, userIdx + 1));
   let body: string | FormData = request;
   if (files.length) {
@@ -646,7 +646,7 @@ async function requestProposal(tid: string, message: string, before: Message[], 
   const narrator = chosen !== resolveNarrator(state.settings.narrator) ? chosen : open?.narrator ?? base?.narrator ?? chosen;
   const settings = { length: open?.length ?? base?.length ?? opts.length, style: open?.style ?? base?.style ?? opts.style, narrator: resolveNarrator(narrator) };
   const res = await fetch("/api/chat/propose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-    message, history: chatHistory(before), problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, ...videoContext(before), settings,
+    message, history: chatHistory(before), problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, ...videoContext(before), settings, study: state.threads.find((t) => t.id === tid)?.study,
     openProposal: open && { title: open.title, problem: open.problemId ? problems.findIndex((p) => p.id === open.problemId) + 1 || undefined : undefined, problemText: open.problemText, instructions: open.instructions, suggestions: open.suggestions.map(({ label, instruction, on }) => ({ label, instruction, on })) },
   }) });
   const data = await res.json().catch(() => ({}));
@@ -758,15 +758,15 @@ function nameThread(tid: string, problemIds: string[]) {
 
 /** Sends a chat message, then replies in text, offers a video or starts one, whichever it asks for. Returns the thread id. */
 /** `title` names a new chat (e.g. the syllabus topic); otherwise it comes from the question or the first file. */
-export function sendMessage(threadId: string | null, text: string, files: File[], opts: SendOpts, title?: string): string {
+export function sendMessage(threadId: string | null, text: string, files: File[], opts: SendOpts, title?: string, study?: ThreadStudy): string {
   const tid = threadId ?? uid();
   const attachments: Attachment[] = files.map((f) => ({ name: f.name, kind: guessKind(f.name), materialId: uploadMaterial(f) }));
   const user: Message = { id: uid(), role: "user", text, createdAt: Date.now(), attachments };
   const bot: Message = { id: uid(), role: "assistant", text: files.length ? `Reading ${files.length === 1 ? files[0].name : `${files.length} files`}…` : "Thinking…", createdAt: Date.now(), status: "thinking", opts };
-  if (threadId) patchThread(tid, (t) => ({ ...t, ...(opts.mode && { mode: opts.mode }), messages: [...t.messages, user, bot] }));
+  if (threadId) patchThread(tid, (t) => ({ ...t, ...(opts.mode && { mode: opts.mode }), ...(study && { study }), messages: [...t.messages, user, bot] }));
   else {
     const name = title?.trim() || (text.trim() ? problemTitle(text, 60) : files[0]?.name) || "New chat";
-    set((s) => ({ ...s, threads: [{ id: tid, title: name, createdAt: Date.now(), mode: opts.mode, messages: [user, bot] }, ...s.threads] }));
+    set((s) => ({ ...s, threads: [{ id: tid, title: name, createdAt: Date.now(), mode: opts.mode, ...(study && { study }), messages: [user, bot] }, ...s.threads] }));
   }
   // Depth and style carry over from the last request; the narrator is a per-video override of the default set on /voice.
   updateSettings({ length: opts.length, style: opts.style });
@@ -808,7 +808,10 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
       const route: Route = text && !opts.studyText
         ? await routeMessage(text, sheet, current, chatHistory(before, 4), mode, !!before[0]?.lessonVideo || threadVideos(before).length > 0)
         : { about: "new", want: "auto", pick: [] };
-      const action = resolveAction(route, mode, attachments.length > 0);
+      const resolved = resolveAction(route, mode, attachments.length > 0);
+      // On a Study topic, a video request is about that topic: offer one to confirm instead of reading the message as a pasted question.
+      const forVideo = resolved === "extract" || (mode === "video" && route.want === "auto" && resolved === "answer");
+      const action = forVideo && thread.study && !attachments.length && text ? "propose" : resolved;
       const named = route.about === "listed" ? route.pick[0] : undefined;
       if (action === "redirect") return patchMessage(tid, bot.id, offTopicReply(opts));
       if (action === "answer") {

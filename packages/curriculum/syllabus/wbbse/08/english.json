@@ -1,0 +1,127 @@
+{
+  "board": "wbbse",
+  "grade": 8,
+  "stage": "middle",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://wbbme.org/wp-content/uploads/2025/09/Class_8_english.pdf"
+  },
+  "units": [
+    {
+      "name": "Blossoms",
+      "chapters": [
+        {
+          "id": "the-wind-cap-a2b1c2",
+          "name": "The Wind Cap",
+          "topics": [
+            "Jon’s wish to go to sea",
+            "How the cap controls the wind"
+          ]
+        },
+        {
+          "id": "the-cloud-5003cd",
+          "name": "The Cloud",
+          "topics": [
+            "The Cloud · themes and interpretation",
+            "The Cloud · close reading and language"
+          ]
+        },
+        {
+          "id": "an-april-day-6eea53",
+          "name": "An April Day",
+          "topics": [
+            "An April Day · themes and interpretation",
+            "An April Day · close reading and language"
+          ]
+        },
+        {
+          "id": "the-great-escape-85326c",
+          "name": "The Great Escape",
+          "topics": [
+            "Sisir’s role in the escape",
+            "Bose’s disguise and departure"
+          ]
+        },
+        {
+          "id": "princess-september-2555b1",
+          "name": "Princess September",
+          "topics": [
+            "Princess September · themes and interpretation",
+            "Princess September · close reading and language"
+          ]
+        },
+        {
+          "id": "someone-sang-6e0393",
+          "name": "Someone Sang",
+          "topics": [
+            "Someone Sang · themes and interpretation",
+            "Someone Sang · close reading and language"
+          ]
+        },
+        {
+          "id": "a-king-s-tale-97cf5f",
+          "name": "A King’s Tale",
+          "topics": [
+            "A King’s Tale · themes and interpretation",
+            "A King’s Tale · close reading and language"
+          ]
+        },
+        {
+          "id": "the-happy-prince-572ffa",
+          "name": "The Happy Prince",
+          "topics": [
+            "The prince’s gifts to the poor",
+            "The swallow’s sacrifice"
+          ]
+        },
+        {
+          "id": "summer-friends-8db560",
+          "name": "Summer Friends",
+          "topics": [
+            "Summer Friends · themes and interpretation",
+            "Summer Friends · close reading and language"
+          ]
+        },
+        {
+          "id": "tales-of-childhood-02efe5",
+          "name": "Tales of Childhood",
+          "topics": [
+            "Tales of Childhood · themes and interpretation",
+            "Tales of Childhood · close reading and language"
+          ]
+        },
+        {
+          "id": "midnight-express-44ccb2",
+          "name": "Midnight Express",
+          "topics": [
+            "Midnight Express · themes and interpretation",
+            "Midnight Express · close reading and language"
+          ]
+        },
+        {
+          "id": "everybody-sang-f21ef9",
+          "name": "Everybody Sang",
+          "topics": [
+            "Everybody Sang · themes and interpretation",
+            "Everybody Sang · close reading and language"
+          ]
+        },
+        {
+          "id": "the-man-who-planted-trees-210ef1",
+          "name": "The Man Who Planted Trees",
+          "topics": [
+            "The Man Who Planted Trees · themes and interpretation",
+            "The Man Who Planted Trees · close reading and language"
+          ]
+        }
+      ]
+    }
+  ]
+}

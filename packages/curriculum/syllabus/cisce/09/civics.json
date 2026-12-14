@@ -1,0 +1,57 @@
+{
+  "board": "cisce",
+  "grade": 9,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "civics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/ICSE-History-Civics.pdf"
+  },
+  "units": [
+    {
+      "name": "HCG Paper 1",
+      "chapters": [
+        {
+          "id": "our-constitution-014d02",
+          "name": "Our Constitution",
+          "topics": [
+            "Framing",
+            "Preamble"
+          ]
+        },
+        {
+          "id": "salient-features-684cf5",
+          "name": "Salient Features",
+          "topics": [
+            "Rights and duties",
+            "Directive principles"
+          ]
+        },
+        {
+          "id": "elections-790ac9",
+          "name": "Elections",
+          "topics": [
+            "Types",
+            "Election Commission"
+          ]
+        },
+        {
+          "id": "local-self-government-8f2c56",
+          "name": "Local Self-Government",
+          "topics": [
+            "Panchayati Raj",
+            "Municipal bodies"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

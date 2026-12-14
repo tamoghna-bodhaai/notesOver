@@ -1,0 +1,139 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Prescribed books · 2027",
+    "url": "https://cisce.org/wp-content/uploads/2026/04/40.-ISC-Appendix-I-List-of-Prescribed-Textbooks.pdf"
+  },
+  "units": [
+    {
+      "name": "Macbeth",
+      "chapters": [
+        {
+          "id": "act-iii-95350c",
+          "name": "Act III",
+          "topics": [
+            "Banquo’s murder",
+            "The banquet"
+          ]
+        },
+        {
+          "id": "act-iv-28933e",
+          "name": "Act IV",
+          "topics": [
+            "The apparitions",
+            "Macduff’s family"
+          ]
+        },
+        {
+          "id": "act-v-ec79ea",
+          "name": "Act V",
+          "topics": [
+            "Sleepwalking",
+            "The fall of Macbeth"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Prism",
+      "chapters": [
+        {
+          "id": "atithi-guest-691e70",
+          "name": "Atithi — Guest",
+          "topics": [
+            "Atithi — Guest · themes and interpretation",
+            "Atithi — Guest · close reading and language"
+          ]
+        },
+        {
+          "id": "the-cookie-lady-989506",
+          "name": "The Cookie Lady",
+          "topics": [
+            "The Cookie Lady · themes and interpretation",
+            "The Cookie Lady · close reading and language"
+          ]
+        },
+        {
+          "id": "there-will-come-soft-rains-99da70",
+          "name": "There Will Come Soft Rains",
+          "topics": [
+            "There Will Come Soft Rains · themes and interpretation",
+            "There Will Come Soft Rains · close reading and language"
+          ]
+        },
+        {
+          "id": "indigo-533fb8",
+          "name": "Indigo",
+          "topics": [
+            "The title and historical setting",
+            "Narrative perspective and conflict"
+          ]
+        },
+        {
+          "id": "the-medicine-bag-3294b7",
+          "name": "The Medicine Bag",
+          "topics": [
+            "The Medicine Bag · themes and interpretation",
+            "The Medicine Bag · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rhapsody",
+      "chapters": [
+        {
+          "id": "telephone-conversation-653dd7",
+          "name": "Telephone Conversation",
+          "topics": [
+            "Telephone Conversation · themes and interpretation",
+            "Telephone Conversation · close reading and language"
+          ]
+        },
+        {
+          "id": "tithonus-c098a0",
+          "name": "Tithonus",
+          "topics": [
+            "Tithonus · themes and interpretation",
+            "Tithonus · close reading and language"
+          ]
+        },
+        {
+          "id": "beethoven-076fd1",
+          "name": "Beethoven",
+          "topics": [
+            "Beethoven · themes and interpretation",
+            "Beethoven · close reading and language"
+          ]
+        },
+        {
+          "id": "small-towns-and-the-river-63720a",
+          "name": "Small Towns and the River",
+          "topics": [
+            "Small Towns and the River · themes and interpretation",
+            "Small Towns and the River · close reading and language"
+          ]
+        },
+        {
+          "id": "death-be-not-proud-1b9701",
+          "name": "Death Be Not Proud",
+          "topics": [
+            "Death Be Not Proud · themes and interpretation",
+            "Death Be Not Proud · close reading and language"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

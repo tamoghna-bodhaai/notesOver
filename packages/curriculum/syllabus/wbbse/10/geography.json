@@ -1,0 +1,79 @@
+{
+  "board": "wbbse",
+  "grade": 10,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://learneasystepbystep.com/wbchse-wbbse/syllabus/Class-9-and-Class-10-Syllabus-IX-X-WBBSE.pdf"
+  },
+  "units": [
+    {
+      "name": "Geography and Environment",
+      "chapters": [
+        {
+          "id": "exogenetic-processes-9bd49f",
+          "name": "Exogenetic Processes",
+          "topics": [
+            "River and glacial landforms",
+            "Wind and combined action"
+          ]
+        },
+        {
+          "id": "atmosphere-cc9590",
+          "name": "Atmosphere",
+          "topics": [
+            "Heat and pressure",
+            "Winds and precipitation"
+          ]
+        },
+        {
+          "id": "hydrosphere-c548b9",
+          "name": "Hydrosphere",
+          "topics": [
+            "Ocean currents",
+            "Tides"
+          ]
+        },
+        {
+          "id": "waste-management-d73ffe",
+          "name": "Waste Management",
+          "topics": [
+            "Waste types",
+            "Reduction and recycling"
+          ]
+        },
+        {
+          "id": "india-physical-environment-827d85",
+          "name": "India — Physical Environment",
+          "topics": [
+            "Physiography and drainage",
+            "Climate, soils and vegetation"
+          ]
+        },
+        {
+          "id": "india-economic-environment-a5c357",
+          "name": "India — Economic Environment",
+          "topics": [
+            "Agriculture and industry",
+            "Population and transport"
+          ]
+        },
+        {
+          "id": "satellite-imagery-and-topographical-maps-237f89",
+          "name": "Satellite Imagery and Topographical Maps",
+          "topics": [
+            "Image types",
+            "Conventional signs and contours"
+          ]
+        }
+      ]
+    }
+  ]
+}

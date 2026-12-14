@@ -1,0 +1,142 @@
+{
+  "board": "cbse",
+  "grade": 8,
+  "stage": "middle",
+  "session": "2026-27",
+  "subject": "social-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://weblaravelpubitems01.s3.ap-south-1.amazonaws.com/stjosephdibiyapur/local/images/2026-10-27-094908.pdf#page=42"
+  },
+  "units": [
+    {
+      "name": "History",
+      "chapters": [
+        {
+          "id": "reshaping-india-s-political-map-94f3bc",
+          "name": "Reshaping India’s Political Map",
+          "topics": [
+            "Regional kingdoms",
+            "Changing political boundaries"
+          ]
+        },
+        {
+          "id": "the-rise-of-the-marathas-1df99d",
+          "name": "The Rise of the Marathas",
+          "topics": [
+            "Shivaji",
+            "Maratha administration"
+          ]
+        },
+        {
+          "id": "the-colonial-era-in-india-e7c690",
+          "name": "The Colonial Era in India",
+          "topics": [
+            "Company expansion",
+            "Colonial economy"
+          ]
+        },
+        {
+          "id": "a-journey-through-indian-architecture-88fdaa",
+          "name": "A Journey Through Indian Architecture",
+          "topics": [
+            "Regional styles",
+            "Monuments"
+          ]
+        },
+        {
+          "id": "cultural-currents-13th-to-17th-centuries-65b606",
+          "name": "Cultural Currents — 13th to 17th Centuries",
+          "topics": [
+            "Bhakti",
+            "Sufi traditions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geography",
+      "chapters": [
+        {
+          "id": "natural-resources-and-their-use-036842",
+          "name": "Natural Resources and Their Use",
+          "topics": [
+            "Classification",
+            "Conservation"
+          ]
+        },
+        {
+          "id": "world-geography-some-glimpses-6f3d1e",
+          "name": "World Geography — Some Glimpses",
+          "topics": [
+            "Continents",
+            "Oceans"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Civics",
+      "chapters": [
+        {
+          "id": "universal-franchise-and-india-s-electoral-system-0b4cae",
+          "name": "Universal Franchise and India’s Electoral System",
+          "topics": [
+            "Voting rights",
+            "Electoral process"
+          ]
+        },
+        {
+          "id": "the-parliamentary-system-46c904",
+          "name": "The Parliamentary System",
+          "topics": [
+            "Legislature",
+            "Executive"
+          ]
+        },
+        {
+          "id": "the-role-of-the-judiciary-in-our-society-4ed5fc",
+          "name": "The Role of the Judiciary in Our Society",
+          "topics": [
+            "Court hierarchy",
+            "Access to justice"
+          ]
+        },
+        {
+          "id": "citizenship-rights-and-duties-0d7d65",
+          "name": "Citizenship, Rights and Duties",
+          "topics": [
+            "Fundamental rights",
+            "Civic duties"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Economics",
+      "chapters": [
+        {
+          "id": "factors-of-production-608364",
+          "name": "Factors of Production",
+          "topics": [
+            "Land and labour",
+            "Capital and enterprise"
+          ]
+        },
+        {
+          "id": "dynamics-of-population-4aaccc",
+          "name": "Dynamics of Population",
+          "topics": [
+            "Distribution",
+            "Population change"
+          ]
+        }
+      ]
+    }
+  ]
+}

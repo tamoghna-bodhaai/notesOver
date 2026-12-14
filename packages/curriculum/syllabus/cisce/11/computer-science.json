@@ -1,0 +1,116 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "computer-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://brainbuildhub.com/ISCfiles/Class_12/Syllabus/2028/25.-Computer-Science.pdf"
+  },
+  "units": [
+    {
+      "name": "Computer systems",
+      "chapters": [
+        {
+          "id": "system-of-numeration-1ae0ce",
+          "name": "System of Numeration",
+          "topics": [
+            "Base conversion",
+            "Binary arithmetic"
+          ]
+        },
+        {
+          "id": "encodings-8a50f4",
+          "name": "Encodings",
+          "topics": [
+            "Character codes",
+            "Representation"
+          ]
+        },
+        {
+          "id": "propositional-logic-ec7ab6",
+          "name": "Propositional Logic",
+          "topics": [
+            "Truth tables",
+            "Logic gates"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Java",
+      "chapters": [
+        {
+          "id": "object-oriented-programming-f55b16",
+          "name": "Object-oriented Programming",
+          "topics": [
+            "Classes and objects",
+            "Primitive and wrapper types",
+            "Casting"
+          ]
+        },
+        {
+          "id": "variables-and-statements-46f18c",
+          "name": "Variables and Statements",
+          "topics": [
+            "Expressions",
+            "Control flow and scope"
+          ]
+        },
+        {
+          "id": "methods-and-constructors-146d21",
+          "name": "Methods and Constructors",
+          "topics": [
+            "Parameters",
+            "Overloading"
+          ]
+        },
+        {
+          "id": "arrays-and-strings-2ce102",
+          "name": "Arrays and Strings",
+          "topics": [
+            "Traversal",
+            "String processing"
+          ]
+        },
+        {
+          "id": "text-files-1b1f1f",
+          "name": "Text Files",
+          "topics": [
+            "Reading",
+            "Writing"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Python and computing",
+      "chapters": [
+        {
+          "id": "introduction-to-python-fc1bed",
+          "name": "Introduction to Python",
+          "topics": [
+            "Types and expressions",
+            "Control flow"
+          ]
+        },
+        {
+          "id": "trends-and-ethics-c224ff",
+          "name": "Trends and Ethics",
+          "topics": [
+            "Emerging technologies",
+            "Ethical issues"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

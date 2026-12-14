@@ -1,0 +1,66 @@
+{
+  "board": "cisce",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "business-studies",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/16.-ISC-Business-Studies.pdf"
+  },
+  "units": [
+    {
+      "name": "Business Studies",
+      "chapters": [
+        {
+          "id": "human-resource-management-21900f",
+          "name": "Human Resource Management",
+          "topics": [
+            "Recruitment and selection",
+            "Training and appraisal",
+            "Motivation"
+          ]
+        },
+        {
+          "id": "business-communication-2adb9e",
+          "name": "Business Communication",
+          "topics": [
+            "Channels",
+            "Barriers"
+          ]
+        },
+        {
+          "id": "business-size-and-finance-dfb578",
+          "name": "Business Size and Finance",
+          "topics": [
+            "Scale of operation",
+            "Funding sources"
+          ]
+        },
+        {
+          "id": "globalisation-and-recent-trends-61ed09",
+          "name": "Globalisation and Recent Trends",
+          "topics": [
+            "Outsourcing",
+            "E-business"
+          ]
+        },
+        {
+          "id": "regulators-and-intermediaries-9e6797",
+          "name": "Regulators and Intermediaries",
+          "topics": [
+            "Functions",
+            "Investor protection"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

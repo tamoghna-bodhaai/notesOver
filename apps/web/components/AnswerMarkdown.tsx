@@ -4,7 +4,14 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { MathFormula } from "@/components/ui";
 
-export function AnswerMarkdown({ text }: { text: string }) {
+/**
+ * remark-math reads "$$" with maths on the same line as a fence that only closes on a line of its own, so an equation
+ * spread over several lines would swallow the rest of the answer. Put those on one line; the length doesn't change.
+ */
+const oneLineMath = (text: string) => text.replace(/\$\$[^\S\n]*[^\s$][^$]*\$\$/g, (m) => m.replace(/\n/g, " "));
+
+export function AnswerMarkdown({ text: raw }: { text: string }) {
+  const text = oneLineMath(raw);
   return (
     <div className="answer-markdown">
       <Markdown

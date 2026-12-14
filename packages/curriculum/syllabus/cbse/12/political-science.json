@@ -1,0 +1,148 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "political-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/PoliticalScience_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Contemporary World Politics",
+      "chapters": [
+        {
+          "id": "the-end-of-bipolarity-03a4ce",
+          "name": "The End of Bipolarity",
+          "topics": [
+            "Soviet collapse",
+            "Shock therapy"
+          ]
+        },
+        {
+          "id": "contemporary-centres-of-power-ed4d00",
+          "name": "Contemporary Centres of Power",
+          "topics": [
+            "EU and ASEAN",
+            "China"
+          ]
+        },
+        {
+          "id": "contemporary-south-asia-a0c0fa",
+          "name": "Contemporary South Asia",
+          "topics": [
+            "Democracy and conflict",
+            "Regional cooperation"
+          ]
+        },
+        {
+          "id": "international-organisations-42eccb",
+          "name": "International Organisations",
+          "topics": [
+            "United Nations",
+            "Reform proposals"
+          ]
+        },
+        {
+          "id": "security-in-the-contemporary-world-11e74d",
+          "name": "Security in the Contemporary World",
+          "topics": [
+            "Traditional security",
+            "Human security"
+          ]
+        },
+        {
+          "id": "environment-and-natural-resources-95aef8",
+          "name": "Environment and Natural Resources",
+          "topics": [
+            "Climate agreements",
+            "Resource conflicts"
+          ]
+        },
+        {
+          "id": "globalisation-a17893",
+          "name": "Globalisation",
+          "topics": [
+            "Economic integration",
+            "Cultural change"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Politics in India Since Independence",
+      "chapters": [
+        {
+          "id": "challenges-of-nation-building-b0d928",
+          "name": "Challenges of Nation-Building",
+          "topics": [
+            "Partition",
+            "Integration of states"
+          ]
+        },
+        {
+          "id": "era-of-one-party-dominance-cd2b47",
+          "name": "Era of One-Party Dominance",
+          "topics": [
+            "Early elections",
+            "Opposition parties"
+          ]
+        },
+        {
+          "id": "politics-of-planned-development-ecfb06",
+          "name": "Politics of Planned Development",
+          "topics": [
+            "Planning Commission",
+            "Five-year plans"
+          ]
+        },
+        {
+          "id": "india-s-external-relations-691890",
+          "name": "India’s External Relations",
+          "topics": [
+            "Non-alignment",
+            "Relations with neighbours"
+          ]
+        },
+        {
+          "id": "congress-system-f4d1b8",
+          "name": "Congress System",
+          "topics": [
+            "1967 elections",
+            "Congress split"
+          ]
+        },
+        {
+          "id": "crisis-of-the-democratic-order-57df5e",
+          "name": "Crisis of the Democratic Order",
+          "topics": [
+            "Emergency",
+            "1977 election"
+          ]
+        },
+        {
+          "id": "regional-aspirations-535bb6",
+          "name": "Regional Aspirations",
+          "topics": [
+            "Punjab",
+            "North-East"
+          ]
+        },
+        {
+          "id": "recent-developments-in-indian-politics-4c5494",
+          "name": "Recent Developments in Indian Politics",
+          "topics": [
+            "Coalitions",
+            "Mandal politics"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://brainbuildhub.com/ISCfiles/Class_12/Syllabus/2027/ISC2027History.pdf"
+  },
+  "units": [
+    {
+      "name": "Indian History",
+      "chapters": [
+        {
+          "id": "growth-of-nationalism-601302",
+          "name": "Growth of Nationalism",
+          "topics": [
+            "Colonial economy",
+            "Early Congress"
+          ]
+        },
+        {
+          "id": "emergence-of-assertive-nationalism-94bc57",
+          "name": "Emergence of Assertive Nationalism",
+          "topics": [
+            "Bengal partition",
+            "Swadeshi"
+          ]
+        },
+        {
+          "id": "social-and-religious-reform-movements-cef04e",
+          "name": "Social and Religious Reform Movements",
+          "topics": [
+            "Reformers",
+            "Social change"
+          ]
+        },
+        {
+          "id": "protest-movements-449e28",
+          "name": "Protest Movements",
+          "topics": [
+            "Peasant resistance",
+            "Tribal movements"
+          ]
+        },
+        {
+          "id": "gandhian-nationalism-725a12",
+          "name": "Gandhian Nationalism",
+          "topics": [
+            "Early satyagrahas",
+            "Non-Cooperation"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "World History",
+      "chapters": [
+        {
+          "id": "industrialisation-6617d5",
+          "name": "Industrialisation",
+          "topics": [
+            "British industry",
+            "Labour"
+          ]
+        },
+        {
+          "id": "american-civil-war-1e9f7a",
+          "name": "American Civil War",
+          "topics": [
+            "Slavery",
+            "Reconstruction"
+          ]
+        },
+        {
+          "id": "unification-of-italy-and-germany-8c6570",
+          "name": "Unification of Italy and Germany",
+          "topics": [
+            "Italian nationalism",
+            "Bismarck"
+          ]
+        },
+        {
+          "id": "imperialism-7d0a9b",
+          "name": "Imperialism",
+          "topics": [
+            "Africa",
+            "China"
+          ]
+        },
+        {
+          "id": "first-world-war-87fb5b",
+          "name": "First World War",
+          "topics": [
+            "Alliance system",
+            "Consequences"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

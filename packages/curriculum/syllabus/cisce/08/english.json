@@ -1,0 +1,57 @@
+{
+  "board": "cisce",
+  "grade": 8,
+  "stage": "middle",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://www.cisce.org/wp-content/uploads/2022/10/UpperPrimary.pdf"
+  },
+  "units": [
+    {
+      "name": "English · School-selected reader",
+      "chapters": [
+        {
+          "id": "listening-and-speaking-0318c3",
+          "name": "Listening and Speaking",
+          "topics": [
+            "Debate and discussion",
+            "Interpreting spoken information"
+          ]
+        },
+        {
+          "id": "reading-93a668",
+          "name": "Reading",
+          "topics": [
+            "Inference in prose",
+            "Poetic devices and imagery"
+          ]
+        },
+        {
+          "id": "writing-1d4e9e",
+          "name": "Writing",
+          "topics": [
+            "Formal and informal letters",
+            "Narrative and descriptive composition"
+          ]
+        },
+        {
+          "id": "grammar-and-vocabulary-36db83",
+          "name": "Grammar and Vocabulary",
+          "topics": [
+            "Active and passive voice",
+            "Direct and indirect speech",
+            "Clauses"
+          ]
+        }
+      ]
+    }
+  ]
+}

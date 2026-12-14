@@ -1,0 +1,73 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "sociology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/02/11.-ISC-Sociology.pdf"
+  },
+  "units": [
+    {
+      "name": "Sociology",
+      "chapters": [
+        {
+          "id": "origin-and-development-db002d",
+          "name": "Origin and Development",
+          "topics": [
+            "Sociological thought",
+            "Other social sciences"
+          ]
+        },
+        {
+          "id": "research-methods-8c9d23",
+          "name": "Research Methods",
+          "topics": [
+            "Survey",
+            "Observation"
+          ]
+        },
+        {
+          "id": "basic-concepts-19a1a3",
+          "name": "Basic Concepts",
+          "topics": [
+            "Community and association",
+            "Role and status"
+          ]
+        },
+        {
+          "id": "social-structure-847d79",
+          "name": "Social Structure",
+          "topics": [
+            "Groups",
+            "Institutions"
+          ]
+        },
+        {
+          "id": "culture-57b093",
+          "name": "Culture",
+          "topics": [
+            "Norms and values",
+            "Socialisation"
+          ]
+        },
+        {
+          "id": "social-change-0e62a0",
+          "name": "Social Change",
+          "topics": [
+            "Factors",
+            "Processes"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

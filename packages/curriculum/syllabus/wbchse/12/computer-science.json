@@ -1,0 +1,61 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "computer-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · COMS",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/COMS.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester III",
+      "chapters": [
+        {
+          "id": "python-programming-8ff78d",
+          "name": "Python Programming",
+          "topics": [
+            "Data types and operators",
+            "Loops and functions",
+            "Collections"
+          ]
+        },
+        {
+          "id": "e-commerce-8dae58",
+          "name": "E-Commerce",
+          "topics": [
+            "Models",
+            "Electronic payments"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "database-management-system-1fcb82",
+          "name": "Database Management System",
+          "topics": [
+            "Relational model",
+            "SQL queries"
+          ]
+        },
+        {
+          "id": "foundations-of-artificial-intelligence-40f30c",
+          "name": "Foundations of Artificial Intelligence",
+          "topics": [
+            "AI applications",
+            "Machine learning concepts"
+          ]
+        }
+      ]
+    }
+  ]
+}

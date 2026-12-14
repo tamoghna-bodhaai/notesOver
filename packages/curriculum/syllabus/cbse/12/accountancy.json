@@ -1,0 +1,70 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "accountancy",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Accountancy_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Accounting",
+      "chapters": [
+        {
+          "id": "partnership-firms-804077",
+          "name": "Partnership Firms",
+          "topics": [
+            "Deed and profit sharing",
+            "Goodwill and reconstitution",
+            "Admission, retirement and death",
+            "Dissolution"
+          ]
+        },
+        {
+          "id": "companies-c892c8",
+          "name": "Companies",
+          "topics": [
+            "Share capital",
+            "Debentures"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Analysis or computerised accounting",
+      "chapters": [
+        {
+          "id": "financial-statement-analysis-bbfffd",
+          "name": "Financial Statement Analysis",
+          "topics": [
+            "Comparative statements",
+            "Accounting ratios"
+          ]
+        },
+        {
+          "id": "cash-flow-statement-f54ec8",
+          "name": "Cash Flow Statement",
+          "topics": [
+            "Operating activities",
+            "Investing and financing"
+          ]
+        },
+        {
+          "id": "computerised-accounting-ee5db5",
+          "name": "Computerised Accounting",
+          "topics": [
+            "Accounting software",
+            "Spreadsheets"
+          ]
+        }
+      ]
+    }
+  ]
+}

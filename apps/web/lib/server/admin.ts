@@ -127,7 +127,7 @@ export async function listUsers(scope: AdminScope, opts: { q?: string; status?: 
       (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = u.id and c.at >= extract(epoch from ${monthStartSql}))::float8 as usd_month,
       (select count(*) from render_jobs j where j.user_id = u.id)::int as videos_total,
       (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = u.id)::float8 as usd_total,
-      (select count(*) from lessons l where l.user_id = u.id)::int as lessons,
+      (select count(*) from lessons l where l.user_id = u.id and l.kind <> 'study')::int as lessons,
       count(*) over()::int as total
     from users u where ${where} order by ${order} limit ${limit} offset ${(page - 1) * limit}`)).rows as Record<string, unknown>[];
   const total = Number(rows[0]?.total ?? 0);
@@ -177,7 +177,7 @@ export async function userDetail(scope: AdminScope, userId: string) {
     where c.user_id = ${userId} and c.stage = 'corpus' and c.video_id like 'corpus:%'
     group by c.video_id order by max(c.at) desc`)).rows as { corpus_id: string; name: string | null; calls: number; pending: number; usd: number; last_at: number }[];
   const counts = (await db().execute(sql`
-    select (select count(*) from lessons where user_id = ${userId})::int as lessons,
+    select (select count(*) from lessons where user_id = ${userId} and kind <> 'study')::int as lessons,
       (select count(*) from materials where user_id = ${userId})::int as materials,
       (select count(*) from tutor_sessions where user_id = ${userId})::int as tutor_sessions,
       (select count(*) from users s join lessons l on l.id = s.invite_lesson_id where l.user_id = ${userId} and s.auth_provider = 'lesson-invite')::int as student_links,

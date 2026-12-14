@@ -1,0 +1,139 @@
+{
+  "board": "cisce",
+  "grade": 10,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Prescribed books · 2027",
+    "url": "https://cisce.org/wp-content/uploads/2026/04/34.-Appendix-I-List-of-Prescribed-Books.pdf"
+  },
+  "units": [
+    {
+      "name": "Julius Caesar",
+      "chapters": [
+        {
+          "id": "act-iii-4f00da",
+          "name": "Act III",
+          "topics": [
+            "Caesar’s assassination",
+            "The funeral speeches"
+          ]
+        },
+        {
+          "id": "act-iv-f496f9",
+          "name": "Act IV",
+          "topics": [
+            "The triumvirate",
+            "Brutus and Cassius quarrel"
+          ]
+        },
+        {
+          "id": "act-v-2fc0f2",
+          "name": "Act V",
+          "topics": [
+            "Philippi",
+            "The death of Brutus"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Treasure Chest · Stories",
+      "chapters": [
+        {
+          "id": "with-the-photographer-7796d3",
+          "name": "With the Photographer",
+          "topics": [
+            "With the Photographer · themes and interpretation",
+            "With the Photographer · close reading and language"
+          ]
+        },
+        {
+          "id": "the-elevator-7a2570",
+          "name": "The Elevator",
+          "topics": [
+            "Martin’s claustrophobia",
+            "How the ending creates suspense"
+          ]
+        },
+        {
+          "id": "the-girl-who-can-8a30b1",
+          "name": "The Girl Who Can",
+          "topics": [
+            "The Girl Who Can · themes and interpretation",
+            "The Girl Who Can · close reading and language"
+          ]
+        },
+        {
+          "id": "the-pedestrian-37334d",
+          "name": "The Pedestrian",
+          "topics": [
+            "Leonard Mead’s evening walks",
+            "Technology and conformity"
+          ]
+        },
+        {
+          "id": "the-last-lesson-1762b8",
+          "name": "The Last Lesson",
+          "topics": [
+            "Franz’s change of heart",
+            "M. Hamel and the loss of linguistic freedom"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Treasure Chest · Poems",
+      "chapters": [
+        {
+          "id": "haunted-houses-8d1c45",
+          "name": "Haunted Houses",
+          "topics": [
+            "Haunted Houses · themes and interpretation",
+            "Haunted Houses · close reading and language"
+          ]
+        },
+        {
+          "id": "the-glove-and-the-lions-f5dc77",
+          "name": "The Glove and the Lions",
+          "topics": [
+            "The Glove and the Lions · themes and interpretation",
+            "The Glove and the Lions · close reading and language"
+          ]
+        },
+        {
+          "id": "when-great-trees-fall-b76dd3",
+          "name": "When Great Trees Fall",
+          "topics": [
+            "When Great Trees Fall · themes and interpretation",
+            "When Great Trees Fall · close reading and language"
+          ]
+        },
+        {
+          "id": "a-considerable-speck-1418f5",
+          "name": "A Considerable Speck",
+          "topics": [
+            "A Considerable Speck · themes and interpretation",
+            "A Considerable Speck · close reading and language"
+          ]
+        },
+        {
+          "id": "the-power-of-music-b02d36",
+          "name": "The Power of Music",
+          "topics": [
+            "The Power of Music · themes and interpretation",
+            "The Power of Music · close reading and language"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

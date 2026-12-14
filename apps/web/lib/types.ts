@@ -136,4 +136,7 @@ export type VideoProposal = {
 
 export type SendOpts = { length: Video["length"]; style: Video["style"]; narrator: string; studyText?: string; /** Absent: video. */ mode?: ExplainMode };
 
-export type Thread = { id: string; title: string; createdAt: number; messages: Message[]; /** Absent: video. */ mode?: ExplainMode };
+/** The Study topic a chat belongs to. The ids let the server read that topic's video; `topic` describes it for the models. */
+export type ThreadStudy = { key: string; topic: string; lessonId?: string; itemId?: string };
+
+export type Thread = { id: string; title: string; createdAt: number; messages: Message[]; /** Set when the chat was started on a Study topic. */ study?: ThreadStudy; /** Absent: video. */ mode?: ExplainMode };

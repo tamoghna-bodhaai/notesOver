@@ -1,0 +1,164 @@
+{
+  "board": "cbse",
+  "grade": 9,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "social-science",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/SocialScience_SecP1IX_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Introduction",
+      "chapters": [
+        {
+          "id": "understanding-social-science-7c08cf",
+          "name": "Understanding Social Science",
+          "topics": [
+            "Fields of social science",
+            "Sources and methods"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "chapters": [
+        {
+          "id": "early-humans-and-the-beginning-of-civilisation-6c296c",
+          "name": "Early Humans and the Beginning of Civilisation",
+          "topics": [
+            "Hunter-gatherers and farming",
+            "Early cities and the Indus civilisation"
+          ]
+        },
+        {
+          "id": "state-and-society-up-to-1000-ce-453ce6",
+          "name": "State and Society up to 1000 CE",
+          "topics": [
+            "Vedic society and janapadas",
+            "Mauryas and Guptas",
+            "Regional kingdoms"
+          ]
+        },
+        {
+          "id": "resistance-and-resilience-fd16de",
+          "name": "Resistance and Resilience",
+          "topics": [
+            "Regional powers and invasions",
+            "Art, architecture and cultural change"
+          ]
+        },
+        {
+          "id": "india-and-the-world-i-d79a33",
+          "name": "India and the World I",
+          "topics": [
+            "Trade routes",
+            "Cultural exchange with Asia"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Geography",
+      "chapters": [
+        {
+          "id": "shaping-of-the-earth-s-surface-9a3e27",
+          "name": "Shaping of the Earth’s Surface",
+          "topics": [
+            "Plate movements",
+            "Weathering and erosion"
+          ]
+        },
+        {
+          "id": "atmosphere-and-climate-ed68e4",
+          "name": "Atmosphere and Climate",
+          "topics": [
+            "Atmospheric layers",
+            "Temperature, wind and rainfall"
+          ]
+        },
+        {
+          "id": "oceans-and-life-b25b9e",
+          "name": "Oceans and Life",
+          "topics": [
+            "Ocean relief",
+            "Tides and currents"
+          ]
+        },
+        {
+          "id": "life-on-earth-11f25f",
+          "name": "Life on Earth",
+          "topics": [
+            "Biomes in India",
+            "Forests and forest communities"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Civics",
+      "chapters": [
+        {
+          "id": "democracy-7733d4",
+          "name": "Democracy",
+          "topics": [
+            "Parliamentary and presidential systems",
+            "Democracy in India"
+          ]
+        },
+        {
+          "id": "elections-d029e0",
+          "name": "Elections",
+          "topics": [
+            "Delimitation and the Election Commission",
+            "Party systems and coalitions"
+          ]
+        },
+        {
+          "id": "authority-08c1cd",
+          "name": "Authority",
+          "topics": [
+            "Kautilya and statecraft",
+            "Sources of legitimacy"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Economics",
+      "chapters": [
+        {
+          "id": "building-blocks-in-economics-40e7a8",
+          "name": "Building Blocks in Economics",
+          "topics": [
+            "Scarcity and choice",
+            "Opportunity cost"
+          ]
+        },
+        {
+          "id": "the-price-puzzle-5caea0",
+          "name": "The Price Puzzle",
+          "topics": [
+            "Supply and demand",
+            "Market equilibrium"
+          ]
+        },
+        {
+          "id": "from-ideas-to-startups-7a4d1e",
+          "name": "From Ideas to Startups",
+          "topics": [
+            "Entrepreneurship",
+            "Startups and MSMEs"
+          ]
+        }
+      ]
+    }
+  ]
+}

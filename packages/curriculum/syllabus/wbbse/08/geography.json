@@ -1,0 +1,111 @@
+{
+  "board": "wbbse",
+  "grade": 8,
+  "stage": "middle",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://visioninstitute.in/pages/wbbse/class-8/geography/"
+  },
+  "units": [
+    {
+      "name": "Our World",
+      "chapters": [
+        {
+          "id": "interior-of-the-earth-9710d1",
+          "name": "Interior of the Earth",
+          "topics": [
+            "Crust and mantle",
+            "Core"
+          ]
+        },
+        {
+          "id": "restless-earth-187057",
+          "name": "Restless Earth",
+          "topics": [
+            "Earthquakes",
+            "Volcanoes"
+          ]
+        },
+        {
+          "id": "rocks-ec5d3e",
+          "name": "Rocks",
+          "topics": [
+            "Igneous and sedimentary rocks",
+            "Metamorphism"
+          ]
+        },
+        {
+          "id": "pressure-belts-and-winds-113f2e",
+          "name": "Pressure Belts and Winds",
+          "topics": [
+            "Pressure distribution",
+            "Global winds"
+          ]
+        },
+        {
+          "id": "clouds-and-rain-d24a5f",
+          "name": "Clouds and Rain",
+          "topics": [
+            "Condensation",
+            "Rainfall types"
+          ]
+        },
+        {
+          "id": "climatic-regions-b11722",
+          "name": "Climatic Regions",
+          "topics": [
+            "Tropical climates",
+            "Temperate climates"
+          ]
+        },
+        {
+          "id": "environmental-degradation-4f7aea",
+          "name": "Environmental Degradation",
+          "topics": [
+            "Pollution",
+            "Conservation"
+          ]
+        },
+        {
+          "id": "india-s-neighbours-37ddd9",
+          "name": "India’s Neighbours",
+          "topics": [
+            "Shared borders",
+            "Regional relations"
+          ]
+        },
+        {
+          "id": "north-america-b8818e",
+          "name": "North America",
+          "topics": [
+            "Relief",
+            "Prairies"
+          ]
+        },
+        {
+          "id": "south-america-b6e203",
+          "name": "South America",
+          "topics": [
+            "Andes",
+            "Amazon basin"
+          ]
+        },
+        {
+          "id": "oceania-15a13e",
+          "name": "Oceania",
+          "topics": [
+            "Australia",
+            "Pacific islands"
+          ]
+        }
+      ]
+    }
+  ]
+}

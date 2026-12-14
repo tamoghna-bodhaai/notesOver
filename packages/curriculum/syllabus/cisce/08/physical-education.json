@@ -1,0 +1,41 @@
+{
+  "board": "cisce",
+  "grade": 8,
+  "stage": "middle",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "physical-education",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://cisce.org/wp-content/uploads/2025/03/4.-Physical-Education-VI-VIII.pdf"
+  },
+  "units": [
+    {
+      "name": "Physical Education",
+      "chapters": [
+        {
+          "id": "physical-fitness-components-6de11a",
+          "name": "Physical Fitness Components",
+          "topics": [
+            "Health-related and skill-related fitness",
+            "Flexibility and cardiovascular endurance",
+            "Strength assessment"
+          ]
+        },
+        {
+          "id": "games-and-sports-skills-118bb9",
+          "name": "Games and Sports Skills",
+          "topics": [
+            "Fundamental movements",
+            "Application in games"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "board": "cbse",
+  "grade": 10,
+  "stage": "secondary",
+  "session": "2026-27",
+  "subject": "history",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Social Science · CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart1/SocialScience_SecP1X_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "History",
+      "chapters": [
+        {
+          "id": "the-rise-of-nationalism-in-europe-1317ae",
+          "name": "The Rise of Nationalism in Europe",
+          "topics": [
+            "French Revolution",
+            "German and Italian unification"
+          ]
+        },
+        {
+          "id": "nationalism-in-india-736cd3",
+          "name": "Nationalism in India",
+          "topics": [
+            "Non-Cooperation",
+            "Civil Disobedience"
+          ]
+        },
+        {
+          "id": "the-making-of-a-global-world-29bf65",
+          "name": "The Making of a Global World",
+          "topics": [
+            "Pre-modern trade",
+            "Migration and world markets"
+          ]
+        },
+        {
+          "id": "the-age-of-industrialisation-f892b4",
+          "name": "The Age of Industrialisation",
+          "topics": [
+            "Proto-industrialisation",
+            "Factories and labour in India"
+          ],
+          "assessment": "formative"
+        },
+        {
+          "id": "print-culture-and-the-modern-world-462b9c",
+          "name": "Print Culture and the Modern World",
+          "topics": [
+            "Early printing",
+            "Print and reform in India"
+          ]
+        }
+      ]
+    }
+  ]
+}

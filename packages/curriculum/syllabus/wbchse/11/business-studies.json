@@ -1,0 +1,108 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "business-studies",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · BSTD",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/BSTD.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "business-fundamentals-edffb3",
+          "name": "Business Fundamentals",
+          "topics": [
+            "History of trade and commerce",
+            "Business objectives and risk"
+          ]
+        },
+        {
+          "id": "forms-of-business-organisation-e1e6b1",
+          "name": "Forms of Business Organisation",
+          "topics": [
+            "Proprietorship and partnerships",
+            "Companies and cooperatives"
+          ]
+        },
+        {
+          "id": "public-private-and-global-enterprises-36ae01",
+          "name": "Public, Private and Global Enterprises",
+          "topics": [
+            "Public sector forms",
+            "Multinationals and joint ventures"
+          ]
+        },
+        {
+          "id": "business-services-9cad87",
+          "name": "Business Services",
+          "topics": [
+            "Banking",
+            "Insurance"
+          ]
+        },
+        {
+          "id": "emerging-modes-of-business-fc69ec",
+          "name": "Emerging Modes of Business",
+          "topics": [
+            "E-business",
+            "Online transactions"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "social-responsibility-and-ethics-b22205",
+          "name": "Social Responsibility and Ethics",
+          "topics": [
+            "Stakeholders",
+            "Environmental responsibility"
+          ]
+        },
+        {
+          "id": "sources-of-business-finance-2bb1ef",
+          "name": "Sources of Business Finance",
+          "topics": [
+            "Equity and debt",
+            "Retained earnings"
+          ]
+        },
+        {
+          "id": "small-business-45c972",
+          "name": "Small Business",
+          "topics": [
+            "MSMEs",
+            "Entrepreneurship"
+          ]
+        },
+        {
+          "id": "internal-trade-f7baff",
+          "name": "Internal Trade",
+          "topics": [
+            "Wholesale",
+            "Retail"
+          ]
+        },
+        {
+          "id": "international-trade-eccca2",
+          "name": "International Trade",
+          "topics": [
+            "Export procedures",
+            "Import documents"
+          ]
+        }
+      ]
+    }
+  ]
+}

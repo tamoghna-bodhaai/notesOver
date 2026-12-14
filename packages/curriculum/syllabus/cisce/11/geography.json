@@ -1,0 +1,81 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "geography",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/10.-ISC-Geography-1.pdf"
+  },
+  "units": [
+    {
+      "name": "Geography",
+      "chapters": [
+        {
+          "id": "geography-as-a-discipline-3d31ee",
+          "name": "Geography as a Discipline",
+          "topics": [
+            "Approaches",
+            "Branches"
+          ]
+        },
+        {
+          "id": "earth-s-interior-70a54b",
+          "name": "Earth’s Interior",
+          "topics": [
+            "Structure",
+            "Rocks"
+          ]
+        },
+        {
+          "id": "changing-face-of-earth-d6d5c0",
+          "name": "Changing Face of Earth",
+          "topics": [
+            "Plate tectonics",
+            "Weathering and erosion"
+          ]
+        },
+        {
+          "id": "atmosphere-df6830",
+          "name": "Atmosphere",
+          "topics": [
+            "Climate",
+            "Winds and precipitation"
+          ]
+        },
+        {
+          "id": "oceans-42bb3c",
+          "name": "Oceans",
+          "topics": [
+            "Relief",
+            "Currents"
+          ]
+        },
+        {
+          "id": "biosphere-8a0a4d",
+          "name": "Biosphere",
+          "topics": [
+            "Ecosystems",
+            "Natural regions"
+          ]
+        },
+        {
+          "id": "map-work-b266d9",
+          "name": "Map Work",
+          "topics": [
+            "Physical features",
+            "Scale"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

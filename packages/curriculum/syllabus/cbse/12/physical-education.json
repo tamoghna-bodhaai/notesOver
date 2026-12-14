@@ -1,0 +1,103 @@
+{
+  "board": "cbse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "physical-education",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/PhysicalEducation_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Physical Education",
+      "chapters": [
+        {
+          "id": "sporting-events-0e53ae",
+          "name": "Sporting Events",
+          "topics": [
+            "Fixtures",
+            "Committees"
+          ]
+        },
+        {
+          "id": "children-and-women-in-sports-fc478d",
+          "name": "Children and Women in Sports",
+          "topics": [
+            "Participation",
+            "Posture"
+          ]
+        },
+        {
+          "id": "yoga-and-lifestyle-6b8bc6",
+          "name": "Yoga and Lifestyle",
+          "topics": [
+            "Asanas",
+            "Breathing exercises"
+          ]
+        },
+        {
+          "id": "inclusive-sports-5bb895",
+          "name": "Inclusive Sports",
+          "topics": [
+            "Special Olympics",
+            "Accessibility"
+          ]
+        },
+        {
+          "id": "nutrition-92eec5",
+          "name": "Nutrition",
+          "topics": [
+            "Balanced diet",
+            "Competition nutrition"
+          ]
+        },
+        {
+          "id": "tests-and-measurements-f987bc",
+          "name": "Tests and Measurements",
+          "topics": [
+            "Fitness batteries",
+            "Motor tests"
+          ]
+        },
+        {
+          "id": "physiology-and-injuries-2e1f88",
+          "name": "Physiology and Injuries",
+          "topics": [
+            "Exercise effects",
+            "Injury classification"
+          ]
+        },
+        {
+          "id": "biomechanics-1c20c6",
+          "name": "Biomechanics",
+          "topics": [
+            "Newton’s laws",
+            "Levers and balance"
+          ]
+        },
+        {
+          "id": "sports-psychology-c2c1b4",
+          "name": "Sports Psychology",
+          "topics": [
+            "Personality",
+            "Motivation"
+          ]
+        },
+        {
+          "id": "sports-training-f94be7",
+          "name": "Sports Training",
+          "topics": [
+            "Strength and speed",
+            "Endurance and flexibility"
+          ]
+        }
+      ]
+    }
+  ]
+}

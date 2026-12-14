@@ -1,0 +1,87 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "psychology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Psychology_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Psychology",
+      "chapters": [
+        {
+          "id": "understanding-psychology-082c9f",
+          "name": "Understanding Psychology",
+          "topics": [
+            "Branches and history",
+            "Everyday applications"
+          ]
+        },
+        {
+          "id": "methods-of-enquiry-78c95f",
+          "name": "Methods of Enquiry",
+          "topics": [
+            "Observation and experiment",
+            "Data and ethics"
+          ]
+        },
+        {
+          "id": "human-development-0cf2a5",
+          "name": "Human Development",
+          "topics": [
+            "Developmental stages",
+            "Heredity and environment"
+          ]
+        },
+        {
+          "id": "sensory-attentional-and-perceptual-processes-1cce93",
+          "name": "Sensory, Attentional and Perceptual Processes",
+          "topics": [
+            "Selective attention",
+            "Perceptual organisation"
+          ]
+        },
+        {
+          "id": "learning-16e69b",
+          "name": "Learning",
+          "topics": [
+            "Conditioning",
+            "Observational learning"
+          ]
+        },
+        {
+          "id": "human-memory-89314d",
+          "name": "Human Memory",
+          "topics": [
+            "Encoding and retrieval",
+            "Forgetting"
+          ]
+        },
+        {
+          "id": "thinking-278ed3",
+          "name": "Thinking",
+          "topics": [
+            "Reasoning",
+            "Problem solving"
+          ]
+        },
+        {
+          "id": "motivation-and-emotion-2218ff",
+          "name": "Motivation and Emotion",
+          "topics": [
+            "Needs",
+            "Emotional expression"
+          ]
+        }
+      ]
+    }
+  ]
+}

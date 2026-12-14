@@ -1,0 +1,131 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "english",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Prescribed books · 2028",
+    "url": "https://cisce.org/wp-content/uploads/2026/01/40.-Appendix-I-List-of-Prescribed-Textbooks.pdf"
+  },
+  "units": [
+    {
+      "name": "Macbeth",
+      "chapters": [
+        {
+          "id": "act-i-7058c7",
+          "name": "Act I",
+          "topics": [
+            "The witches and prophecy",
+            "Lady Macbeth and ambition"
+          ]
+        },
+        {
+          "id": "act-ii-782b14",
+          "name": "Act II",
+          "topics": [
+            "Duncan’s murder",
+            "Guilt and the dagger"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Prism",
+      "chapters": [
+        {
+          "id": "a-living-god-751208",
+          "name": "A Living God",
+          "topics": [
+            "A Living God · themes and interpretation",
+            "A Living God · close reading and language"
+          ]
+        },
+        {
+          "id": "advice-to-youth-a0f3c4",
+          "name": "Advice to Youth",
+          "topics": [
+            "Advice to Youth · themes and interpretation",
+            "Advice to Youth · close reading and language"
+          ]
+        },
+        {
+          "id": "the-paper-menagerie-1b483a",
+          "name": "The Paper Menagerie",
+          "topics": [
+            "Jack’s relationship with his mother",
+            "The paper animals and cultural identity"
+          ]
+        },
+        {
+          "id": "the-great-automatic-grammatizator-c3dfa8",
+          "name": "The Great Automatic Grammatizator",
+          "topics": [
+            "The Great Automatic Grammatizator · themes and interpretation",
+            "The Great Automatic Grammatizator · close reading and language"
+          ]
+        },
+        {
+          "id": "thank-you-ma-am-8787ef",
+          "name": "Thank You, Ma’am",
+          "topics": [
+            "Thank You, Ma’am · themes and interpretation",
+            "Thank You, Ma’am · close reading and language"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rhapsody",
+      "chapters": [
+        {
+          "id": "abhisara-the-tryst-5e8368",
+          "name": "Abhisara — The Tryst",
+          "topics": [
+            "Abhisara — The Tryst · themes and interpretation",
+            "Abhisara — The Tryst · close reading and language"
+          ]
+        },
+        {
+          "id": "why-i-like-the-hospital-906c43",
+          "name": "Why I Like the Hospital",
+          "topics": [
+            "Why I Like the Hospital · themes and interpretation",
+            "Why I Like the Hospital · close reading and language"
+          ]
+        },
+        {
+          "id": "sonnet-116-e3567c",
+          "name": "Sonnet 116",
+          "topics": [
+            "The ever-fixed mark and the guiding star",
+            "Love and the passage of time"
+          ]
+        },
+        {
+          "id": "death-of-a-naturalist-5db25f",
+          "name": "Death of a Naturalist",
+          "topics": [
+            "Death of a Naturalist · themes and interpretation",
+            "Death of a Naturalist · close reading and language"
+          ]
+        },
+        {
+          "id": "strange-meeting-d39458",
+          "name": "Strange Meeting",
+          "topics": [
+            "Strange Meeting · themes and interpretation",
+            "Strange Meeting · close reading and language"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

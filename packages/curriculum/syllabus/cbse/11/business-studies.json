@@ -1,0 +1,108 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "business-studies",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/BusinessStudies_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Foundations of Business",
+      "chapters": [
+        {
+          "id": "business-fundamentals-f8b3f1",
+          "name": "Business Fundamentals",
+          "topics": [
+            "History of trade and commerce",
+            "Business objectives and risk"
+          ]
+        },
+        {
+          "id": "forms-of-business-organisation-b52ceb",
+          "name": "Forms of Business Organisation",
+          "topics": [
+            "Proprietorship and partnerships",
+            "Companies and cooperatives"
+          ]
+        },
+        {
+          "id": "public-private-and-global-enterprises-9524f5",
+          "name": "Public, Private and Global Enterprises",
+          "topics": [
+            "Public sector forms",
+            "Multinationals and joint ventures"
+          ]
+        },
+        {
+          "id": "business-services-fa664b",
+          "name": "Business Services",
+          "topics": [
+            "Banking",
+            "Insurance"
+          ]
+        },
+        {
+          "id": "emerging-modes-of-business-b97c29",
+          "name": "Emerging Modes of Business",
+          "topics": [
+            "E-business",
+            "Online transactions"
+          ]
+        },
+        {
+          "id": "social-responsibility-and-ethics-8562e7",
+          "name": "Social Responsibility and Ethics",
+          "topics": [
+            "Stakeholders",
+            "Environmental responsibility"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Finance and Trade",
+      "chapters": [
+        {
+          "id": "sources-of-business-finance-fe57a2",
+          "name": "Sources of Business Finance",
+          "topics": [
+            "Equity and debt",
+            "Retained earnings"
+          ]
+        },
+        {
+          "id": "small-business-5e1008",
+          "name": "Small Business",
+          "topics": [
+            "MSMEs",
+            "Entrepreneurship"
+          ]
+        },
+        {
+          "id": "internal-trade-e20b69",
+          "name": "Internal Trade",
+          "topics": [
+            "Wholesale",
+            "Retail"
+          ]
+        },
+        {
+          "id": "international-trade-1ef8d4",
+          "name": "International Trade",
+          "topics": [
+            "Export procedures",
+            "Import documents"
+          ]
+        }
+      ]
+    }
+  ]
+}

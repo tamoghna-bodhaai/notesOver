@@ -1,0 +1,100 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "psychology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · PSYC",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/PSYC.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "what-is-psychology-f6aaf1",
+          "name": "What is Psychology?",
+          "topics": [
+            "Scope",
+            "Branches"
+          ]
+        },
+        {
+          "id": "methods-of-enquiry-f1a0a0",
+          "name": "Methods of Enquiry",
+          "topics": [
+            "Experiments",
+            "Observation"
+          ]
+        },
+        {
+          "id": "bases-of-human-behaviour-488346",
+          "name": "Bases of Human Behaviour",
+          "topics": [
+            "Nervous system",
+            "Heredity"
+          ]
+        },
+        {
+          "id": "sensory-and-perceptual-processes-fadbd2",
+          "name": "Sensory and Perceptual Processes",
+          "topics": [
+            "Attention",
+            "Perception"
+          ]
+        },
+        {
+          "id": "thinking-fcda8d",
+          "name": "Thinking",
+          "topics": [
+            "Reasoning",
+            "Creative thinking"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "human-development-1079c6",
+          "name": "Human Development",
+          "topics": [
+            "Stages",
+            "Socio-emotional changes"
+          ]
+        },
+        {
+          "id": "learning-552436",
+          "name": "Learning",
+          "topics": [
+            "Conditioning",
+            "Observational learning"
+          ]
+        },
+        {
+          "id": "human-memory-7c5056",
+          "name": "Human Memory",
+          "topics": [
+            "Processes",
+            "Forgetting"
+          ]
+        },
+        {
+          "id": "motivation-and-emotion-cfdbd1",
+          "name": "Motivation and Emotion",
+          "topics": [
+            "Needs",
+            "Emotional responses"
+          ]
+        }
+      ]
+    }
+  ]
+}

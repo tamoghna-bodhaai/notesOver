@@ -1,6 +1,6 @@
 export type BoardId = "cbse" | "cisce" | "wbbse" | "wbchse";
 export type StageId = "foundational" | "preparatory" | "middle" | "secondary" | "higher-secondary";
-export type Subject = "physical-science" | "life-science" | "mathematics" | "science" | "physics" | "chemistry" | "biology";
+export type Subject = "english-a" | "bengali-b" | "hindi-b" | "english" | "bengali" | "hindi" | "sanskrit" | "social-science" | "history" | "geography" | "civics" | "economics" | "computer-applications" | "computer-science" | "political-science" | "accountancy" | "business-studies" | "psychology" | "sociology" | "physical-education" | "physical-science" | "life-science" | "mathematics" | "science" | "physics" | "chemistry" | "biology";
 export type Discipline = "mathematics" | "physics" | "chemistry" | "biology" | "earth-science";
 export type Renderer = "manim" | "manim+rdkit" | "3d" | "svg-motion";
 
@@ -28,7 +28,7 @@ export type Syllabus = {
   boardExamYear?: number;
   status: "complete" | "wip";
   review: { state: "pending" | "reviewed"; method: string };
-  source: { title: string; url: string };
+  source: { title: string; url?: string };
   notes?: string;
   markGroups?: { units: string[]; marks: number; note?: string }[];
   units: Unit[];

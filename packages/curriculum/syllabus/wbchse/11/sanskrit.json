@@ -1,0 +1,93 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "sanskrit",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · SNSK",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/SNSK.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "upamanyu-katha-12f2f3",
+          "name": "Upamanyu Katha",
+          "topics": [
+            "Upamanyu Katha — पदच्छेद और शब्दार्थ",
+            "Upamanyu Katha — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "parashurama-927345",
+          "name": "Parashurama",
+          "topics": [
+            "Parashurama — पदच्छेद और शब्दार्थ",
+            "Parashurama — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "kripanasya-kripa-cafce7",
+          "name": "Kripanasya Kripa",
+          "topics": [
+            "Kripanasya Kripa — पदच्छेद और शब्दार्थ",
+            "Kripanasya Kripa — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "sandhi-48aeed",
+          "name": "Sandhi",
+          "topics": [
+            "Vowel combinations",
+            "Consonant combinations"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "pranadhikaranam-063276",
+          "name": "Pranadhikaranam",
+          "topics": [
+            "Pranadhikaranam — पदच्छेद और शब्दार्थ",
+            "Pranadhikaranam — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "vasanta-1a5a3f",
+          "name": "Vasanta",
+          "topics": [
+            "Vasanta — पदच्छेद और शब्दार्थ",
+            "Vasanta — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "danaviraha-karnah-9dbd4f",
+          "name": "Danaviraha Karnah",
+          "topics": [
+            "Danaviraha Karnah — पदच्छेद और शब्दार्थ",
+            "Danaviraha Karnah — अन्वय और भावार्थ"
+          ]
+        },
+        {
+          "id": "literary-history-efe825",
+          "name": "Literary history",
+          "topics": [
+            "Vedic literature",
+            "Ramayana and Mahabharata",
+            "Sanskrit lyric poetry"
+          ]
+        }
+      ]
+    }
+  ]
+}

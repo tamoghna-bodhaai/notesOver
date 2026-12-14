@@ -1,0 +1,84 @@
+{
+  "board": "cbse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "sociology",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "CBSE 2026–27",
+    "url": "https://cbseacademic.nic.in/web_material/CurriculumMain27/SecPart2/Sociology_SecP2_2026-27.pdf"
+  },
+  "units": [
+    {
+      "name": "Introducing Sociology",
+      "chapters": [
+        {
+          "id": "sociology-and-society-6f60af",
+          "name": "Sociology and Society",
+          "topics": [
+            "Sociological perspective",
+            "Relation to other social sciences"
+          ]
+        },
+        {
+          "id": "terms-and-concepts-c3e969",
+          "name": "Terms and Concepts",
+          "topics": [
+            "Social groups",
+            "Status and role"
+          ]
+        },
+        {
+          "id": "social-institutions-bd661a",
+          "name": "Social Institutions",
+          "topics": [
+            "Family and marriage",
+            "Education and religion"
+          ]
+        },
+        {
+          "id": "culture-and-socialisation-368b3a",
+          "name": "Culture and Socialisation",
+          "topics": [
+            "Norms and values",
+            "Agents of socialisation"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Understanding Society",
+      "chapters": [
+        {
+          "id": "social-change-and-order-994279",
+          "name": "Social Change and Order",
+          "topics": [
+            "Rural society",
+            "Urban society"
+          ]
+        },
+        {
+          "id": "western-sociologists-88fbf4",
+          "name": "Western Sociologists",
+          "topics": [
+            "Marx and Durkheim",
+            "Weber"
+          ]
+        },
+        {
+          "id": "indian-sociologists-a3ae25",
+          "name": "Indian Sociologists",
+          "topics": [
+            "Ghurye and Desai",
+            "Srinivas and Dube"
+          ]
+        }
+      ]
+    }
+  ]
+}

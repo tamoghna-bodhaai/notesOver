@@ -1,0 +1,51 @@
+{
+  "board": "cisce",
+  "grade": 8,
+  "stage": "middle",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "hindi",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://www.singularityeducators.com/exams/cisce/class-8/hindi/syllabus"
+  },
+  "units": [
+    {
+      "name": "Hindi · School-selected reader",
+      "chapters": [
+        {
+          "id": "text-3059d7",
+          "name": "सुनना और बोलना",
+          "topics": [
+            "बाल श्रम पर चर्चा",
+            "लोकतंत्र पर भाषण",
+            "उद्घोषणा"
+          ]
+        },
+        {
+          "id": "text-70d0cf",
+          "name": "पढ़ना एवं लिखना",
+          "topics": [
+            "कहानी और कविता",
+            "पत्र और निबंध",
+            "विज्ञापन, डायरी और सूचना"
+          ]
+        },
+        {
+          "id": "text-f870eb",
+          "name": "व्याकरण और भाषा",
+          "topics": [
+            "तत्सम और तद्भव",
+            "क्रिया और वाक्य भेद",
+            "मुहावरे और लोकोक्तियाँ"
+          ]
+        }
+      ]
+    }
+  ]
+}

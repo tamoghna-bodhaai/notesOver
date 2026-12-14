@@ -1,0 +1,117 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "economics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · ECON",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/ECON.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester III",
+      "chapters": [
+        {
+          "id": "national-income-accounting-8f838d",
+          "name": "National Income Accounting",
+          "topics": [
+            "Aggregates",
+            "Estimation methods"
+          ]
+        },
+        {
+          "id": "simple-keynesian-system-4e0ee4",
+          "name": "Simple Keynesian System",
+          "topics": [
+            "Consumption and saving",
+            "Equilibrium income"
+          ]
+        },
+        {
+          "id": "balance-of-payments-9b4973",
+          "name": "Balance of Payments",
+          "topics": [
+            "Accounts",
+            "Exchange rates"
+          ]
+        },
+        {
+          "id": "colonial-past-90e02f",
+          "name": "Colonial Past",
+          "topics": [
+            "Deindustrialisation",
+            "Drain of wealth"
+          ]
+        },
+        {
+          "id": "indian-economy-ba8169",
+          "name": "Indian Economy",
+          "topics": [
+            "Planning",
+            "Liberalisation"
+          ]
+        },
+        {
+          "id": "agriculture-a1293e",
+          "name": "Agriculture",
+          "topics": [
+            "Land reforms",
+            "Globalisation"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "money-banking-and-inflation-2697ed",
+          "name": "Money, Banking and Inflation",
+          "topics": [
+            "Money supply",
+            "Banking system",
+            "Price levels"
+          ]
+        },
+        {
+          "id": "government-budget-84bee3",
+          "name": "Government Budget",
+          "topics": [
+            "Revenue",
+            "Deficit financing"
+          ]
+        },
+        {
+          "id": "industry-86675c",
+          "name": "Industry",
+          "topics": [
+            "Industrial policy",
+            "Reforms"
+          ]
+        },
+        {
+          "id": "service-sector-810a18",
+          "name": "Service Sector",
+          "topics": [
+            "Growth",
+            "Employment"
+          ]
+        },
+        {
+          "id": "inclusive-growth-43c773",
+          "name": "Inclusive Growth",
+          "topics": [
+            "Poverty",
+            "Inequality"
+          ]
+        }
+      ]
+    }
+  ]
+}

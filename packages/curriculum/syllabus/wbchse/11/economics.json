@@ -1,0 +1,108 @@
+{
+  "board": "wbchse",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "economics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · ECON",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/ECON.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester I",
+      "chapters": [
+        {
+          "id": "microeconomics-4cfbac",
+          "name": "Microeconomics",
+          "topics": [
+            "Choice",
+            "Production possibilities"
+          ]
+        },
+        {
+          "id": "consumer-behaviour-5c7f93",
+          "name": "Consumer Behaviour",
+          "topics": [
+            "Utility",
+            "Demand"
+          ]
+        },
+        {
+          "id": "producer-behaviour-8b508c",
+          "name": "Producer Behaviour",
+          "topics": [
+            "Costs",
+            "Supply"
+          ]
+        },
+        {
+          "id": "data-4dee7d",
+          "name": "Data",
+          "topics": [
+            "Primary and secondary sources",
+            "Organisation and presentation"
+          ]
+        },
+        {
+          "id": "central-tendency-84a441",
+          "name": "Central Tendency",
+          "topics": [
+            "Mean",
+            "Median and mode"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester II",
+      "chapters": [
+        {
+          "id": "markets-ebffa6",
+          "name": "Markets",
+          "topics": [
+            "Forms of market",
+            "Price determination"
+          ]
+        },
+        {
+          "id": "international-trade-eccca2",
+          "name": "International Trade",
+          "topics": [
+            "Gains from trade",
+            "Trade barriers"
+          ]
+        },
+        {
+          "id": "dispersion-6d1034",
+          "name": "Dispersion",
+          "topics": [
+            "Range",
+            "Standard deviation"
+          ]
+        },
+        {
+          "id": "correlation-d3d089",
+          "name": "Correlation",
+          "topics": [
+            "Scatter diagrams",
+            "Correlation coefficients"
+          ]
+        },
+        {
+          "id": "index-numbers-e43eaf",
+          "name": "Index Numbers",
+          "topics": [
+            "Construction",
+            "Applications"
+          ]
+        }
+      ]
+    }
+  ]
+}

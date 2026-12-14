@@ -1,0 +1,73 @@
+{
+  "board": "cisce",
+  "grade": 10,
+  "stage": "secondary",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "economics",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2026/01/13.-Economics.pdf"
+  },
+  "units": [
+    {
+      "name": "Economics",
+      "chapters": [
+        {
+          "id": "productive-mechanism-5fcdcd",
+          "name": "Productive Mechanism",
+          "topics": [
+            "Land and labour",
+            "Capital and enterprise"
+          ]
+        },
+        {
+          "id": "demand-and-supply-368991",
+          "name": "Demand and Supply",
+          "topics": [
+            "Laws and curves",
+            "Elasticity"
+          ]
+        },
+        {
+          "id": "market-4e9ec8",
+          "name": "Market",
+          "topics": [
+            "Competition",
+            "Monopoly"
+          ]
+        },
+        {
+          "id": "banking-in-india-1e59e5",
+          "name": "Banking in India",
+          "topics": [
+            "Commercial banks",
+            "Central bank"
+          ]
+        },
+        {
+          "id": "inflation-6f7b48",
+          "name": "Inflation",
+          "topics": [
+            "Causes",
+            "Effects"
+          ]
+        },
+        {
+          "id": "public-finance-c22d77",
+          "name": "Public Finance",
+          "topics": [
+            "Taxes",
+            "Public expenditure"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2027
+}

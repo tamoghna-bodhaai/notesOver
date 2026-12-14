@@ -1,0 +1,72 @@
+{
+  "board": "cisce",
+  "grade": 8,
+  "stage": "middle",
+  "certificate": "ICSE",
+  "session": "2026-27",
+  "subject": "computer-applications",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Textbook or course reference",
+    "url": "https://www.cisce.org/wp-content/uploads/2022/10/UpperPrimary.pdf"
+  },
+  "units": [
+    {
+      "name": "Computer Studies",
+      "chapters": [
+        {
+          "id": "operating-systems-59c6e5",
+          "name": "Operating Systems",
+          "topics": [
+            "Types of operating systems",
+            "User interfaces"
+          ]
+        },
+        {
+          "id": "spreadsheets-5fd5d8",
+          "name": "Spreadsheets",
+          "topics": [
+            "Functions",
+            "Charts"
+          ]
+        },
+        {
+          "id": "algorithms-and-flowcharts-09e1fb",
+          "name": "Algorithms and Flowcharts",
+          "topics": [
+            "Decisions",
+            "Loops"
+          ]
+        },
+        {
+          "id": "programming-6f668b",
+          "name": "Programming",
+          "topics": [
+            "Variables and operators",
+            "Control flow"
+          ]
+        },
+        {
+          "id": "html-5ca69d",
+          "name": "HTML",
+          "topics": [
+            "Lists and tables",
+            "Hyperlinks"
+          ]
+        },
+        {
+          "id": "networks-682c08",
+          "name": "Networks",
+          "topics": [
+            "Network types",
+            "Internet services"
+          ]
+        }
+      ]
+    }
+  ]
+}

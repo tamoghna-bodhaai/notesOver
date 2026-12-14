@@ -1,0 +1,57 @@
+{
+  "board": "cisce",
+  "grade": 11,
+  "stage": "higher-secondary",
+  "certificate": "ISC",
+  "session": "2026-27",
+  "subject": "business-studies",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "Course reference · check exam year",
+    "url": "https://cisce.org/wp-content/uploads/2025/04/16.-ISC-Business-Studies.pdf"
+  },
+  "units": [
+    {
+      "name": "Business Studies",
+      "chapters": [
+        {
+          "id": "business-environment-8f7f27",
+          "name": "Business Environment",
+          "topics": [
+            "SWOT analysis",
+            "Environmental factors"
+          ]
+        },
+        {
+          "id": "entrepreneurship-e06026",
+          "name": "Entrepreneurship",
+          "topics": [
+            "Entrepreneurial traits",
+            "Intrapreneurship"
+          ]
+        },
+        {
+          "id": "managers-and-managerial-roles-4da6d5",
+          "name": "Managers and Managerial Roles",
+          "topics": [
+            "Management levels",
+            "Role categories"
+          ]
+        },
+        {
+          "id": "automation-at-workplaces-6ca591",
+          "name": "Automation at Workplaces",
+          "topics": [
+            "Office equipment",
+            "Digital transactions"
+          ]
+        }
+      ]
+    }
+  ],
+  "boardExamYear": 2028
+}

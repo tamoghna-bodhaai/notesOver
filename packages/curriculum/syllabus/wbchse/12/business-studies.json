@@ -1,0 +1,132 @@
+{
+  "board": "wbchse",
+  "grade": 12,
+  "stage": "higher-secondary",
+  "session": "2026-27",
+  "subject": "business-studies",
+  "status": "wip",
+  "review": {
+    "state": "pending",
+    "method": "Check local course choices, editions and assessment exclusions against the linked reference."
+  },
+  "source": {
+    "title": "WBCHSE · BSTD",
+    "url": "https://wbchse.wb.gov.in/wp-content/uploads/2026/07/BSTD.pdf"
+  },
+  "units": [
+    {
+      "name": "Semester III",
+      "chapters": [
+        {
+          "id": "nature-and-significance-of-management-f3a2a0",
+          "name": "Nature and Significance of Management",
+          "topics": [
+            "Objectives",
+            "Levels and functions"
+          ]
+        },
+        {
+          "id": "principles-of-management-2ee22c",
+          "name": "Principles of Management",
+          "topics": [
+            "Fayol",
+            "Taylor"
+          ]
+        },
+        {
+          "id": "business-environment-d5781d",
+          "name": "Business Environment",
+          "topics": [
+            "Dimensions",
+            "Policy changes"
+          ]
+        },
+        {
+          "id": "planning-cc2bc3",
+          "name": "Planning",
+          "topics": [
+            "Process",
+            "Types of plans"
+          ]
+        },
+        {
+          "id": "organising-a17ba2",
+          "name": "Organising",
+          "topics": [
+            "Structures",
+            "Delegation and decentralisation"
+          ]
+        },
+        {
+          "id": "marketing-management-i-aa8897",
+          "name": "Marketing Management I",
+          "topics": [
+            "Market concepts",
+            "Marketing functions"
+          ]
+        },
+        {
+          "id": "consumer-protection-545d1d",
+          "name": "Consumer Protection",
+          "topics": [
+            "Rights and responsibilities",
+            "Redressal"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Semester IV",
+      "chapters": [
+        {
+          "id": "staffing-d2cb79",
+          "name": "Staffing",
+          "topics": [
+            "Recruitment and selection",
+            "Training"
+          ]
+        },
+        {
+          "id": "directing-4ff2a5",
+          "name": "Directing",
+          "topics": [
+            "Leadership and motivation",
+            "Communication"
+          ]
+        },
+        {
+          "id": "controlling-ddd32d",
+          "name": "Controlling",
+          "topics": [
+            "Performance standards",
+            "Corrective action"
+          ]
+        },
+        {
+          "id": "financial-management-0954cc",
+          "name": "Financial Management",
+          "topics": [
+            "Capital structure",
+            "Working capital"
+          ]
+        },
+        {
+          "id": "financial-markets-04b475",
+          "name": "Financial Markets",
+          "topics": [
+            "Money and capital markets",
+            "Stock exchange"
+          ]
+        },
+        {
+          "id": "marketing-management-ii-5a97fe",
+          "name": "Marketing Management II",
+          "topics": [
+            "Marketing mix",
+            "Promotion and distribution"
+          ]
+        }
+      ]
+    }
+  ]
+}
