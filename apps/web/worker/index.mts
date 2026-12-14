@@ -12,11 +12,11 @@ import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { Worker, type Job } from "bullmq";
+import { UnrecoverableError, Worker, type Job } from "bullmq";
 import { and, eq, sql } from "drizzle-orm";
 import { db, pool, schema, withLock } from "../lib/server/db";
 import { env } from "../lib/server/env";
-import { cancelChannel, enqueue, EXPORT_QUEUE, newRedis, PLAN_QUEUE, publishProgress, QUEUE, redis, WORKER_HEARTBEAT, type ExportJobData, type JobData } from "../lib/server/queue";
+import { cancelChannel, CORPUS_QUEUE, enqueue, EXPORT_QUEUE, newRedis, PLAN_QUEUE, publishProgress, QUEUE, redis, WORKER_HEARTBEAT, type CorpusJobData, type ExportJobData, type JobData } from "../lib/server/queue";
 import * as storage from "../lib/server/storage";
 import { generateScript, type Script } from "../lib/server/script";
 import { batchSolve } from "../lib/server/batchSolve";
@@ -25,6 +25,8 @@ import { solutionText } from "../lib/server/solver";
 import { presetById } from "../lib/presets";
 import type { JobRequest, JobVoice } from "../lib/server/jobs";
 import { jobStudyText } from "../lib/server/lessons";
+import { CORPUS_FILE_PAGES } from "../lib/corpus";
+import { detectCorpusStyle, failCorpusFile, failCorpusStyle, readCorpusFile, UnreadableFile } from "../lib/server/corpusReader";
 import { notifyVideo } from "../lib/server/notifications";
 import { formatProblemStatement } from "../lib/problem-text";
 import * as Sentry from "@sentry/node";
@@ -86,10 +88,12 @@ async function plan(d: JobData, signal: AbortSignal) {
   try {
     script = await generateScript(req.problem, req.answer, req.length, req.style, presetById(req.narrator)?.language ?? "en", (u) => {
       void db().insert(schema.videoCosts).values({ userId: d.userId, videoId: d.videoId, at: Date.now() / 1000, stage: "script", kind: "llm", model: u.model, cost: u.cost, genId: u.genId ?? null, meta: { tokens_in: u.tokensIn, tokens_out: u.tokensOut, src: "worker" } }).catch(() => {});
-    }, req.instructions, req.review, req.solution, signal, req.presolved);
+    }, [req.audience && `This is for ${req.audience}. Use methods and vocabulary from that level.`, req.instructions].filter(Boolean).join("\n") || undefined, req.review, req.solution, signal, req.presolved, req.source);
   } catch (e) {
     if (signal.aborted) return;
     message = e instanceof Error ? e.message : String(e);
+    // Students can't edit the script, so scene-by-scene reviewer notes are no use to them.
+    if (req.audience && message.startsWith("Script needs correction")) message = "We couldn’t confirm the answer, so we didn’t make the video. Try again, or add more detail to your question.";
   } finally { clearInterval(beat); }
   await withLock(`job:${d.userId}:${d.videoId}`, async () => {
     if (!(await load(d))) return; // paused/deleted/restarted meanwhile
@@ -124,7 +128,7 @@ async function solveBatch(d: JobData, signal: AbortSignal) {
   const usages: { model: string; cost: number | null; genId?: string; tokensIn?: number; tokensOut?: number }[] = [];
   let solved = new Map<string, import("../lib/server/solver").Solution>();
   try {
-    solved = await batchSolve(live.map((r) => { const q = r.request as JobRequest; return { id: r.videoId, problem: q.problem, answer: q.answer, solution: q.solution }; }), (u) => usages.push(u), signal);
+    solved = await batchSolve(live.map((r) => { const q = r.request as JobRequest; return { id: r.videoId, problem: q.problem, answer: q.answer, solution: q.solution, source: q.source }; }), (u) => usages.push(u), signal);
   } catch (e) {
     if (signal.aborted) { clearInterval(beat); return; }
     log("batch solve failed; members will solve individually", { batch: d.videoId, error: e instanceof Error ? e.message : String(e) });
@@ -321,6 +325,39 @@ async function renderExport(d: ExportJobData) {
   }
 }
 
+/* ---------------- textbooks & notes ---------------- */
+
+async function processCorpusJob(job: Job<CorpusJobData>) {
+  const d = job.data;
+  log("corpus start", d);
+  if (d.kind === "style") return detectCorpusStyle(d.corpusId);
+  const dir = path.join(WORK_DIR, `corpus-${d.fileId}-${job.id}`);
+  try {
+    await readCorpusFile(d.fileId, async (pdf) => {
+      await rm(dir, { recursive: true, force: true });
+      await mkdir(dir, { recursive: true });
+      await writeFile(path.join(dir, "source.pdf"), pdf);
+      const { stdout } = await run("uv", ["run", "--no-sync", "python", "split_source.py", path.join(dir, "source.pdf"), "--out", path.join(dir, "pages"), "--max-pages", String(CORPUS_FILE_PAGES)],
+        { cwd: WORKER_DIR, timeout: 120_000 }).catch((e) => { if ((e as { code?: unknown }).code === 2 && e.stdout) return e as { stdout: string }; throw e; });
+      const out = JSON.parse(String(stdout).trim().split("\n").pop()!) as { pages?: number; error?: string };
+      if (out.error) throw new UnreadableFile(out.error);
+      return Array.from({ length: out.pages ?? 0 }, (_, i) => path.join(dir, "pages", `${String(i + 1).padStart(4, "0")}.pdf`));
+    });
+    log("corpus file read", d);
+  } catch (e) {
+    if (e instanceof UnreadableFile) throw new UnrecoverableError(e.message);
+    throw e;
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}
+
+async function onCorpusFailed(job: Job<CorpusJobData> | undefined, err: Error) {
+  log("corpus job error", { ...job?.data, error: err.message, attemptsMade: job?.attemptsMade });
+  const final = err instanceof UnrecoverableError || err.name === "UnrecoverableError";
+  if (!job || (!final && job.attemptsMade < (job.opts.attempts ?? 1))) return;
+  if (job.data.kind === "style") await failCorpusStyle(job.data.corpusId);
+  else await failCorpusFile(job.data.corpusId, job.data.fileId, final ? err.message : "Reading stopped partway. Try again to carry on from there.");
+}
+
 async function sandboxMode(): Promise<string> {
   const want = process.env.RENDER_SANDBOX ?? "auto";
   if (want === "none") return "none";
@@ -377,6 +414,12 @@ async function main() {
   }, { connection: newRedis(), concurrency: 2, lockDuration: 150_000 });
   exportWorker.on("failed", (job, err) => report(err, { stage: "export", userId: job?.data.userId }));
 
+  const corpusWorker = new Worker<CorpusJobData>(CORPUS_QUEUE, processCorpusJob, { connection: newRedis(), concurrency: 3, lockDuration: 120_000 });
+  corpusWorker.on("failed", (job, err) => {
+    if (!(err instanceof UnrecoverableError)) report(err, { stage: "corpus" });
+    void onCorpusFailed(job, err).catch((e) => log("corpus failure not saved", { error: String(e) }));
+  });
+
   const onFailed = async (job: Job<JobData> | undefined, err: Error) => {
     log("job error", { videoId: job?.data.videoId, error: err.message, attemptsMade: job?.attemptsMade });
     report(err, { stage: job?.data.kind, userId: job?.data.userId, videoId: job?.data.videoId });
@@ -409,6 +452,7 @@ async function main() {
     for (const ac of running.values()) ac.abort();
     await Promise.all([worker.close(), planWorker.close()]).catch(() => {});
     await exportWorker.close().catch(() => {});
+    await corpusWorker.close().catch(() => {});
     await sub.quit().catch(() => {});
     await redis().quit().catch(() => {});
     await pool().end().catch(() => {});

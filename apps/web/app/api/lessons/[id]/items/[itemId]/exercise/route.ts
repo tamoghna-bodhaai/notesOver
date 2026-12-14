@@ -1,6 +1,6 @@
 import { exerciseCountsSchema } from "@/lib/exerciseDraft";
 import { MAX_EXERCISE_QUESTIONS } from "@/lib/exerciseSettings";
-import { withUser } from "@/lib/server/auth";
+import { withTeacher } from "@/lib/server/auth";
 import { handle } from "@/lib/server/lessonRoute";
 import { discardExercise, generateExercise, LessonError, setExercisePublished } from "@/lib/server/lessons";
 
@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 type Context = { params: Promise<{ id: string; itemId: string }> };
 
-export const POST = withUser<Context>(async (req, user, { params }) => {
+export const POST = withTeacher<Context>(async (req, user, { params }) => {
   const { id, itemId } = await params;
   return handle(async () => {
     const raw = await req.text();
@@ -25,7 +25,7 @@ export const POST = withUser<Context>(async (req, user, { params }) => {
   });
 });
 
-export const PATCH = withUser<Context>(async (req, user, { params }) => {
+export const PATCH = withTeacher<Context>(async (req, user, { params }) => {
   const { id, itemId } = await params;
   const body = await req.json().catch(() => null);
   return handle(() => {
@@ -34,7 +34,7 @@ export const PATCH = withUser<Context>(async (req, user, { params }) => {
   });
 });
 
-export const DELETE = withUser<Context>(async (_req, user, { params }) => {
+export const DELETE = withTeacher<Context>(async (_req, user, { params }) => {
   const { id, itemId } = await params;
   return handle(() => discardExercise(user.id, id, itemId));
 });

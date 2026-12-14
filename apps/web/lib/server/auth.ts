@@ -20,6 +20,11 @@ export type User = {
   role: string;
   platformRole: string | null;
   status: string;
+  board: string | null;
+  grades: number[] | null;
+  studentCode: string | null;
+  /** Null until they've said who they are at /welcome. */
+  profileCompletedAt: Date | null;
 };
 export const SESSION_COOKIE = "nb_session";
 
@@ -38,17 +43,22 @@ export class AuthError extends Error { constructor(msg: string, public status = 
 const userCols = {
   id: schema.users.id, email: schema.users.email, phone: schema.users.phone, name: schema.users.name, avatarUrl: schema.users.avatarUrl,
   isDemo: schema.users.isDemo, role: schema.users.role, platformRole: schema.users.platformRole, status: schema.users.status,
+  board: schema.users.board, grades: schema.users.grades, studentCode: schema.users.studentCode, profileCompletedAt: schema.users.profileCompletedAt,
 };
 
-let demo: User | null = null;
+let demoId: string | null = null;
 
 export async function ensureDemoUser(): Promise<User> {
-  if (demo) return demo;
+  if (demoId) {
+    // Read each time: the name, board and classes can be edited in Settings.
+    const [user] = await db().select(userCols).from(schema.users).where(eq(schema.users.id, demoId)).limit(1);
+    if (user) return user;
+  }
   const email = env().DEMO_USER_EMAIL;
   // The demo user administers the local demo only; seeding a session-mode database never creates an admin.
   const platformRole = env().AUTH_MODE === "demo" ? "admin" : null;
   const [row] = await db().insert(schema.users)
-    .values({ email, name: "Demo user", authProvider: "demo", isDemo: true, platformRole })
+    .values({ email, name: "Demo user", authProvider: "demo", isDemo: true, platformRole, profileCompletedAt: new Date() })
     .onConflictDoUpdate({ target: schema.users.email, set: { isDemo: true, ...(platformRole ? { platformRole } : {}) } })
     .returning(userCols);
   const [m] = await db().select().from(schema.orgMembers).where(eq(schema.orgMembers.userId, row.id)).limit(1);
@@ -56,8 +66,8 @@ export async function ensureDemoUser(): Promise<User> {
     const [org] = await db().insert(schema.organizations).values({ name: "Demo workspace", kind: "personal", createdBy: row.id }).returning();
     await db().insert(schema.orgMembers).values({ orgId: org.id, userId: row.id, role: "owner" });
   }
-  demo = row;
-  return demo;
+  demoId = row.id;
+  return row;
 }
 
 export const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
@@ -146,6 +156,9 @@ export async function destroySession(token: string | null) {
   if (token) await db().delete(schema.sessions).where(eq(schema.sessions.tokenHash, hashToken(token)));
 }
 
+/** Where an account goes before anything else when its profile isn't filled in yet. */
+export const welcomePath = (next?: string | null) => `/welcome${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+
 type Handler<C> = (req: Request, user: User, ctx: C) => Promise<Response> | Response;
 
 /** Wrap a route handler so it receives the current user; unauthenticated requests get 401, suspended accounts 403. */
@@ -160,4 +173,11 @@ export function withUser<C = unknown>(handler: Handler<C>) {
     }
     return handler(req, user, ctx);
   };
+}
+
+/** Teacher workspace endpoints (lessons, branding, exports, voice recording, student list). Student accounts get 403. */
+export function withTeacher<C = unknown>(handler: Handler<C>) {
+  return withUser<C>((req, user, ctx) => user.role === "student"
+    ? Response.json({ error: "This is only available to teacher accounts." }, { status: 403 })
+    : handler(req, user, ctx));
 }

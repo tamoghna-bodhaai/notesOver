@@ -118,7 +118,7 @@ export async function signInWithIdentity(id: Identity, req: Request, claimToken:
       const [org] = await tx.insert(schema.organizations).values({ name: `${label}'s workspace`, kind: "personal", createdBy: user.id }).returning();
       await tx.insert(schema.orgMembers).values({ orgId: org.id, userId: user.id, role: "owner" });
     }
-    return { userId: user.id, created, joined: pending.map((p) => p.orgId), claimed };
+    return { userId: user.id, created, needsProfile: !user.profileCompletedAt, joined: pending.map((p) => p.orgId), claimed };
   }).then(async (r) => {
     await audit({ actorId: r.userId, action: r.created ? "auth.sign_up" : "auth.sign_in", targetType: "user", targetId: r.userId, meta: { method: id.method, joined: r.joined }, req });
     return r;

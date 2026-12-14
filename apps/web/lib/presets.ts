@@ -1,9 +1,18 @@
 /**
  * Preset narrator voices (no cloning). Rendered with Gemini 3.8 Flash TTS via OpenRouter /audio/speech,
- * steered by natural-language `instructions`. Cheapest model on OpenRouter with real style control that
- * handles Hindi, Hinglish and Bengali (~$0.014 per minute of audio). Set PRESET_TTS_MODEL to swap (e.g. the Lite tier).
+ * steered by natural-language `instructions`. Set PRESET_TTS_MODEL to use a different model.
  */
-export type ScriptLanguage = "hinglish" | "hindi" | "bengali" | "en-IN";
+export const SCRIPT_LANGUAGES = ["hinglish", "hindi", "bengali", "gujarati", "marathi", "en-IN"] as const;
+export type ScriptLanguage = (typeof SCRIPT_LANGUAGES)[number];
+
+export const SAMPLE_LANGUAGE_TAGS: Record<ScriptLanguage, string> = {
+  hinglish: "hi-Latn",
+  hindi: "hi",
+  bengali: "bn",
+  gujarati: "gu-IN",
+  marathi: "mr-IN",
+  "en-IN": "en-IN",
+};
 
 export type VoicePreset = {
   id: string;
@@ -61,6 +70,34 @@ export const PRESETS: VoicePreset[] = [
     voice: "Charon",
     instructions: `You are a calm, friendly Bengali dada explaining in natural spoken Bangla (Kolkata standard) with native pronunciation. Steady and reassuring, with a pause before the key insight. ${PACE}`,
     sample: "আর ঠিক এখানেই... পুরো ব্যাপারটা পরিষ্কার হয়ে যায়। এটাই আসল চাবিকাঠি।",
+  },
+  {
+    id: "gujarati-f", label: "Kavya", language: "gujarati", languageLabel: "Gujarati", gender: "female",
+    blurb: "Warm, clear Gujarati for step-by-step explanations.",
+    voice: "Kore",
+    instructions: `Speak in natural Gujarati with native pronunciation. Sound like a warm, encouraging teacher who gives students time to think. ${PACE}`,
+    sample: "ચાલો, એક ક્ષણ રોકાઈને વિચારીએ... આ લંબચોરસનું ક્ષેત્રફળ આટલું ઝડપથી કેમ વધી રહ્યું છે?",
+  },
+  {
+    id: "gujarati-m", label: "Dhruv", language: "gujarati", languageLabel: "Gujarati", gender: "male",
+    blurb: "Calm, steady Gujarati with time to think.",
+    voice: "Charon",
+    instructions: `Speak in natural Gujarati with native pronunciation. Explain with a calm, steady delivery and pause before the key idea. ${PACE}`,
+    sample: "હવે આ રેખા પર ધ્યાન આપો... આપણે જમણી તરફ જઈએ ત્યારે તેની ઊંચાઈ કેવી રીતે બદલાય છે?",
+  },
+  {
+    id: "marathi-f", label: "Gauri", language: "marathi", languageLabel: "Marathi", gender: "female",
+    blurb: "Friendly, expressive Marathi for classroom explanations.",
+    voice: "Aoede",
+    instructions: `Speak in natural Marathi with native pronunciation. Explain like a friendly, expressive teacher who invites students to think through each step. ${PACE}`,
+    sample: "चला, क्षणभर थांबून विचार करूया... या आयताचं क्षेत्रफळ इतक्या वेगाने का वाढतंय?",
+  },
+  {
+    id: "marathi-m", label: "Omkar", language: "marathi", languageLabel: "Marathi", gender: "male",
+    blurb: "Measured, reassuring Marathi for working through each step.",
+    voice: "Charon",
+    instructions: `Speak in natural Marathi with native pronunciation. Keep a measured, reassuring tone and give the learner time to follow each step. ${PACE}`,
+    sample: "आता या रेषेकडे लक्ष द्या... उजवीकडे जाताना तिची उंची कशी बदलते?",
   },
   {
     id: "enin-f", label: "Priya", language: "en-IN", languageLabel: "English (Indian)", gender: "female",

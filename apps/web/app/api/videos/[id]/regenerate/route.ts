@@ -1,11 +1,11 @@
-import { withUser } from "@/lib/server/auth";
+import { withTeacher } from "@/lib/server/auth";
 import { regenerateScene } from "@/lib/server/jobs";
 import { safeId } from "@/lib/server/paths";
 
 export const runtime = "nodejs";
 
 /** POST /api/videos/:id/regenerate — {idx}: new animation for one scene, same narration. */
-export const POST = withUser<{ params: Promise<{ id: string }> }>(async (req, user, { params }) => {
+export const POST = withTeacher<{ params: Promise<{ id: string }> }>(async (req, user, { params }) => {
   const id = safeId((await params).id);
   const { idx, instructions } = await req.json().catch(() => ({}));
   if (!id || !Number.isInteger(idx)) return Response.json({ error: "Bad request" }, { status: 400 });

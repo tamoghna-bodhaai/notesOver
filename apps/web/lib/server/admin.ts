@@ -123,7 +123,7 @@ export async function listUsers(scope: AdminScope, opts: { q?: string; status?: 
     select u.id, u.name, u.email, u.phone, u.status, u.platform_role, u.role, u.created_at, u.last_seen_at, u.limits,
       coalesce((select json_agg(json_build_object('id', o.id, 'name', o.name, 'role', m.role, 'limits', o.limits) order by o.created_at)
         from org_members m join organizations o on o.id = m.org_id where m.user_id = u.id), '[]') as orgs,
-      (select count(*) from render_jobs j where j.user_id = u.id and j.created_at >= ${monthStartSql})::int as videos_month,
+      (select count(*) from video_usage j where j.user_id = u.id and j.created_at >= ${monthStartSql})::int as videos_month,
       (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = u.id and c.at >= extract(epoch from ${monthStartSql}))::float8 as usd_month,
       (select count(*) from render_jobs j where j.user_id = u.id)::int as videos_total,
       (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = u.id)::float8 as usd_total,
@@ -142,8 +142,8 @@ export async function listUsers(scope: AdminScope, opts: { q?: string; status?: 
       createdAt: new Date(r.created_at as string).toISOString(), lastSeenAt: r.last_seen_at ? new Date(r.last_seen_at as string).toISOString() : null,
       orgs: orgs.map(({ id, name, role }) => ({ id, name, role })), videosMonth: r.videos_month as number, usdMonth: r.usd_month as number,
       videosTotal: r.videos_total as number, usdTotal: r.usd_total as number, lessons: r.lessons as number,
-      ownLimits, limits: resolveLimits({ limits: ownLimits, platformRole: r.platform_role as string | null }, orgs.map((o) => o.limits)),
-      configuredVideos: resolveLimits({ limits: ownLimits }, orgs.map((o) => o.limits), undefined, { ignoreExemption: true }).monthlyVideos,
+      ownLimits, limits: resolveLimits({ limits: ownLimits, platformRole: r.platform_role as string | null, role: r.role as string }, orgs.map((o) => o.limits)),
+      configuredVideos: resolveLimits({ limits: ownLimits, role: r.role as string }, orgs.map((o) => o.limits), undefined, { ignoreExemption: true }).monthlyVideos,
       };
     }),
   };
@@ -159,7 +159,7 @@ export async function userDetail(scope: AdminScope, userId: string) {
   const months = (await db().execute(sql`
     with m as (select generate_series(date_trunc('month', now() at time zone ${TZ}) - interval '5 months', date_trunc('month', now() at time zone ${TZ}), interval '1 month') as month)
     select to_char(m.month, 'YYYY-MM') as month,
-      (select count(*) from render_jobs j where j.user_id = ${userId} and date_trunc('month', j.created_at at time zone ${TZ}) = m.month)::int as videos,
+      (select count(*) from video_usage j where j.user_id = ${userId} and date_trunc('month', j.created_at at time zone ${TZ}) = m.month)::int as videos,
       (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = ${userId} and date_trunc('month', to_timestamp(c.at) at time zone ${TZ}) = m.month)::float8 as usd
     from m order by m.month`)).rows as { month: string; videos: number; usd: number }[];
   const byStage = (await db().execute(sql`
@@ -269,7 +269,7 @@ export async function orgDetail(scope: AdminScope, orgId: string) {
   if (!org) throw new AdminError("Organization not found.", 404);
   const members = (await db().execute(sql`
     select u.id, u.name, u.email, u.phone, u.status, u.last_seen_at, m.role, m.created_at as joined_at,
-      (select count(*) from render_jobs j where j.user_id = u.id and j.created_at >= ${monthStartSql})::int as videos_month,
+      (select count(*) from video_usage j where j.user_id = u.id and j.created_at >= ${monthStartSql})::int as videos_month,
       (select coalesce(sum(c.cost), 0) from video_costs c where c.user_id = u.id and c.at >= extract(epoch from ${monthStartSql}))::float8 as usd_month
     from org_members m join users u on u.id = m.user_id where m.org_id = ${orgId}::uuid
     order by array_position(array['owner','admin','teacher','student'], m.role), lower(coalesce(u.name, u.email, u.phone))`)).rows as { id: string; name: string | null; email: string | null; phone: string | null; status: string; last_seen_at: string | null; role: string; joined_at: string; videos_month: number; usd_month: number }[];

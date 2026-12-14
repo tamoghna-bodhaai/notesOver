@@ -18,7 +18,11 @@ In session mode the browser authenticates with the `nb_session` cookie. Authenti
 | `/state` | GET, PUT, POST, DELETE | Read, reconcile, or clear the teacher workspace. POST also supports a browser beacon when a page closes. |
 | `/notifications` | GET, POST | Read the inbox or mark selected entries or all entries as read. |
 | `/support/config` | GET | Retrieve optional support-widget configuration and signed-in visitor details. |
-| `/student/account` | PATCH, DELETE | Update the student display name or clear student study data. |
+| `/profile` | GET, POST | Read or save `{role, name, board, grades}`. The first save finishes sign-up. The role is fixed once lessons, enrollments or a school invite depend on it. |
+| `/student/account` | DELETE | Clear student study data. |
+| `/student/enrollments` | POST | Answer or end an enrollment with `{teacherId, action}`, where action is `accept`, `decline` or `leave`. |
+| `/student/lessons/{id}/seen` | POST | Mark an assigned lesson as opened. |
+| `/students` | GET, POST, DELETE | Teacher only. List students, request enrollment with `{codes}`, or remove one with `{studentId}`. |
 
 ## Extraction, video, and voice
 
@@ -56,6 +60,7 @@ In session mode the browser authenticates with the `nb_session` cookie. Authenti
 | `/lessons/{id}/items/{itemId}/file` | GET | Stream an owned lesson item’s finished video. |
 | `/lessons/{id}/items/{itemId}/tutor/session` | POST | Start a tutor session for a teacher’s lesson item. |
 | `/lessons/{id}/share` | POST | Enable or revoke general sharing through `{on}`. Enabling issues a fresh token. |
+| `/lessons/{id}/assignments` | GET, PUT | List the teacher’s students with their progress, or set who has the lesson with `{studentIds}`. |
 | `/lessons/{id}/invites` | GET, POST, PATCH | List named invitations and progress, create with `{name}`, or manage a link with `{studentId, active}`. |
 | `/lessons/{id}/download` | GET | Stream completed lesson videos as a ZIP in teaching order. |
 | `/share/{token}/claim` | POST | Attach a named student invitation to the authenticated account. |
@@ -63,6 +68,19 @@ In session mode the browser authenticates with the `nb_session` cookie. Authenti
 | `/share/{token}/items/{itemId}/practice` | POST | Check an answer with `{action: "check", revision, answer}` or request a solution with `{action: "solution", revision}`. |
 | `/share/{token}/progress` | GET, PATCH | Read or merge progress for a personal link or assigned student. |
 | `/share/{token}/items/{itemId}/tutor/{action}` | GET, POST, DELETE | For personal or assigned access, get video scene context, start a session, report usage, or manage history. Actions are `video` (GET), `session` and `usage` (POST), and `history` (GET, POST, DELETE). |
+
+## Textbooks & notes
+
+Teacher accounts only. Reads are open to the owner and, when shared, to teachers of the same school. Changes are owner only. `POST /lessons` and `PATCH /lessons/{id}` accept `source: {corpusId, mode}` with mode `close` or `guide`; `null` means AI generated.
+
+| Path | Methods | Purpose |
+| --- | --- | --- |
+| `/corpora` | GET, POST | List usable materials, or create one with `{name, board?, grade?, subject?}`. |
+| `/corpora/{id}` | GET, PATCH, DELETE | Read files, sections, and style; update details, `style`, or `shared`, or request `detectStyle`; delete. |
+| `/corpora/{id}/files` | POST | Upload one multipart `file`, up to 30 MB and 60 pages. Reading continues in the worker. |
+| `/corpora/{id}/files/{fileId}` | POST, DELETE | Read a failed file again from where it stopped, or remove it. |
+| `/corpora/{id}/sections/{sectionId}` | GET | Read one section's transcript. |
+| `/lessons/{id}/source-match` | POST | Find the sections that teach each lesson item and flag topics the material doesn't cover. |
 
 ## Documents and branding
 

@@ -1,10 +1,10 @@
-import { withUser } from "@/lib/server/auth";
+import { withTeacher } from "@/lib/server/auth";
 import { itemTutorId, itemVideoJob, LessonError } from "@/lib/server/lessons";
 import { startTutorSession } from "@/lib/server/tutor";
 
 export const runtime = "nodejs";
 
-export const POST = withUser<{ params: Promise<{ id: string; itemId: string }> }>(async (req, user, { params }) => {
+export const POST = withTeacher<{ params: Promise<{ id: string; itemId: string }> }>(async (req, user, { params }) => {
   const { id, itemId } = await params;
   const job = await itemVideoJob({ userId: user.id, lessonId: id }, itemId).catch((error: unknown) => {
     if (error instanceof LessonError && error.status === 404) return null;

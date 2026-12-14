@@ -8,6 +8,7 @@ import { bigint, bigserial, boolean, doublePrecision, index, integer, jsonb, pgT
 import type { ExerciseFigure } from "../../exerciseFigure";
 import type { ExerciseType } from "../../exerciseSettings";
 import type { Brand } from "../../brand";
+import type { CorpusStyle, LessonSource, SectionKind, SourceMatch } from "../../corpus";
 import type { StudentProgress } from "../../studentPractice";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
@@ -30,6 +31,10 @@ export const users = pgTable("users", {
   status: text("status").notNull().default("active"), // active | suspended
   platformRole: text("platform_role"), // null | admin (operators of the whole deployment)
   limits: jsonb("limits").$type<UsageLimits>(),
+  board: text("board"), // cbse | cisce | other, chosen at sign-up
+  grades: integer("grades").array(), // students have one class, teachers one or more
+  studentCode: text("student_code").unique(), // 8 characters, shown as XP-XXXX-XXXX; teachers enrol a student with it
+  profileCompletedAt: ts("profile_completed_at"), // null until the person has said who they are (/welcome)
   lastSeenAt: ts("last_seen_at"),
   inviteLessonId: uuid("invite_lesson_id").references((): AnyPgColumn => lessons.id, { onDelete: "cascade" }),
   inviteTokenHash: text("invite_token_hash").unique(),
@@ -235,7 +240,7 @@ export const announcementReads = pgTable("announcement_reads", {
 export const notifications = pgTable("notifications", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
   userId: owner(),
-  kind: text("kind").notNull(), // video_ready | video_failed | video_resumed
+  kind: text("kind").notNull(), // video_ready | video_failed | video_resumed | enrollment_request | enrollment_accepted | lesson_assigned | exercise_published
   title: text("title").notNull(),
   body: text("body"),
   href: text("href"),
@@ -244,6 +249,15 @@ export const notifications = pgTable("notifications", {
   deliveredAt: ts("delivered_at"),
   readAt: ts("read_at"),
 }, (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)]);
+
+/**
+ * Credits: one row per video started, counted against the monthly cap. Kept when the video is deleted, so
+ * deleting doesn't refund it; released only when the job never started or failed (see usage.ts).
+ */
+export const videoUsage = pgTable("video_usage", {
+  userId: owner(), videoId: text("video_id").notNull(),
+  createdAt: created(),
+}, (t) => [primaryKey({ columns: [t.userId, t.videoId] }), index("video_usage_user_at_idx").on(t.userId, t.createdAt)]);
 
 export const videoCosts = pgTable("video_costs", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
@@ -291,6 +305,8 @@ export const lessons = pgTable("lessons", {
   budget: doublePrecision("budget"),
   shareToken: text("share_token").unique(),
   brandId: uuid("brand_id").references((): AnyPgColumn => brands.id, { onDelete: "set null" }), // branding last used for its worksheets
+  // What scripts are written from. null = AI generated. No foreign key: a deleted or unshared material must be noticed, not silently dropped.
+  source: jsonb("source").$type<LessonSource>(),
   createdAt: created(), updatedAt: updated(),
 }, (t) => [index("lessons_user_idx").on(t.userId)]);
 
@@ -315,6 +331,7 @@ export const lessonItems = pgTable("lesson_items", {
   text: text("text").notNull(),
   answer: text("answer"),
   solution: text("solution"),
+  sourceMatch: jsonb("source_match").$type<SourceMatch>(), // sections of the lesson's material that teach this item
   cacheKey: text("cache_key").notNull(),
   videoUserId: uuid("video_user_id"),
   videoId: text("video_id"),
@@ -338,7 +355,17 @@ export const studentLessons = pgTable("student_lessons", {
   lessonId: uuid("lesson_id").notNull().references(() => lessons.id, { onDelete: "cascade" }),
   source: text("source").notNull().default("invite"),
   assignedAt: ts("assigned_at").notNull().defaultNow(),
+  seenAt: ts("seen_at"), // null = new: highlighted until the student opens it
 }, (t) => [primaryKey({ columns: [t.studentId, t.lessonId] }), index("student_lessons_lesson_idx").on(t.lessonId)]);
+
+/** A teacher's student list. The teacher asks by student ID; nothing about the student is shared until they accept. */
+export const enrollments = pgTable("enrollments", {
+  teacherId: uuid("teacher_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  studentId: uuid("student_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  status: text("status").notNull().default("pending"), // pending | active | declined
+  requestedAt: ts("requested_at").notNull().defaultNow(),
+  respondedAt: ts("responded_at"),
+}, (t) => [primaryKey({ columns: [t.teacherId, t.studentId] }), index("enrollments_student_idx").on(t.studentId, t.status)]);
 
 /** Cross-user reuse: one finished video per cache key (concept+board+language or normalized problem text + settings). */
 export const videoCache = pgTable("video_cache", {
@@ -375,3 +402,47 @@ export const worksheetExports = pgTable("worksheet_exports", {
   error: text("error"),
   createdAt: created(), updatedAt: updated(),
 }, (t) => [uniqueIndex("worksheet_exports_user_hash_idx").on(t.userId, t.hash)]);
+
+/* ---------- Textbooks & notes: a teacher's own material that lessons can be written from ---------- */
+
+/** Owned by one teacher; shared_org_id lets the other teachers of that school use it. `revision` goes up when its content or style changes. */
+export const corpora = pgTable("corpora", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: owner(),
+  name: text("name").notNull(),
+  board: text("board"), grade: integer("grade"), subject: text("subject"), // null = any; only used to suggest it for a lesson
+  sharedOrgId: uuid("shared_org_id").references(() => organizations.id, { onDelete: "set null" }),
+  style: jsonb("style").$type<CorpusStyle>().notNull(), // what generation follows: detected, then edited by the teacher
+  styleDetected: jsonb("style_detected").$type<CorpusStyle>(),
+  styleStatus: text("style_status").notNull().default("none"), // none | pending | ready | failed
+  revision: integer("revision").notNull().default(0),
+  createdAt: created(), updatedAt: updated(),
+}, (t) => [index("corpora_user_idx").on(t.userId, t.updatedAt), index("corpora_shared_org_idx").on(t.sharedOrgId)]);
+
+export const corpusFiles = pgTable("corpus_files", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  corpusId: uuid("corpus_id").notNull().references(() => corpora.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  storageKey: text("storage_key").notNull(),
+  kind: text("kind").notNull(), // pdf | image | text
+  mime: text("mime").notNull().default(""),
+  status: text("status").notNull().default("queued"), // queued | reading | ready | failed
+  pages: integer("pages"), // known once the worker has opened it
+  readPages: integer("read_pages").array().notNull().default(sql`'{}'::integer[]`), // finished pages, so a retry resumes
+  error: text("error"),
+  createdAt: created(), updatedAt: updated(),
+}, (t) => [index("corpus_files_corpus_idx").on(t.corpusId, t.createdAt)]);
+
+export const corpusSections = pgTable("corpus_sections", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  corpusId: uuid("corpus_id").notNull().references(() => corpora.id, { onDelete: "cascade" }),
+  fileId: uuid("file_id").notNull().references(() => corpusFiles.id, { onDelete: "cascade" }),
+  pos: integer("pos").notNull(), // order within the file
+  heading: text("heading").notNull(),
+  kind: text("kind").$type<SectionKind>().notNull(),
+  continues: boolean("continues").notNull().default(false), // carries on from the previous page group; joined once the file is read
+  pageStart: integer("page_start").notNull(),
+  pageEnd: integer("page_end").notNull(),
+  summary: text("summary").notNull().default(""),
+  text: text("text").notNull(),
+}, (t) => [index("corpus_sections_corpus_idx").on(t.corpusId), index("corpus_sections_file_idx").on(t.fileId, t.pos)]);

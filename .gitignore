@@ -19,3 +19,5 @@ voice-samples/
 .next-session
 .next-build
 .backups/
+
+/promo/*.mp4

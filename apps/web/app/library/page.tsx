@@ -1,10 +1,12 @@
 "use client";
 import { presetById } from "@/lib/presets";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FileText, Image as ImageIcon, FileType, Plus, Loader2, PlayCircle, Check, ChevronRight, Mic, Search, X, Video as VideoIcon } from "lucide-react";
 import { ButtonLink, Card, EmptyState, MathText, PageHeader } from "@/components/ui";
 import { liveVideo, useCanClone, useStore } from "@/lib/store";
+import { isStudentPath, studentPath, workspacePath } from "@/lib/workspace";
 import { useImageUrl } from "@/components/AttachmentThumb";
 import type { Material, Video } from "@/lib/types";
 
@@ -118,7 +120,10 @@ function Section({ label, count, children }: { label: string; count: number; chi
 
 /* ---------------- Page ---------------- */
 
+/** Shared by both apps: students get it at /s/library, without the lesson builder and voice links. */
 export default function Library() {
+  const student = isStudentPath(usePathname());
+  const explain = student ? studentPath("/explain") : "/explain";
   const [tab, setTab] = useState<Tab>("materials");
   const [query, setQuery] = useState("");
   const [uploadFilter, setUploadFilter] = useState<UploadFilter>("all");
@@ -134,8 +139,8 @@ export default function Library() {
 
   // Restore the last tab (per-viewer convenience).
   useEffect(() => {
-    try { const t = localStorage.getItem("library:tab"); if (t === "videos" || t === "materials") setTab(t); } catch {}
-  }, []);
+    try { const t = localStorage.getItem("library:tab"); if (t === "videos" || t === "materials") setTab(t); else if (student) setTab("videos"); } catch {}
+  }, [student]);
   const pickTab = (t: Tab) => { setTab(t); try { localStorage.setItem("library:tab", t); } catch {} };
 
   const problemById = useMemo(() => new Map(problems.map((p) => [p.id, p])), [problems]);
@@ -192,16 +197,16 @@ export default function Library() {
     <>
       <PageHeader
         title="Library"
-        subtitle="Every file you've uploaded and every video made, from lessons and quick explanations."
-        action={<ButtonLink href="/explain" variant="secondary" className="hidden md:inline-flex"><Plus size={18} aria-hidden />Quick explanation</ButtonLink>}
+        subtitle={student ? "Every video made for you and every file you've uploaded." : "Every file you've uploaded and every video made, from lessons and quick explanations."}
+        action={<ButtonLink href={explain} variant="secondary" className="hidden md:inline-flex"><Plus size={18} aria-hidden />Quick explanation</ButtonLink>}
       />
 
-      {voice !== "ready" && !presetById(narrator) && (
+      {!student && voice !== "ready" && !presetById(narrator) && (
         <Link href="/voice" className="mb-6 flex items-center gap-3 rounded-[10px] border border-subtle bg-surface p-4 hover:bg-raised transition-colors">
           <span className="grid place-items-center size-10 rounded-full bg-raised text-fg2 border border-subtle shrink-0"><Mic size={20} strokeWidth={1.75} aria-hidden /></span>
           <span className="flex-1 min-w-0">
             <span className="block font-medium">Choose who narrates your videos</span>
-            <span className="block t-small text-fg2">{canClone ? "Record your own voice (about 3 minutes) or pick" : "Pick"} a ready-made Hinglish, Hindi, Bengali or Indian English narrator.</span>
+            <span className="block t-small text-fg2">{canClone ? "Record your own voice (about 3 minutes) or pick" : "Pick"} a ready-made Hinglish, Hindi, Bengali, Gujarati, Marathi, or Indian English narrator.</span>
           </span>
           <ChevronRight className="text-fg3" size={20} aria-hidden />
         </Link>
@@ -265,7 +270,7 @@ export default function Library() {
       <div id="library-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
       {tab === "materials" ? (
         materials.length === 0 ? (
-          <EmptyState title="No uploads yet." body="Worksheets you add to a lesson or a quick explanation show up here." cta={<ButtonLink href="/lessons">Go to your lessons</ButtonLink>} />
+          <EmptyState title="No uploads yet." body={student ? "Photos and files you add to a question show up here." : "Worksheets you add to a lesson or a quick explanation show up here."} cta={student ? <ButtonLink href={explain} variant="secondary">Ask a question</ButtonLink> : <ButtonLink href="/lessons">Go to your lessons</ButtonLink>} />
         ) : materialGroups.length === 0 ? noResults : (
           materialGroups.map((g) => (
             <Section key={g.label} label={g.label} count={g.items.length}>
@@ -278,7 +283,7 @@ export default function Library() {
           ))
         )
       ) : videos.length === 0 ? (
-        <EmptyState title="No videos yet." body="Generate videos from a lesson, or make a quick one-off explanation." cta={<div className="flex flex-wrap justify-center gap-2"><ButtonLink href="/lessons/new">Create lesson</ButtonLink><ButtonLink href="/explain" variant="secondary">Quick explanation</ButtonLink></div>} />
+        <EmptyState title="No videos yet." body={student ? "Ask a question and the video made for it is saved here." : "Generate videos from a lesson, or make a quick one-off explanation."} cta={student ? <ButtonLink href={explain} variant="secondary">Ask a question</ButtonLink> : <div className="flex flex-wrap justify-center gap-2"><ButtonLink href="/lessons/new">Create lesson</ButtonLink><ButtonLink href="/explain" variant="secondary">Quick explanation</ButtonLink></div>} />
       ) : videoGroups.length === 0 ? noResults : (
         videoGroups.map((g) => (
           <Section key={g.label} label={g.label} count={g.items.length}>
@@ -301,7 +306,7 @@ function UploadRow({ m, title, videos, now }: { m: Material; title: { text: stri
   const Icon = KIND_ICON[m.kind];
   const showName = title.text !== m.name;
   return (
-    <Link href={`/materials/${m.id}`} className="group flex items-center gap-3 px-4 py-3 hover:bg-raised transition-colors">
+    <Link href={workspacePath(`/materials/${m.id}`)} className="group flex items-center gap-3 px-4 py-3 hover:bg-raised transition-colors">
       {m.kind === "image" ? <ImageTile id={m.id} /> : (
         <span className="grid place-items-center size-12 rounded-[8px] bg-raised text-fg2 shrink-0 border border-subtle"><Icon size={20} strokeWidth={1.75} /></span>
       )}
@@ -335,7 +340,7 @@ function VideoCard({ v, source, now }: { v: Video; source?: string | null; now: 
   const review = v.status === "running" && v.stage === "review";
   const label = done ? "Ready" : v.status === "failed" ? "Failed" : v.status === "paused" ? "Paused" : review ? "Needs review" : "Generating";
   return (
-    <Link href={`/videos/${v.id}`} className="group">
+    <Link href={workspacePath(`/videos/${v.id}`)} className="group">
       <Card className="overflow-hidden h-full group-hover:bg-raised transition-colors">
         <div className="aspect-video thumb relative grid place-items-center">
           {done && v.url ? (

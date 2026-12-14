@@ -1,31 +1,9 @@
 import { withUser } from "@/lib/server/auth";
 import { rateLimit } from "@/lib/server/queue";
-import { execFile } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { promisify } from "node:util";
 import { chatJSON, errorResponse, OpenRouterError, MODELS, type Part } from "@/lib/server/openrouter";
+import { readFileContent } from "@/lib/server/fileParts";
 import { normalizeProblemText } from "@/lib/problem-text";
 import { figureSourceKind, MAX_PROBLEM_FIGURES, MAX_SOURCE_BYTES, problemFigureSchema } from "@/lib/problem-figures";
-
-/** Plain text from a .docx (it's a zip; the body is word/document.xml). Rich documents require a visual source so mathematical layout is preserved. */
-async function docxText(buf: Buffer): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), "xplain-"));
-  try {
-    const f = path.join(dir, "in.docx");
-    await writeFile(f, buf);
-    const { stdout } = await promisify(execFile)("unzip", ["-p", f, "word/document.xml"], { maxBuffer: 64 << 20 });
-    if (/<(?:m:oMath|w:(?:drawing|object|pict|tbl)|mc:AlternateContent|w:vertAlign)\b/.test(stdout)) {
-      throw new OpenRouterError("This Word file contains equations, tables, or drawings. Export it as PDF and upload that copy so the layout is preserved.", 422);
-    }
-    return stdout
-      .replace(/<w:tab\/>/g, "\t").replace(/<w:br\/>/g, "\n").replace(/<\/w:p>/g, "\n")
-      .replace(/<[^>]+>/g, "")
-      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&")
-      .replace(/\n{3,}/g, "\n\n").trim();
-  } finally { await rm(dir, { recursive: true, force: true }); }
-}
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -64,24 +42,8 @@ export const POST = withUser(async (req, user) => {
       if (!(file instanceof File)) return Response.json({ error: "Missing file" }, { status: 400 });
       if (file.size > MAX_SOURCE_BYTES) return Response.json({ error: "File is larger than 15 MB" }, { status: 413 });
       sourceKind = figureSourceKind(file);
-      const name = file.name.toLowerCase();
-      const type = file.type || "";
-      const b64 = () => file.arrayBuffer().then((b) => Buffer.from(b).toString("base64"));
-      if (type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/.test(name)) {
-        const mime = type.startsWith("image/") ? type : `image/${name.split(".").pop()!.replace("jpg", "jpeg")}`;
-        content = [{ type: "text", text: "Extract the problems from this image." }, { type: "image_url", image_url: { url: `data:${mime};base64,${await b64()}` } }];
-      } else if (type === "application/pdf" || name.endsWith(".pdf")) {
-        content = [{ type: "text", text: "Extract the problems from this PDF." }, { type: "file", file: { filename: file.name, file_data: `data:application/pdf;base64,${await b64()}` } }];
-      } else if (name.endsWith(".docx")) {
-        let text = "";
-        try { text = await docxText(Buffer.from(await file.arrayBuffer())); } catch (error) { if (error instanceof OpenRouterError) throw error; }
-        if (!text) return Response.json({ error: "We couldn't read that Word file. Try exporting it as PDF." }, { status: 422 });
-        content = textContent(text);
-      } else if (/\.(txt|md)$/i.test(name) || type.startsWith("text/")) {
-        content = textContent(await file.text());
-      } else {
-        return Response.json({ error: "Use a PDF, Word document, image, or plain-text file." }, { status: 415 });
-      }
+      const read = await readFileContent(file);
+      content = read.kind === "text" ? textContent(read.text) : [{ type: "text", text: `Extract the problems from this ${read.kind}.` }, read.part];
     } else {
       const { text } = await req.json();
       if (typeof text !== "string" || !text.trim()) return Response.json({ error: "Missing text" }, { status: 400 });

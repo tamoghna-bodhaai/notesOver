@@ -4,15 +4,18 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Share2, Download, Bell, Check, Loader2, Wrench, AlertTriangle, RotateCcw, Pause, Play } from "lucide-react";
 import { Button, ButtonLink, Card, EmptyState, MathText, usePageTitle } from "@/components/ui";
+import { inStudentApp, workspacePath } from "@/lib/workspace";
 import { lengthLabel, safePath, styleLabel } from "@/lib/labels";
+import { Composer } from "@/components/Composer";
 import { StoryboardReview } from "@/components/StoryboardReview";
 import { SceneThumb } from "@/components/SceneThumb";
 import { Stepper } from "@/components/Stepper";
 import { Player } from "@/components/Player";
 import { presetById } from "@/lib/presets";
 import { formatProblemStatement } from "@/lib/problem-text";
-import { deleteVideo, liveVideo, pauseVideo, persistIfDone, regenerateScene, retryVideo, useHydrated, useStore } from "@/lib/store";
+import { deleteVideo, linkVideoToChat, liveVideo, pauseVideo, persistIfDone, regenerateScene, retryVideo, sendMessage, setThreadMode, useHydrated, useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
+import type { ExplainMode } from "@/lib/types";
 
 function ProblemStatement({ text }: { text: string }) {
   return (
@@ -28,6 +31,8 @@ export default function VideoPage() {
   const raw = useStore((s) => s.videos.find((v) => v.id === id));
   const problem = useStore((s) => s.problems.find((p) => p.id === raw?.problemId));
   const threadId = useStore((s) => s.threads.find((t) => t.messages.some((m) => m.videoIds?.includes(id)))?.id);
+  const threadMode = useStore((s) => s.threads.find((t) => t.id === threadId)?.mode);
+  const [newMode, setNewMode] = useState<ExplainMode>("video");
   const [now, setNow] = useState(() => Date.now());
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,11 +52,11 @@ export default function VideoPage() {
   useEffect(() => { if (video) persistIfDone(video); }, [video?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!hydrated) return null;
-  if (!video) return <EmptyState title="We couldn't find that video." cta={<ButtonLink href="/library">Back to library</ButtonLink>} />;
+  if (!video) return <EmptyState title="We couldn't find that video." cta={<ButtonLink href={workspacePath("/library")}>Back to library</ButtonLink>} />;
 
   // Back to where the teacher came from (a lesson), else the chat that made it, else its material (not the synthetic "restored" one), else the Library.
-  const back = from ?? (threadId ? `/chat/${threadId}` : problem && problem.materialId !== "restored" ? `/materials/${problem.materialId}` : "/library");
-  const backLabel = back.startsWith("/lessons/") ? "Back to lesson" : back.startsWith("/chat/") ? "Back to explanation" : back.startsWith("/materials/") ? "Back to material" : "Back to library";
+  const back = from ?? workspacePath(threadId ? `/chat/${threadId}` : problem && problem.materialId !== "restored" ? `/materials/${problem.materialId}` : "/library");
+  const backLabel = back === "/s" ? "Back to Explain" : back.startsWith("/lessons/") ? "Back to lesson" : /^(\/s)?\/chat\//.test(back) ? "Back to explanation" : /^(\/s)?\/materials\//.test(back) ? "Back to material" : "Back to library";
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true); setActionError(null);
@@ -160,7 +165,7 @@ export default function VideoPage() {
   return (
     <div className="max-w-5xl mx-auto">
       <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} aria-hidden />{backLabel}</Link>
-      <Player video={video} onRegenerate={(i, instructions) => regenerateScene(video.id, i, instructions)} />
+      <Player video={video} onRegenerate={inStudentApp() ? undefined : (i, instructions) => regenerateScene(video.id, i, instructions)} />
       {actionError && <p role="alert" className="t-small text-red mt-2">{actionError}</p>}
       {video.notice && <p role="status" className="t-small text-yellow mt-2">{video.notice}</p>}
       <div className="flex flex-col sm:flex-row sm:items-start gap-4 mt-6">
@@ -177,6 +182,19 @@ export default function VideoPage() {
           )}
         </div>
       </div>
+      {/* A new version of a lesson's video wouldn't join that lesson, so lessons keep their own controls. */}
+      {problem && !from?.startsWith("/lessons/") && (
+        <section aria-labelledby="ask-video" className="mt-10 max-w-[760px]">
+          <h2 id="ask-video" className="t-h2">Ask about this video or request a new version</h2>
+          <p className="mt-1 mb-3 t-small text-fg2">Get an answer in text, or describe what to change and review it before anything is made.</p>
+          <Composer mode={threadMode ?? newMode} onModeChange={(m) => (threadId ? setThreadMode(threadId, m) : setNewMode(m))} placeholder="Why does the second step work? Or: make it slower and more detailed…"
+            onSend={(text, files, opts) => {
+              const tid = threadId ?? linkVideoToChat(video.id, problem.id);
+              sendMessage(tid, text, files, opts);
+              router.push(workspacePath(`/chat/${tid}`));
+            }} />
+        </section>
+      )}
     </div>
   );
 }

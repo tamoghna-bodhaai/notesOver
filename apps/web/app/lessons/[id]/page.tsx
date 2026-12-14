@@ -3,11 +3,15 @@ import { VineNode, VineSummary, vineListClass } from "@/components/ChapterVine";
 import Link from "next/link";
 import { use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, FileDown, Check, ChevronDown, Copy, Download, ExternalLink, Loader2, MonitorPlay, Pause, Pencil, Play, PlayCircle, Plus, RotateCcw, Clapperboard, RefreshCw, Trash2, Upload, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, BookOpen, ArrowUp, FileDown, Check, ChevronDown, Copy, Download, ExternalLink, Loader2, MonitorPlay, Pause, Pencil, Play, PlayCircle, Plus, RotateCcw, Clapperboard, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import { ActionMenu, Breadcrumbs, Button, ButtonAnchor, ButtonLink, Card, EmptyState, MathText, usePageTitle, type MenuAction } from "@/components/ui";
 import { boardLabel, lengthLabel, styleLabel, subjectLabel } from "@/lib/labels";
 import { presetById } from "@/lib/presets";
 import { VideoOptions } from "@/components/Composer";
+import { ScriptSource, type SourceChoice } from "@/components/ScriptSource";
+import { pageLabel, type LessonSource } from "@/lib/corpus";
+import { useCorpora } from "@/lib/corpusClient";
+import { AssignStudents } from "@/components/AssignStudents";
 import { StudentInvites } from "@/components/StudentInvites";
 import { StudentTicket } from "@/components/StudentTicket";
 import { LessonGarden } from "@/components/LessonGarden";
@@ -29,10 +33,13 @@ type Item = {
   id: string; kind: "topic" | "concept" | "problem"; exampleFor: string | null; exampleSkipped: boolean; exampleType: ExerciseType | null; text: string; answer: string | null; solution: string | null;
   exerciseFor: string | null; exercisePosition: number | null; exercisePublished: boolean; exerciseType: ExerciseType | null; exerciseFigure?: ExerciseFigure | null;
   videoId: string | null; status: "idle" | "running" | "paused" | "failed" | "done"; stage?: string; subStatus?: string; error?: string; title?: string; cached?: boolean;
+  /** Where the lesson's material teaches this; missing until it has been looked up. */
+  sourceMatch?: { covered: boolean; sections: { heading: string; pageStart: number; pageEnd: number }[] };
 };
 type Lesson = {
   id: string; title: string; board: string; grade: number; subject: string; chapterName: string;
   settings: { length: string; style: string; narrator: string }; shareToken: string | null; items: Item[];
+  source: LessonSource | null; /** Why the material can't be used right now. */ sourceProblem?: string;
 };
 type Draft = { text: string; answer?: string; solution?: string; keep: boolean };
 type ItemEdits = { text: string; answer: string; solution: string; exerciseFigure?: ExerciseFigure | null };
@@ -78,6 +85,28 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const load = useCallback(() => api<Lesson>(`/api/lessons/${id}`).then(setLesson).catch((e) => setError(e.message)), [id]);
   useEffect(() => { void load(); }, [load]);
 
+  const { corpora } = useCorpora();
+  const [matching, setMatching] = useState(false);
+  const matchRun = useRef<Promise<void> | null>(null);
+  const matchTried = useRef("");
+  /** Look up where the lesson's material teaches each topic. Does nothing for an AI-generated lesson. One at a time. */
+  const matchSource = useCallback(() => {
+    matchRun.current ??= (async () => {
+      setMatching(true);
+      try { setLesson(await api<Lesson>(`/api/lessons/${id}/source-match`, "POST")); matchTried.current = ""; }
+      catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+      finally { setMatching(false); matchRun.current = null; }
+    })();
+    return matchRun.current;
+  }, [id]);
+  const unmatched = lesson?.source && !lesson.sourceProblem ? lesson.items.filter((it) => !it.exampleFor && !it.exerciseFor && !it.sourceMatch).map((it) => it.id).join() : "";
+  useEffect(() => {
+    const key = unmatched && `${lesson?.source?.corpusId}:${unmatched}`;
+    if (!key || matchRun.current || matchTried.current === key) return;
+    matchTried.current = key; // a failed lookup isn't repeated on every live update; generating tries again
+    void matchSource();
+  }, [unmatched, lesson?.source?.corpusId, matchSource]);
+
   const suggestExamples = useCallback(async (exampleFor?: string, counts?: ExerciseCounts) => {
     setSuggesting(true); setError(""); setNotice("");
     let added = 0;
@@ -108,8 +137,9 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
     window.history.replaceState(null, "", url);
     let counts: ExerciseCounts | undefined;
     try { if (raw) counts = JSON.parse(raw); } catch { /* Use defaults for an invalid link. */ }
-    void suggestExamples(undefined, counts);
-  }, [suggestExamples]);
+    // Match first, so the examples reuse it instead of looking the topics up again.
+    void matchSource().then(() => suggestExamples(undefined, counts));
+  }, [suggestExamples, matchSource]);
 
   // Live progress for every video in the lesson; reopened after a batch so new videos are included at once.
   useEffect(() => {
@@ -389,6 +419,9 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
     await solveMissing(missingSolutionIds);
   });
 
+  const changeSource = (source: SourceChoice) => void act(() => api(`/api/lessons/${id}`, "PATCH", { source }),
+    () => setNotice(source ? "New videos, worked examples and exercises will follow this material. Finished ones stay as they are." : "New videos, worked examples and exercises will be AI generated. Finished ones stay as they are."));
+
   const voice = presetById(lesson.settings.narrator)?.label ?? (lesson.settings.narrator === "clone" ? "your voice" : lesson.settings.narrator);
   const shareUrl = lesson.shareToken ? `${typeof window !== "undefined" ? window.location.origin : ""}/l/${lesson.shareToken}` : "";
 
@@ -474,6 +507,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
                 {anchor && <p className="mb-1 t-caption text-fg2">Topic <a href={`#item-${anchor.id}`} className="font-medium text-blue hover:underline">{conceptName(anchor)}</a></p>}
                 {it.title && !exercise && <p className="font-medium">{it.title}</p>}
                 {it.kind !== "problem" ? <p className="text-fg2">{conceptName(it)}{parentTopic && <span className="text-fg2"> · in {parentTopic}</span>}</p> : <MathText text={it.text} previewLines={exercise || example ? undefined : 3} className="text-fg2 whitespace-pre-wrap break-words" />}
+                {!example && !exercise && it.sourceMatch && <SourceNote match={it.sourceMatch} question={!explainer} />}
                 {it.exerciseFigure && <ExerciseDiagram figure={it.exerciseFigure} />}
                 {it.solution ? (
                   <details className="mt-2 rounded-[7px] border border-subtle p-2">
@@ -625,8 +659,9 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
           <p className="t-small text-fg2 mt-1">{boardLabel(lesson.board)} Class {lesson.grade} · {subjectLabel(lesson.subject)} · {lesson.chapterName}</p>
           <p className="t-small text-fg2 mt-0.5">
             <span className="font-medium text-fg">{done} of {lesson.items.length} videos ready</span>
-            {running ? ` · ${running} generating` : ""} · {lengthName} · {styleLabel(lesson.settings.style)} · narrated by {voice}
+            {running ? ` · ${running} generating` : ""} · {lengthName} · {lesson.source ? "Style from material" : styleLabel(lesson.settings.style)} · narrated by {voice}
           </p>
+          {lesson.source && <p className="mt-1.5 flex items-center gap-1.5 t-small text-fg2"><BookOpen size={15} strokeWidth={1.75} className="shrink-0" aria-hidden /><span>Written from {lesson.sourceProblem ? lesson.source.name : <Link href={`/textbooks/${lesson.source.corpusId}`} className="font-medium text-blue hover:underline">{lesson.source.name}</Link>}</span></p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ButtonLink href="#lesson-settings" variant="ghost">Sharing</ButtonLink>
@@ -689,18 +724,23 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
         </label>
         <span className="flex-1" />
         <div className="flex flex-wrap items-center gap-2" title="Applies to videos you generate from now on">
-          <VideoOptions placement="down" narrator={lesson.settings.narrator} length={lesson.settings.length as Video["length"]} style={lesson.settings.style as Video["style"]}
+          <ScriptSource value={lesson.source} name={lesson.source?.name} corpora={corpora} scope={lesson} disabled={busy || matching} onChange={changeSource}
+            className="h-9 rounded-full border border-subtle bg-canvas/40 px-3 t-small font-medium text-fg2 hover:text-fg" />
+          <VideoOptions styleFrom={lesson.source ? "Style from material" : undefined} narrator={lesson.settings.narrator} length={lesson.settings.length as Video["length"]} style={lesson.settings.style as Video["style"]}
             onChange={(o) => { setLesson({ ...lesson, settings: { ...lesson.settings, ...o } }); void act(() => api(`/api/lessons/${id}`, "PATCH", { settings: o })); }} />
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <span id="gen-hint" className="t-small text-fg2 flex-1 sm:flex-none">
             {toRun.length > LESSON_BATCH_LIMIT ? `Select up to ${LESSON_BATCH_LIMIT} items per batch` : toRun.length > 0 ? `${toRun.length} selected (reused videos don't count toward your limit)` : runnableItems.length ? "Tick items to generate" : "No items available to generate"}
           </span>
-          <Button disabled={busy || !toRun.length || toRun.length > LESSON_BATCH_LIMIT} aria-describedby="gen-hint" onClick={() => void generate(toRun.map((i) => i.id))}>
+          <Button disabled={busy || matching || !!lesson.sourceProblem || !toRun.length || toRun.length > LESSON_BATCH_LIMIT} aria-describedby="gen-hint" onClick={() => void generate(toRun.map((i) => i.id))}>
             {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Clapperboard size={16} aria-hidden />}Generate{toRun.length ? ` ${toRun.length}` : ""}
           </Button>
         </div>
       </div>
+
+      {lesson.sourceProblem && <p role="alert" className="mt-2 flex items-start gap-2 t-small text-yellow"><AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />{lesson.sourceProblem}</p>}
+      {matching && <p role="status" className="mt-2 flex items-center gap-2 t-small text-fg2"><Loader2 size={15} className="animate-spin text-blue" aria-hidden />Finding these topics in {lesson.source?.name ?? "your material"}…</p>}
 
       <section id="lesson-topics" aria-labelledby="lesson-topics-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -864,6 +904,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
           </p>
         )}
 
+        <AssignStudents key={`assign-${id}`} lessonId={id} />
         <StudentInvites key={id} lessonId={id} />
       </section>
     </div>
@@ -916,5 +957,19 @@ function EditItem({ it, mode, disabled, onSave, onCancel }: { it?: Item; mode: "
       {it?.status === "done" && <p className="t-small text-fg3">Generate a new video after changing the question or its solution.</p>}
       <div className="flex gap-2"><Button onClick={() => onSave({ text, answer, solution, exerciseFigure })} disabled={disabled || !text.trim() || (!!figure && !removeFigure && !description.trim())}>{mode === "add" ? "Add example" : "Save"}</Button><Button variant="ghost" onClick={onCancel}>Cancel</Button></div>
     </div>
+  );
+}
+
+/** Where the lesson's material teaches this topic, or a flag that it doesn't. */
+function SourceNote({ match, question }: { match: NonNullable<Item["sourceMatch"]>; question: boolean }) {
+  if (!match.covered) {
+    return <p className="mt-1 flex items-start gap-1.5 t-small text-yellow"><AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden /><span>Not in this material.<span className="text-fg2"> {question ? "The solution uses its style and notation." : "If you generate it, AI supplies the content in the material’s style."}</span></span></p>;
+  }
+  const [first, ...more] = match.sections;
+  if (!first) return null;
+  return (
+    <p className="mt-1 flex items-start gap-1.5 t-small text-fg2" title={match.sections.map((s) => [s.heading, pageLabel(s)].filter(Boolean).join(", ")).join("\n")}>
+      <BookOpen size={14} className="mt-0.5 shrink-0" aria-hidden /><span>{[first.heading, pageLabel(first)].filter(Boolean).join(", ")}{more.length ? ` and ${more.length} more` : ""}</span>
+    </p>
   );
 }

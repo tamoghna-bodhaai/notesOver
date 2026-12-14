@@ -12,3 +12,7 @@ export const styleLabel = (s: string) => STYLE_LABEL[s] ?? s;
 
 /** Only same-origin app paths ("/x", not "//evil.com" or "/\\evil.com"). */
 export const safePath = (p: string | null | undefined) => (p && /^\/(?![/\\])/.test(p) ? p : null);
+
+/** "CBSE · Class 10 · Physics": what a textbook or set of notes is for. Empty when it suits anything. */
+export const corpusScope = (c: { board: string | null; grade: number | null; subject: string | null }) =>
+  [c.board && boardLabel(c.board), c.grade && `Class ${c.grade}`, c.subject && subjectLabel(c.subject)].filter(Boolean).join(" · ");

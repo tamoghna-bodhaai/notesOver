@@ -11,12 +11,20 @@ import { enqueue, publishProgress, queuedJobState, signalCancel } from "./queue"
 import * as storage from "./storage";
 import { DEFAULT_PRESET, presetById } from "../presets";
 import { canCloneVoice } from "./auth";
+import { releaseVideos } from "./usage";
 import { PRESET_TTS_MODEL } from "./tts";
 import type { Usage } from "./openrouter";
 import type { Solution } from "./solver";
+import type { ScriptSource } from "./sourcePrompt";
 import type { FigureSourceKind, ProblemFigure } from "../problem-figures";
 
-export type JobRequest = { problem: string; studyText?: string | null; answer?: string; solution?: string; length: string; style: string; narrator?: string; instructions?: string; review?: boolean; presolved?: Solution; introFigures?: { kind: FigureSourceKind; crops: ProblemFigure[] } };
+export type JobRequest = { problem: string; studyText?: string | null; answer?: string; solution?: string; length: string; style: string; narrator?: string; instructions?: string; /** Who the video is for, e.g. "a CBSE Class 10 student". Set by the server from the profile. */ audience?: string; review?: boolean; presolved?: Solution; /** The lesson's material for this item, as it was when the video was started. Only lesson batches set it. */ source?: ScriptSource; introFigures?: { kind: FigureSourceKind; crops: ProblemFigure[] } };
+/** A student's board and class, for pitching explanations at their level. Teachers' requests carry their own context. */
+export function audienceFor(user: { role: string; board: string | null; grades: number[] | null }) {
+  if (user.role !== "student" || !user.grades?.length) return undefined;
+  const board = { cbse: "CBSE ", cisce: "ICSE/ISC " }[user.board ?? ""] ?? "";
+  return `a ${board}Class ${user.grades[0]} student`;
+}
 export type JobRow = typeof schema.renderJobs.$inferSelect;
 export type JobVoice = { kind: "clone"; key: string } | { kind: "preset"; model: string; voice: string; instructions: string };
 type Progress = { stage?: string; sub?: string; error?: string | null; scenes?: { idx?: number; status: string; duration: number | null; qualityWarnings?: string[] }[] };
@@ -163,7 +171,7 @@ export async function approveJob(userId: string, id: string, edits?: unknown) {
       const original = row.script as Script;
       if (script.verificationIssue || JSON.stringify(original.scenes) !== JSON.stringify(script.scenes)) {
         const req = row.request as JobRequest;
-        await verifyScript(req.problem, req.answer, script.scenes, (u) => void recordCost(userId, id, u), script.solution);
+        await verifyScript(req.problem, req.answer, script.scenes, (u) => void recordCost(userId, id, u), script.solution, undefined, req.source);
         delete script.verificationIssue;
       }
     }
@@ -230,6 +238,9 @@ export async function pauseJob(userId: string, id: string) {
 export async function deleteJob(userId: string, id: string) {
   await withLock(lockKey(userId, id), async () => {
     await signalCancel(userId, id).catch(() => {});
+    // A video that failed without ever finishing gives its credit back.
+    const row = await getJob(userId, id);
+    if (row?.state === "failed" && !row.finalKey) await releaseVideos(userId, [id]);
     await db().delete(schema.renderJobs).where(where(userId, id));
     await db().delete(schema.videoCosts).where(and(eq(schema.videoCosts.userId, userId), eq(schema.videoCosts.videoId, id)));
     await db().delete(schema.tutorSessions).where(and(eq(schema.tutorSessions.userId, userId), eq(schema.tutorSessions.videoId, id)));

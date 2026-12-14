@@ -24,6 +24,8 @@ const schema = z.object({
   SESSION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   // Default monthly caps per account (an admin can override per user or per organization). 0 = no cap.
   DEFAULT_MONTHLY_VIDEOS: z.coerce.number().min(0).default(10),
+  DEFAULT_STUDENT_MONTHLY_VIDEOS: z.coerce.number().min(0).default(20), // student accounts; organization limits don't apply to them
+  ENFORCE_LIMITS: z.string().optional(), // "1": apply caps during local testing, where they are normally off
   DEFAULT_MONTHLY_USD: z.coerce.number().min(0).default(0),
   // Support chat bubble (tawk.to). Off when TAWK_PROPERTY_ID is unset. TAWK_API_KEY turns on secure mode (verified visitor emails).
   TAWK_PROPERTY_ID: z.string().optional(),

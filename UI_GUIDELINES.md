@@ -95,6 +95,14 @@ Both Geist faces load through `next/font/google` in `app/layout.tsx`.
 ### Problem card
 - Problem text (KaTeX preview, clamped to 3 lines), topic chips (colored by math accent), and a primary "Explain this" button.
 
+### Chat / Video switch
+- A two-option pill radiogroup (`ModeSwitch` in `components/Composer.tsx`), first in the composer toolbar: `bg.raised` track, `bg.surface` selected option, icon plus label. New explanations start in Video.
+- It only settles messages that don't say what they want. A request for text or a video always wins, in either mode. Chat hides the narrator and depth pickers.
+
+### Video proposal card
+- Shown in a chat when someone asks for a video or a change to one (`components/VideoProposalCard.tsx`): title, suggestion toggles (mint `chip` with a check when on, hairline pill with a plus when off), the narrator and depth pickers, then one `cta` "Create video" and a ghost "Not now".
+- Nothing is made until Create video is pressed. Only the latest proposal stays open; earlier ones collapse to a line.
+
 ### Generation progress
 - A vertical stepper: Understanding → Planning scenes → Writing script → Voicing → Animating (scene 3/7) → Finalizing.
 - Active step: a primary (leaf green) halo ring and a live sub-status. Done: teal check. Failed and retrying: yellow, with "Fixing an animation…".
@@ -102,7 +110,8 @@ Both Geist faces load through `next/font/google` in `app/layout.tsx`.
 
 ### Video player
 - 16:9, black letterbox, custom controls in `bg.surface` at 80% opacity, subtitles on by default (Inter 18px with a background box).
-- Chapter markers are the scenes. "Regenerate this scene" sits in the overflow menu.
+- Chapters are the scenes, drawn as segments of the progress bar. Hovering or dragging shows the chapter title and time; the current title sits beside the clock. No separate chapter list under the video. "Regenerate this scene" sits in the overflow menu.
+- "Ask a doubt" is a leaf green pill pinned directly under the video on the right, never inside the auto-hiding controls. In full screen it floats top right and stays visible.
 
 ### Buttons
 | Variant | Style |
@@ -126,7 +135,7 @@ These make xplAIn recognisable. Reuse them before inventing new patterns, and ke
 | Student ticket | Lesson sharing | `components/StudentTicket.tsx` |
 | Narrator swatch | Default narrator | `components/PresetPicker.tsx` |
 | Present dock | Present mode | `components/PresentDock.tsx` |
-| Bloom toast | Video ready / failed, app-wide (`showBloom()` in `lib/toasts.ts`) | `components/BloomToast.tsx` |
+| Bloom toast | Video ready / failed, app-wide, dropping in from the top centre (`showBloom()` in `lib/toasts.ts`) | `components/BloomToast.tsx` |
 
 Proposed next (designs on the "xplAIn green theme" canvas, not built yet): step ladder for worked examples, letterhead preview for school branding, seed prompts for the composer, sprout steps for onboarding, day & night theme switch, worksheet scanner for uploads.
 
@@ -139,7 +148,12 @@ Proposed next (designs on the "xplAIn green theme" canvas, not built yet): step 
 6. **Watch:** player, transcript synced to playback below it, share/download.
 7. **Settings:** voice (re-record, delete voice), theme, notifications, data and privacy.
 
-Navigation: bottom tabs on mobile (Library, Upload, Voice, Settings). Collapsible sidebar on web.
+8. **Profile dialog (`/welcome`):** first stop after sign-up. Teacher or student, then board and class, then the student ID. One `cta` per step.
+9. **Student home (`/s`):** quick explanation is the highlight, with videos left this month. Below it: progress, then history. Teacher requests and new lessons sit on top. The sidebar has Home and Library; My lessons and My doubts appear once a teacher enrols them.
+10. **Students (`/students`):** the teacher's list. Add by student ID, filter by class.
+11. **Textbooks & notes (`/textbooks`):** materials a lesson can be written from. Files and what was read come first, then the editable teaching style, details and sharing. In lessons, the script source picker (`components/ScriptSource.tsx`) always starts on "AI generated"; topics a material doesn't cover get a yellow icon and "Not in this material".
+
+Navigation: the teacher and student apps share one frame (`AppFrame` in `components/AppShell.tsx`): a collapsible left sidebar with the `cta`, main links, quick explanation history and account. On phones it opens as a drawer from the top bar.
 
 ## 8. Voice & tone (UI copy)
 - Friendly, curious and concise, matching the narration style. "Let's see why this works," not "Processing request."

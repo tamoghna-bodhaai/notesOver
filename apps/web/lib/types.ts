@@ -102,12 +102,37 @@ export type Message = {
   /** Options the request was made with (used when the user picks a problem from a "pick" message). */
   opts?: SendOpts;
   instructions?: string;
-  /** assistant: "answer" is a text reply to a question about the chat's problems (no video). */
-  kind?: "answer";
+  /** assistant: "answer" is a text reply; "proposal" offers a video to adjust before anything is made. Absent: the video flow. */
+  kind?: "answer" | "proposal";
+  /** proposal, or an answer whose "Make a video of this" was pressed. */
+  proposal?: VideoProposal;
   /** answer: the question was outside this chat's problems; shown as a redirect note with suggestions. */
   offTopic?: boolean;
 };
 
-export type SendOpts = { length: Video["length"]; style: Video["style"]; narrator: string; studyText?: string };
+/** What a quick explanation does when a message doesn't say: reply in text or make a video. Explicit requests always win. */
+export type ExplainMode = "chat" | "video";
 
-export type Thread = { id: string; title: string; createdAt: number; messages: Message[] };
+export type VideoSuggestion = { id: string; label: string; instruction: string; on: boolean };
+
+/** A video offered in chat: nothing is made until the user presses Create video. */
+export type VideoProposal = {
+  title: string;
+  summary: string;
+  /** A problem already in the chat, or else a self-contained statement written from the conversation. */
+  problemId?: string;
+  problemText?: string;
+  /** The video being changed, if any. */
+  baseVideoId?: string;
+  /** Directive for the script writer, before the chosen suggestions are added. */
+  instructions: string;
+  suggestions: VideoSuggestion[];
+  length: Video["length"];
+  style: Video["style"];
+  narrator: string;
+  status: "open" | "created" | "dismissed";
+};
+
+export type SendOpts = { length: Video["length"]; style: Video["style"]; narrator: string; studyText?: string; /** Absent: video. */ mode?: ExplainMode };
+
+export type Thread = { id: string; title: string; createdAt: number; messages: Message[]; /** Absent: video. */ mode?: ExplainMode };

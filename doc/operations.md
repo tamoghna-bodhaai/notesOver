@@ -55,7 +55,7 @@ Without provider keys or a renderer, some Quick explanation paths can display an
 
 The repository’s Railway setup uses two services built from the same checkout. The web service runs Next.js from `Dockerfile.web` and runs the Drizzle migration script before deployment. The private worker service uses `Dockerfile.worker` to run the Node consumers and Python tools. Both services use the same Postgres database, Redis instance, and S3-compatible bucket. The web service handles public traffic, authentication, and the browser API. The worker exposes its own health endpoint.
 
-Use `AUTH_MODE=session` and configure Clerk for verified Google and phone identities. `SIGNUP_MODE=invite` applies xplAIn’s enrollment policy after verification. Set `PLATFORM_ADMINS` before first sign-in to bootstrap platform access, then create an organization and invite staff through Admin. See the deployment guide for environment mapping, health checks, and legacy identity migration. [Railway deployment guide](../DEPLOY_RAILWAY.md)
+Use `AUTH_MODE=session` and configure Clerk for verified Google and phone identities. `SIGNUP_MODE=open` lets anyone create a teacher or student account. `SIGNUP_MODE=invite` limits new accounts to invited emails and phones. Set `PLATFORM_ADMINS` before first sign-in to bootstrap platform access, then create an organization and invite staff through Admin. See the deployment guide for environment mapping, health checks, and legacy identity migration. [Railway deployment guide](../DEPLOY_RAILWAY.md)
 
 | Configuration | Role |
 | --- | --- |
@@ -64,7 +64,9 @@ Use `AUTH_MODE=session` and configure Clerk for verified Google and phone identi
 | `SIGNUP_MODE`, `PLATFORM_ADMINS`, `SESSION_DAYS` | Enrollment policy, admin bootstrap identities, and app session lifetime. |
 | `OPENROUTER_API_KEY`, `PARSE_MODEL`, `PLAN_MODEL`, `CHAT_MODEL`, `CODEGEN_MODEL`, `TTS_MODEL`, `PRESET_TTS_MODEL` | Model access and stage-specific selection. Defaults are defined in the relevant server or pipeline module. |
 | `GEMINI_API_KEY`, `LIVE_MODEL`, `TUTOR_SOFT_SECONDS`, `TUTOR_HARD_SECONDS` | Live tutor access, model, and conversation limits. |
-| `DEFAULT_MONTHLY_VIDEOS`, `DEFAULT_MONTHLY_USD` | Default per-user monthly quota when account and organization values do not supply one. |
+| `DEFAULT_MONTHLY_VIDEOS`, `DEFAULT_MONTHLY_USD` | Default per-teacher monthly quota when account and organization values do not supply one. Months follow India time. |
+| `DEFAULT_STUDENT_MONTHLY_VIDEOS` | Monthly video quota for students, 20 by default. An account limit set in Admin overrides it. Organization limits do not apply to students. |
+| `ENFORCE_LIMITS` | Set to `1` to apply quotas to local development sign-ins, which are otherwise exempt. |
 | `WORKER_CONCURRENCY`, `PLAN_CONCURRENCY` | Per-worker active render and model-only planning limits. Defaults are 3 and 10. |
 | `RENDER_SLOTS`, `RENDER_MEMORY_GB`, `SCENE_PARALLEL`, `TTS_PARALLEL`, `VIDEO_QUALITY` | Manim/encoding slots, memory estimate per slot, within-video scene and narration concurrency, and final resolution. The default quality is `m` (720p30). `h` selects 1080p60. |
 | `RENDER_SANDBOX`, `WORK_DIR` | Renderer isolation policy and temporary working directory. `auto` probes Bubblewrap. A host running with `bwrap` required must support its Linux namespaces. |

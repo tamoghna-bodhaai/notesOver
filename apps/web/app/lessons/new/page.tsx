@@ -4,6 +4,7 @@ import { getSyllabus, subjectsFor, normalizeTopics, type BoardId } from "@xplain
 import type { ChapterItem } from "@/app/topics/TopicList";
 import { NewLessonForm } from "./NewLessonForm";
 import { Breadcrumbs } from "@/components/ui";
+import { currentUserFromCookies } from "@/lib/server/auth";
 import { subtopicKey, topicKeys } from "@/lib/lessonOrder";
 
 export const metadata = { title: "Create lesson" };
@@ -21,14 +22,17 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 export default async function NewLesson({ searchParams }: { searchParams: Search }) {
   const q = await searchParams;
   const one = (k: string) => (Array.isArray(q[k]) ? q[k]![0] : q[k]) as string | undefined;
-  const board = BOARDS.find((b) => b.id === one("board"))?.id ?? "cbse";
-  const grade = GRADES.includes(Number(one("grade"))) ? Number(one("grade")) : 10;
+  // Start on the teacher's own board and first class until they pick another.
+  const me = await currentUserFromCookies();
+  const board = BOARDS.find((b) => b.id === one("board"))?.id ?? BOARDS.find((b) => b.id === me?.board)?.id ?? "cbse";
+  const grade = GRADES.includes(Number(one("grade"))) ? Number(one("grade")) : me?.grades?.[0] ?? 10;
   const subjects = subjectsFor(board, grade).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
   const subject = subjects.includes(one("subject") ?? "") ? one("subject")! : subjects[0];
   const syllabus = subject ? getSyllabus(board, grade, subject) : undefined;
+  const source = /^[0-9a-f-]{36}$/i.test(one("source") ?? "") ? one("source") : undefined;
   const href = (p: Partial<{ board: string; grade: number; subject: string }>) => {
     const n = { board, grade, subject, ...p };
-    return `/lessons/new?board=${n.board}&grade=${n.grade}&subject=${n.subject}`;
+    return `/lessons/new?board=${n.board}&grade=${n.grade}&subject=${n.subject}${source ? `&source=${source}` : ""}`;
   };
   const certificate = syllabus?.certificate ?? (board === "cbse" ? "CBSE" : board.toUpperCase());
   const units = (syllabus?.units ?? []).map((u) => ({
@@ -89,7 +93,7 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
             <a href={syllabus.source.url} target="_blank" rel="noreferrer" className="underline hover:text-fg2">official source</a>
           </p>
           <NewLessonForm key={`${board}-${grade}-${subject}-${initial?.chapterId ?? ""}-${initial?.keys[0] ?? ""}`}
-            board={board} grade={grade} subject={subject} units={selectedUnits} initial={initial}
+            board={board} grade={grade} subject={subject} units={selectedUnits} initial={initial} initialSource={source}
             context={{ board, boardLabel: certificate, grade, subject: subjectLabel, subjectId: subject }} />
         </>
       ) : <p className="mt-8 text-fg2">No syllabus for this selection yet.</p>}

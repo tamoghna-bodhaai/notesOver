@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import { Button, Card } from "@/components/ui";
 
-type InviteProgress = { percent: number; answered: number; questions: number; watched: number; videos: number; finished: boolean };
+export type InviteProgress = { percent: number; answered: number; questions: number; watched: number; videos: number; finished: boolean };
 type Invite = { id: string; name: string; active: boolean; claimed?: boolean; progress?: InviteProgress | null };
 
-function progressLabel(p: InviteProgress | null | undefined) {
+export function progressLabel(p: InviteProgress | null | undefined) {
   if (!p) return "Not opened yet";
   const parts = [p.videos && `${p.watched}/${p.videos} videos`, p.questions && `${p.answered}/${p.questions} answered`].filter(Boolean);
   return `${p.finished ? "Finished" : `${p.percent}%`}${parts.length ? ` · ${parts.join(" · ")}` : ""}`;

@@ -1,14 +1,14 @@
 "use client";
+import { inStudentApp } from "@/lib/workspace";
 import { isImageName, useImageUrl } from "@/components/AttachmentThumb";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUp, Check, ChevronDown, FileText, FileType, Gauge, Image as ImageIcon, Loader2, Mic2, Paperclip, Camera, X } from "lucide-react";
-import { PRESETS, presetById } from "@/lib/presets";
+import { ArrowUp, Check, ChevronDown, FileText, FileType, Gauge, Clapperboard, Image as ImageIcon, Loader2, MessageCircle, Mic2, Paperclip, Camera, X } from "lucide-react";
+import { PRESETS, SCRIPT_LANGUAGES, presetById } from "@/lib/presets";
 import { resolveNarrator, useCanClone, useStore } from "@/lib/store";
-import type { SendOpts, Video } from "@/lib/types";
+import type { ExplainMode, SendOpts, Video } from "@/lib/types";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.heic,.docx,.txt,.md,application/pdf,image/*,text/plain";
 const MAX = 15 * 1024 * 1024;
-const LANG_ORDER = ["hinglish", "hindi", "bengali", "en-IN"] as const;
 
 export const DEPTHS: { v: Video["length"]; label: string; hint: string }[] = [
   { v: "short", label: "Quick", hint: "Up to ~2 min, just the key idea" },
@@ -28,10 +28,18 @@ function kindIcon(name: string) {
 }
 
 /** Small popover anchored above/below a pill trigger. Arrow keys move through options; Escape, Tab or an outside click closes it. */
-function Menu({ trigger, label, children, align = "left", placement = "up" }: { trigger: ReactNode; label: string; children: (close: () => void) => ReactNode; align?: "left" | "right"; placement?: "up" | "down" }) {
+function Menu({ trigger, label, children, align = "left" }: { trigger: ReactNode; label: string; children: (close: () => void) => ReactNode; align?: "left" | "right" }) {
   const [open, setOpen] = useState(false);
+  // Opens towards the side of the button with more room, and never taller than that room.
+  const [room, setRoom] = useState({ up: true, max: 0 });
   const ref = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
+  const toggle = () => {
+    const box = btn.current!.getBoundingClientRect();
+    const above = box.top, below = window.innerHeight - box.bottom;
+    setRoom({ up: above > below, max: Math.min(window.innerHeight * 0.6, Math.max(above, below) - 16) });
+    setOpen((o) => !o);
+  };
   const options = () => [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])];
   const close = () => { setOpen(false); btn.current?.focus(); };
   useEffect(() => {
@@ -54,13 +62,13 @@ function Menu({ trigger, label, children, align = "left", placement = "up" }: { 
   };
   return (
     <div ref={ref} className="relative min-w-0" onKeyDown={open ? onKey : undefined}>
-      <button ref={btn} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen((o) => !o)}
+      <button ref={btn} type="button" aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} onClick={toggle}
         className={`h-9 max-w-full pl-3 pr-2.5 rounded-full border t-small font-medium flex items-center gap-1.5 transition-colors ${open ? "border-blue/60 bg-blue/10 text-fg" : "border-subtle bg-canvas/40 text-fg2 hover:text-fg hover:border-fg3"}`}>
         {trigger}
         <ChevronDown size={14} className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
-        <div role="menu" aria-label={label} className={`absolute z-50 ${placement === "up" ? "bottom-full mb-2" : "top-full mt-2"} ${align === "right" ? "right-0" : "left-0"} w-72 max-w-[calc(100vw-2rem)] max-h-[60vh] overflow-y-auto rounded-[10px] border border-subtle bg-surface shadow-2xl shadow-black/40 p-1.5 fade-up`}>
+        <div role="menu" aria-label={label} style={{ maxHeight: room.max }} className={`absolute z-50 ${room.up ? "bottom-full mb-2" : "top-full mt-2"} ${align === "right" ? "right-0" : "left-0"} w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-[10px] border border-subtle bg-surface shadow-2xl shadow-black/40 p-1.5 fade-up`}>
           {children(close)}
         </div>
       )}
@@ -84,10 +92,10 @@ function Item({ selected, onClick, title, hint }: { selected: boolean; onClick: 
 const Section = ({ children }: { children: ReactNode }) => <p role="presentation" className="px-2.5 pt-2 pb-1 t-caption text-fg2">{children}</p>;
 
 /** Narrator + depth/style pickers, shared by the chat composer and the lesson page. */
-export function VideoOptions({ narrator: n, length: len, style: sty, onChange, placement = "up" }: {
+export function VideoOptions({ narrator: n, length: len, style: sty, styleFrom, onChange }: {
   narrator: string; length: Video["length"]; style: Video["style"];
+  /** Set when something else decides the style, e.g. "Style from material": the style choice is hidden. */ styleFrom?: string;
   onChange: (o: Partial<{ narrator: string; length: Video["length"]; style: Video["style"] }>) => void;
-  placement?: "up" | "down";
 }) {
   const cloneReady = useStore((s) => s.voice.status === "ready");
   const canClone = useCanClone();
@@ -95,14 +103,14 @@ export function VideoOptions({ narrator: n, length: len, style: sty, onChange, p
   const depth = DEPTHS.find((d) => d.v === len) ?? DEPTHS[1];
   return (
     <>
-          <Menu placement={placement} label="Narrator" trigger={<><Mic2 size={15} className="text-purple shrink-0" aria-hidden /><span className="max-w-[9rem] truncate">{preset ? `${preset.label} · ${preset.languageLabel === "English (Indian)" ? "English" : preset.languageLabel}` : "My voice"}</span></>}>
+          <Menu label="Narrator" trigger={<><Mic2 size={15} className="text-purple shrink-0" aria-hidden /><span className="max-w-[9rem] truncate">{preset ? `${preset.label} · ${preset.languageLabel === "English (Indian)" ? "English" : preset.languageLabel}` : "My voice"}</span></>}>
             {(close) => (
               <>
                 {canClone && <>
                   <Section>Your voice</Section>
                   <Item selected={n === "clone"} onClick={() => { onChange({ narrator: "clone" }); close(); }} title="My voice" hint={cloneReady ? "Your cloned narrator" : "Not set up yet: you'll get a preview only"} />
                 </>}
-                {LANG_ORDER.map((lang) => {
+                {SCRIPT_LANGUAGES.map((lang) => {
                   const group = PRESETS.filter((p) => p.language === lang);
                   return (
                     <div key={lang}>
@@ -115,13 +123,14 @@ export function VideoOptions({ narrator: n, length: len, style: sty, onChange, p
             )}
           </Menu>
 
-          <Menu placement={placement} label="Depth and style" trigger={<><Gauge size={15} className="text-teal shrink-0" aria-hidden /><span>{depth.label}</span><span className="hidden sm:inline text-fg3 font-normal">· {sty === "rigorous" ? "Rigorous" : "Intuitive"}</span></>}>
+          <Menu label="Depth and style" trigger={<><Gauge size={15} className="text-teal shrink-0" aria-hidden /><span>{depth.label}</span><span className="hidden sm:inline text-fg3 font-normal">· {styleFrom ?? (sty === "rigorous" ? "Rigorous" : "Intuitive")}</span></>}>
             {(close) => (
               <>
                 <Section>Depth</Section>
                 {DEPTHS.map((d) => <Item key={d.v} selected={len === d.v} onClick={() => { onChange({ length: d.v }); close(); }} title={d.label} hint={d.hint} />)}
                 <Section>Style</Section>
-                {STYLES.map((s) => <Item key={s.v} selected={sty === s.v} onClick={() => { onChange({ style: s.v }); close(); }} title={s.label} hint={s.hint} />)}
+                {styleFrom && <p role="presentation" className="px-2.5 pb-2 t-caption font-normal text-fg3">{styleFrom}. Switch the script source to AI generated to choose one here.</p>}
+                {!styleFrom && STYLES.map((s) => <Item key={s.v} selected={sty === s.v} onClick={() => { onChange({ style: s.v }); close(); }} title={s.label} hint={s.hint} />)}
               </>
             )}
           </Menu>
@@ -130,7 +139,36 @@ export function VideoOptions({ narrator: n, length: len, style: sty, onChange, p
   );
 }
 
-export function Composer({ onSend, busy = false, autoFocus = false, placeholder, seed }: {
+const MODES: { v: ExplainMode; label: string; hint: string; icon: typeof FileText }[] = [
+  { v: "chat", label: "Chat", hint: "Replies in text. Ask for a video any time.", icon: MessageCircle },
+  { v: "video", label: "Video", hint: "Makes explainer videos. Ask questions any time.", icon: Clapperboard },
+];
+
+/** Chat / Video switch: what happens when a message doesn't say which it wants. Arrow keys move between the two. */
+export function ModeSwitch({ mode, onChange }: { mode: ExplainMode; onChange: (m: ExplainMode) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={ref} role="radiogroup" aria-label="Reply with" className="flex shrink-0 rounded-full bg-raised p-1"
+      onKeyDown={(e) => {
+        if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+        e.preventDefault();
+        const next = mode === "chat" ? "video" : "chat";
+        onChange(next);
+        ref.current?.querySelector<HTMLElement>(`[data-mode="${next}"]`)?.focus();
+      }}>
+      {MODES.map(({ v, label, hint, icon: Icon }) => (
+        <button key={v} type="button" role="radio" data-mode={v} aria-checked={mode === v} tabIndex={mode === v ? 0 : -1} title={hint} onClick={() => onChange(v)}
+          className={`h-9 md:h-7 px-3 rounded-full t-small font-medium inline-flex items-center gap-1.5 transition-colors ${mode === v ? "bg-surface text-fg" : "text-fg2 hover:text-fg"}`}>
+          <Icon size={15} strokeWidth={1.75} className={mode === v ? "text-blue" : ""} aria-hidden />{label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus = false, placeholder, seed }: {
+  mode: ExplainMode;
+  onModeChange: (m: ExplainMode) => void;
   onSend: (text: string, files: File[], opts: SendOpts) => void;
   busy?: boolean;
   autoFocus?: boolean;
@@ -184,13 +222,13 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
   const canSend = !busy && (text.trim().length > 0 || files.length > 0);
   function send() {
     if (!canSend) return;
-    onSend(text.trim(), files, { narrator: n, length: len, style: sty });
+    onSend(text.trim(), files, { narrator: n, length: len, style: sty, mode });
     setText(""); setFiles([]); setError(null);
   }
 
   return (
     <div className="w-full">
-      {(!caps?.openrouter || !caps.worker || (n === "clone" && !caps.voice)) && <p className="t-caption text-fg3 mb-2 w-fit inline-flex items-center gap-1.5 rounded-full border border-subtle bg-surface px-2.5 py-0.5" role="status"><span className="size-1.5 rounded-full bg-yellow" aria-hidden />{caps ? "Preview only: videos can’t be rendered right now" : "Checking video rendering…"}</p>}
+      {mode === "video" && (!caps?.openrouter || !caps.worker || (n === "clone" && !caps.voice)) && <p className="t-caption text-fg3 mb-2 w-fit inline-flex items-center gap-1.5 rounded-full border border-subtle bg-surface px-2.5 py-0.5" role="status"><span className="size-1.5 rounded-full bg-yellow" aria-hidden />{caps ? (inStudentApp() ? "Videos can’t be made right now. Try again in a few minutes." : "Preview only: videos can’t be rendered right now") : "Checking video rendering…"}</p>}
       <div
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false); }}
@@ -223,7 +261,7 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
           onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); add(f); } }}
-          placeholder={placeholder ?? "Upload a worksheet or type a question, then tell us what you need…"}
+          placeholder={placeholder ?? (mode === "chat" ? "Ask anything, or share notes, a photo or a PDF to talk about…" : "Upload a worksheet or type a question, then tell us what you need…")}
           aria-label="Message"
           className="block w-full resize-none bg-transparent px-5 pt-4 pb-2 text-[16px] leading-6 placeholder:text-fg3 focus:outline-none focus-visible:outline-none"
         />
@@ -231,7 +269,8 @@ export function Composer({ onSend, busy = false, autoFocus = false, placeholder,
         {/* Wraps on narrow phones so Attach and Send never fall off-screen. */}
         <div className="flex flex-wrap items-center gap-2 px-3 pb-3 pt-1">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <VideoOptions narrator={n} length={len} style={sty} onChange={(o) => { if (o.narrator) setNarrator(o.narrator); if (o.length) setLength(o.length); if (o.style) setStyle(o.style); }} />
+            <ModeSwitch mode={mode} onChange={onModeChange} />
+            {mode === "video" && <VideoOptions narrator={n} length={len} style={sty} onChange={(o) => { if (o.narrator) setNarrator(o.narrator); if (o.length) setLength(o.length); if (o.style) setStyle(o.style); }} />}
           </div>
           <div className="ml-auto flex items-center gap-1 shrink-0">
           <input ref={fileRef} type="file" multiple accept={ACCEPT} className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />

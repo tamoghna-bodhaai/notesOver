@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { MessageCircleQuestion } from "lucide-react";
 import { Card } from "@/components/ui";
 import { currentUserFromCookies } from "@/lib/server/auth";
-import { listStudentDoubts } from "@/lib/server/studentHome";
+import { isEnrolled, listStudentDoubts } from "@/lib/server/studentHome";
 
 export const metadata = { title: "My doubts" };
 
@@ -10,6 +11,7 @@ const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60))
 
 export default async function StudentDoubts() {
   const user = (await currentUserFromCookies())!;
+  if (!(await isEnrolled(user.id))) redirect("/s");
   const doubts = await listStudentDoubts(user.id);
   return (
     <div>

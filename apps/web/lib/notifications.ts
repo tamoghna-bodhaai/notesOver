@@ -4,11 +4,12 @@
  * or failed while they were away) become the usual bloom popups; the in-tab poll's own popups dedupe with these.
  */
 import { showBloom } from "./toasts";
+import { workspacePath } from "./workspace";
 
 export type AppNotification = {
   /** "n:<id>" for a video notification, "a:<id>" for an admin announcement. */
   id: string;
-  kind: "video_ready" | "video_failed" | "video_resumed" | "announcement_update" | "announcement_feature" | "announcement_maintenance" | "announcement_important";
+  kind: "video_ready" | "video_failed" | "video_resumed" | "enrollment_request" | "enrollment_accepted" | "lesson_assigned" | "exercise_published" | "announcement_update" | "announcement_feature" | "announcement_maintenance" | "announcement_important";
   /** personal: about this user (their videos, messages sent to them by name). general: sitewide or organization updates. */
   category: "personal" | "general";
   title: string; body: string | null; href: string | null; videoId: string | null;
@@ -30,13 +31,18 @@ function popup(list: AppNotification[]) {
   if (anns.length > 2) showBloom({ kind: "update", title: `${anns.length} new updates`, detail: "Open the bell to read them.", action: "Got it" });
   else anns.forEach((n) => showBloom({ id: n.id, kind: "update", title: n.title, detail: n.body ?? n.from ?? undefined, href: n.href ?? undefined, action: n.href ? "Open" : "Got it" }));
 
+  // Between a teacher and their students: requests, assignments, new practice.
+  const people = list.filter((n) => n.kind.startsWith("enrollment_") || n.kind === "lesson_assigned" || n.kind === "exercise_published");
+  if (people.length > 2) showBloom({ kind: "update", title: `${people.length} new updates`, detail: "Open the bell to read them.", action: "Got it" });
+  else people.forEach((n) => showBloom({ id: n.id, kind: "update", title: n.title, detail: n.body ?? undefined, href: n.href ?? undefined, action: "Open" }));
+
   const shown = list.filter((n) => (n.kind === "video_ready" || n.kind === "video_failed") && n.href && n.href !== location.pathname);
   const ready = shown.filter((n) => n.kind === "video_ready");
   const failed = shown.filter((n) => n.kind === "video_failed");
   // A lesson batch can finish many videos at once: one summary popup instead of a pile.
-  if (ready.length > 2) showBloom({ kind: "ready", title: `${ready.length} videos are ready`, detail: "Finished while you were away", href: "/library", action: "Open", videoIds: ready.map((n) => n.videoId!).filter(Boolean) });
+  if (ready.length > 2) showBloom({ kind: "ready", title: `${ready.length} videos are ready`, detail: "Finished while you were away", href: workspacePath("/library"), action: "Open", videoIds: ready.map((n) => n.videoId!).filter(Boolean) });
   else ready.forEach((n) => showBloom({ kind: "ready", title: n.title, detail: "Video", href: n.href!, videoIds: n.videoId ? [n.videoId] : undefined }));
-  if (failed.length > 2) showBloom({ kind: "failed", title: `${failed.length} videos stopped`, detail: "Open your library to retry them.", href: "/library", videoIds: failed.map((n) => n.videoId!).filter(Boolean) });
+  if (failed.length > 2) showBloom({ kind: "failed", title: `${failed.length} videos stopped`, detail: "Open your library to retry them.", href: workspacePath("/library"), videoIds: failed.map((n) => n.videoId!).filter(Boolean) });
   else failed.forEach((n) => showBloom({ kind: "failed", title: n.title, detail: n.body ?? "Open it to try again.", href: n.href!, videoIds: n.videoId ? [n.videoId] : undefined }));
 }
 

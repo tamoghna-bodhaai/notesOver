@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Mic, Moon, Sun, Bell, Trash2, ChevronRight, Hand, Stamp } from "lucide-react";
 import { Button, Card, PageHeader } from "@/components/ui";
+import { ProfileSettings } from "@/components/ProfileSettings";
 import { presetById } from "@/lib/presets";
 import { useBrands } from "@/lib/brandClient";
 import { deleteAllData, requestNotifications, resetVoice, resolveNarrator, updateSettings, useCanClone, useHydrated, useStore } from "@/lib/store";
@@ -53,6 +54,9 @@ export default function SettingsPage() {
     <div className="max-w-2xl mx-auto">
       <PageHeader title="Settings" />
       {deleteError && <p role="alert" className="text-red my-3">{deleteError}</p>}
+
+      <h2 className="t-caption text-fg2 mb-2">Profile</h2>
+      <Card className="mb-6 p-4 sm:p-5"><ProfileSettings /></Card>
 
       <h2 className="t-caption text-fg2 mb-2">Voice</h2>
       <Card className="mb-6">

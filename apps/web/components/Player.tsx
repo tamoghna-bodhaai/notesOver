@@ -33,12 +33,16 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
   const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const last = useRef(0);
   const real = Boolean(video.url);
   const endTutorRef = useRef<() => void>(() => {});
   const tutor = useLiveTutor(video.id, () => endTutorRef.current(), tutorEndpoints);
   const [tutorOpen, setTutorOpen] = useState(false);
   const [tutorScene, setTutorScene] = useState(0);
+
+  // The panel opens below the video (off screen in full screen), so bring it into view.
+  useEffect(() => { if (tutorOpen) panel.current?.scrollIntoView({ block: "nearest" }); }, [tutorOpen]);
 
   // Real video: the element is the clock. Play/pause follow `playing`; rAF keeps captions smooth.
   useEffect(() => {
@@ -88,10 +92,16 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
   const askTutor = () => { setPlaying(false); setMenu(false); setTutorScene(sceneIdx); setTutorOpen(true); void tutor.start(sceneIdx, t, scene?.title ?? ""); };
   const endTutor = () => { tutor.stop(); setTutorOpen(false); if (t < total) setPlaying(true); };
   endTutorRef.current = endTutor;
-  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const doubtButton = (className = "inline-flex") => real && (
+    <button type="button" onClick={() => (tutorOpen ? endTutor() : askTutor())} title={tutorOpen ? "End the chat and resume the video" : "Pause and ask the tutor, by voice or typing"}
+      className={`${className} shrink-0 h-11 px-4 items-center gap-2 rounded-full t-small font-medium whitespace-nowrap transition-colors ${tutorOpen ? "border border-subtle bg-surface text-fg hover:bg-raised" : "bg-blue text-on-accent"}`}>
+      {tutorOpen ? <Play size={18} aria-hidden /> : <MessageCircleQuestion size={18} aria-hidden />}{tutorOpen ? "Back to video" : "Ask a doubt"}
+    </button>
+  );
 
+  // On short screens the full-page player narrows so the video and the Ask a doubt row fit without scrolling.
   return (
-    <div ref={wrap} className="flex flex-col gap-4 min-w-0 w-full [&:fullscreen]:block [&:fullscreen]:overflow-auto [&:fullscreen]:bg-canvas">
+    <div ref={wrap} className={`group/player flex flex-col gap-4 min-w-0 w-full [&:fullscreen]:block [&:fullscreen]:overflow-auto [&:fullscreen]:bg-canvas ${compact ? "" : "md:max-w-[max(32rem,calc((100dvh-12rem)*16/9))] [&:fullscreen]:max-w-none"}`}>
       <div tabIndex={0} role="region" aria-label="Video player" onMouseMove={poke} onTouchStart={poke} onMouseLeave={() => playing && setActive(false)} onFocusCapture={poke} onKeyDown={(event) => {
         poke();
         if (event.target !== event.currentTarget) return;
@@ -127,27 +137,19 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
           </div>
         )}
 
+        {/* In full screen the row below is off screen, so the button floats in the frame and never auto-hides. */}
+        {doubtButton("hidden group-[:fullscreen]/player:inline-flex absolute top-4 right-4")}
+
         {/* Controls */}
         <div aria-hidden={!showControls} className={`absolute transition-all duration-300 ${ink ? "inset-x-3 bottom-3 rounded-[22px] bg-[#1c211d]/90 backdrop-blur px-3 md:px-4 pt-2.5 pb-1 [--accent-blue:#c8eb8a] [--text-primary:#f8faf5] [--text-secondary:#c9d3c1] [--bg-canvas:#1c211d]" : "inset-x-0 bottom-0 bg-surface/80 backdrop-blur px-2 md:px-3 pt-2 pb-1"} ${showControls ? "opacity-100 translate-y-0" : `opacity-0 ${ink ? "translate-y-4" : "translate-y-full"} pointer-events-none`}`}>
-          <div className="relative h-4 flex items-center group">
-            <input
-              type="range" min={0} max={total} step={0.1} value={t}
-              onChange={(e) => seek(Number(e.target.value))}
-              aria-label="Seek"
-              className="w-full accent-[var(--accent-blue)] h-1 cursor-pointer"
-            />
-            {starts.slice(1).map((s, i) => (
-              <span key={i} className="absolute top-1/2 -translate-y-1/2 w-0.5 h-2.5 bg-canvas pointer-events-none" style={{ left: `${(s / total) * 100}%` }} />
-            ))}
-          </div>
+          <ChapterSeekBar scenes={video.scenes} starts={starts} total={total} t={t} onSeek={seek} />
           <div className="flex items-center gap-1 text-fg">
             <button className="size-11 grid place-items-center" onClick={() => (t >= total ? (setT(0), setPlaying(true)) : setPlaying((p) => !p))} aria-label={playing ? "Pause" : "Play"}>
               {t >= total ? <RotateCcw size={20} /> : playing ? <Pause size={20} /> : <Play size={20} />}
             </button>
-            <span className="t-caption font-mono text-fg2 tabular-nums">{fmt(t)} / {fmt(total)}</span>
-            <span className="t-caption text-fg2 truncate ml-2 hidden sm:block">{scene.title}</span>
+            <span className="t-caption font-mono text-fg2 tabular-nums whitespace-nowrap">{fmt(t)} / {fmt(total)}</span>
+            <span className="t-caption text-fg2 truncate min-w-0 ml-2">{scene.title}</span>
             <span className="flex-1" />
-            {real && <button className={`h-11 px-2 inline-flex items-center gap-1.5 rounded-full ${tutorOpen ? "text-blue" : "text-fg2 hover:text-fg"}`} onClick={() => (tutorOpen ? endTutor() : askTutor())} aria-pressed={tutorOpen} aria-label={tutorOpen ? "End tutor chat" : "Ask a doubt"} title="Pause and ask the tutor, by voice or typing"><MessageCircleQuestion size={20} /><span className="t-small hidden sm:inline">Ask a doubt</span></button>}
             {downloadHref && <a href={downloadHref} download className="size-11 grid place-items-center text-fg2 hover:text-fg" aria-label="Download video" title="Download video"><Download size={20} /></a>}
             <button className={`size-11 grid place-items-center ${cc ? "text-blue" : "text-fg2"}`} onClick={() => setCc((c) => !c)} aria-pressed={cc} aria-label="Captions"><Captions size={20} aria-hidden /></button>
             <button className="size-11 grid place-items-center text-fg2" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : wrap.current?.requestFullscreen())} aria-label="Full screen"><Maximize size={20} aria-hidden /></button>
@@ -170,7 +172,10 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
         </div>
       </div>
 
-      {tutorOpen && <TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} deadline={tutor.deadline} wrapping={tutor.wrapping} onSend={tutor.sendText} />}
+      {/* Ask a doubt sits outside the auto-hiding controls, so it is always in reach. */}
+      {real && <div className="flex justify-end">{doubtButton()}</div>}
+
+      {tutorOpen && <div ref={panel} className="scroll-my-4"><TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} deadline={tutor.deadline} wrapping={tutor.wrapping} onSend={tutor.sendText} /></div>}
       <TutorHistory chats={tutor.history} onSeek={(s) => { if (tutorOpen) endTutor(); seek(s); setPlaying(false); }} onClear={tutor.clearHistory} />
       {tutor.historyError && <p role="status" className="t-small text-fg2">{tutor.historyError}</p>}
 
@@ -190,16 +195,6 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
       </form>}
       {!!scene.qualityWarnings?.length && <p className="t-small text-fg2" role="status">{scene.qualityWarnings.join(" ")}</p>}
 
-      {/* Chapters */}
-      <div className={`flex gap-2 overflow-x-auto pb-1 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${compact ? "" : "-mx-4 px-4 md:mx-0 md:px-0"}`}>
-        {video.scenes.map((s, i) => (
-          <button key={i} onClick={() => seek(starts[i] + 0.01)} aria-current={i === sceneIdx ? "true" : undefined} className={`shrink-0 rounded-[16px] border px-3.5 py-2 text-left transition-colors ${i === sceneIdx ? "border-transparent bg-chip text-on-chip" : "border-subtle bg-surface hover:bg-raised"}`}>
-            <span className={`block t-caption font-mono ${i === sceneIdx ? "text-on-chip" : "text-fg3"}`}>{fmt(starts[i])}</span>
-            <span className="block t-small font-medium whitespace-nowrap">{s.title}{!!s.qualityWarnings?.length && <span className="block text-yellow">Needs review</span>}</span>
-          </button>
-        ))}
-      </div>
-
       {/* Transcript synced to playback */}
       {!compact && <section aria-label="Transcript">
         <h2 className="t-h2 mb-3">Transcript</h2>
@@ -212,6 +207,40 @@ export function Player({ video, onRegenerate, compact = false, autoPlay = false,
           ))}
         </div>
       </section>}
+    </div>
+  );
+}
+
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+/** Progress bar split into one segment per chapter; hovering or dragging names the chapter under the pointer. */
+function ChapterSeekBar({ scenes, starts, total, t, onSeek }: { scenes: Video["scenes"]; starts: number[]; total: number; t: number; onSeek: (s: number) => void }) {
+  const [hover, setHover] = useState<number | null>(null); // 0..1 along the bar
+  const span = total || 1;
+  const at = (time: number) => Math.max(0, starts.findLastIndex((s) => s <= time));
+  const pct = Math.min(100, (t / span) * 100);
+  const hovered = hover === null ? -1 : at(hover * span);
+  return (
+    <div className="relative h-5 mx-2"
+      onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); setHover(Math.max(0, Math.min(1, (e.clientX - b.left) / b.width))); }}
+      onPointerLeave={() => setHover(null)} onPointerCancel={() => setHover(null)}>
+      {/* Visually hidden range keeps keyboard, touch and screen-reader seeking. It overhangs by half its 16px thumb so clicks match the bar. */}
+      <input type="range" min={0} max={total} step={0.1} value={t} onChange={(e) => onSeek(Number(e.target.value))}
+        aria-label="Seek" aria-valuetext={`${fmt(t)} of ${fmt(total)}, ${scenes[at(t)]?.title ?? ""}`}
+        className="peer absolute -left-2 top-0 z-10 m-0 h-full w-[calc(100%+16px)] appearance-none opacity-0 cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:size-4 [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:border-0" />
+      {scenes.map((s, i) => (
+        <span key={i} aria-hidden className={`absolute top-1/2 -translate-y-1/2 rounded-full overflow-hidden bg-fg/25 pointer-events-none transition-[height] duration-[120ms] ${i === hovered ? "h-2" : "h-1"}`}
+          style={{ left: `${(starts[i] / span) * 100}%`, width: `calc(${(s.duration / span) * 100}% - ${i < scenes.length - 1 ? 3 : 0}px)` }}>
+          <span className="block h-full bg-blue" style={{ width: `${s.duration ? Math.max(0, Math.min(1, (t - starts[i]) / s.duration)) * 100 : 0}%` }} />
+        </span>
+      ))}
+      <span aria-hidden className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue pointer-events-none peer-focus-visible:ring-4 peer-focus-visible:ring-blue/35" style={{ left: `${pct}%` }} />
+      {hover !== null && scenes[hovered] && (
+        <span aria-hidden className="absolute bottom-full z-20 mb-2 max-w-[min(18rem,80%)] rounded-[8px] bg-[#1c211d] px-3 py-1.5 text-center text-[#f8faf5] pointer-events-none" style={{ left: `${hover * 100}%`, transform: `translateX(-${hover * 100}%)` }}>
+          <span className="block t-small font-medium truncate">{scenes[hovered].title}</span>
+          <span className="block t-caption font-mono tabular-nums">{fmt(hover * span)}{!!scenes[hovered].qualityWarnings?.length && " · Needs review"}</span>
+        </span>
+      )}
     </div>
   );
 }

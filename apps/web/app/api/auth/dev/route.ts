@@ -22,13 +22,13 @@ export async function POST(req: Request) {
   if (!email && !phone) return Response.json({ error: "Enter an email or a phone number." }, { status: 400 });
   try {
     const destination = email ? await prepareDemoAccount(email) : undefined;
-    const { userId, created, claimed } = await signInWithIdentity({ provider: "dev", subject: (email ?? phone)!, method: "dev", email, phone, name: typeof b.name === "string" && b.name.trim() ? b.name.trim().slice(0, 80) : null, avatarUrl: null }, req, cookie(req, CLAIM_COOKIE));
+    const { userId, created, claimed, needsProfile } = await signInWithIdentity({ provider: "dev", subject: (email ?? phone)!, method: "dev", email, phone, name: typeof b.name === "string" && b.name.trim() ? b.name.trim().slice(0, 80) : null, avatarUrl: null }, req, cookie(req, CLAIM_COOKIE));
     const { token, expiresAt } = await createSession(userId, req, "dev");
     console.log(`[auth] dev sign-in ${email ?? phone} from ${clientIp(req) ?? "local"}`);
     const headers = new Headers();
     headers.append("set-cookie", sessionCookie(token, expiresAt));
     headers.append("set-cookie", claimCookie(null));
-    return Response.json({ ok: true, created, destination: claimed ? `/s/lessons/${claimed}` : destination }, { headers });
+    return Response.json({ ok: true, created, needsProfile, destination: claimed ? `/s/lessons/${claimed}` : destination }, { headers });
   } catch (err) {
     if (err instanceof SignInError) return Response.json({ error: err.message }, { status: err.status });
     throw err;

@@ -1,5 +1,5 @@
 /** Data for the signed-in student's pages under /s. Every function takes the student's own user id. */
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { summarize } from "../studentPractice";
 import { db, schema } from "./db";
 export { summarize };
@@ -10,10 +10,12 @@ export type StudentLessonCard = {
   videos: number; watched: number; questions: number; answered: number; finished: boolean;
   /** 0–100 over videos opened plus questions answered. */
   percent: number; resumeTitle: string | null; assignedAt: Date; touched: boolean;
+  /** Assigned and not opened yet. */
+  isNew: boolean;
 };
 
 async function assigned(studentId: string) {
-  return db().select({ lesson: schema.lessons, assignedAt: schema.studentLessons.assignedAt })
+  return db().select({ lesson: schema.lessons, assignedAt: schema.studentLessons.assignedAt, seenAt: schema.studentLessons.seenAt })
     .from(schema.studentLessons).innerJoin(schema.lessons, eq(schema.lessons.id, schema.studentLessons.lessonId))
     .where(eq(schema.studentLessons.studentId, studentId)).orderBy(desc(schema.studentLessons.assignedAt));
 }
@@ -25,14 +27,29 @@ export async function listStudentLessons(studentId: string): Promise<StudentLess
   const saved = await db().select({ lessonId: p.lessonId, progress: p.progress }).from(p)
     .where(and(eq(p.studentId, studentId), inArray(p.lessonId, rows.map((r) => r.lesson.id))));
   const byLesson = new Map(saved.map((r) => [r.lessonId, r.progress]));
-  return Promise.all(rows.map(async ({ lesson, assignedAt }) => {
+  return Promise.all(rows.map(async ({ lesson, assignedAt, seenAt }) => {
     const l = await lessonForStudent({ lesson, studentId });
     const progress = byLesson.get(lesson.id) ?? {};
     return {
       id: lesson.id, title: l.title, board: l.board, grade: l.grade, subject: l.subject, chapterName: l.chapterName,
-      assignedAt, touched: byLesson.has(lesson.id), ...summarize(l.steps, progress),
+      assignedAt, isNew: !seenAt, touched: byLesson.has(lesson.id), ...summarize(l.steps, progress),
     };
   }));
+}
+
+/** Has a teacher, or a lesson saved from one. Until then the lessons and doubts pages stay out of the student app. */
+export async function isEnrolled(studentId: string) {
+  const { rows } = await db().execute(sql`select exists(select 1 from enrollments where student_id = ${studentId} and status = 'active')
+    or exists(select 1 from student_lessons where student_id = ${studentId}) as yes`);
+  return (rows[0] as { yes: boolean }).yes;
+}
+
+/** Assigned lessons the student hasn't opened, newest first: the highlights on the home page and the tab count. */
+export async function newLessons(studentId: string) {
+  const l = schema.lessons, s = schema.studentLessons;
+  return db().select({ id: l.id, title: l.title, board: l.board, grade: l.grade, subject: l.subject, teacher: schema.users.name }).from(s)
+    .innerJoin(l, eq(l.id, s.lessonId)).innerJoin(schema.users, eq(schema.users.id, l.userId))
+    .where(and(eq(s.studentId, studentId), isNull(s.seenAt))).orderBy(desc(s.assignedAt));
 }
 
 export type StudentDoubt = { lessonId: string; lessonTitle: string; itemId: string; videoTitle: string; at: number; t: number; lines: { who: string; text?: string }[] };

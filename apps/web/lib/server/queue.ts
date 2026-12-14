@@ -20,7 +20,7 @@ export const PLAN_QUEUE = "video-plan";
  */
 export type JobData = { kind: "plan" | "render" | "batch-solve"; userId: string; videoId: string; attempt: string; invalidate?: string[]; videos?: { videoId: string; attempt: string }[] };
 
-const g = globalThis as { __nbRedis?: IORedis; __nbQueue?: Queue<JobData>; __nbPlanQueue?: Queue<JobData>; __nbExportQueue?: Queue<ExportJobData> };
+const g = globalThis as { __nbRedis?: IORedis; __nbQueue?: Queue<JobData>; __nbPlanQueue?: Queue<JobData>; __nbExportQueue?: Queue<ExportJobData>; __nbCorpusQueue?: Queue<CorpusJobData> };
 
 export function redisOptions(): RedisOptions {
   return { maxRetriesPerRequest: null, enableReadyCheck: true, family: 0 }; // family 0: Railway private network is IPv6
@@ -65,6 +65,23 @@ export function exportQueue(): Queue<ExportJobData> {
 export async function enqueueExport(data: ExportJobData) {
   await exportQueue().add("export", data, { jobId: `export_${data.exportId}` });
 }
+
+/**
+ * Reading textbooks & notes: model calls only, on its own queue so an upload never waits behind a render.
+ * read: transcribe one file into sections. style: work out the teaching style once every file is read.
+ */
+export const CORPUS_QUEUE = "notesover-corpus";
+export type CorpusJobData = { kind: "read"; corpusId: string; fileId: string } | { kind: "style"; corpusId: string };
+export function corpusQueue(): Queue<CorpusJobData> {
+  if (!g.__nbCorpusQueue) {
+    g.__nbCorpusQueue = new Queue<CorpusJobData>(CORPUS_QUEUE, {
+      connection: redis(),
+      defaultJobOptions: { attempts: 3, backoff: { type: "exponential", delay: 5_000 }, removeOnComplete: 500, removeOnFail: 1000 },
+    });
+  }
+  return g.__nbCorpusQueue;
+}
+export async function enqueueCorpus(data: CorpusJobData) { await corpusQueue().add(data.kind, data); }
 
 const MAX_PRIORITY = 2_097_152; // BullMQ's lowest priority; 1 is the highest
 

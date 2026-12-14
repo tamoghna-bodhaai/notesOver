@@ -113,6 +113,20 @@
       "when": 1796969348635,
       "tag": "0015_announcement_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797224028983,
+      "tag": "0016_profiles_enrollments",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797226537424,
+      "tag": "0017_textbooks_notes",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { withUser } from "@/lib/server/auth";
+import { withTeacher } from "@/lib/server/auth";
 import { lessonState, lessonVideoIds } from "@/lib/server/lessons";
 import { newRedis, progressChannel } from "@/lib/server/queue";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
  * GET /api/lessons/:id/events — SSE: the whole lesson state whenever any of its videos reports progress.
  * Subscribes to each item's video channel; new videos from a later batch are picked up on the next refresh.
  */
-export const GET = withUser<{ params: Promise<{ id: string }> }>(async (req, user, { params }) => {
+export const GET = withTeacher<{ params: Promise<{ id: string }> }>(async (req, user, { params }) => {
   const { id } = await params;
   let videos: string[];
   try { videos = await lessonVideoIds(user.id, id); } catch { return new Response("Not found", { status: 404 }); }

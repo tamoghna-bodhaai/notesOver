@@ -5,13 +5,17 @@
  */
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AlertTriangle, Bell, CheckCircle2, Megaphone, RotateCcw, Sparkles, Wrench, XCircle } from "lucide-react";
+import { AlertTriangle, Bell, BookOpen, PencilLine, UserCheck, UserPlus, CheckCircle2, Megaphone, RotateCcw, Sparkles, Wrench, XCircle } from "lucide-react";
 import { getNotifications, getServerNotifications, markNotificationsRead, refreshNotifications, subscribeNotifications, type AppNotification } from "@/lib/notifications";
 
 const ICON: Record<AppNotification["kind"], [typeof Bell, string, string?]> = {
   video_ready: [CheckCircle2, "text-teal"],
   video_failed: [XCircle, "text-red"],
   video_resumed: [RotateCcw, "text-blue"],
+  enrollment_request: [UserPlus, "text-blue"],
+  enrollment_accepted: [UserCheck, "text-teal"],
+  lesson_assigned: [BookOpen, "text-blue"],
+  exercise_published: [PencilLine, "text-blue"],
   announcement_update: [Megaphone, "text-blue", "Update"],
   announcement_feature: [Sparkles, "text-teal", "New feature"],
   announcement_maintenance: [Wrench, "text-yellow", "Maintenance"],
@@ -78,7 +82,7 @@ export function NotificationBell({ align = "left", className = "", student = fal
           {!loaded ? <p className="px-4 py-6 t-small text-fg3 border-t border-subtle">Loading…</p> : shown.length === 0 ? (
             <p className="px-4 py-6 t-small text-fg3 border-t border-subtle">
               {student
-                ? (tab === "personal" ? "Nothing yet. Messages sent to you show up here." : "Nothing yet. News from your school and xplAIn shows up here.")
+                ? (tab === "personal" ? "Nothing yet. Finished videos, requests from teachers and new lessons show up here." : "Nothing yet. News from your school and xplAIn shows up here.")
                 : tab === "general" ? "No updates right now. Product news and messages for your school show up here." : tab === "personal" ? "Nothing yet. Finished and failed videos show up here, even ones that finish after you close the tab." : "Nothing yet. You'll see your videos and product updates here."}
             </p>
           ) : (

@@ -1,10 +1,10 @@
 import { withUser } from "@/lib/server/auth";
-import { createJob, jobState, listJobs, type JobRequest } from "@/lib/server/jobs";
+import { audienceFor, createJob, jobState, listJobs, type JobRequest } from "@/lib/server/jobs";
 import { safeId } from "@/lib/server/paths";
 import { hasKey } from "@/lib/server/openrouter";
 import { rateLimit } from "@/lib/server/queue";
 import { workerStatus } from "@/lib/server/renderer";
-import { assertQuota, QuotaError, usageLimitExemption } from "@/lib/server/usage";
+import { QuotaError, releaseVideos, reserveVideos, usageLimitExemption } from "@/lib/server/usage";
 import { figureSourceKind, MAX_PROBLEM_FIGURES, MAX_SOURCE_BYTES, problemFigureSchema } from "@/lib/problem-figures";
 
 export const runtime = "nodejs";
@@ -37,15 +37,17 @@ export const POST = withUser(async (req, user) => {
     introSource = source;
     introFigures = { kind, crops: parsed.data };
   }
-  if (!(await workerStatus()).online) return Response.json({ error: "No renderer is online. Start the worker (npm run worker:dev) and try again." }, { status: 503 });
+  if (!(await workerStatus()).online) return Response.json({ error: user.role === "student" ? "Videos can't be made right now. Try again in a few minutes." : "No renderer is online. Start the worker (npm run worker:dev) and try again." }, { status: 503 });
   if (!usageLimitExemption(user.platformRole) && !(await rateLimit(user.id, "videos", 20, 3600))) return Response.json({ error: "You've started a lot of videos this hour. Try again a little later." }, { status: 429 });
-  try { await assertQuota(user.id, 1); }
-  catch (e) { if (e instanceof QuotaError) return Response.json({ error: e.message }, { status: 402 }); throw e; }
-  const request: JobRequest = { problem: b.problem, studyText: b.studyText?.trim(), review: b.review === true, answer: b.answer || undefined, solution: b.solution || undefined, length: String(b.length || "medium"), style: String(b.style || "intuitive"), narrator: typeof b.narrator === "string" ? b.narrator : undefined, instructions: typeof b.instructions === "string" ? b.instructions.slice(0, 1000) : undefined };
+  // Students get the video straight away. The script is still checked automatically, and an unverified one never renders.
+  const request: JobRequest = { problem: b.problem, studyText: b.studyText?.trim(), review: b.review === true && user.role !== "student", answer: b.answer || undefined, solution: b.solution || undefined, length: String(b.length || "medium"), style: String(b.style || "intuitive"), narrator: typeof b.narrator === "string" ? b.narrator : undefined, instructions: typeof b.instructions === "string" ? b.instructions.slice(0, 1000) : undefined, audience: audienceFor(user) };
+  try { await reserveVideos(user.id, [id]); }
+  catch (e) { return Response.json({ error: e instanceof Error ? e.message : String(e) }, { status: e instanceof QuotaError ? 402 : 409 }); }
   try {
     await createJob(user.id, id, { ...request, introFigures }, { introSource });
     return Response.json({ ok: true }, { status: 202 });
   } catch (e) {
+    await releaseVideos(user.id, [id]);
     return Response.json({ error: e instanceof Error ? e.message : String(e) }, { status: 409 });
   }
 });

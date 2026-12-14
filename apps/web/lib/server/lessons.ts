@@ -3,7 +3,7 @@
  * the normal video pipeline over any selection of items. Every visual is an ordinary render job; a lesson only
  * groups them, orders them, reuses finished videos across users (video_cache) and solves batches together.
  */
-import { assertQuota, QuotaError } from "./usage";
+import { QuotaError, releaseVideos, reserveVideos } from "./usage";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { and, asc, desc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
@@ -20,6 +20,7 @@ import { DEMO_ACCOUNTS, DEMO_STUDENT_SLUG } from "../demoAccounts";
 import { db, schema, type Tx } from "./db";
 import { ACCOUNT_LESSON_TOKEN } from "../studentLinks";
 import { devLoginEnabled } from "./env";
+import { notifyPeople } from "./notifications";
 import { createJob, deleteJob, getJob, jobState, type JobRequest } from "./jobs";
 import { chatJSON, hasKey, MODELS } from "./openrouter";
 import { enqueue, rateLimit, type JobData } from "./queue";
@@ -27,10 +28,13 @@ import { currentUserFromCookies, hashToken } from "./auth";
 import type { Script } from "./script";
 import { solveProblem } from "./solver";
 import { describeStudentQuestion } from "./studentAnswers";
+import type { LessonSource } from "../corpus";
+import { ensureMatches, lessonCorpus, parseSource, sourceFor, sourceKey, sourceState } from "./corpus";
+import { EXCERPT_CAP, sourceBlock } from "./sourcePrompt";
 
 export type LessonSettings = { length: "short" | "medium" | "deep"; style: "intuitive" | "rigorous"; narrator: string };
-type ItemRow = typeof schema.lessonItems.$inferSelect;
-type LessonRow = typeof schema.lessons.$inferSelect;
+export type ItemRow = typeof schema.lessonItems.$inferSelect;
+export type LessonRow = typeof schema.lessons.$inferSelect;
 
 export class LessonError extends Error { constructor(msg: string, public status = 400) { super(msg); } }
 
@@ -82,8 +86,9 @@ export async function jobStudyText(row: { userId: string; videoId: string; batch
   return req.problem?.match(/^Explain "(.+?)" for a .+ Class \d+ .+ student \(chapter: .+\)\.$/)?.[1] ?? null;
 }
 
-/** Cache key: the same request with the same settings gives the same video. A cloned voice is personal, so it's keyed per user. */
-export function cacheKey(userId: string, l: Pick<LessonRow, "board" | "chapterRef">, s: LessonSettings, item: LessonVideoInput) {
+/** `source` (material, revision and mode) is added only for lessons written from a material, so AI-generated keys never change.
+ * Cache key: the same request with the same settings gives the same video. A cloned voice is personal, so it's keyed per user. */
+export function cacheKey(userId: string, l: Pick<LessonRow, "board" | "chapterRef">, s: LessonSettings, item: LessonVideoInput, source?: string) {
   const voice = s.narrator === "clone" ? `clone:${userId}` : s.narrator;
   const what = item.kind === "concept" ? `concept:${item.conceptId}:${l.board}` : item.kind === "topic" ? `topic:${l.chapterRef}:${item.text}` : `problem:${item.text.toLowerCase().replace(/\s+/g, " ").trim()}|${(item.answer ?? "").trim()}`;
   const attachment = item.exerciseFor ? "exercise" : item.exampleFor ? "worked-example" : null;
@@ -92,12 +97,11 @@ export function cacheKey(userId: string, l: Pick<LessonRow, "board" | "chapterRe
   const input = attachment ? JSON.stringify(attachmentInput) : what;
   const studyText = lessonStudyText(item);
   const intro = studyText === null ? "" : `|study:${studyText}`;
-  return createHash("sha256").update(`${input}|${s.length}|${s.style}|${voice}${intro}`).digest("hex");
+  return createHash("sha256").update(`${input}|${s.length}|${source ? "material" : s.style}|${voice}${intro}${source ? `|source:${source}` : ""}`).digest("hex");
 }
 
-// Previously saved study items have a key for videos with the old opening card.
-const generationKey = (userId: string, lesson: LessonRow, settings: LessonSettings, item: ItemRow) =>
-  item.exerciseFor || lessonStudyText(item) !== null ? cacheKey(userId, lesson, settings, item) : item.cacheKey;
+/** Always worked out from the lesson as it is now: an item keeps the key its last video was made with, which may have used other settings or another source. */
+const generationKey = (userId: string, lesson: LessonRow, settings: LessonSettings, item: ItemRow, source?: string) => cacheKey(userId, lesson, settings, item, source);
 
 /** Same wording as the Quick video buttons in Create lesson, so a lesson topic and a topic video are the same request. */
 const topicPrompt = (name: string, within: string | undefined, l: Pick<LessonRow, "board" | "grade" | "subject">, chapterName: string) =>
@@ -134,7 +138,7 @@ export async function listLessons(userId: string) {
 
 export type Selection = { kind: "topic"; name: string; within?: string };
 
-export async function createLesson(userId: string, b: { board: string; grade: number; subject: string; chapterId: string; title?: string; settings?: Partial<LessonSettings>; selection?: Selection[] }, tx?: Tx) {
+export async function createLesson(userId: string, b: { board: string; grade: number; subject: string; chapterId: string; title?: string; settings?: Partial<LessonSettings>; selection?: Selection[]; source?: unknown }, tx?: Tx) {
   const found = findChapter(b.board, b.grade, b.subject, b.chapterId);
   if (!found) throw new LessonError("Pick a chapter from the syllabus.");
   const ref = chapterRef(found.syl, found.chapter.id);
@@ -152,10 +156,11 @@ export async function createLesson(userId: string, b: { board: string; grade: nu
   if (!rows.length) throw new LessonError("Tick at least one topic or subtopic from this chapter.");
   if (rows.length > MAX_ITEMS) throw new LessonError(`A lesson holds up to ${MAX_ITEMS} items. Tick fewer topics.`);
 
+  const source = await parseSource(userId, b.source);
   const insert = async (tx: Tx) => {
     const [lesson] = await tx.insert(schema.lessons).values({
       userId, board: b.board, grade: b.grade, subject: b.subject, chapterId: b.chapterId, chapterRef: ref,
-      title: (b.title?.trim() || found.chapter.name).slice(0, 120), settings,
+      title: (b.title?.trim() || found.chapter.name).slice(0, 120), settings, source,
     }).returning();
     await tx.insert(schema.lessonItems).values(rows.map((r, pos) => ({ lessonId: lesson.id, userId, pos, ...r, cacheKey: cacheKey(userId, lesson, settings, r) })));
     return lesson.id;
@@ -176,10 +181,12 @@ const items = (lessonId: string, tx?: Tx) => (tx ?? db()).select().from(schema.l
 export const lessonItemRows = items;
 const touch = (id: string) => db().update(schema.lessons).set({ updatedAt: new Date() }).where(eq(schema.lessons.id, id));
 
-export async function updateLesson(userId: string, id: string, b: { title?: string; settings?: Partial<LessonSettings>; budget?: number | null; order?: string[] }) {
+export async function updateLesson(userId: string, id: string, b: { title?: string; settings?: Partial<LessonSettings>; budget?: number | null; order?: string[]; source?: unknown }) {
   const set: Partial<typeof schema.lessons.$inferInsert> = { updatedAt: new Date() };
   if (typeof b.title === "string" && b.title.trim()) set.title = b.title.trim().slice(0, 120);
   if (b.budget === null || (typeof b.budget === "number" && b.budget > 0)) set.budget = b.budget;
+  // Finished videos stay as they are; what comes next is written from the new source.
+  if (b.source !== undefined) set.source = await parseSource(userId, b.source);
   await db().transaction(async (tx) => {
     const l = await ownLesson(userId, id, tx);
     if (b.settings) {
@@ -349,6 +356,8 @@ export async function suggestWorkedExamples(userId: string, id: string, exampleF
   }
   if (!requested) throw new LessonError("There is room for fewer worked examples than requested. Lower the counts or remove some examples.", 409);
 
+  const material = await topicMaterial(userId, lesson, rows, targets.map(({ item }) => item), Math.floor(EXCERPT_CAP / targets.length));
+
   let response;
   try {
     response = await chatJSON<{ examples?: { number: number; questions: unknown }[] }>(MODELS.parse, [
@@ -357,12 +366,14 @@ export async function suggestWorkedExamples(userId: string, id: string, exampleF
         "Use concrete, solvable questions with all necessary givens and use $...$ for math. A conceptCheck has exactly four distinct single-line options without letter prefixes and one correct answer. Apply uses the concept directly, explain justifies a claim or diagnoses an error, and transfer uses the concept in a new situation.",
         "Give a concise final answer (just A, B, C or D for conceptCheck) and a complete worked solution of 2–12 logical steps. Each step is a single-line string without numbering. Verify that the answer, steps, question and any options agree. Use no figures or references to unprovided material.",
         'Return {"examples":[{"number":1,"questions":[{"type":"apply","question":"question text","answer":"final answer","steps":["Reasoning for the first step","Reasoning for the next step"]}]}]}. Include "options" only for conceptCheck. Use the input numbers exactly once.',
+        ...(material ? [QUESTIONS_FROM_MATERIAL] : []),
       ].join(" ") },
       { role: "user", content: JSON.stringify({
         board: BOARD_LABEL[lesson.board] ?? lesson.board, grade: lesson.grade, subject: SUBJECT_LABEL[lesson.subject] ?? lesson.subject,
         explainers: targets.map(({ item, examples, counts }, index) => ({
           number: index + 1, scope: item.text, questionCounts: counts,
           existingQuestions: examples.slice(0, MAX_EXERCISE_QUESTIONS).map((example) => example.text.slice(0, 600)),
+          teacherMaterial: material?.get(item.id),
         })),
       }) },
     ], { maxTokens: 1000 + 1100 * requested, timeoutMs: 90_000 });
@@ -380,6 +391,17 @@ export async function suggestWorkedExamples(userId: string, id: string, exampleF
   if (drafts.length !== requested) throw new LessonError("The model didn't return a complete set of questions and worked solutions. Try again.", 502);
   return { added: await insertExamples(userId, id, drafts, !!exampleFor, wanted), requested, hasMore: missing.length > targets.length };
 }
+
+/** The lesson's material as prompt text for each topic, or null for an AI-generated lesson. */
+async function topicMaterial(userId: string, lesson: LessonRow, rows: ItemRow[], topics: ItemRow[], cap: number) {
+  if (!lesson.source) return null;
+  const { mode } = lesson.source;
+  const corpus = await lessonCorpus(userId, lesson.source);
+  const matches = await ensureMatches(userId, corpus, rows, topics);
+  return new Map(await Promise.all(topics.map(async (t) => [t.id, sourceBlock(await sourceFor(corpus, mode, matches.get(t.id)!, cap))] as const)));
+}
+
+const QUESTIONS_FROM_MATERIAL = `Each topic comes with teacherMaterial, pages from the teacher's own textbook or notes. Model the questions on its solved examples and exercises: the same types, difficulty, situations, terms, symbols and way of setting out a solution. Write new questions with new values or situations instead of copying its questions. When the material says it doesn't cover a topic, keep its style and level. Correctness comes first, even where the material has an error.`;
 
 function exerciseTopic(rows: ItemRow[], topicId: string) {
   const topic = rows.find((row) => row.id === topicId && row.kind === "topic");
@@ -407,6 +429,7 @@ export async function generateExercise(userId: string, id: string, topicId: stri
   }
   const examples = rows.filter((row) => row.exampleFor === topicId).map((row) => row.text.slice(0, 600));
   const found = findChapter(lesson.board, lesson.grade, lesson.subject, lesson.chapterId);
+  const material = await topicMaterial(userId, lesson, rows, [topic], EXCERPT_CAP);
   let reply: unknown;
   try {
     reply = await chatJSON(MODELS.parse, [
@@ -419,7 +442,7 @@ Each figure is {"description":"what the figure shows","marks":[...]} using these
 {"kind":"ellipse","center":[x,y],"rx":30,"ry":20,"fill":false,"color":"blue"}
 {"kind":"label","at":[x,y],"text":"A","align":"middle"} (y is the text baseline, align can be start, middle or end)
 Colors are ink, blue, teal and orange. Colors, booleans and alignment are optional. Use plain Unicode labels. No markup or image URLs.
-Return {"questions":[{"type":"conceptCheck","question":"question text","options":["four","distinct","plain-text","choices"],"answer":"B","steps":["Explain how to reach the answer."],"figure":null}]}. Set type to conceptCheck, apply, explain or transfer. Only conceptCheck questions have options. Give exactly four single-line options without letter prefixes, with exactly one correct choice, and put just its letter (A, B, C or D) in answer. Use the actual final result in answer for the other question types. Provide 1 to 12 single-line steps without numbering. Replace figure null with the figure object for that question when needed.` },
+Return {"questions":[{"type":"conceptCheck","question":"question text","options":["four","distinct","plain-text","choices"],"answer":"B","steps":["Explain how to reach the answer."],"figure":null}]}. Set type to conceptCheck, apply, explain or transfer. Only conceptCheck questions have options. Give exactly four single-line options without letter prefixes, with exactly one correct choice, and put just its letter (A, B, C or D) in answer. Use the actual final result in answer for the other question types. Provide 1 to 12 single-line steps without numbering. Replace figure null with the figure object for that question when needed.${material ? `\n${QUESTIONS_FROM_MATERIAL}` : ""}` },
       { role: "user", content: JSON.stringify({
         board: BOARD_LABEL[lesson.board] ?? lesson.board,
         class: lesson.grade,
@@ -428,6 +451,7 @@ Return {"questions":[{"type":"conceptCheck","question":"question text","options"
         taughtScope: topic.text,
         questionCounts: counts,
         workedExamples: examples,
+        teacherMaterial: material?.get(topicId),
       }) },
     ], { maxTokens: 1500 * questionCount + 1000, timeoutMs: 90_000, signal: AbortSignal.timeout(110_000) });
   } catch (error) {
@@ -456,19 +480,24 @@ Return {"questions":[{"type":"conceptCheck","question":"question text","options"
 }
 
 export async function setExercisePublished(userId: string, id: string, topicId: string, published: boolean) {
-  return db().transaction(async (tx) => {
-    await ownLesson(userId, id, tx);
+  const title = await db().transaction(async (tx) => {
+    const lesson = await ownLesson(userId, id, tx);
     const rows = await items(id, tx);
     const topic = exerciseTopic(rows, topicId);
     if (!rows.some((row) => row.exerciseFor === topicId)) {
       throw new LessonError("Generate an exercise for this topic first.", 409);
     }
-    if (Boolean(topic.exercisePublishedAt) === published) return;
+    if (Boolean(topic.exercisePublishedAt) === published) return null;
     const now = new Date();
     await tx.update(schema.lessonItems).set({ exercisePublishedAt: published ? now : null, updatedAt: now })
       .where(eq(schema.lessonItems.id, topicId));
     await tx.update(schema.lessons).set({ updatedAt: now }).where(eq(schema.lessons.id, id));
+    return lesson.title;
   });
+  if (!published || title === null) return;
+  const students = await db().select({ id: schema.studentLessons.studentId }).from(schema.studentLessons).where(eq(schema.studentLessons.lessonId, id));
+  await notifyPeople(students.map((s) => s.id), { kind: "exercise_published", title: `New practice in ${title}`, body: "Your teacher published an exercise.", href: `/s/lessons/${id}` })
+    .catch((e) => console.error("[lessons] could not notify students", e));
 }
 
 export async function discardExercise(userId: string, id: string, topicId: string) {
@@ -509,7 +538,7 @@ export async function updateItem(userId: string, lessonId: string, itemId: strin
     if (!changed) return;
     // An edited problem needs a new video; the old one stays in the library.
     const now = new Date();
-    await tx.update(schema.lessonItems).set({ ...next, videoId: null, videoUserId: null, cacheKey: cacheKey(userId, l, l.settings as LessonSettings, { ...it, ...next }), updatedAt: now })
+    await tx.update(schema.lessonItems).set({ ...next, sourceMatch: null, videoId: null, videoUserId: null, cacheKey: cacheKey(userId, l, l.settings as LessonSettings, { ...it, ...next }), updatedAt: now })
       .where(eq(schema.lessonItems.id, itemId));
     await tx.update(schema.lessons).set({ updatedAt: now }).where(eq(schema.lessons.id, lessonId));
   });
@@ -552,21 +581,34 @@ async function stateOf(userId: string, it: ItemRow): Promise<ItemState> {
 
 export async function lessonState(userId: string, id: string) {
   const l = await ownLesson(userId, id);
-  const rows = lessonOutline((await items(id)).map((it) => ({
+  const all = await items(id);
+  const source = await sourceState(userId, l, all);
+  const rows = lessonOutline(all.map((it) => ({
     ...it, exercisePosition: it.exerciseFor ? it.pos : null,
   }))).flatMap(({ item, examples, questions }) => [item, ...examples, ...questions]);
   const found = findChapter(l.board, l.grade, l.subject, l.chapterId);
   const out = await Promise.all(rows.map(async (it, pos) => ({
     id: it.id, kind: it.kind, conceptId: it.conceptId, exampleFor: it.exampleFor, exampleSkipped: it.exampleSkipped, exampleType: it.exampleType,
     exerciseFor: it.exerciseFor, exercisePosition: it.exercisePosition, exerciseType: it.exerciseType, exercisePublished: Boolean(it.exercisePublishedAt),
-    text: it.text, answer: it.answer, solution: it.solution, exerciseFigure: it.exerciseFigure, pos,
+    text: it.text, answer: it.answer, solution: it.solution, exerciseFigure: it.exerciseFigure, pos, sourceMatch: source.matches.get(it.id),
     videoId: it.videoUserId === userId ? it.videoId : null, ...(await stateOf(userId, it)),
   })));
   return {
     id: l.id, title: l.title, board: l.board, grade: l.grade, subject: l.subject, chapterId: l.chapterId,
     chapterName: found?.chapter.name ?? l.chapterId, settings: l.settings as LessonSettings, shareToken: l.shareToken,
+    source: l.source, sourceProblem: source.problem,
     items: out,
   };
+}
+
+/** Where the lesson's material teaches each topic and added problem, worked out before any video is paid for. */
+export async function matchLesson(userId: string, id: string) {
+  const lesson = await ownLesson(userId, id);
+  if (!lesson.source) return lessonState(userId, id);
+  const corpus = await lessonCorpus(userId, lesson.source);
+  const all = await items(id);
+  await ensureMatches(userId, corpus, all, all);
+  return lessonState(userId, id);
 }
 
 /** AI spend on this lesson's own videos (for budgets; never shown to teachers). */
@@ -638,13 +680,17 @@ export async function generateBatch(userId: string, id: string, itemIds: string[
   if (!picked.length) throw new LessonError("Select at least one item to generate.");
   if (picked.length > MAX_BATCH) throw new LessonError(`Run up to ${MAX_BATCH} items per batch.`);
 
+  const source: LessonSource | null = l.source;
+  const corpus = source && await lessonCorpus(userId, source);
+  const from = corpus && source ? sourceKey(corpus, source.mode) : undefined;
+
   const result = { batchId: "", started: 0, cached: 0, skipped: 0 };
   const todo: ItemRow[] = [];
   for (const it of picked) {
     const st = await stateOf(userId, it);
     if (st.status === "running" || st.status === "paused" || (st.status === "done" && !opts.force)) { result.skipped++; continue; }
     if (!opts.force) {
-      const key = generationKey(userId, l, s, it);
+      const key = generationKey(userId, l, s, it, from);
       const [hit] = await db().select().from(schema.videoCache).where(eq(schema.videoCache.cacheKey, key)).limit(1);
       if (hit && (await getJob(hit.userId, hit.videoId))?.finalKey) {
         if (await linkVideo(it, hit.userId, hit.videoId, key)) result.cached++;
@@ -656,39 +702,45 @@ export async function generateBatch(userId: string, id: string, itemIds: string[
   }
   if (!todo.length) return result;
 
-  try { await assertQuota(userId, todo.length); }
-  catch (e) { if (e instanceof QuotaError) throw new LessonError(e.message, 402); throw e; }
-
   if (l.budget) {
     const spent = await lessonSpent(userId, id);
     const est = todo.length * (await costPerVideo(userId));
     if (spent + est > l.budget) throw new LessonError("This lesson has reached its usage limit. Select fewer items or ask your admin.", 402);
   }
 
+  const matches = corpus && await ensureMatches(userId, corpus, all, todo);
   const batchId = randomUUID().replace(/-/g, "").slice(0, 16);
   result.batchId = batchId;
   const problems = todo.filter((it) => it.kind === "problem");
   const batchSolve = problems.length >= 2;
   const members: { videoId: string; attempt: string }[] = [];
+  const videoIds = todo.map(() => `l${randomBytes(9).toString("base64url").replace(/[^a-z0-9]/gi, "").slice(0, 11).toLowerCase()}`);
+  try { await reserveVideos(userId, videoIds); }
+  catch (e) { if (e instanceof QuotaError) throw new LessonError(e.message, 402); throw e; }
+  /** Reserved but not started: handed back at the end, whatever stopped them. */
+  const unused = new Set(videoIds);
   try {
-    for (const it of todo) {
-      const videoId = `l${randomBytes(9).toString("base64url").replace(/[^a-z0-9]/gi, "").slice(0, 11).toLowerCase()}`;
+    for (const [i, it] of todo.entries()) {
+      const videoId = videoIds[i];
       const problem = it.exerciseFigure ? `${it.text}\n\nFigure description: ${it.exerciseFigure.description}` : it.text;
-      const req: JobRequest = { problem, studyText: lessonStudyText(it), answer: it.answer ?? undefined, solution: it.solution ?? undefined, length: s.length, style: s.style, narrator: s.narrator, review: false };
+      const req: JobRequest = { problem, studyText: lessonStudyText(it), answer: it.answer ?? undefined, solution: it.solution ?? undefined, length: s.length, style: s.style, narrator: s.narrator, review: false,
+        ...(corpus && source && matches ? { source: await sourceFor(corpus, source.mode, matches.get(it.id)!) } : {}) };
       const solveWithBatch = batchSolve && it.kind === "problem";
       const attachedProblem = !!(it.exerciseFor || it.exampleFor);
       const attempt = await createJob(userId, videoId, req, { batchId, defer: solveWithBatch || attachedProblem });
-      const key = generationKey(userId, l, s, it);
+      const key = generationKey(userId, l, s, it, from);
       if (!(await linkVideo(it, userId, videoId, key)) && attachedProblem) {
         await deleteJob(userId, videoId).catch(() => {});
         result.skipped++;
         continue;
       }
+      unused.delete(videoId);
       if (solveWithBatch) members.push({ videoId, attempt });
       else if (attachedProblem) await enqueueLessonJob({ kind: "plan", userId, videoId, attempt });
       result.started++;
     }
   } finally {
+    await releaseVideos(userId, [...unused]);
     if (members.length) await enqueueLessonJob({ kind: "batch-solve", userId, videoId: batchId, attempt: batchId, videos: members });
   }
   await touch(id);

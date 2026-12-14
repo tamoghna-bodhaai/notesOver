@@ -83,7 +83,7 @@ function VoiceSetup() {
         <button onClick={() => setStep(voice.status === "ready" ? "intro" : "choose")} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg h-11 self-start"><ArrowLeft size={16} />Back</button>
         <div>
           <h1 className="t-display">Pick a narrator</h1>
-          <p className="text-fg2 mt-2">Ready-made voices in Hinglish, Hindi, Bengali and Indian English, tuned for teacher-style pauses and expression. Your script is written in the narrator&apos;s language automatically.</p>
+          <p className="text-fg2 mt-2">Ready-made voices in Hinglish, Hindi, Bengali, Gujarati, Marathi, and Indian English, tuned for teacher-style pauses and expression. Your script is written in the narrator&apos;s language automatically.</p>
         </div>
         <PresetPicker value={narrator} onChange={(id) => updateSettings({ narrator: id })} />
         <div className="flex gap-2 flex-wrap items-center">
@@ -175,7 +175,7 @@ function VoiceSetup() {
             <button onClick={() => setStep("presets")} className="text-left rounded-[10px] border border-subtle bg-surface hover:bg-raised p-5 flex flex-col gap-2 transition-colors">
               <span className="grid place-items-center size-10 rounded-full bg-raised text-fg2 border border-subtle"><Languages size={20} /></span>
               <span className="font-medium">Use a preset voice</span>
-              <span className="t-small text-fg2">Hinglish, Hindi, Bengali or Indian English narrators. Nothing to record.</span>
+              <span className="t-small text-fg2">Hinglish, Hindi, Bengali, Gujarati, Marathi, or Indian English narrators. Nothing to record.</span>
             </button>
           </div>
         </div>

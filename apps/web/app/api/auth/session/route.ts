@@ -18,14 +18,14 @@ export async function POST(req: Request) {
   }
   try {
     const { identity, endClerkSession } = await verifyClerkSignIn(req);
-    const { userId, created, claimed } = await signInWithIdentity(identity, req, cookie(req, CLAIM_COOKIE));
+    const { userId, created, claimed, needsProfile } = await signInWithIdentity(identity, req, cookie(req, CLAIM_COOKIE));
     // A Clerk session must not silently sign the user back in after local logout or admin revocation.
     await endClerkSession();
     const { token, expiresAt } = await createSession(userId, req, identity.method);
     const headers = new Headers();
     headers.append("set-cookie", sessionCookie(token, expiresAt));
     headers.append("set-cookie", claimCookie(null));
-    return Response.json({ ok: true, created, destination: claimed ? `/s/lessons/${claimed}` : undefined }, { headers });
+    return Response.json({ ok: true, created, needsProfile, destination: claimed ? `/s/lessons/${claimed}` : undefined }, { headers });
   } catch (e) {
     if (e instanceof AuthError || e instanceof SignInError) return Response.json({ error: e.message }, { status: e.status });
     console.error("[auth] sign-in failed", e);

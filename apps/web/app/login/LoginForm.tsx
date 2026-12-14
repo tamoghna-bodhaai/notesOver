@@ -32,6 +32,12 @@ function safeNext(path: string | null) {
   return "/app";
 }
 
+/** New accounts say who they are first (/welcome), then carry on to where they were going. */
+function afterSignIn(result: { destination?: string; needsProfile?: boolean }, next: string) {
+  const to = result.destination ?? next;
+  return result.needsProfile && to !== "/admin" ? `/welcome${to === "/app" ? "" : `?next=${encodeURIComponent(to)}`}` : to;
+}
+
 export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
@@ -118,7 +124,7 @@ function FinishSignIn({ next }: { next: string }) {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Could not finish signing in. Try again.");
-      window.location.assign(result.destination ?? next);
+      window.location.assign(afterSignIn(result, next));
     } catch (error) {
       setError(error instanceof Error ? error.message : "Could not finish signing in. Try again.");
     }
@@ -173,7 +179,7 @@ function DevSignIn({ next }: { next: string }) {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Dev sign-in failed.");
-      window.location.assign(result.destination ?? next);
+      window.location.assign(afterSignIn(result, next));
     } catch (error) {
       setError(error instanceof Error ? error.message : "Dev sign-in failed.");
       setBusy(false);

@@ -4,6 +4,8 @@ import { hashToken } from "./auth";
 import { db, schema, type Tx } from "./db";
 import { LessonError, lessonForStudent, ownLesson } from "./lessons";
 import { summarize } from "./studentHome";
+import { activateEnrollment } from "./enrollments";
+import { ensureStudentCode, lockedRole } from "./profile";
 
 const students = schema.users;
 const lessonStudents = (lessonId: string) =>
@@ -69,18 +71,18 @@ export async function inviteAllowsSignup(tx: Tx, token: string | null) {
 
 /**
  * Attach an invite link to a signed-in student account: the lesson joins the account's /s dashboard,
- * progress and tutor chats move over, and the teacher's org gains the student. Teacher accounts that own
- * lessons can't claim (they'd lose their workspace to the student UI).
+ * progress and tutor chats move over, and the teacher's org gains the student. Accounts tied to teaching
+ * (lessons, a school, a student list) can't claim (they'd lose their workspace to the student UI).
  */
 export async function claimInvite(tx: Tx, accountId: string, token: string) {
   const invite = await claimableInvite(tx, token, accountId);
   if (!invite) throw new ClaimError("This invite link has already been used or was replaced by your teacher.", 404);
   const [account] = await tx.select({ role: students.role }).from(students).where(eq(students.id, accountId)).limit(1);
-  const [owned] = await tx.select({ id: schema.lessons.id }).from(schema.lessons).where(eq(schema.lessons.userId, accountId)).limit(1);
-  if (!account || (account.role !== "student" && owned)) {
+  if (!account || (account.role !== "student" && (await lockedRole(tx, accountId)) === "teacher")) {
     throw new ClaimError("You're signed in with a teacher account. Sign out and sign in with the student's own email or phone.", 403);
   }
   if (account.role !== "student") await tx.update(students).set({ role: "student", updatedAt: new Date() }).where(eq(students.id, accountId));
+  await ensureStudentCode(tx, accountId);
   await tx.insert(schema.studentLessons).values({ studentId: accountId, lessonId: invite.lessonId, source: "invite" }).onConflictDoNothing();
   await tx.update(students).set({ claimedBy: accountId, updatedAt: new Date() }).where(eq(students.id, invite.id));
   // Progress: keep whichever answers exist on both sides (the account's win on conflict).
@@ -93,10 +95,8 @@ export async function claimInvite(tx: Tx, accountId: string, token: string) {
   const c = schema.tutorChats;
   await tx.execute(sql`insert into ${c} (user_id, video_id, at, chat, created_at)
     select ${accountId}, video_id, at, chat, created_at from ${c} where user_id = ${invite.id} on conflict do nothing`);
-  // The student joins the teacher's school (or workspace) so admins see them.
-  const [org] = await tx.select({ orgId: schema.orgMembers.orgId }).from(schema.orgMembers)
-    .where(eq(schema.orgMembers.userId, invite.ownerId)).orderBy(asc(schema.orgMembers.createdAt)).limit(1);
-  if (org) await tx.insert(schema.orgMembers).values({ orgId: org.orgId, userId: accountId, role: "student" }).onConflictDoNothing();
+  // Using the teacher's link is the student's yes to being on their list.
+  await activateEnrollment(tx, invite.ownerId, accountId);
   return { lessonId: invite.lessonId };
 }
 

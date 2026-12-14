@@ -1,4 +1,5 @@
 import { chatJSON, MODELS, OpenRouterError, type Usage } from "./openrouter";
+import { SOURCE_SCOPE, sourceBlock, type ScriptSource } from "./sourcePrompt";
 
 /**
  * The reference solution a lesson is built on, settled before any script is written.
@@ -30,20 +31,20 @@ Return JSON {"steps":string[],"finalAnswer":string}: one logical move per entry,
 const valid = (s: Partial<Solved> | undefined): s is Solved =>
   Array.isArray(s?.steps) && s.steps.length > 0 && s.steps.every((x) => typeof x === "string") && typeof s.finalAnswer === "string" && !!s.finalAnswer.trim();
 
-async function check(problem: string, answer: string | undefined, solution: unknown, onUsage?: (u: Usage) => void, signal?: AbortSignal) {
+async function check(problem: string, answer: string | undefined, solution: unknown, onUsage?: (u: Usage) => void, signal?: AbortSignal, source?: ScriptSource) {
   const r = await chatJSON<Check>(MODELS.plan, [
-    { role: "system", content: CHECK },
-    { role: "user", content: JSON.stringify({ problem, suppliedFinalAnswer: answer ?? null, solution }) },
+    { role: "system", content: source ? `${CHECK}\n${SOURCE_SCOPE}` : CHECK },
+    { role: "user", content: JSON.stringify({ problem, suppliedFinalAnswer: answer ?? null, solution, teacherMaterial: source?.covered ? source.excerpts : undefined }) },
   ], { maxTokens: 4000, onUsage, signal });
   return r.valid === true ? null : (typeof r.issue === "string" && r.issue.trim()) || "The checker could not confirm this solution.";
 }
 
 /** Settle a correct worked solution before scripting: use the supplied one if it holds up, else solve and verify independently. */
-export async function solveProblem(problem: string, answer: string | undefined, supplied: string | undefined, onUsage?: (u: Usage) => void, signal?: AbortSignal): Promise<Solution> {
+export async function solveProblem(problem: string, answer: string | undefined, supplied: string | undefined, onUsage?: (u: Usage) => void, signal?: AbortSignal, source?: ScriptSource): Promise<Solution> {
   let feedback: string | undefined;
 
   if (supplied?.trim()) {
-    const issue = await check(problem, answer, supplied, onUsage, signal);
+    const issue = await check(problem, answer, supplied, onUsage, signal, source);
     if (!issue) {
       const s = await chatJSON<Solved>(MODELS.plan, [{ role: "system", content: STRUCTURE }, { role: "user", content: supplied }], { maxTokens: 6000, onUsage, signal });
       if (valid(s)) return { source: "supplied", steps: s.steps, finalAnswer: s.finalAnswer };
@@ -54,10 +55,10 @@ export async function solveProblem(problem: string, answer: string | undefined, 
 
   let lastIssue = "The solver could not produce a solution.";
   for (let attempt = 0; attempt < 2; attempt++) {
-    const user = `Problem:\n${problem}${answer ? `\n\nGiven final answer (verify it, do not trust it): ${answer}` : ""}${feedback ? `\n\n${feedback}` : ""}`;
+    const user = `Problem:\n${problem}${answer ? `\n\nGiven final answer (verify it, do not trust it): ${answer}` : ""}${source ? `\n\n${sourceBlock(source)}\nUse the material's method, notation and order in "steps" where they are sound. If the task is to explain a topic, it never lacks information: "steps" are the ideas in teaching order and "finalAnswer" is the key result or takeaway, never empty.` : ""}${feedback ? `\n\n${feedback}` : ""}`;
     const s = await chatJSON<Solved>(MODELS.plan, [{ role: "system", content: SOLVE }, { role: "user", content: user }], { maxTokens: 12000, onUsage, signal });
-    if (!valid(s)) { lastIssue = "The problem seems to be missing information needed to solve it. Check the extracted question."; break; }
-    const issue = await check(problem, answer, s, onUsage, signal);
+    if (!valid(s)) { lastIssue = "The problem seems to be missing information needed to solve it. Check the extracted question."; if (source) continue; break; }
+    const issue = await check(problem, answer, s, onUsage, signal, source);
     if (!issue) {
       return { source: "solver", steps: s.steps, finalAnswer: s.finalAnswer, note: supplied?.trim() ? "The supplied solution had an error, so it was re-solved." : undefined };
     }

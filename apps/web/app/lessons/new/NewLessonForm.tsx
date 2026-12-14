@@ -3,6 +3,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui";
+import { ScriptSource, type SourceChoice } from "@/components/ScriptSource";
+import { useCorpora } from "@/lib/corpusClient";
 import { WorkedExampleCounts } from "@/components/WorkedExampleCounts";
 import { DEFAULT_WORKED_EXAMPLE_COUNTS, LESSON_WORKED_EXAMPLE_LIMIT, MAX_EXERCISE_QUESTIONS, exerciseSize } from "@/lib/exerciseSettings";
 import { PRESETS } from "@/lib/presets";
@@ -12,13 +14,15 @@ import { TopicList, type ChapterItem, type Picker } from "@/app/topics/TopicList
 type Unit = { name: string; marks?: number; chapters: ChapterItem[] };
 type InitialSelection = { chapterId: string; keys: string[]; title: string; openTopic: string };
 
-export function NewLessonForm({ board, grade, subject, units, context, initial }: {
+export function NewLessonForm({ board, grade, subject, units, context, initial, initialSource }: {
   board: string;
   grade: number;
   subject: string;
   units: Unit[];
   context: React.ComponentProps<typeof TopicList>["context"];
   initial?: InitialSelection;
+  /** Material to start with, when coming from its page. Otherwise scripts are AI generated. */
+  initialSource?: string;
 }) {
   const router = useRouter();
   const settings = useStore((s) => s.settings);
@@ -32,6 +36,8 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
   const [length, setLength] = useState<string>(settings.length ?? "medium");
   const [style, setStyle] = useState<string>(settings.style ?? "intuitive");
   const [narrator, setNarrator] = useState<string>(resolveNarrator(settings.narrator, cloneReady));
+  const [source, setSource] = useState<SourceChoice>(initialSource ? { corpusId: initialSource, mode: "close" } : null);
+  const { corpora } = useCorpora();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [announce, setAnnounce] = useState("");
@@ -79,7 +85,7 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
   const create = async () => {
     setBusy(true); setError("");
     try {
-      const r = await fetch("/api/lessons", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ board, grade, subject, chapterId: chapter, title: title || undefined, settings: { length, style, narrator }, selection }) });
+      const r = await fetch("/api/lessons", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ board, grade, subject, chapterId: chapter, title: title || undefined, settings: { length, style, narrator }, selection, source }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Couldn't create the lesson");
       const next = includeExamples ? new URLSearchParams({ suggestExamples: "1", exampleCounts: JSON.stringify(exampleCounts) }) : null;
@@ -110,9 +116,10 @@ export function NewLessonForm({ board, grade, subject, units, context, initial }
             <select value={length} onChange={(e) => setLength(e.target.value)} aria-label="Depth" className={select}>
               <option value="short">Quick (~2 min)</option><option value="medium">Standard (~4 min)</option><option value="deep">Deep dive (~7 min)</option>
             </select>
-            <select value={style} onChange={(e) => setStyle(e.target.value)} aria-label="Style" className={select}>
+            <ScriptSource value={source} corpora={corpora} scope={{ board, grade, subject }} onChange={setSource} disabled={busy} className={select} />
+            {source ? <span className="t-small text-fg2">Style from material</span> : <select value={style} onChange={(e) => setStyle(e.target.value)} aria-label="Style" className={select}>
               <option value="intuitive">Intuitive</option><option value="rigorous">Rigorous</option>
-            </select>
+            </select>}
             <select value={narrator} onChange={(e) => setNarrator(e.target.value)} aria-label="Narrator" className={select}>
               {cloneReady && <option value="clone">My voice</option>}
               {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label} · {p.languageLabel}</option>)}

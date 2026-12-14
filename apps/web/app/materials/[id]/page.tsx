@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { RotateCcw, Trash2, X } from "lucide-react";
 import { Breadcrumbs, Button, ButtonLink, Card, Chip, EmptyState, MathText, PageHeader, SineArt, useDialog, usePageTitle } from "@/components/ui";
 import { canRender, createVideo, resolveNarrator, useCanClone, deleteMaterial, linkVideoToChat, requestNotifications, retryMaterial, useHydrated, useStore, videosForMaterial } from "@/lib/store";
+import { inStudentApp, workspacePath } from "@/lib/workspace";
 import type { Problem, Video } from "@/lib/types";
 import { ProblemReview } from "@/components/ProblemReview";
 import { NarratorSelect } from "@/components/PresetPicker";
@@ -26,20 +27,20 @@ export default function MaterialDetail() {
   usePageTitle(material?.name);
 
   if (!hydrated) return null;
-  if (!material) return <EmptyState title="We couldn't find that material." cta={<Link className="text-blue" href="/library">Back to library</Link>} />;
+  if (!material) return <EmptyState title="We couldn't find that material." cta={<Link className="text-blue" href={workspacePath("/library")}>Back to library</Link>} />;
 
   return (
     <>
-      <Breadcrumbs className="mb-3" items={[{ label: "Library", href: "/library" }, { label: material.name }]} />
+      <Breadcrumbs className="mb-3" items={[{ label: "Library", href: workspacePath("/library") }, { label: material.name }]} />
       <PageHeader
         title={material.name}
         subtitle={material.status === "extracting" ? "Reading your notes…" : material.status === "failed" ? "We couldn't read this one." : `${problems.length} problem${problems.length === 1 ? "" : "s"} found. Pick one to explain.`}
         action={
           confirmDel ? (
             <div className="flex gap-2 items-center flex-wrap justify-end">
-              {keptVideos > 0 && <span className="t-small text-fg2">{keptVideos === 1 ? "Its video stays" : `Its ${keptVideos} videos stay`} in your Library.</span>}
+              {keptVideos > 0 && <span className="t-small text-fg2">{keptVideos === 1 ? "Its video stays" : `Its ${keptVideos} videos stay`} {inStudentApp() ? "in your account" : "in your Library"}.</span>}
               <Button variant="secondary" onClick={() => setConfirmDel(false)}>Cancel</Button>
-              <Button variant="destructive-solid" onClick={() => { deleteMaterial(id); router.replace("/library"); }}>Delete</Button>
+              <Button variant="destructive-solid" onClick={() => { deleteMaterial(id); router.replace(workspacePath("/library")); }}>Delete</Button>
             </div>
           ) : (
             <Button variant="destructive" aria-label="Delete material" onClick={() => setConfirmDel(true)}><Trash2 size={18} /><span className="hidden sm:inline">Delete</span></Button>
@@ -62,7 +63,7 @@ export default function MaterialDetail() {
               setRetrying(true); setRetryError(null);
               try { await retryMaterial(id); } catch (e) { setRetryError(e instanceof Error ? e.message : String(e)); } finally { setRetrying(false); }
             }}><RotateCcw size={18} />Try again</Button>
-            <ButtonLink href="/explain" variant="secondary">Upload something else</ButtonLink>
+            <ButtonLink href={workspacePath("/explain")} variant="secondary">Upload something else</ButtonLink>
           </div>
           <p role="alert" className="t-small text-red min-h-5">{retryError}</p>
         </div>} />
@@ -87,7 +88,7 @@ export default function MaterialDetail() {
         void requestNotifications();
         const vid = createVideo(picked.id, len, style, narrator);
         linkVideoToChat(vid, picked.id);
-        router.push(`/videos/${vid}`); }} />}
+        router.push(workspacePath(`/videos/${vid}`)); }} />}
     </>
   );
 }

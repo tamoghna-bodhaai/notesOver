@@ -9,16 +9,15 @@ const FAILED_MS = 14000;
 
 /**
  * Signature notification: when a video finishes, a small flower blooms in an
- * ink toast with a Watch button. Failures get a quiet light toast. Stacks at
- * the bottom right (bottom centre on phones), newest on top; hovering or
+ * ink toast with a Watch button. Failures get a quiet light toast. Drops in
+ * from the top centre (under the header on phones), newest on top; hovering or
  * focusing a toast pauses its timer.
  */
-export function BloomToaster({ bottomOffset = 0 }: { bottomOffset?: number }) {
+export function BloomToaster() {
   const blooms = useSyncExternalStore(subscribeBlooms, getBlooms, getServerBlooms);
   return (
-    // Kept clear of the support chat bubble (bottom-right): above it on phones, to its left on wider screens.
-    <div aria-live="polite" aria-relevant="additions" style={{ "--lift": `${bottomOffset}px` } as React.CSSProperties}
-      className="pointer-events-none fixed inset-x-3 bottom-[84px] mb-[var(--lift)] z-50 flex flex-col items-center gap-2 sm:mb-0 sm:inset-x-auto sm:right-32 sm:bottom-5 sm:items-end">
+    <div aria-live="polite" aria-relevant="additions"
+      className="pointer-events-none fixed inset-x-3 top-16 z-50 flex flex-col items-center gap-2 md:top-5">
       {blooms.map((bloom) => <BloomToast key={bloom.id} bloom={bloom} />)}
     </div>
   );

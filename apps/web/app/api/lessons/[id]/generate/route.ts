@@ -1,4 +1,4 @@
-import { withUser } from "@/lib/server/auth";
+import { withTeacher } from "@/lib/server/auth";
 import { generateBatch } from "@/lib/server/lessons";
 import { handle } from "@/lib/server/lessonRoute";
 import { hasKey } from "@/lib/server/openrouter";
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** POST /api/lessons/:id/generate — {itemIds: string[], force?} runs the video pipeline over the selection as one batch. */
-export const POST = withUser<{ params: Promise<{ id: string }> }>(async (req, user, { params }) => {
+export const POST = withTeacher<{ params: Promise<{ id: string }> }>(async (req, user, { params }) => {
   const { id } = await params;
   const b = await req.json().catch(() => ({}));
   const itemIds = Array.isArray(b.itemIds) ? b.itemIds.filter((x: unknown): x is string => typeof x === "string") : [];

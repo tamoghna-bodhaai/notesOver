@@ -7,7 +7,9 @@ import { AnswerMarkdown } from "@/components/AnswerMarkdown";
 import { useImageUrl } from "@/components/AttachmentThumb";
 import { ProblemReview } from "@/components/ProblemReview";
 import { MathText } from "@/components/ui";
+import { VideoProposalCard } from "@/components/VideoProposalCard";
 import { Player } from "@/components/Player";
+import { inStudentApp, workspacePath } from "@/lib/workspace";
 import { presetById } from "@/lib/presets";
 import { dismissStoryboard, liveVideo, persistIfDone, pickProblem, regenerateScene, retryTurn, STAGES, useStore, videoFromAnswer } from "@/lib/store";
 import type { Material, Message, Thread, Video } from "@/lib/types";
@@ -17,7 +19,7 @@ const KIND_ICON: Record<Material["kind"], typeof FileText> = { pdf: FileType, im
 function ImageAttachment({ id, name }: { id: string; name: string }) {
   const url = useImageUrl(id);
   return (
-    <Link href={`/materials/${id}`} title={name} className="flex flex-col w-[180px] rounded-[12px] bg-surface border border-subtle hover:border-fg3 overflow-hidden">
+    <Link href={workspacePath(`/materials/${id}`)} title={name} className="flex flex-col w-[180px] rounded-[12px] bg-surface border border-subtle hover:border-fg3 overflow-hidden">
       <span className="grid place-items-center h-[120px] bg-raised text-fg3">
         {url ? <img src={url} alt="" className="size-full object-cover" /> : <ImageIcon size={20} aria-hidden />}
       </span>
@@ -36,7 +38,7 @@ function UserBubble({ m }: { m: Message }) {
             : (() => {
             const Icon = KIND_ICON[a.kind];
             return (
-              <Link key={a.materialId} href={`/materials/${a.materialId}`} className="flex items-center gap-2 h-10 pl-2 pr-3 rounded-[10px] bg-surface border border-subtle hover:border-fg3 max-w-[260px]">
+              <Link key={a.materialId} href={workspacePath(`/materials/${a.materialId}`)} className="flex items-center gap-2 h-10 pl-2 pr-3 rounded-[10px] bg-surface border border-subtle hover:border-fg3 max-w-[260px]">
                 <span className="grid place-items-center size-7 rounded-[6px] bg-blue/15 text-blue shrink-0"><Icon size={15} /></span>
                 <span className="t-small truncate">{a.name}</span>
               </Link>
@@ -63,8 +65,8 @@ function VideoCard({ raw, onDismissDraft }: { raw?: Video; onDismissDraft?: () =
   if (v.status === "done") {
     return (
       <div className="flex flex-col gap-2 min-w-0">
-        <Player compact video={v} onRegenerate={(idx, instructions) => regenerateScene(v.id, idx, instructions)} />
-        <Link href={`/videos/${v.id}`} className="self-start inline-flex items-center gap-1 t-small text-fg2 hover:text-fg">{v.title} <ArrowUpRight size={14} /></Link>
+        <Player compact video={v} onRegenerate={inStudentApp() ? undefined : (idx, instructions) => regenerateScene(v.id, idx, instructions)} />
+        <Link href={workspacePath(`/videos/${v.id}`)} className="self-start inline-flex items-center gap-1 t-small text-fg2 hover:text-fg">{v.title} <ArrowUpRight size={14} /></Link>
       </div>
     );
   }
@@ -79,11 +81,11 @@ function VideoCard({ raw, onDismissDraft }: { raw?: Video; onDismissDraft?: () =
         </div>
       );
     }
-    return <Link href={`/videos/${v.id}`} className="rounded-[10px] border border-blue p-4 text-blue font-medium">Review storyboard and approve render <ArrowUpRight className="inline" size={16} /></Link>;
+    return <Link href={workspacePath(`/videos/${v.id}`)} className="rounded-[10px] border border-blue p-4 text-blue font-medium">Review storyboard and approve render <ArrowUpRight className="inline" size={16} /></Link>;
   }
   if (v.status === "failed") {
     return (
-      <Link href={`/videos/${v.id}`} className="flex items-center gap-3 rounded-[10px] border border-red/40 bg-red/5 p-4 hover:bg-red/10">
+      <Link href={workspacePath(`/videos/${v.id}`)} className="flex items-center gap-3 rounded-[10px] border border-red/40 bg-red/5 p-4 hover:bg-red/10">
         <AlertTriangle className="text-red shrink-0" size={20} />
         <span className="min-w-0 flex-1"><span className="block font-medium">This video hit a problem</span><span className="block t-small text-fg2 truncate">{v.error || "Open it to try again."}</span></span>
         <ArrowUpRight size={16} className="text-fg3" />
@@ -93,7 +95,7 @@ function VideoCard({ raw, onDismissDraft }: { raw?: Video; onDismissDraft?: () =
   const idx = Math.max(0, STAGES.findIndex((s) => s.key === v.stage));
   const pct = Math.round(((idx + (v.stage === "animating" ? v.scenes.filter((s) => s.status === "done").length / Math.max(1, v.scenes.length) : 0.4)) / STAGES.length) * 100);
   return (
-    <Link href={`/videos/${v.id}`} className="block rounded-[10px] border border-subtle bg-surface overflow-hidden hover:border-fg3 transition-colors">
+    <Link href={workspacePath(`/videos/${v.id}`)} className="block rounded-[10px] border border-subtle bg-surface overflow-hidden hover:border-fg3 transition-colors">
       <div className="aspect-video max-h-56 w-full thumb relative grid place-items-center">
         <svg viewBox="0 0 160 90" className="absolute inset-0 w-full h-full opacity-60" aria-hidden>
           <path className="write-path" pathLength={1} d="M10 70 Q50 70 70 40 T150 15" fill="none" stroke="var(--accent-blue)" strokeWidth="1.2" />
@@ -126,10 +128,45 @@ function MessageVideos({ threadId, message }: { threadId: string; message: Messa
   );
 }
 
-/** Things worth asking about this chat's problem(s); shown under an off-topic redirect. */
-function suggestionsFor(count: number): string[] {
-  const s = ["Explain the key step again, more simply", "Why was this method used here?", "What changes if one of the given values changes?", "What mistakes do students usually make here?"];
-  return count > 1 ? [...s.slice(0, 2), `What is the idea behind Q${Math.min(2, count)}?`, s[3]] : s;
+/** Things worth asking next; shown under an off-topic redirect. The first chat turn has nothing to refer back to. */
+function suggestionsFor(thread: Thread): string[] {
+  return thread.messages.some((m) => m.role === "assistant" && m.status === "done" && !m.offTopic)
+    ? ["Explain the key step again, more simply", "Why was this method used here?", "What changes if one of the given values changes?", "What mistakes do students usually make here?"]
+    : ["Why does a ball thrown up slow down?", "What does a derivative really tell us?", "How do plants make food?"];
+}
+
+const AFTER_VIDEO = ["Make it slower and more detailed", "Make a shorter version", "Explain the key step in text"];
+
+/** Pills that fill the composer, so the user can edit before sending. */
+function Suggestions({ items, onSuggest }: { items: string[]; onSuggest?: (text: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {items.map((s) => (
+        <button key={s} type="button" onClick={() => onSuggest?.(s)}
+          className="min-h-9 py-1.5 px-3 rounded-full border border-subtle bg-canvas t-small text-left text-fg2 hover:text-fg hover:border-fg3 flex items-center gap-2 transition-colors">
+          <MessageCircleQuestion size={14} strokeWidth={1.75} className="text-blue shrink-0" aria-hidden />{s}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** "Make a video of this" under a text answer: plans a video and shows it as a card to adjust. */
+function VideoFromAnswer({ threadId, messageId }: { threadId: string; messageId: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const plan = async () => {
+    setBusy(true); setError("");
+    try { await videoFromAnswer(threadId, messageId); } catch (e) { setError(e instanceof Error ? e.message : "I couldn't plan that video right now."); } finally { setBusy(false); }
+  };
+  return (
+    <div>
+      <button type="button" onClick={plan} disabled={busy} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium bg-raised hover:bg-subtle disabled:text-fg2">
+        {busy ? <Loader2 size={15} className="animate-spin text-blue" aria-hidden /> : <Clapperboard size={15} className="text-blue" aria-hidden />}{busy ? "Planning the video…" : "Make a video of this"}
+      </button>
+      {error && <p role="alert" className="mt-2 t-small text-red">{error}</p>}
+    </div>
+  );
 }
 
 function AnswerTurn({ thread, m, onSuggest }: { thread: Thread; m: Message; onSuggest?: (text: string) => void }) {
@@ -150,14 +187,7 @@ function AnswerTurn({ thread, m, onSuggest }: { thread: Thread; m: Message; onSu
             <div className="pt-1 t-small text-fg2 border-l-2 border-subtle pl-3">
               <AnswerMarkdown text={m.text} />
             </div>
-            <div className="flex flex-wrap gap-2">
-              {suggestionsFor(m.problemIds?.length ?? 1).map((s) => (
-                <button key={s} type="button" onClick={() => onSuggest?.(s)}
-                  className="min-h-9 py-1.5 px-3 rounded-full border border-subtle bg-canvas t-small text-fg2 hover:text-fg hover:border-fg3 flex items-center gap-2 transition-colors">
-                  <MessageCircleQuestion size={14} strokeWidth={1.75} className="text-blue shrink-0" aria-hidden />{s}
-                </button>
-              ))}
-            </div>
+            <Suggestions items={suggestionsFor(thread)} onSuggest={onSuggest} />
           </>
         ) : (
           <>
@@ -165,11 +195,8 @@ function AnswerTurn({ thread, m, onSuggest }: { thread: Thread; m: Message; onSu
               {m.text ? <AnswerMarkdown text={m.text} /> : <span className="inline-flex items-center gap-2 text-fg2"><Loader2 size={16} className="animate-spin text-blue" />Thinking…</span>}
               {thinking && m.text && <span className="inline-block w-1.5 h-4 ml-0.5 align-middle bg-blue animate-pulse" aria-hidden />}
             </div>
-            {m.status === "done" && !m.videoIds?.length && (
-              <button onClick={() => videoFromAnswer(thread.id, m.id)} className="self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium bg-raised hover:bg-subtle">
-                <Clapperboard size={15} className="text-blue" />Make a video of this
-              </button>
-            )}
+            {m.status === "done" && !m.videoIds?.length && m.proposal?.status !== "open" && <VideoFromAnswer threadId={thread.id} messageId={m.id} />}
+            {m.proposal && <VideoProposalCard threadId={thread.id} messageId={m.id} proposal={m.proposal} withSummary />}
             {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} />}
           </>
         )}
@@ -197,6 +224,8 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
             <RotateCcw size={15} />Try again
           </button>
         )}
+        {m.proposal && <VideoProposalCard threadId={thread.id} messageId={m.id} proposal={m.proposal} />}
+
         {m.instructions && m.status === "done" && (
           <p className="t-small text-fg2 border-l-2 border-yellow/60 pl-3">Following your note: {m.instructions}</p>
         )}
@@ -221,7 +250,7 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
           </div>
         )}
 
-        {m.status === "done" && shown.length > 0 && (
+        {m.status === "done" && !m.proposal && shown.length > 0 && (
           <div className="flex flex-col gap-2">
             {shown.map((p) => <div key={p.id} className="min-w-0 overflow-x-auto rounded-[10px] bg-surface border border-subtle px-4 py-3"><MathText text={p.text} className="t-small leading-6" previewLines={3} /></div>)}
           </div>
@@ -229,7 +258,7 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
 
         {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} />}
 
-        {m.opts && m.status !== "thinking" && m.status !== "failed" && (
+        {m.opts && !m.kind && m.status !== "thinking" && m.status !== "failed" && (
           <p className="t-caption text-fg3">{({ short: "Quick", medium: "Standard", deep: "Deep dive" })[m.opts.length]} · {m.opts.style} · {narr}</p>
         )}
       </div>
@@ -238,11 +267,15 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
 }
 
 export function ChatThread({ thread, onSuggest }: { thread: Thread; onSuggest?: (text: string) => void }) {
+  const last = thread.messages.at(-1);
+  // Once the latest turn's video is ready, show what can be done with it.
+  const ready = useStore((s) => !!last?.videoIds?.length && s.videos.some((v) => last.videoIds!.includes(v.id) && v.status === "done"));
   return (
     <div className="flex flex-col gap-8">
       {thread.messages.map((m) => (m.role === "user" ? <UserBubble key={m.id} m={m} />
         : m.kind === "answer" ? <AnswerTurn key={m.id} thread={thread} m={m} onSuggest={onSuggest} />
         : <BotTurn key={m.id} thread={thread} m={m} />))}
+      {ready && <Suggestions items={AFTER_VIDEO} onSuggest={onSuggest} />}
     </div>
   );
 }

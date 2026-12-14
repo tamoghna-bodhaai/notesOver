@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 /**
- * The support chat bubble. The provider comes from /api/support/config, so a later swap (Crisp, self-hosted Chatwoot)
- * is a server config change plus one more branch here. Renders nothing itself; the provider's script draws the bubble.
+ * Support chat, opened from "Help & support" in the sidebar. The provider's floating bubble stays hidden until then, so it
+ * never covers the page. The provider comes from /api/support/config, so a later swap (Crisp, self-hosted Chatwoot)
+ * is a server config change plus one more branch here.
  */
 type SupportConfig =
   | { provider: null }
@@ -12,8 +13,11 @@ type SupportConfig =
 
 type TawkApi = {
   visitor?: { name: string; email?: string; hash?: string };
-  customStyle?: unknown;
+  onBeforeLoad?: () => void;
   onLoad?: () => void;
+  onChatMinimized?: () => void;
+  onUnreadCountChanged?: (count: number) => void;
+  maximize?: () => void;
   hideWidget?: () => void;
   showWidget?: () => void;
   logout?: (cb?: (err?: unknown) => void) => void;
@@ -22,20 +26,38 @@ declare global { interface Window { Tawk_API?: TawkApi; Tawk_LoadStart?: Date } 
 
 const SCRIPT_ID = "tawk-embed";
 
-/** `bottomOffset`: px to lift the bubble on phones, above a bottom tab bar or composer. */
-export function SupportWidget({ bottomOffset = 0 }: { bottomOffset?: number }) {
+type SupportState = { ready: boolean; unread: number };
+const OFF: SupportState = { ready: false, unread: 0 };
+let state = OFF;
+const listeners = new Set<() => void>();
+const update = (next: Partial<SupportState>) => { state = { ...state, ...next }; listeners.forEach((l) => l()); };
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+
+/** `ready` once support chat is configured and loaded; `unread` counts replies that arrived while it was closed. */
+export const useSupport = () => useSyncExternalStore(subscribe, () => state, () => OFF);
+
+export function openSupport() {
+  window.Tawk_API?.showWidget?.();
+  window.Tawk_API?.maximize?.();
+  update({ unread: 0 });
+}
+
+/** Loads the support chat for the signed-in shell. Renders nothing. */
+export function SupportWidget() {
   useEffect(() => {
     let live = true;
-    // Already loaded on an earlier page: just show it again.
-    if (document.getElementById(SCRIPT_ID)) { window.Tawk_API?.showWidget?.(); }
-    else {
+    if (!document.getElementById(SCRIPT_ID)) {
       fetch("/api/support/config", { cache: "no-store" })
         .then((r) => (r.ok ? (r.json() as Promise<SupportConfig>) : null))
         .then((cfg) => {
           if (!live || !cfg || cfg.provider !== "tawk" || document.getElementById(SCRIPT_ID)) return;
           const api: TawkApi = (window.Tawk_API = window.Tawk_API || {});
+          const hide = () => window.Tawk_API?.hideWidget?.();
           api.visitor = cfg.visitor;
-          api.customStyle = { visibility: { mobile: { position: "br", xOffset: 12, yOffset: 12 + bottomOffset } } };
+          api.onBeforeLoad = hide;
+          api.onLoad = () => { hide(); update({ ready: true }); };
+          api.onChatMinimized = hide;
+          api.onUnreadCountChanged = (unread) => update({ unread });
           window.Tawk_LoadStart = new Date();
           const s = document.createElement("script");
           s.id = SCRIPT_ID;
@@ -47,9 +69,9 @@ export function SupportWidget({ bottomOffset = 0 }: { bottomOffset?: number }) {
         })
         .catch(() => {});
     }
-    // Leaving the signed-in shell (e.g. classroom mode, admin): hide rather than tear down, so an open chat survives.
+    // Leaving the signed-in shell (e.g. classroom mode, admin): hide rather than tear down, so the conversation survives.
     return () => { live = false; window.Tawk_API?.hideWidget?.(); };
-  }, [bottomOffset]);
+  }, []);
   return null;
 }
 

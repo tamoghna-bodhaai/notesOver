@@ -9,7 +9,7 @@ Clerk verifies Google and phone OTP sign-ins. xplAIn exchanges the Clerk session
 1. Create a Clerk application and configure its production domain. Copy the publishable and secret keys from the same Clerk instance. See [Clerk production setup](https://clerk.com/docs/guides/development/deployment/production).
 2. Enable Google under **SSO connections**. Production requires your Google OAuth client credentials and the Clerk callback URI. See [Clerk Google setup](https://clerk.com/docs/guides/configure/auth-strategies/social-connections/google).
 3. Enable phone sign-up, verification at sign-up, and sign-in with SMS codes. Keep email and phone optional as individual identifiers so Google-only and phone-only accounts can both sign up. Disable email-code and password sign-in for parity with the existing flow. Enable India in the SMS settings and test delivery to a real `+91` number. See [Clerk authentication settings](https://clerk.com/docs/guides/configure/auth-strategies/sign-up-sign-in-options) and [pricing](https://clerk.com/pricing).
-4. Set Clerk's access mode to **Open**. With `SIGNUP_MODE=invite`, xplAIn still checks the verified email or phone against its own invites before creating an app account or issuing a session.
+4. Set Clerk's access mode to **Open**. With `SIGNUP_MODE=open`, anyone who verifies an email or phone can create a teacher or student account. With `SIGNUP_MODE=invite`, xplAIn checks the verified email or phone against its own invites first.
 
 If the app already has Firebase users, import them into Clerk before switching keys. The import sets Clerk's `external_id` to the Firebase UID. On first Clerk sign-in, xplAIn uses that UID to link the existing Postgres account. It can also link an unambiguous legacy account by verified email or phone. Existing Postgres sessions continue to work until they expire or are revoked. See [Clerk's Firebase migration guide](https://clerk.com/docs/guides/development/migrating/firebase).
 
@@ -33,10 +33,11 @@ Railway no longer accepts the legacy `railway/*.json` configuration for new serv
 AUTH_MODE=session
 CLERK_PUBLISHABLE_KEY=<pk_live_...>
 CLERK_SECRET_KEY=<sk_live_...>
-SIGNUP_MODE=invite
+SIGNUP_MODE=open
 PLATFORM_ADMINS=<your Google email>,<+91 your phone>
 APP_ORIGINS=https://<your-domain>
 DEFAULT_MONTHLY_VIDEOS=10
+DEFAULT_STUDENT_MONTHLY_VIDEOS=20
 SENTRY_DSN=<optional>
 DATABASE_URL=${{Postgres.DATABASE_URL}}
 REDIS_URL=${{Redis.REDIS_URL}}
@@ -57,7 +58,9 @@ Scripts and batch solves run on their own queue (`PLAN_CONCURRENCY`, default 10)
 
 1. Open `https://<your-domain>/login` and sign in with an account listed in `PLATFORM_ADMINS`. It becomes a platform admin.
 2. Go to **Admin → Organizations**, create the school, then **Invite** its admin (role Admin) by email or phone.
-3. Invited people sign in with that Google account or number and land in the organization. Nobody else can create an account while `SIGNUP_MODE=invite`.
+3. Invited people sign in with that Google account or number and land in the organization. With `SIGNUP_MODE=invite`, nobody else can create an account.
+
+Deploy the release and its migration before switching an existing service to `SIGNUP_MODE=open`. Every open sign-up can start paid video generation up to its monthly cap.
 
 ## What the admin panel covers
 

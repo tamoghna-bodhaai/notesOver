@@ -9,7 +9,7 @@ import { safePath } from "@/lib/labels";
 /** The teacher's path through the app, in the order they'll do it. */
 const PANELS = [
   { color: "var(--accent-blue)", title: "Start from your syllabus", body: "Pick your board, class and chapter, then choose the topics and subtopics you want in your lesson." },
-  { color: "var(--accent-purple)", title: "Add your worksheet problems", body: "Upload a worksheet, book exercise or photo. Each problem gets its own step-by-step solution video, narrated by a Hindi, Hinglish, Bengali or English narrator." },
+  { color: "var(--accent-purple)", title: "Add your worksheet problems", body: "Upload a worksheet, book exercise or photo. Each problem gets its own step-by-step solution video, narrated by a Hindi, Hinglish, Bengali, Gujarati, Marathi, or Indian English narrator." },
   { color: "var(--accent-yellow)", title: "Teach with it", body: "Present the videos in class, one at a time, or send students a link to watch at home." },
 ];
 

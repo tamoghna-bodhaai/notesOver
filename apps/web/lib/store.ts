@@ -11,11 +11,14 @@
  */
 import { useSyncExternalStore } from "react";
 import { showBloom } from "@/lib/toasts";
+import { inStudentApp, workspacePath } from "./workspace";
 import { clearSourceFiles, deleteSourceFile, getSourceFile, putSourceFile } from "./source-files";
 import { DEFAULT_PRESET, presetById } from "./presets";
 import { normalizeProblemText } from "./problem-text";
 import { figureSourceKind } from "./problem-figures";
-import type { Attachment, Caps, Material, Message, Problem, SendOpts, Settings, Thread, Video, VideoStage, VoicePrompt, VoiceProfile, Scene } from "./types";
+import { localRoute, resolveAction, type Route } from "./chatRouting";
+import { proposalInstructions, type ProposalDraft } from "./videoProposal";
+import type { Attachment, Caps, ExplainMode, Material, Message, Problem, SendOpts, Settings, Thread, Video, VideoProposal, VideoStage, VoicePrompt, VoiceProfile, Scene } from "./types";
 
 type State = {
   materials: Material[];
@@ -493,50 +496,91 @@ function localIntent(text: string, n: number): Intent {
   return { pick, instructions: text, length, style, reply: "", clarify: !pick.length && n > 1 };
 }
 
-const REVISION_WORDS = /\b(?:it|this|that|same|again|shorter|longer|slower|faster|simpler|easier|harder|deeper|differently|redo|repeat|instead|explain more|go slow|hindi|hinglish|bengali|bangla|english|more detail|every step|step by step)\b/i;
-
-type Route = { kind: "ask" | "revise" | "other_problem" | "off_topic"; pick: number[] };
-
-/** What a follow-up in an existing chat wants: a text answer, a changed video, another problem from the sheet, or something off-topic. */
-async function routeFollowUp(text: string, problems: Problem[], current: number, history: { role: string; text: string }[]): Promise<Route> {
+/** What a message wants: a text answer, a changed video, another problem from the sheet, something new, or something off-topic. */
+async function routeMessage(text: string, problems: Problem[], current: number, history: { role: string; text: string }[], mode: ExplainMode, hasVideo: boolean): Promise<Route> {
+  let route: Route | null = null;
   try {
     const res = await fetch("/api/intent", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "route", message: text, problems: problems.map((p) => p.text), current, history }) });
-    if (res.ok) return await res.json();
+      body: JSON.stringify({ mode: "route", message: text, problems: problems.map((p) => p.text), current, history, chatMode: mode, hasVideo }) });
+    if (res.ok) route = await res.json();
   } catch {}
-  // Offline: keywords. Off-topic questions are caught by the answer itself.
-  if (REVISION_WORDS.test(text) && !/\?\s*$/.test(text)) return { kind: "revise", pick: [] };
-  const n = localIntent(text, problems.length).pick;
-  if (/(?:question|problem|q|#)\s*\d+/i.test(text) && n.length) return { kind: "other_problem", pick: n };
-  return { kind: "ask", pick: [] };
+  route ??= localRoute(text, mode, problems.length, hasVideo);
+  // Nothing has been discussed yet, so there is nothing "current" to refer to.
+  return route.about === "current" && !history.length && !problems.length && !hasVideo ? { ...route, about: "new" } : route;
 }
 
 /** Every problem this chat has seen so far (the whole worksheet for an upload), in sheet order. */
 function threadProblems(thread: Thread, beforeIdx = thread.messages.length): Problem[] {
-  const ids = new Set(thread.messages.slice(0, beforeIdx).flatMap((m) => (m.role === "assistant" ? m.problemIds ?? [] : [])));
-  const mats = new Set(state.problems.filter((p) => ids.has(p.id)).map((p) => p.materialId));
-  return state.problems.filter((p) => ids.has(p.id) || mats.has(p.materialId)).slice(0, 20);
+  const before = thread.messages.slice(0, beforeIdx);
+  const ids = new Set(before.flatMap((m) => (m.role === "assistant" ? m.problemIds ?? [] : [])));
+  // In chat mode files are discussed without picking a problem, so count the uploads themselves too.
+  const mats = new Set([...state.problems.filter((p) => ids.has(p.id)).map((p) => p.materialId), ...before.flatMap((m) => m.attachments?.map((a) => a.materialId) ?? [])]);
+  return state.problems.filter((p) => ids.has(p.id) || mats.has(p.materialId)).slice(-20);
+}
+
+/** Videos made in this chat that can still be discussed, oldest first. */
+const threadVideos = (messages: Message[]) => messages.flatMap((m) => m.videoIds ?? []).flatMap((id) => state.videos.filter((v) => v.id === id && v.status !== "failed"));
+
+/** The problem under discussion: the latest video's, else the latest one answered. */
+function currentProblemId(messages: Message[]): string | undefined {
+  const last = messages.filter((m) => m.role === "assistant" && (m.problemIds?.length || m.videoIds?.length)).at(-1);
+  return state.videos.find((v) => v.id === last?.videoIds?.at(-1))?.problemId ?? last?.problemIds?.[0];
+}
+
+/** The conversation as the models see it: text turns plus a short note for each video or proposal. */
+function chatHistory(messages: Message[], max = 16) {
+  return messages.flatMap((m): { role: Message["role"]; text: string }[] => {
+    if (m.role === "user") {
+      const files = m.attachments?.length ? `[Shared: ${m.attachments.map((a) => a.name).join(", ")}]` : "";
+      const text = [files, m.text].filter(Boolean).join(" ");
+      return text ? [{ role: m.role, text }] : [];
+    }
+    if (m.status !== "done" || m.offTopic || !m.text) return [];
+    if (m.kind === "answer") return [{ role: m.role, text: m.text }];
+    const p = m.proposal;
+    return [{ role: m.role, text: p ? `(Video proposal, ${p.status === "open" ? "waiting for the user to confirm" : p.status === "created" ? "video created" : "not created"}: ${p.summary})` : `(Video: ${m.text})` }];
+  }).slice(-max);
+}
+
+/** The latest uploads in a chat whose originals are in this browser, within what one request can carry. */
+async function recentFiles(messages: Message[]): Promise<File[]> {
+  const ids = messages.flatMap((m) => m.attachments?.map((a) => a.materialId) ?? []).reverse().slice(0, 3);
+  const out: File[] = [];
+  let size = 0;
+  for (const id of ids) {
+    const f = await getSourceFile(id);
+    if (!f || size + f.size > 15 * 1024 * 1024) continue;
+    size += f.size;
+    out.unshift(f);
+  }
+  return out;
 }
 
 /** Must match the prefix in app/api/chat/answer/route.ts. */
 const OFF_TOPIC = "[[OFF_TOPIC]]";
 
-function offTopicReply(problems: Problem[], opts: SendOpts): Partial<Message> {
-  const which = problems.length > 1 ? "the questions in this chat" : "the question in this chat";
-  return { status: "done", kind: "answer", offTopic: true, opts, problemIds: problems.map((p) => p.id),
-    text: `I can only help with ${which}. Ask me about a step, the idea behind it, or what changes if a value changes.` };
+function offTopicReply(opts: SendOpts): Partial<Message> {
+  return { status: "done", kind: "answer", offTopic: true, opts, text: "I can help with anything you're teaching or studying. Ask me about a question, a topic or something you've shared here." };
 }
 
-/** Streams a text answer grounded in the chat's problems and their videos into the bot message. */
-async function answerTurn(tid: string, user: Message, botId: string, problems: Problem[], current: number, opts: SendOpts) {
+/** Streams a text answer grounded in what the chat has shared, discussed and made. */
+async function answerTurn(tid: string, user: Message, botId: string, problems: Problem[], current: number, opts: SendOpts, fresh = false) {
   const thread = state.threads.find((t) => t.id === tid)!;
   const userIdx = thread.messages.findIndex((m) => m.id === user.id);
   const before = thread.messages.slice(0, userIdx);
-  const history = before.filter((m) => m.text && (m.role === "user" || (m.kind === "answer" && !m.offTopic))).slice(-8).map((m) => ({ role: m.role, text: m.text }));
-  const videoIds = before.flatMap((m) => m.videoIds ?? []).filter((id) => state.videos.some((v) => v.id === id && v.status !== "failed")).slice(-3);
-  patchMessage(tid, botId, { kind: "answer", offTopic: undefined, text: "", opts, problemIds: [problems[current].id] });
-  const res = await fetch("/api/chat/answer", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: user.text, problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, videoIds, history }) });
+  const history = chatHistory(before);
+  const videoIds = threadVideos(before).map((v) => v.id).slice(-3);
+  const about = fresh ? undefined : problems[current];
+  patchMessage(tid, botId, { kind: "answer", offTopic: undefined, text: "", opts, problemIds: about && [about.id] });
+  const request = JSON.stringify({ message: user.text, problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, videoIds, history });
+  const files = await recentFiles(thread.messages.slice(0, userIdx + 1));
+  let body: string | FormData = request;
+  if (files.length) {
+    body = new FormData();
+    body.set("request", request);
+    for (const f of files) body.append("file", f);
+  }
+  const res = await fetch("/api/chat/answer", { method: "POST", body, headers: typeof body === "string" ? { "Content-Type": "application/json" } : undefined });
   if (!res.ok || !res.body) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.error || "I couldn't answer that right now.");
@@ -557,24 +601,88 @@ async function answerTurn(tid: string, user: Message, botId: string, problems: P
   }
   const text = shown().trim();
   if (!text) throw new Error("I couldn't answer that right now.");
-  if (acc.trimStart().startsWith(OFF_TOPIC)) return patchMessage(tid, botId, { ...offTopicReply(problems, opts), text });
+  if (acc.trimStart().startsWith(OFF_TOPIC)) return patchMessage(tid, botId, { ...offTopicReply(opts), text });
   patchMessage(tid, botId, { status: "done", text });
 }
 
-/** "Make a video of this" on a text answer: a new video of that problem, focused on the teacher's question. */
-export function videoFromAnswer(tid: string, msgId: string) {
+/** Close proposals still waiting in a chat: a newer one replaces them, so only one can be created at a time. */
+function closeProposals(tid: string, exceptId: string) {
+  patchThread(tid, (t) => ({ ...t, messages: t.messages.map((m) => (m.id !== exceptId && m.proposal?.status === "open" ? { ...m, proposal: { ...m.proposal, status: "dismissed" } } : m)) }));
+}
+
+/** Ask for a video plan based on the chat so far. `before` is the conversation the request follows. */
+async function requestProposal(tid: string, message: string, before: Message[], opts: SendOpts, aboutId?: string, refine = true): Promise<{ proposal: VideoProposal; problemIds?: string[] }> {
+  await waitForMaterials(before.flatMap((m) => m.attachments?.map((a) => a.materialId) ?? []), 60_000);
+  const problems = threadProblems({ ...state.threads.find((t) => t.id === tid)!, messages: before });
+  const currentId = aboutId ?? currentProblemId(before);
+  const current = Math.max(0, problems.findIndex((p) => p.id === currentId));
+  const videos = threadVideos(before);
+  const open = refine ? before.filter((m) => m.proposal?.status === "open").at(-1)?.proposal : undefined;
+  const base = videos.filter((v) => v.problemId === currentId).at(-1);
+  // A change starts from the open proposal or the video being changed; a narrator picked in the composer still wins.
+  const chosen = resolveNarrator(opts.narrator);
+  const narrator = chosen !== resolveNarrator(state.settings.narrator) ? chosen : open?.narrator ?? base?.narrator ?? chosen;
+  const settings = { length: open?.length ?? base?.length ?? opts.length, style: open?.style ?? base?.style ?? opts.style, narrator: resolveNarrator(narrator) };
+  const res = await fetch("/api/chat/propose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+    message, history: chatHistory(before), problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, videoIds: videos.map((v) => v.id).slice(-3), settings,
+    openProposal: open && { title: open.title, problem: open.problemId ? problems.findIndex((p) => p.id === open.problemId) + 1 || undefined : undefined, problemText: open.problemText, instructions: open.instructions, suggestions: open.suggestions.map(({ label, instruction, on }) => ({ label, instruction, on })) },
+  }) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "I couldn't plan that video right now.");
+  const { problemIndex, ...draft } = data as ProposalDraft;
+  const problemId = problemIndex === null ? undefined : problems[problemIndex]?.id;
+  return {
+    proposal: { ...draft, problemId, baseVideoId: problemId && videos.filter((v) => v.problemId === problemId).at(-1)?.id, status: "open" },
+    problemIds: problemId ? [problemId] : undefined,
+  };
+}
+
+/** Replies with a video the user can adjust before anything is made. */
+async function proposeTurn(tid: string, user: Message, botId: string, opts: SendOpts, aboutId?: string) {
+  const messages = state.threads.find((t) => t.id === tid)!.messages;
+  patchMessage(tid, botId, { kind: "proposal", text: "Planning the video…", opts });
+  const { proposal, problemIds } = await requestProposal(tid, user.text, messages.slice(0, messages.findIndex((m) => m.id === user.id)), opts, aboutId);
+  closeProposals(tid, botId);
+  patchMessage(tid, botId, { status: "done", text: proposal.summary, proposal, problemIds });
+}
+
+/** "Make a video of this" on a text answer: offers a video of what was just discussed, under that answer. */
+export async function videoFromAnswer(tid: string, msgId: string) {
   const t = state.threads.find((x) => x.id === tid);
   const i = t?.messages.findIndex((m) => m.id === msgId) ?? -1;
   const m = t?.messages[i];
-  const problemId = m?.problemIds?.[0];
-  if (!t || !m || !problemId || m.videoIds?.length) return;
-  const question = t.messages.slice(0, i).filter((x) => x.role === "user").at(-1)?.text ?? "";
-  const length = m.opts?.length ?? state.settings.length ?? "medium";
-  const style = m.opts?.style ?? state.settings.style ?? "intuitive";
-  if (state.settings.notifications) void requestNotifications();
-  const vid = createVideo(problemId, length, style, resolveNarrator(m.opts?.narrator ?? state.settings.narrator), question ? `Focus on the teacher's question: ${question.slice(0, 600)}` : undefined);
-  patchMessage(tid, msgId, { videoIds: [vid] });
+  if (!t || !m || m.videoIds?.length || m.proposal?.status === "open") return;
+  const opts = m.opts ?? { length: state.settings.length ?? "medium", style: state.settings.style ?? "intuitive", narrator: resolveNarrator(state.settings.narrator) };
+  const { proposal } = await requestProposal(tid, "Make a video of your last answer, focused on the question I asked.", t.messages.slice(0, i + 1), opts, m.problemIds?.[0], false);
+  closeProposals(tid, msgId);
+  patchMessage(tid, msgId, { proposal });
 }
+
+export function updateProposal(tid: string, msgId: string, patch: Partial<VideoProposal>) {
+  const p = state.threads.find((t) => t.id === tid)?.messages.find((m) => m.id === msgId)?.proposal;
+  if (p?.status === "open") patchMessage(tid, msgId, { proposal: { ...p, ...patch } });
+}
+
+/** The user confirmed a proposal: start the video. An idea that only came up in conversation becomes a problem first. */
+export function createFromProposal(tid: string, msgId: string) {
+  const p = state.threads.find((t) => t.id === tid)?.messages.find((m) => m.id === msgId)?.proposal;
+  if (p?.status !== "open") return;
+  let problemId = p.problemId && state.problems.some((x) => x.id === p.problemId) ? p.problemId : undefined;
+  if (!problemId) {
+    if (!p.problemText) throw new Error("The question for this video was deleted. Ask for the video again.");
+    const materialId = uid(), text = normalizeProblemText(p.problemText);
+    problemId = uid();
+    const problem: Problem = { id: problemId, materialId, text, tags: inferTags(text) };
+    putSourceFile(materialId, new File([text], "pasted.txt", { type: "text/plain" }));
+    set((s) => ({ ...s, problems: [...s.problems, problem], materials: [{ id: materialId, name: p.title, kind: "text", pasted: true, createdAt: Date.now(), status: "ready", problemIds: [problem.id] }, ...s.materials] }));
+  }
+  if (state.settings.notifications) void requestNotifications();
+  const vid = createVideo(problemId, p.length, p.style, p.narrator, proposalInstructions(p) || undefined);
+  patchMessage(tid, msgId, { videoIds: [vid], problemIds: [problemId], proposal: { ...p, problemId, status: "created" } });
+}
+
+/** Switch a chat between replying in text and making videos. Nothing already in the chat changes. */
+export function setThreadMode(id: string, mode: ExplainMode) { patchThread(id, (t) => ({ ...t, mode })); }
 
 async function routeIntent(text: string, problems: Problem[]): Promise<Intent> {
   try {
@@ -626,17 +734,17 @@ function nameThread(tid: string, problemIds: string[]) {
   patchThread(tid, (x) => ({ ...x, title }));
 }
 
-/** Sends a chat message: reads any attached files, works out which problem(s) and how, then starts the videos. Returns the thread id. */
+/** Sends a chat message, then replies in text, offers a video or starts one, whichever it asks for. Returns the thread id. */
 /** `title` names a new chat (e.g. the syllabus topic); otherwise it comes from the question or the first file. */
 export function sendMessage(threadId: string | null, text: string, files: File[], opts: SendOpts, title?: string): string {
   const tid = threadId ?? uid();
   const attachments: Attachment[] = files.map((f) => ({ name: f.name, kind: guessKind(f.name), materialId: uploadMaterial(f) }));
   const user: Message = { id: uid(), role: "user", text, createdAt: Date.now(), attachments };
   const bot: Message = { id: uid(), role: "assistant", text: files.length ? `Reading ${files.length === 1 ? files[0].name : `${files.length} files`}…` : "Thinking…", createdAt: Date.now(), status: "thinking", opts };
-  if (threadId) patchThread(tid, (t) => ({ ...t, messages: [...t.messages, user, bot] }));
+  if (threadId) patchThread(tid, (t) => ({ ...t, ...(opts.mode && { mode: opts.mode }), messages: [...t.messages, user, bot] }));
   else {
     const name = title?.trim() || (text.trim() ? problemTitle(text, 60) : files[0]?.name) || "New chat";
-    set((s) => ({ ...s, threads: [{ id: tid, title: name, createdAt: Date.now(), messages: [user, bot] }, ...s.threads] }));
+    set((s) => ({ ...s, threads: [{ id: tid, title: name, createdAt: Date.now(), mode: opts.mode, messages: [user, bot] }, ...s.threads] }));
   }
   // Depth and style carry over from the last request; the narrator is a per-video override of the default set on /voice.
   updateSettings({ length: opts.length, style: opts.style });
@@ -652,7 +760,7 @@ export function retryTurn(tid: string, botId: string) {
   const bot = t?.messages[i];
   if (!user || user.role !== "user" || !bot) return;
   const opts = bot.opts ?? { length: state.settings.length ?? "medium", style: state.settings.style ?? "intuitive", narrator: resolveNarrator(state.settings.narrator) };
-  patchMessage(tid, botId, { status: "thinking", text: "Trying again…", problemIds: undefined, kind: undefined, offTopic: undefined });
+  patchMessage(tid, botId, { status: "thinking", text: "Trying again…", problemIds: undefined, kind: undefined, offTopic: undefined, proposal: undefined });
   void (async () => {
     for (const a of user.attachments ?? []) {
       const m = state.materials.find((x) => x.id === a.materialId);
@@ -670,30 +778,25 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
       const thread = state.threads.find((t) => t.id === tid)!;
       const materialIds = attachments.map((a) => a.materialId);
       const userIdx = thread.messages.findIndex((m) => m.id === user.id);
-      const previousTurn = thread.messages.slice(0, userIdx).filter((m) => m.role === "assistant" && m.problemIds?.length).at(-1);
-      const priorIds = previousTurn?.problemIds ?? [];
-      const priorMaterials = new Set(state.problems.filter((p) => priorIds.includes(p.id)).map((p) => p.materialId));
-      // A numbered follow-up can refer to another question in the same worksheet.
-      const numbered = /(?:question|problem|q|#)\s*\d+/i.test(text);
-      const lastVideoId = previousTurn?.videoIds?.at(-1);
-      const lastProblem = state.videos.find((v) => v.id === lastVideoId)?.problemId;
-      const previousProblems = numbered
-        ? state.problems.filter((p) => priorMaterials.has(p.materialId))
-        : (lastProblem ? [lastProblem] : priorIds).flatMap((id) => state.problems.filter((p) => p.id === id));
-      // A follow-up in a chat that already has problems: answer it, change the video, switch problem, or redirect.
+      const before = thread.messages.slice(0, userIdx);
+      const mode = opts.mode ?? "video";
       const sheet = threadProblems(thread, userIdx);
-      let route: Route | null = null;
-      if (!materialIds.length && sheet.length) {
-        const current = Math.max(0, sheet.findIndex((p) => p.id === (lastProblem ?? priorIds[0])));
-        const history = thread.messages.slice(0, userIdx).filter((m) => m.text && (m.role === "user" || m.kind === "answer")).slice(-4).map((m) => ({ role: m.role, text: m.text }));
-        route = await routeFollowUp(text, sheet, current, history);
-        if (route.kind === "ask") return await answerTurn(tid, user, bot.id, sheet, current, opts);
-        if (route.kind === "off_topic") return patchMessage(tid, bot.id, offTopicReply(sheet, opts));
-        if (route.kind === "other_problem") previousProblems.splice(0, previousProblems.length, ...sheet);
+      const current = Math.max(0, sheet.findIndex((p) => p.id === currentProblemId(before)));
+      // Files alone, and syllabus topics, don't say what they want: the mode decides.
+      const route: Route = text && !opts.studyText
+        ? await routeMessage(text, sheet, current, chatHistory(before, 4), mode, threadVideos(before).length > 0)
+        : { about: "new", want: "auto", pick: [] };
+      const action = resolveAction(route, mode, attachments.length > 0);
+      const named = route.about === "listed" ? route.pick[0] : undefined;
+      if (action === "redirect") return patchMessage(tid, bot.id, offTopicReply(opts));
+      if (action === "answer") {
+        await answerTurn(tid, user, bot.id, sheet, named ?? current, opts, attachments.length > 0 || route.about === "new");
+        // Chats started from a file take the question's name once it has been read.
+        if (materialIds.length) void waitForMaterials(materialIds).then(() => nameThread(tid, state.problems.filter((p) => materialIds.includes(p.materialId)).map((p) => p.id)));
+        return;
       }
-      const switching = route?.kind === "other_problem" || numbered;
-      const isRevision = route ? route.kind === "revise" : !materialIds.length && !numbered && previousProblems.length > 0 && REVISION_WORDS.test(text);
-      if (!materialIds.length && (!previousProblems.length || (!switching && !isRevision))) {
+      if (action === "propose") return await proposeTurn(tid, user, bot.id, opts, named === undefined ? undefined : sheet[named]?.id);
+      if (action === "extract" && !materialIds.length) {
         // On a retry, reuse the question material the first attempt made instead of adding a copy.
         const name = text.slice(0, 60) || "Question";
         const earlier = state.materials.find((m) => m.pasted && m.name === name && m.studyText === opts.studyText && m.createdAt >= user.createdAt && m.status !== "failed");
@@ -705,25 +808,25 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
         const details = unavailable.map((m) => m ? m.name + " — " + (m.error || "extraction did not finish") : "Material unavailable").join("\n");
         return patchMessage(tid, bot.id, { status: "failed", text: "I couldn't read everything you attached. Tap Try again, or open the file to fix it.\n" + details });
       }
-      const pool = materialIds.length ? materialIds.flatMap((id) => state.problems.filter((p) => p.materialId === id)) : previousProblems;
+      const pool = materialIds.length ? materialIds.flatMap((id) => state.problems.filter((p) => p.materialId === id)) : sheet;
       if (!pool.length) {
         const err = materialIds.map((id) => state.materials.find((m) => m.id === id)?.error).find(Boolean);
         return patchMessage(tid, bot.id, { status: "failed", text: err ?? "I couldn't find any problems there. Try a clearer photo, a PDF, or paste the question." });
       }
-      // Follow-ups ("make it shorter") get the earlier request as context.
-      // Only earlier video requests count; questions answered in text (or redirected) are not video instructions.
-      const prior = thread.messages.slice(0, userIdx).filter((m, i, all) => m.role === "user" && m.text && all[i + 1]?.kind !== "answer").map((m) => m.text).slice(-2);
+      // Earlier video requests carry over ("now do Q5" keeps "show every step"); questions answered in text don't.
+      const prior = before.filter((m, i, all) => m.role === "user" && m.text && !all[i + 1]?.kind).map((m) => m.text).slice(-2);
       nameThread(tid, pool.map((p) => p.id));
       patchMessage(tid, bot.id, { text: `Found ${pool.length} problem${pool.length === 1 ? "" : "s"}. Working out what you need…` });
       const intent = await routeIntent(prior.length ? `Earlier: ${prior.join(" / ")}\nNow: ${text}` : text, pool);
       const length = intent.length ?? opts.length;
       const style = intent.style ?? opts.style;
       const final = { ...opts, length, style };
-      if (materialIds.length || intent.clarify || !intent.pick.length) {
+      const pick = action === "switch" && route.pick.length ? route.pick : intent.pick;
+      if (materialIds.length || !pick.length) {
         return patchMessage(tid, bot.id, { status: "pick", problemIds: pool.map((p) => p.id), opts: final, instructions: intent.instructions,
           text: materialIds.length ? "Review the extracted questions and answers, then choose which to explain." : intent.reply || `I found ${pool.length} problems. Which one should I explain?` });
       }
-      const picked = intent.pick.map((i) => pool[i]).filter(Boolean);
+      const picked = pick.map((i) => pool[i]).filter(Boolean);
       const t0 = state.threads.find((t) => t.id === tid);
       if (t0 && / \(\+\d+ more\)$/.test(t0.title)) patchThread(tid, (x) => ({ ...x, title: "New chat" }));
       nameThread(tid, picked.map((p) => p.id));
@@ -833,7 +936,8 @@ export function createVideo(problemId: string, length: Video["length"], style: V
   const scenes = makeScenes(p, length);
   const total = Object.values(STAGE_SECS).reduce((a, b) => a + b, 0) + scenes.length * SCENE_SECS;
   const title = stripMath(p.text, "…").replace(/\s+/g, " ").slice(0, 60);
-  const server = canRender(state.caps, narrator);
+  // Students never get the offline placeholder video: the server makes it, or says why it can't.
+  const server = inStudentApp() || canRender(state.caps, narrator);
   const v: Video = server
     ? { id, problemId, title, createdAt: Date.now(), status: "running", stage: "planning", subStatus: "Choosing visuals and pacing", length, style, scenes, startedAt: Date.now(), etaSeconds: 60 + scenes.length * 50, mode: "server", narrator, instructions }
     : { id, problemId, title, createdAt: Date.now(), status: "running", stage: "understanding", length, style, scenes, startedAt: Date.now(), etaSeconds: total, narrator, instructions };
@@ -905,12 +1009,12 @@ async function pollServerVideos() {
         ...(d.title ? { title: d.title } : {}),
         ...(d.scenes?.length ? { scenes: d.scenes } : {}),
       });
-      if (d.status === "done") notify("Your video is ready", d.title || v.title, `/videos/${v.id}`);
-      if (d.status === "failed") notify("A video hit a problem", d.error || v.title, `/videos/${v.id}`);
-      if ((d.status === "done" || d.status === "failed") && location.pathname !== `/videos/${v.id}`) {
+      if (d.status === "done") notify("Your video is ready", d.title || v.title, workspacePath(`/videos/${v.id}`));
+      if (d.status === "failed") notify("A video hit a problem", d.error || v.title, workspacePath(`/videos/${v.id}`));
+      if ((d.status === "done" || d.status === "failed") && location.pathname !== workspacePath(`/videos/${v.id}`)) {
         showBloom(d.status === "done"
-          ? { kind: "ready", title: `${d.title || v.title} is ready`, detail: "Video", href: `/videos/${v.id}`, videoIds: [v.id] }
-          : { kind: "failed", title: `“${d.title || v.title}” stopped`, detail: d.error || "Open it to try again.", href: `/videos/${v.id}`, videoIds: [v.id] });
+          ? { kind: "ready", title: `${d.title || v.title} is ready`, detail: "Video", href: workspacePath(`/videos/${v.id}`), videoIds: [v.id] }
+          : { kind: "failed", title: `“${d.title || v.title}” stopped`, detail: d.error || "Open it to try again.", href: workspacePath(`/videos/${v.id}`), videoIds: [v.id] });
       }
     } catch {
       missingVideoPolls.delete(v.id);

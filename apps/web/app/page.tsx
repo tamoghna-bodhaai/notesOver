@@ -24,7 +24,7 @@ import "./welcome.css";
 export const metadata: Metadata = {
   title: { absolute: "xplAIn — On-demand video lessons with live AI tutor" },
   description:
-    "Turn any CBSE or ICSE / ISC chapter or worksheet into an animated, step-by-step video lesson, explained in Hindi, Hinglish, Bengali or English, with a live AI voice tutor for students.",
+    "Turn any CBSE or ICSE / ISC chapter or worksheet into an animated, step-by-step video lesson, explained in Hindi, Hinglish, Bengali, Gujarati, Marathi, or Indian English, with a live AI voice tutor for students.",
 };
 
 /** Real chapter titles from packages/curriculum (CBSE classes 11–12). */
@@ -45,7 +45,7 @@ const CHAPTERS: [subject: "phy" | "chem" | "math" | "bio", title: string][] = [
 
 const FEATURES = [
   { icon: LineChart, title: "Step-by-step animation", body: "Equations, graphs and diagrams appear in the order you’d write them." },
-  { icon: Languages, title: "Narrated in their language", body: "Hindi, Hinglish, Bengali or Indian English — pick per lesson." },
+  { icon: Languages, title: "Narrated in their language", body: "Choose Hindi, Hinglish, Bengali, Gujarati, Marathi, or Indian English for each lesson." },
   { icon: MonitorPlay, title: "Classroom present mode", body: "Go through problems one at a time on the projector, pausing to discuss." },
   { icon: Users, title: "Links for homework", body: "Students open a share link on any phone. No sign-up, no app." },
   { icon: Mic, title: "Live AI voice tutor", body: "Students pause and ask out loud; the tutor answers about the step on screen." },
@@ -55,7 +55,7 @@ const FEATURES = [
 const FAQS = [
   { q: "Which boards and classes does it cover?", a: "CBSE and CISCE (ICSE and ISC) syllabi for classes 9 to 12. You can also upload any worksheet or textbook exercise, whatever its source." },
   { q: "Do my students need an account?", a: "No. You share a link and students watch on any phone or laptop, in class or at home." },
-  { q: "Which languages can the narration use?", a: "Hindi, Hinglish, Bengali and Indian English. You choose the narrator for each lesson." },
+  { q: "Which languages can the narration use?", a: "Hindi, Hinglish, Bengali, Gujarati, Marathi, and Indian English. You choose the narrator for each lesson." },
   { q: "Can I check a video before showing it?", a: "Yes. You review the extracted problems and the step-by-step solution before the video is made, and can edit anything that looks off." },
 ];
 

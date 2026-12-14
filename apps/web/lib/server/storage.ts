@@ -39,6 +39,8 @@ export const keys = {
   jobVoice: (uid: string, vid: string) => `users/${uid}/videos/${vid}/voice.mp3`,
   introSource: (uid: string, vid: string) => `users/${uid}/videos/${vid}/intro-source`,
   worksheet: (uid: string, hash: string, ext: string) => `users/${uid}/exports/${hash}.${ext}`,
+  corpusDir: (uid: string, corpusId: string) => `users/${uid}/corpora/${corpusId}/`,
+  corpusFile: (uid: string, corpusId: string, fileId: string) => `users/${uid}/corpora/${corpusId}/${fileId}`,
   preset: (file: string) => `shared/presets/${file}`,
 };
 

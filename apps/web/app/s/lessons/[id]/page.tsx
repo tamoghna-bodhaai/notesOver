@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { MarkSeen } from "./MarkSeen";
 import { SharedPlayer } from "@/app/l/[token]/SharedPlayer";
 import { boardLabel, subjectLabel } from "@/lib/labels";
 import { sharedLesson } from "@/lib/server/lessons";
@@ -16,7 +17,8 @@ export default async function StudentLesson({ params, searchParams }: { params: 
   if (!l) notFound();
   return (
     <div>
-      <Link href="/s" className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg"><ArrowLeft size={16} aria-hidden />My lessons</Link>
+      <MarkSeen lessonId={l.id} />
+      <Link href="/s/lessons" className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg"><ArrowLeft size={16} aria-hidden />My lessons</Link>
       <p className="mt-3 t-small text-fg2">{boardLabel(l.board)} Class {l.grade} · {subjectLabel(l.subject)} · {l.chapterName}</p>
       {l.steps.length
         ? <SharedPlayer key={token} token={token} title={l.title} steps={l.steps} hasTutor={l.hasTutor} initialStep={typeof step === "string" ? step : undefined} />

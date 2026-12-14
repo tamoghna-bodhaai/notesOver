@@ -1,4 +1,4 @@
-import { withUser } from "@/lib/server/auth";
+import { withTeacher } from "@/lib/server/auth";
 import { rateLimit } from "@/lib/server/queue";
 import { errorResponse } from "@/lib/server/openrouter";
 import { generateScript } from "@/lib/server/script";
@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 
 /** POST /api/script — {problem, answer?, length, style} → {title, scenes[]} (plan + script stages). */
-export const POST = withUser(async (req, user) => {
+export const POST = withTeacher(async (req, user) => {
   if (!usageLimitExemption(user.platformRole) && !(await rateLimit(user.id, "script", 30, 3600))) return Response.json({ error: "Too many requests this hour. Try again later." }, { status: 429 });
   try {
     const { problem, answer, solution, length, style, language, instructions } = await req.json();

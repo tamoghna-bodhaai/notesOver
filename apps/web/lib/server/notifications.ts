@@ -7,8 +7,10 @@
  */
 import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { db, schema } from "./db";
+import { STUDENT_HOME } from "../studentLinks";
 
-export type NotificationKind = "video_ready" | "video_failed" | "video_resumed";
+export type NotificationKind = "video_ready" | "video_failed" | "video_resumed" | PeopleNotificationKind;
+export type PeopleNotificationKind = "enrollment_request" | "enrollment_accepted" | "lesson_assigned" | "exercise_published";
 export type AnnouncementKind = "update" | "feature" | "maintenance" | "important";
 export type InboxItem = {
   /** "n:<id>" for a notification, "a:<id>" for an announcement. */
@@ -37,16 +39,23 @@ export async function videoTitle(userId: string, videoId: string) {
 }
 
 /** Record a video outcome for the user. `delivered` skips the popup (inbox only). */
-export async function notifyVideo(userId: string, videoId: string, kind: NotificationKind, opts: { error?: string | null; delivered?: boolean } = {}) {
+export async function notifyVideo(userId: string, videoId: string, kind: "video_ready" | "video_failed" | "video_resumed", opts: { error?: string | null; delivered?: boolean } = {}) {
   const name = await videoTitle(userId, videoId);
   const text = {
     video_ready: { title: `“${name}” is ready`, body: "Your video finished generating." },
     video_failed: { title: `“${name}” stopped`, body: opts.error ? short(opts.error, 200) : "Open it to try again." },
     video_resumed: { title: `We're retrying “${name}”`, body: "An admin restarted this video. You'll get a notification when it's ready. It doesn't use a credit." },
   }[kind];
+  const [u] = await db().select({ role: schema.users.role }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
   await db().insert(schema.notifications).values({
-    userId, videoId, kind, ...text, href: `/videos/${videoId}`, deliveredAt: opts.delivered ? new Date() : null,
+    userId, videoId, kind, ...text, href: `${u?.role === "student" ? STUDENT_HOME : ""}/videos/${videoId}`, deliveredAt: opts.delivered ? new Date() : null,
   });
+}
+
+/** Something between a teacher and a student (a request, an assignment). One row per person, shown in their bell. */
+export async function notifyPeople(userIds: string[], n: { kind: PeopleNotificationKind; title: string; body?: string; href: string }) {
+  if (!userIds.length) return;
+  await db().insert(schema.notifications).values(userIds.map((userId) => ({ userId, kind: n.kind, title: short(n.title, 120), body: n.body, href: n.href })));
 }
 
 /** Announcements this user should see right now: live, and addressed to everyone, one of their orgs, or them. */

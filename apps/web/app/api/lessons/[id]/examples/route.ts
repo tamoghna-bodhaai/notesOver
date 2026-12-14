@@ -1,4 +1,4 @@
-import { withUser } from "@/lib/server/auth";
+import { withTeacher } from "@/lib/server/auth";
 import { exerciseCountsSchema } from "@/lib/exerciseDraft";
 import { DEFAULT_WORKED_EXAMPLE_COUNTS, MAX_EXERCISE_QUESTIONS } from "@/lib/exerciseSettings";
 import { handle } from "@/lib/server/lessonRoute";
@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 type Context = { params: Promise<{ id: string }> };
 
-export const POST = withUser<Context>(async (req, user, { params }) => {
+export const POST = withTeacher<Context>(async (req, user, { params }) => {
   const { id } = await params;
   const body = await req.json().catch(() => null);
   return handle(async () => {

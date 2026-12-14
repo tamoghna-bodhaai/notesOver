@@ -1,4 +1,4 @@
-import { withUser } from "@/lib/server/auth";
+import { withTeacher } from "@/lib/server/auth";
 import { getExport } from "@/lib/server/exports";
 import { LessonError } from "@/lib/server/lessons";
 import * as storage from "@/lib/server/storage";
@@ -12,7 +12,7 @@ const TYPES: Record<string, string> = {
 };
 
 /** GET /api/exports/:id/file: the finished file. ?inline=1 shows a PDF in the preview frame; otherwise it downloads. */
-export const GET = withUser<{ params: Promise<{ id: string }> }>(async (req, user, { params }) => {
+export const GET = withTeacher<{ params: Promise<{ id: string }> }>(async (req, user, { params }) => {
   const { id } = await params;
   try {
     const ex = await getExport(user.id, id);

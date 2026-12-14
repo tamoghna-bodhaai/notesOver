@@ -1,9 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, Pause, Loader2, Check } from "lucide-react";
-import { PRESETS, type VoicePreset } from "@/lib/presets";
-
-const LANG_ORDER = ["hinglish", "hindi", "bengali", "en-IN"] as const;
+import { PRESETS, SAMPLE_LANGUAGE_TAGS, SCRIPT_LANGUAGES, type VoicePreset } from "@/lib/presets";
 
 const BARS = 36;
 
@@ -58,7 +56,7 @@ export function PresetPicker({ value, onChange }: { value?: string; onChange: (i
 
   return (
     <div className="flex flex-col gap-5">
-      {LANG_ORDER.map((lang) => {
+      {SCRIPT_LANGUAGES.map((lang) => {
         const group = PRESETS.filter((p) => p.language === lang);
         return (
           <section key={lang} aria-label={group[0].languageLabel}>
@@ -120,7 +118,7 @@ function Swatch({ preset: p, selected, playing, loading, progress, time, onPlay,
               {loading ? "Loading…" : time ? `${clock(time.t)} / ${clock(time.d)}` : ""}
             </span>
           </div>
-          <p lang={p.language === "en-IN" ? "en-IN" : p.language === "bengali" ? "bn" : "hi"}
+          <p lang={SAMPLE_LANGUAGE_TAGS[p.language]}
             className="mt-3 t-small italic leading-relaxed text-[#f8faf5]">&ldquo;{p.sample}&rdquo;</p>
         </div>
       )}
@@ -135,7 +133,7 @@ export function NarratorSelect({ value, onChange, cloneReady, canClone = false }
       <span className="t-small font-medium">Narrator</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="h-11 rounded-[8px] bg-raised border border-subtle px-3 t-small">
         {canClone && <option value="clone">{cloneReady ? "My voice" : "My voice (not set up yet)"}</option>}
-        {LANG_ORDER.map((lang) => {
+        {SCRIPT_LANGUAGES.map((lang) => {
           const group = PRESETS.filter((p) => p.language === lang);
           return (
             <optgroup key={lang} label={group[0].languageLabel}>

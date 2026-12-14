@@ -36,7 +36,7 @@ export async function prepareDemoAccount(email: string) {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${SCHOOL_ID}, 0))`);
     const { users, organizations, orgMembers, invites } = schema;
     await tx.insert(users).values(accounts.map((account) => ({
-      email: account.email, name: account.label, authProvider: "dev", authSubject: account.email,
+      email: account.email, name: account.label, authProvider: "dev", authSubject: account.email, board: "cbse", grades: [9], profileCompletedAt: new Date(),
     }))).onConflictDoUpdate({
       target: users.email,
       set: { name: sql`excluded.name` },
@@ -76,6 +76,7 @@ export async function prepareDemoAccount(email: string) {
       await tx.update(users).set({ inviteLessonId: lessonId }).where(eq(users.id, student.id));
     }
     await tx.insert(schema.studentLessons).values({ studentId: student.id, lessonId, source: "demo" }).onConflictDoNothing();
+    await tx.insert(schema.enrollments).values({ teacherId: teacher.id, studentId: student.id, status: "active", respondedAt: new Date() }).onConflictDoNothing();
     if (email === admin.email) return "/admin";
     if (email === teacher.email) return `/lessons/${lessonId}`;
     return "/s";
