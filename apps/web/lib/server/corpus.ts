@@ -104,7 +104,8 @@ export async function getCorpus(userId: string, id: string): Promise<CorpusDetai
   const views = files.map(fileView);
   return {
     ...summary(row, views, userId, owner?.name ?? null), files: views, sections,
-    style: row.style, styleDetected: row.styleDetected, styleStatus: row.styleStatus as CorpusDetail["styleStatus"], lessons: used?.n ?? 0, school: school?.name ?? null,
+    style: corpusStyleSchema.parse(row.style), styleDetected: row.styleDetected && corpusStyleSchema.parse(row.styleDetected),
+    styleStatus: row.styleStatus as CorpusDetail["styleStatus"], lessons: used?.n ?? 0, school: school?.name ?? null,
   };
 }
 

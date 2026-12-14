@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { eq, inArray } from "drizzle-orm";
-import { EMPTY_STYLE, mergeStyle } from "../corpus";
+import { corpusStyleSchema, EMPTY_STYLE, mergeStyle } from "../corpus";
 import { cleanSections, joinContinued, textPages } from "./corpusReader";
 import { getCorpus, lessonCorpus, listCorpora, parseSource, sourceKey, updateCorpus } from "./corpus";
 import { db, schema } from "./db";
@@ -79,6 +79,20 @@ test("a new reading replaces only the style the teacher left alone", () => {
   const before = { ...EMPTY_STYLE, tone: "old tone", order: "old order" };
   const merged = mergeStyle({ ...before, tone: "mine", notes: "Use SI units" }, before, { ...EMPTY_STYLE, tone: "new tone", order: "new order" });
   assert.deepEqual([merged.tone, merged.order, merged.notes], ["mine", "new order", "Use SI units"]);
+});
+
+test("saved textbook styles recover legacy math delimiters without changing the formulas", () => {
+  const escape = "\x1b";
+  const legacy = `Use ${escape}(a,b)${escape}, ${escape}A\\times B${escape} and ${escape}\\mathbb{R}${escape}.`;
+  const notation = String.raw`Use $(a,b)$, $A\times B$ and $\mathbb{R}$.`;
+  const notes = String.raw`Write $f:X\to Y$ on its own line.`;
+  const previous = corpusStyleSchema.parse({ notation: legacy });
+  const current = corpusStyleSchema.parse({ notation: legacy, notes });
+  assert.equal(current.notation, notation);
+  assert.equal(current.notes, notes);
+  assert.deepEqual(corpusStyleSchema.parse(current), current);
+  const detected = { ...EMPTY_STYLE, notation: String.raw`Use $A\subseteq B$.` };
+  assert.deepEqual(mergeStyle(current, previous, detected), { ...detected, notes });
 });
 
 test("a topic the material doesn't cover gets its style without pages", () => {

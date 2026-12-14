@@ -26,7 +26,7 @@ export default async function AdminOverview() {
   const month = new Date().toLocaleDateString("en-IN", { month: "long", timeZone: "Asia/Kolkata" });
   const failRate = o.month.videos ? Math.round((o.month.failed / o.month.videos) * 100) : 0;
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <header>
         <h1 className="t-h1">Overview</h1>
         <p className="t-small text-fg2 mt-1 flex flex-wrap items-center gap-x-3">{scope.platform ? "Every account on this deployment." : "Members of the organizations you administer."} Times are India time.<LiveRefresh seconds={20} /></p>
@@ -34,7 +34,7 @@ export default async function AdminOverview() {
 
       {failed.total > 0 && (
         <section aria-labelledby="failed-h" className="bg-surface border border-red/40 rounded-[10px] elev-1">
-          <header className="flex flex-wrap items-center gap-2 px-4 h-12 border-b border-subtle">
+          <header className="flex flex-wrap items-center gap-2 px-4 py-2 min-h-12 border-b border-subtle">
             <AlertTriangle size={16} className="text-red" aria-hidden />
             <h2 id="failed-h" className="t-small font-medium">{failed.total} {failed.total === 1 ? "video needs" : "videos need"} attention</h2>
             <span className="t-caption text-fg3">Failed or stuck in the last 30 days. Resuming doesn&apos;t use the teacher&apos;s credits, and they&apos;re notified when it&apos;s ready.</span>
@@ -49,7 +49,7 @@ export default async function AdminOverview() {
                     <Link href={`/admin/users/${a.userId}`} className="hover:underline">{who(a.user)}</Link>
                     <span>{a.stuck ? `stuck while ${a.state}` : "failed"} {ago(a.updatedAt).toLowerCase()}</span>
                   </p>
-                  {a.error && <p className="t-caption text-red truncate font-mono" title={a.error}>{a.error}</p>}
+                  {a.error && <p className="t-caption text-red [overflow-wrap:anywhere] font-mono" title={a.error}>{a.error}</p>}
                 </div>
                 <VideoAlertActions userId={a.userId} videoId={a.videoId} />
               </li>

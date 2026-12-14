@@ -6,7 +6,7 @@ import { AlertTriangle, Check, ChevronRight, FileText, Loader2, RotateCcw, Trash
 import { CorpusDropzone, CorpusFields } from "@/components/CorpusFields";
 import { Breadcrumbs, Button, ButtonLink, Card, EmptyState, MathText, usePageTitle } from "@/components/ui";
 import { ApiError } from "@/lib/brandClient";
-import { pageLabel, STYLE_FIELDS, type CorpusDetail, type CorpusFile, type CorpusSection, type CorpusStyle } from "@/lib/corpus";
+import { pageLabel, STYLE_FIELDS, type CorpusDetail, type CorpusFile, type CorpusSection, type CorpusStyle, type StyleField } from "@/lib/corpus";
 import { corpusApi, uploadAll, type CorpusDetails } from "@/lib/corpusClient";
 import { corpusScope } from "@/lib/labels";
 
@@ -184,7 +184,7 @@ function SectionBody({ text, kind }: { text: string; kind: CorpusSection["kind"]
     if (kind === "example") prose = prose.replace(/(^|\s)Solution\b[:.]?[ \t]*/g, "\n\nSolution\n");
     return prose;
   }).join("").trim();
-  return <div className="mb-3 mt-2 min-w-0 overflow-x-auto border-l-2 border-subtle py-2 pl-4 text-base leading-7 whitespace-pre-line">
+  return <div className="mb-3 mt-2 min-w-0 [contain:inline-size] overflow-x-auto border-l-2 border-subtle py-2 pl-4 text-base leading-7 whitespace-pre-line">
     <MathText text={formatted} />
   </div>;
 }
@@ -214,13 +214,14 @@ function SectionRow({ corpusId, section: s, label }: { corpusId: string; label: 
 
 function StyleEditor({ corpus, onChange }: { corpus: CorpusDetail; onChange: (c: CorpusDetail) => void }) {
   const [draft, setDraft] = useState<Partial<CorpusStyle>>({}); // only what the teacher has typed, so a newly detected style still shows
+  const [editingField, setEditingField] = useState<StyleField | null>(null);
   const [state, setState] = useState<{ busy?: boolean; error?: string; saved?: boolean }>({});
   const style = { ...corpus.style, ...draft };
   const dirty = STYLE_FIELDS.some((f) => style[f.id] !== corpus.style[f.id]);
   const set = (patch: Partial<CorpusStyle>) => { setDraft({ ...draft, ...patch }); setState({}); };
   const run = async (patch: Parameters<typeof corpusApi.update>[1]) => {
     setState({ busy: true });
-    try { onChange(await corpusApi.update(corpus.id, patch)); if (patch.style) setDraft({}); setState({ saved: !!patch.style }); }
+    try { onChange(await corpusApi.update(corpus.id, patch)); if (patch.style) { setDraft({}); setEditingField(null); } setState({ saved: !!patch.style }); }
     catch (e) { setState({ error: message(e) }); }
   };
   const detected = corpus.styleDetected;
@@ -245,17 +246,26 @@ function StyleEditor({ corpus, onChange }: { corpus: CorpusDetail; onChange: (c:
       </div>
       {corpus.styleStatus === "failed" && <p className="flex items-center gap-1.5 t-small text-yellow"><AlertTriangle size={14} aria-hidden />We couldn&apos;t work out the style. Detect it again, or describe it yourself.</p>}
       <Card className="p-5 grid gap-4">
-        {STYLE_FIELDS.filter((f) => corpus.mine || style[f.id]).map((f) => (
-          <div key={f.id} className="grid gap-1.5">
+        {STYLE_FIELDS.filter((f) => corpus.mine || style[f.id]).map((f) => {
+          const value = style[f.id];
+          const hasMath = /\$[^$]+\$/.test(value);
+          const editing = editingField === f.id;
+          const preview = hasMath && !editing;
+          return <div key={f.id} className="grid min-w-0 gap-1.5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <label htmlFor={`style-${f.id}`} className="t-small font-medium">{f.label}</label>
-              {corpus.mine && detected?.[f.id] && style[f.id] !== detected[f.id] && <button type="button" onClick={() => set({ [f.id]: detected[f.id] })} className="min-h-6 t-caption text-blue hover:underline">Reset to detected</button>}
+              <label id={`style-label-${f.id}`} htmlFor={corpus.mine && !preview ? `style-${f.id}` : undefined} className="t-small font-medium">{f.label}</label>
+              {corpus.mine && <div className="flex gap-3">
+                {detected?.[f.id] && value !== detected[f.id] && <button type="button" onClick={() => set({ [f.id]: detected[f.id] })} className="min-h-6 t-caption text-blue hover:underline">Reset to detected</button>}
+                {hasMath && <button type="button" aria-label={`${editing ? "Finish editing" : "Edit"} ${f.label}`} onClick={() => setEditingField(editing ? null : f.id)} className="min-h-6 t-caption text-blue hover:underline">{editing ? "Done" : "Edit"}</button>}
+              </div>}
             </div>
-            {corpus.mine
-              ? <textarea id={`style-${f.id}`} rows={f.id === "notes" ? 2 : 3} maxLength={1500} value={style[f.id]} placeholder={f.hint} onChange={(e) => set({ [f.id]: e.target.value })} className="w-full rounded-[8px] border border-subtle bg-surface px-3 py-2 t-small placeholder:text-fg3" />
-              : <p id={`style-${f.id}`} className="whitespace-pre-line t-small text-fg2">{style[f.id]}</p>}
-          </div>
-        ))}
+            {!corpus.mine || preview
+              ? <div role="group" aria-labelledby={`style-label-${f.id}`} className={`overflow-x-auto whitespace-pre-wrap break-words t-small [&_.katex]:text-[1em] ${corpus.mine ? "rounded-[8px] border border-subtle bg-surface px-3 py-2" : "text-fg2"}`}>
+                {hasMath ? <MathText text={value} /> : value}
+              </div>
+              : <textarea id={`style-${f.id}`} rows={f.id === "notes" ? 2 : 3} maxLength={1500} value={value} placeholder={f.hint} autoFocus={editing} onFocus={() => setEditingField(f.id)} onChange={(e) => set({ [f.id]: e.target.value })} className="w-full rounded-[8px] border border-subtle bg-surface px-3 py-2 t-small placeholder:text-fg3" />}
+          </div>;
+        })}
         {corpus.mine && (
           <div className="flex flex-wrap items-center justify-end gap-3" aria-live="polite">
             {state.error && <span role="alert" className="t-small text-red">{state.error}</span>}

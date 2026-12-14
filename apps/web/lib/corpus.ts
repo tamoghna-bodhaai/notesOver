@@ -22,7 +22,10 @@ export const STYLE_FIELDS = [
   { id: "notes", label: "Your instructions", hint: "Anything else every lesson from this material should follow" },
 ] as const;
 export type StyleField = (typeof STYLE_FIELDS)[number]["id"];
-const field = z.string().trim().max(1500, "Keep each part of the style under 1,500 characters.").default("");
+const field = z.string().trim().max(1500, "Keep each part of the style under 1,500 characters.")
+  // Older detections wrapped inline formulas in pairs of ANSI escape characters.
+  .transform((text) => text.replace(/\x1b([^\x1b]+)\x1b/g, (_, latex: string) => `$${latex}$`).replace(/\x1b/g, ""))
+  .default("");
 export const corpusStyleSchema = z.object({ tone: field, order: field, definitions: field, notation: field, examples: field, questions: field, avoid: field, notes: field });
 export type CorpusStyle = z.infer<typeof corpusStyleSchema>;
 export const EMPTY_STYLE: CorpusStyle = { tone: "", order: "", definitions: "", notation: "", examples: "", questions: "", avoid: "", notes: "" };
