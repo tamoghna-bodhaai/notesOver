@@ -83,7 +83,7 @@ export type VideoCost = { total: number; pending: number; calls: number; byStage
 export type Caps = { openrouter: boolean; ffmpeg: boolean; worker: boolean; voice: boolean; clone: boolean };
 
 /** narrator: "clone" (the user's own voice) or a preset id from lib/presets.ts. */
-export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; onboarded: boolean; narrator?: string; length?: Video["length"]; style?: Video["style"]; /** Branding picked first for worksheet downloads. */ brandId?: string | null;
+export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; narrator?: string; length?: Video["length"]; style?: Video["style"]; /** Branding picked first for worksheet downloads. */ brandId?: string | null;
   /** Where the teacher last was in Create lesson, for Home's "Continue" card. */
   lastSyllabus?: { board: string; grade: number; subject: string; chapterName?: string; at: number } };
 

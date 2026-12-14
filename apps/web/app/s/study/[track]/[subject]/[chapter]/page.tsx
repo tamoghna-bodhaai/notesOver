@@ -45,7 +45,7 @@ export default async function StudyChapterPage({ params }: { params: Promise<Par
   return (
     <div className="mx-auto w-full max-w-[920px]">
       <Breadcrumbs items={[{ label: "Study", href: "/s/study" }, { label: view.track.label, href: `/s/study?track=${encodeURIComponent(track)}` }, { label: view.subject.label, href: `/s/study?track=${encodeURIComponent(track)}&subject=${encodeURIComponent(subject)}` }, { label: view.chapter.name }]} />
-      <header className="mt-4 flex flex-wrap items-start justify-between gap-4">
+      <header data-tour="chapter" className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="t-h1">{view.chapter.name}</h1>
           <p className="mt-1 t-small text-fg2">{done} of {topics.length} topics done{view.chapter.formative ? " · Not in the board exam" : ""}</p>

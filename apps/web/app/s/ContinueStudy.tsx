@@ -7,7 +7,7 @@ export function ContinueStudy({ chapter }: { chapter: { href: string; name: stri
   return (
     <section aria-labelledby="study-h">
       <h3 id="study-h" className="t-small font-medium text-fg2">{chapter ? "Continue studying" : "Study your syllabus"}</h3>
-      <Link href={chapter?.href ?? "/s/study"} className="mt-2 flex items-center gap-4 rounded-[16px] border border-subtle bg-surface p-4 hover:bg-raised sm:p-5">
+      <Link data-tour="study" href={chapter?.href ?? "/s/study"} className="mt-2 flex items-center gap-4 rounded-[16px] border border-subtle bg-surface p-4 hover:bg-raised sm:p-5">
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-blue/10 text-blue"><GraduationCap size={24} strokeWidth={1.75} aria-hidden /></span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{chapter?.name ?? "School and exam topics, one at a time"}</span>

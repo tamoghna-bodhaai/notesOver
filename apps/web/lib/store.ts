@@ -37,7 +37,7 @@ const initial: State = {
   videos: [],
   threads: [],
   voice: { status: "none", consent: false, clipsDone: [] },
-  settings: { theme: "light", notifications: true, pttMode: "hold", onboarded: false, narrator: DEFAULT_PRESET },
+  settings: { theme: "light", notifications: true, pttMode: "hold", narrator: DEFAULT_PRESET },
   caps: null,
 };
 
@@ -165,6 +165,7 @@ type Snapshot = Record<string, unknown>;
 type CachedState = { format: 2; state: Snapshot; base: Snapshot | null; pending: boolean; owner?: string };
 let base: Snapshot | null = null;
 let owner: string | undefined;
+export const workspaceOwner = () => owner;
 let writeTimer: ReturnType<typeof setTimeout> | null = null;
 let saving: Promise<void> | null = null;
 let dirtyServer = false;
@@ -1363,8 +1364,8 @@ export async function deleteAllData() {
     dirtyServer = false;
     clearSourceFiles();
     clearTutorHistory();
-    // Keep onboarding and theme: deleting data shouldn't replay the intro or flip the colours.
-    state = { ...initial, settings: { ...initial.settings, onboarded: state.settings.onboarded, theme: state.settings.theme }, caps: state.caps && { ...state.caps, voice: false } };
+    // Keep the current colour theme.
+    state = { ...initial, settings: { ...initial.settings, theme: state.settings.theme }, caps: state.caps && { ...state.caps, voice: false } };
     await idbPut(cached(snapshot(), false));
     try { localStorage.removeItem(KEY); } catch {}
     emit();

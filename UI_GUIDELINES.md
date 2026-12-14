@@ -136,6 +136,7 @@ These make xplAIn recognisable. Reuse them before inventing new patterns, and ke
 | Narrator swatch | Default narrator | `components/PresetPicker.tsx` |
 | Present dock | Present mode | `components/PresentDock.tsx` |
 | Bloom toast | Video ready / failed, app-wide, dropping in from the top centre (`showBloom()` in `lib/toasts.ts`) | `components/BloomToast.tsx` |
+| While it grows | Student topic page, while its video is made: steps as a vine, plus practice one question at a time | `app/s/study/[track]/[subject]/[chapter]/[topic]/WhileItGrows.tsx` |
 
 Proposed next (designs on the "xplAIn green theme" canvas, not built yet): step ladder for worked examples, letterhead preview for school branding, seed prompts for the composer, sprout steps for onboarding, day & night theme switch, worksheet scanner for uploads.
 

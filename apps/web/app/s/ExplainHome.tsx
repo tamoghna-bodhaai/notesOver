@@ -1,4 +1,5 @@
 "use client";
+import { StartTour } from "@/components/Tour";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -70,10 +71,11 @@ export function ExplainHome({ first, level, starters, progress, children }: { fi
 
   return (
     <>
-      <header>
+      <header data-tour="welcome">
         <p className="t-small text-fg2">{[first && `Hi ${first}`, level].filter(Boolean).join(" · ")}</p>
         <h1 className="t-hero mt-1">What are you stuck on?</h1>
         <p className="mt-2 text-fg2">Type a question, or add a photo or PDF of it. {mode === "chat" ? "You’ll get an answer in text, and you can keep asking." : "You’ll get a short video that explains it step by step."}</p>
+        <StartTour />
       </header>
 
       <section aria-labelledby="quick-ask" className="relative mt-6 rounded-[16px] border border-subtle bg-surface p-4 md:p-6">
@@ -87,7 +89,7 @@ export function ExplainHome({ first, level, starters, progress, children }: { fi
             <strong className="font-medium text-fg">You’ve used this month’s videos.</strong> {credits.cap > 0 ? `You get ${credits.cap} more on ${credits.resetsOn}. ` : ""}You can still ask questions in text.
           </p>
         )}
-        <div className="relative mt-3">
+        <div data-tour="explain" className="relative mt-3">
           <Composer seed={seed} mode={mode} onModeChange={setPicked} placeholder={mode === "chat" ? "Ask anything, or share notes, a photo or a PDF" : "Type your question, or attach a photo or PDF"}
             onSend={(text, files, opts) => router.push(`/s/chat/${sendMessage(null, text, files, opts)}`)} />
         </div>

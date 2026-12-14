@@ -109,11 +109,11 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
       )}
       {chapterId && !initial && <p className="mt-3 t-small text-fg2">That syllabus item couldn’t be selected. Choose an item below to start your lesson.</p>}
       {!initial && (material
-        ? <details className="mt-5" open={!material.board || !material.grade || !material.subject}>
+        ? <details data-tour="course" className="mt-5" open={!material.board || !material.grade || !material.subject}>
           <summary className="cursor-pointer text-blue t-small">{certificate} Class {grade} · {subjectLabel} · Change class or subject</summary>
           <div className="mt-3">{picker}</div>
         </details>
-        : <div className="mt-5">{picker}</div>)}
+        : <div data-tour="course" className="mt-5">{picker}</div>)}
       {syllabus ? (
         <>
           {!material && <p className="mt-6 t-small text-fg3">

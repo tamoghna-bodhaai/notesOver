@@ -1,4 +1,5 @@
 "use client";
+import { StartTour } from "@/components/Tour";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -59,10 +60,11 @@ export function HomeDashboard({ board, grades }: { board: string | null; grades:
 
   return (
     <div className="mx-auto w-full max-w-[920px] pb-12">
-      <header className="pt-6 md:pt-10">
+      <header data-tour="welcome" className="pt-6 md:pt-10">
         <p className="t-small text-fg2" suppressHydrationWarning>{hydrated ? greeting() : " "}</p>
         <h1 className="t-hero mt-1">What should your class understand today?</h1>
         <p className="mt-2 text-fg2">Chat about a question, get a short video, or build a full lesson from a chapter.</p>
+        <StartTour />
       </header>
 
       <section aria-labelledby="quick-ask" className="relative mt-6 rounded-[16px] border border-subtle bg-surface p-4 md:p-6">
@@ -72,7 +74,7 @@ export function HomeDashboard({ board, grades }: { board: string | null; grades:
           <h2 id="quick-ask" className="font-medium flex items-center gap-2"><SquarePen size={17} className="text-blue" aria-hidden />Quick explanation</h2>
           <Link href="/lessons/new" className="t-small font-medium text-blue hover:underline underline-offset-4 flex items-center gap-1.5"><Plus size={15} aria-hidden />Create lesson instead</Link>
         </div>
-        <div className="relative mt-3">
+        <div data-tour="explain" className="relative mt-3">
           <Composer mode={mode} onModeChange={setMode} seed={seed} placeholder={mode === "chat" ? "Ask anything, or share notes, a photo or a PDF" : "Type a question, or attach a worksheet photo or PDF"} onSend={(text, files, opts) => router.push(`/chat/${sendMessage(null, text, files, opts)}`)} />
         </div>
         <div className="relative mt-3 flex flex-wrap gap-2">
@@ -100,7 +102,7 @@ export function HomeDashboard({ board, grades }: { board: string | null; grades:
 
       <nav aria-label="Shortcuts" className="mt-6 grid grid-cols-2 md:grid-cols-5 gap-3">
         {tiles.map(({ href, icon: Icon, title, body, tone }) => (
-          <Link key={href} href={href} className="group rounded-[12px] border border-subtle bg-surface p-4 hover:bg-raised hover:border-fg3 transition-colors focus-visible:outline-2 focus-visible:outline-blue">
+          <Link data-tour={href === "/lessons/new" ? "build" : undefined} key={href} href={href} className="group rounded-[12px] border border-subtle bg-surface p-4 hover:bg-raised hover:border-fg3 transition-colors focus-visible:outline-2 focus-visible:outline-blue">
             <span className={`grid place-items-center size-9 rounded-[10px] ${tone}`}><Icon size={18} aria-hidden /></span>
             <span className="mt-3 block font-medium t-small">{title}</span>
             <span className="mt-0.5 block t-caption text-fg3 group-hover:text-fg2">{body}</span>

@@ -34,7 +34,7 @@ export default async function Study({ searchParams }: { searchParams: Promise<{ 
         <h1 className="t-h1">Study</h1>
         <p className="mt-1 text-fg2">Your whole syllabus. Pick a chapter, watch a topic, then practise it.</p>
       </header>
-      <Tracks tracks={tracks.map(({ id, label }) => ({ id, label }))} current={track?.id ?? null} exams={user.exams ?? []} ask={user.exams === null} />
+      <div data-tour="tracks"><Tracks tracks={tracks.map(({ id, label }) => ({ id, label }))} current={track?.id ?? null} exams={user.exams ?? []} ask={user.exams === null} /></div>
 
       {!school && (
         <p className="mt-5 rounded-[16px] border border-subtle bg-surface p-4 t-small text-fg2">
@@ -45,7 +45,7 @@ export default async function Study({ searchParams }: { searchParams: Promise<{ 
       )}
 
       {track && subject && progress ? (
-        <>
+        <div data-tour="chapters">
           {/* A school class has up to 20 subjects, too many for tabs. */}
           {!track.exam ? <div className="mt-8"><CoursePicker fields={[{
             label: "Subject", value: subject.id,
@@ -100,7 +100,7 @@ export default async function Study({ searchParams }: { searchParams: Promise<{ 
               </div>
             ))}
           </section>
-        </>
+        </div>
       ) : user.exams !== null && <EmptyState title="Add an exam to start studying here." body="You can also ask anything in Quick explanation on your home page." />}
     </div>
   );

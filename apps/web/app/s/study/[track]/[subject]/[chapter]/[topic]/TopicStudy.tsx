@@ -11,13 +11,13 @@ import { LessonVideo } from "@/components/LessonVideo";
 import { Button, Card, MathText } from "@/components/ui";
 import type { UnitPage } from "@/lib/server/study";
 import { TopicChat } from "./TopicChat";
+import { WAIT_QUESTIONS, WhileItGrows } from "./WhileItGrows";
 import { DIFFICULTIES, DIFFICULTY_LABEL, markPlayed, playedEnough, playedPercent, PRACTICE_SIZES, STUDY_VOICES, studyPath, type Difficulty } from "@/lib/study";
 
 type Where = { track: string; subject: string; chapter: string; unit: string };
 type Busy = "video" | "voice" | "example" | "practice" | `solution:${string}` | null;
 type SolutionVideo = UnitPage["questions"][number]["video"];
 const field = "h-11 md:h-9 rounded-[8px] border border-subtle bg-surface px-3 t-small";
-const STAGE: Record<string, string> = { understanding: "Understanding the topic", planning: "Planning the scenes", script: "Writing the script", voicing: "Recording the voice", animating: "Animating", finalizing: "Finishing up" };
 
 /** Watch and practise one topic. The server page holds the state; every action ends with a refresh of it. */
 export function TopicStudy({ page, where }: { page: UnitPage; where: Where }) {
@@ -25,7 +25,12 @@ export function TopicStudy({ page, where }: { page: UnitPage; where: Where }) {
   const credits = useCredits();
   const [refreshing, startRefresh] = useTransition();
   const [busy, setBusy] = useState<Busy>(null);
-  const [error, setError] = useState<{ at: "video" | "practice"; text: string } | null>(null);
+  const [error, setError] = useState<{ at: "video" | "practice" | "waiting"; text: string } | null>(null);
+  // Practising inside the "video is growing" card. It outlives the video, so a finished render never interrupts an answer.
+  const [waiting, setWaiting] = useState(false);
+  /** First question of the set being replaced, so the old set isn't shown again while the new one loads. */
+  const [replacing, setReplacing] = useState<string | null>(null);
+  const videoRef = useRef<HTMLElement>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [size, setSize] = useState<number>(5);
   const [tab, setTab] = useState<"ask" | "practice">("ask");
@@ -38,18 +43,26 @@ export function TopicStudy({ page, where }: { page: UnitPage; where: Where }) {
     return () => clearInterval(timer);
   }, [making, refresh]);
 
-  async function act(what: Exclude<Busy, null>, body: Record<string, unknown>) {
-    const at = what === "video" || what === "voice" ? "video" : "practice";
+  async function act(what: Exclude<Busy, null>, body: Record<string, unknown>, at: "video" | "practice" | "waiting" = what === "video" || what === "voice" ? "video" : "practice") {
     setBusy(what); setError(null);
+    let ok = false;
     try {
       const r = await fetch("/api/student/study", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...where, ...body }) });
+      ok = r.ok;
       if (!r.ok) setError({ at, text: (await r.json().catch(() => null))?.error ?? "Something went wrong. Try again." });
     } catch { setError({ at, text: "Couldn’t connect. Check your internet and try again." }); }
     setBusy(null);
     refresh();
+    return ok;
   }
 
   const { video } = page;
+  const waitingSet = () => {
+    setReplacing(page.questions[0]?.id ?? null);
+    void act("practice", { action: "practice", difficulty, count: WAIT_QUESTIONS }, "waiting").then((ok) => { if (!ok) setReplacing(null); });
+  };
+  const practiseWhileWaiting = () => { setWaiting(true); setError(null); if (!page.questions.length) waitingSet(); };
+  const stopWaiting = () => { setWaiting(false); requestAnimationFrame(() => videoRef.current?.focus()); };
   const left = credits ? Math.max(0, credits.cap - credits.used) : null;
   const out = left === 0;
   const shared = { page, busy: busy !== null, solving: busy?.startsWith("solution:") ? busy.slice(9) : null, out,
@@ -57,17 +70,12 @@ export function TopicStudy({ page, where }: { page: UnitPage; where: Where }) {
 
   return (
     <>
-      <section aria-label="Video" className="mt-5">
-        {video.status === "done" && page.token && page.itemId ? <Watch token={page.token} itemId={page.itemId} title={page.unit.name} onDone={refresh} />
-          : video.status === "running" || video.status === "paused" ? (
-            <Card className="p-5 sm:p-6">
-              <div role="status">
-                <p className="flex items-center gap-2 font-medium">{video.status === "running" && <Loader2 size={18} className="animate-spin text-blue motion-reduce:animate-none" aria-hidden />}{video.status === "paused" ? "This video is paused" : STAGE[video.stage ?? ""] ?? "Making your video"}</p>
-                <p className="mt-1 t-small text-fg2">{video.status === "paused" ? "Open it to carry on." : "This takes a few minutes. You can leave, and we’ll tell you when it’s ready. Ask a question or practise below while you wait."}</p>
-              </div>
-              {video.id && <Link href={`/s/videos/${video.id}`} className="mt-3 inline-flex min-h-11 items-center t-small font-medium text-blue hover:underline">{video.status === "paused" ? "Open the video" : "See the details"}</Link>}
-            </Card>
-          ) : (
+      <section ref={videoRef} tabIndex={-1} data-tour="video" aria-label="Video" className="mt-5 outline-none">
+        {waiting || video.status === "running" || video.status === "paused" ? (
+          <WhileItGrows page={page} practising={waiting} writing={busy === "practice" || (refreshing && replacing !== null && page.questions[0]?.id === replacing)} busy={busy !== null} error={error?.at === "waiting" ? error.text : null}
+            onPractise={practiseWhileWaiting} onNewSet={waitingSet} onClose={stopWaiting} onChanged={refresh} />
+        ) : video.status === "done" && page.token && page.itemId ? <Watch token={page.token} itemId={page.itemId} title={page.unit.name} onDone={refresh} />
+          : (
             <Card className="p-5 sm:p-6">
               {video.status === "failed" && <p role="alert" className="mb-3 t-small text-red">This video didn’t finish, so it hasn’t used one of your videos. Try again.</p>}
               <h2 className="t-h2">{video.status === "cached" ? "This video is ready" : "Get a video on this topic"}</h2>
@@ -106,7 +114,7 @@ export function TopicStudy({ page, where }: { page: UnitPage; where: Where }) {
           setTab(to); document.getElementById(`tab-${to}`)?.focus();
         }}>
         {([["ask", "Ask"], ["practice", "Practice"]] as const).map(([id, label]) => (
-          <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={tab === id} aria-controls={`panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}
+          <button data-tour={id} key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={tab === id} aria-controls={`panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}
             className={`h-11 border-b-2 font-medium ${tab === id ? "border-blue text-fg" : "border-transparent text-fg2 hover:text-fg"}`}>{label}</button>
         ))}
       </div>
@@ -130,7 +138,8 @@ export function TopicStudy({ page, where }: { page: UnitPage; where: Where }) {
         <p role="status" className="mt-2 min-h-5 t-small text-fg2">{busy === "practice" || busy === "example" ? "This can take up to a minute." : page.questions.length ? "A new set replaces the one below." : ""}</p>
         {error?.at === "practice" && <p role="alert" className="mt-2 t-small text-red">{error.text}</p>}
         {page.examples.map((e, i) => <Example key={e.id} example={e} number={i + 1} {...shared} />)}
-        {page.questions.length > 0 && page.token && <Practice key={page.questions[0].id} token={page.token} {...shared} />}
+        {waiting && page.questions.length > 0 && <p className="mt-4 rounded-[16px] border border-subtle bg-surface p-4 t-small text-fg2">You’re answering this set at the top of the page. Close it there to see all the questions here.</p>}
+        {!waiting && page.questions.length > 0 && page.token && <Practice key={page.questions[0].id} token={page.token} {...shared} />}
       </section>
     </>
   );

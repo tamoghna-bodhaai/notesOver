@@ -760,7 +760,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
           <span id="gen-hint" className="t-small text-fg2 flex-1 sm:flex-none">
             {toRun.length > LESSON_BATCH_LIMIT ? `Select up to ${LESSON_BATCH_LIMIT} items per batch` : toRun.length > 0 ? `${toRun.length} selected (reused videos don't count toward your limit)` : runnableItems.length ? "Tick items to generate" : "No items available to generate"}
           </span>
-          <Button disabled={busy || matching || !!lesson.sourceProblem || !toRun.length || toRun.length > LESSON_BATCH_LIMIT} aria-describedby="gen-hint" onClick={() => void generate(toRun.map((i) => i.id))}>
+          <Button data-tour="generate" disabled={busy || matching || !!lesson.sourceProblem || !toRun.length || toRun.length > LESSON_BATCH_LIMIT} aria-describedby="gen-hint" onClick={() => void generate(toRun.map((i) => i.id))}>
             {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Clapperboard size={16} aria-hidden />}Generate{toRun.length ? ` ${toRun.length}` : ""}
           </Button>
         </div>

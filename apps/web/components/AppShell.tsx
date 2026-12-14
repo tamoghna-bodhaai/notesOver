@@ -1,4 +1,5 @@
 "use client";
+import { TourProvider, clearTour } from "./Tour";
 import Link from "next/link";
 import { BloomToaster } from "@/components/BloomToast";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -76,7 +77,7 @@ function SidebarBody({ path, collapsed, onNavigate, student, enrolled, fresh = 0
     const active = isActive(path, href);
     const badge = href === "/s/lessons" && fresh > 0;
     return (
-      <Link key={href} href={href} onClick={onNavigate} title={collapsed ? label : undefined}
+      <Link data-tour={href === "/s/account" ? "account" : undefined} key={href} href={href} onClick={onNavigate} title={collapsed ? label : undefined}
         aria-label={collapsed ? label : undefined} aria-current={active ? "page" : undefined}
         className={`relative flex items-center gap-3 h-10 md:h-9 rounded-full transition-colors ${collapsed ? "justify-center" : "px-3"} ${active ? "bg-chip text-on-chip font-medium" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
         <Icon size={18} strokeWidth={1.75} className="shrink-0" aria-hidden />
@@ -189,6 +190,7 @@ type Me = {
 };
 
 export async function signOut() {
+  clearTour();
   await fetch("/api/auth/session", { method: "DELETE" }).catch(() => {});
   await endSupportSession();
   await clearLocalCache();
@@ -270,9 +272,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const theme = useStore((s) => s.settings.theme);
-  const onboarded = useStore((s) => s.settings.onboarded);
-  // True once the account check below says this person stays here, so the intro never beats the profile dialog.
-  const [cleared, setCleared] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -281,16 +280,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Public pages (landing, sign-in, student links) don't load anyone's workspace. startSync runs once.
   useEffect(() => { if (!isPublicPath(path)) startSync(); }, [path]);
   useEffect(() => {
-    // Shared video links open straight away; anything else returns to where it was headed after onboarding.
-    const next = path === "/app" && window.location.hash === "#explain"
-      ? "/explain"
-      : path + window.location.search + window.location.hash;
-    if (hydrated && cleared && !onboarded && path !== "/onboarding" && !isPublicPath(path) && !path.startsWith("/admin") && !path.startsWith("/videos/") && !isStudentPath(path)) {
-      router.replace(next === "/app" ? "/onboarding" : `/onboarding?next=${encodeURIComponent(next)}`);
-    } else if (hydrated && path === "/app" && next === "/explain") {
-      router.replace(next);
-    }
-  }, [hydrated, cleared, onboarded, path, router]);
+    if (hydrated && path === "/app" && window.location.hash === "#explain") router.replace("/explain");
+  }, [hydrated, path, router]);
   // New accounts fill in their profile first. Student accounts belong in /s, which has its own chat and video pages.
   const teacherArea = !isPublicPath(path) && !isStudentPath(path);
   useEffect(() => {
@@ -299,22 +290,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     fetch("/api/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!live) return;
-        if (!d?.user) { setCleared(true); return; }
+        if (!d?.user) return;
         const here = window.location.pathname + window.location.search;
         if (!d.user.profileCompletedAt && !here.startsWith("/admin")) router.replace(`/welcome?next=${encodeURIComponent(here)}`);
         else if (d.user.role === "student") router.replace(studentPath(window.location.pathname));
-        else setCleared(true);
-      }).catch(() => { if (live) setCleared(true); });
+      }).catch(() => {});
     return () => { live = false; };
   }, [teacherArea, router]);
 
-  // Focused screens hide chrome entirely (UI §7: onboarding, voice recording).
+  // Public screens have their own layout.
   if (path === "/" || path === "/welcome") return <>{children}</>;
   // Shared lesson links are for students: no app chrome, no onboarding.
   if (path.startsWith("/l/")) return <main className="min-h-dvh">{children}</main>;
   // Students get the same frame from app/s/layout.tsx, which checks the account on the server first.
   if (isStudentPath(path)) return <>{children}</>;
-  if (path === "/onboarding") return <main className="min-h-dvh">{children}</main>;
   // Sign-in and the admin panel bring their own layout.
   if (path === "/login" || path.startsWith("/admin")) return <>{children}</>;
   // Classroom mode is projected: no sidebar, just the lesson.
@@ -360,7 +349,7 @@ export function AppFrame({ children, student, enrolled, fresh }: { children: Rea
 
       {/* Mobile top bar + drawer */}
       <header className="md:hidden sticky top-0 z-30 h-14 shrink-0 flex items-center justify-between px-2 bg-surface/90 backdrop-blur border-b border-subtle">
-        <button onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer} className="size-11 grid place-items-center text-fg2"><Menu size={22} strokeWidth={1.75} /></button>
+        <button data-tour="menu" onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer} className="size-11 grid place-items-center text-fg2"><Menu size={22} strokeWidth={1.75} /></button>
         <Logo student={student} />
         <div className="flex items-center">
           <NotificationBell student={student} align="right" />
@@ -369,9 +358,11 @@ export function AppFrame({ children, student, enrolled, fresh }: { children: Rea
       </header>
       {drawer && <Drawer path={path} onClose={() => setDrawer(false)} student={student} enrolled={enrolled} fresh={fresh} />}
 
-      <main id="main" tabIndex={-1} className="flex-1 min-h-0 min-w-0 focus:outline-none">
-        <div className={`mx-auto w-full ${path.startsWith("/textbooks/") && path !== "/textbooks/new" ? "max-w-[1640px] md:py-6" : "max-w-[1200px] md:py-10"} px-4 md:px-8 ${inChat ? "max-md:h-full" : "py-6"}`}>{children}</div>
-      </main>
+      <TourProvider student={!!student} paused={drawer}>
+        <main id="main" tabIndex={-1} className="flex-1 min-h-0 min-w-0 focus:outline-none">
+          <div className={`mx-auto w-full ${path.startsWith("/textbooks/") && path !== "/textbooks/new" ? "max-w-[1640px] md:py-6" : "max-w-[1200px] md:py-10"} px-4 md:px-8 ${inChat ? "max-md:h-full" : "py-6"}`}>{children}</div>
+        </main>
+      </TourProvider>
       <BloomToaster />
       <SupportWidget />
     </div>

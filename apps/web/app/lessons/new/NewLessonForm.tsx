@@ -105,7 +105,7 @@ export function NewLessonForm({ exam, board, grade, subject, units, context, ini
 
   const select = "h-9 rounded-[7px] border border-subtle bg-surface px-2 t-small";
   return (
-    <div className="flex flex-col gap-6">
+    <div data-tour="topics" className="flex flex-col gap-6">
       {exam ? <ExamTopics exam={exam} type={subject} onChange={setPicked} /> : material ? <div className="grid gap-4 mt-5">
         <input type="search" placeholder="Search files and topics" aria-label="Search files and topics" className={select} value={search} onChange={e => setSearch(e.target.value)} />
         {shown?.map(({ file, list }) => {
@@ -145,7 +145,7 @@ export function NewLessonForm({ exam, board, grade, subject, units, context, ini
       )}
 
       {current && picked.size > 0 && !pending && (
-        <section aria-label="Lesson details" className="sticky bottom-4 rounded-[10px] border border-subtle bg-surface elev-1 p-4 flex flex-col gap-3">
+        <section data-tour="details" aria-label="Lesson details" className="sticky bottom-4 rounded-[10px] border border-subtle bg-surface elev-1 p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`Title (default: ${current.name})`} aria-label="Lesson title" className="flex-1 min-w-48 h-9 rounded-[7px] border border-subtle bg-surface px-3" />
             <select value={length} onChange={(e) => setLength(e.target.value)} aria-label="Depth" className={select}>
@@ -164,7 +164,7 @@ export function NewLessonForm({ exam, board, grade, subject, units, context, ini
               <input type="checkbox" checked={includeExamples} onChange={(e) => setIncludeExamples(e.target.checked)} className="size-4" />
               Include worked examples with solutions
             </label>
-            <Button onClick={create} disabled={busy || (includeExamples && invalidExampleCounts)}>{busy && <Loader2 size={16} className="animate-spin" aria-hidden />}{busy ? "Creating…" : "Create lesson"}</Button>
+            <Button data-tour="create" onClick={create} disabled={busy || (includeExamples && invalidExampleCounts)}>{busy && <Loader2 size={16} className="animate-spin" aria-hidden />}{busy ? "Creating…" : "Create lesson"}</Button>
           </div>
           {includeExamples && (
             <details className="rounded-[7px] border border-subtle p-2.5">
