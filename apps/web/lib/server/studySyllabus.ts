@@ -1,7 +1,7 @@
 /** The syllabuses a student can study, in one shape for school boards and competitive exams. */
 import { chapterRef, getSyllabus, normalizeTopics, subjectsFor, type BoardId, type Chapter } from "@xplain/curriculum";
 import { examOutline } from "../exam-outline";
-import { boardLabel, subjectLabel } from "../labels";
+import { boardLabel, courseLabel, groupSubjects } from "../labels";
 import { examTopicPrompt } from "../lessonOrder";
 import { SCHOOL_TRACK, slug, studentExams } from "../study";
 import { topicPrompt } from "./lessons";
@@ -14,7 +14,10 @@ export type StudyChapter = {
   /** How the chapter is stored as a lesson. */
   lesson: { board: string; grade: number; subject: string; chapterId: string; chapterRef: string };
 };
-export type StudySubject = { id: string; label: string; groups: { name: string; marks?: number; chapters: StudyChapter[] }[] };
+export type StudySubject = {
+  id: string; label: string; /** Topics not yet checked against the board's own syllabus, and where they came from. */ draft?: { title: string; url?: string };
+  groups: { name: string; marks?: number; chapters: StudyChapter[] }[];
+};
 export type StudyTrack = { id: string; label: string; exam: string | null; subjects: StudySubject[] };
 type Student = { board: string | null; grades: number[] | null; exams: string[] | null };
 
@@ -29,13 +32,16 @@ function keys() {
   };
 }
 
-/** The student's class, when its syllabus has been checked against the board's own. Draft syllabuses aren't offered. */
+/** School boards students can study: the ones they can pick in their profile. */
+const STUDY_BOARDS = ["cbse", "cisce"];
+
+/** Every subject of the student's class, with drafts marked. */
 export function schoolTrack({ board, grades }: Student): StudyTrack | null {
   const grade = grades?.[0];
-  if (!grade || !board) return null;
-  const subjects = subjectsFor(board as BoardId, grade).flatMap((subject): StudySubject[] => {
+  if (!grade || !board || !STUDY_BOARDS.includes(board)) return null;
+  const subjects = groupSubjects(subjectsFor(board as BoardId, grade)).flatMap((g) => g.subjects).flatMap((subject): StudySubject[] => {
     const syl = getSyllabus(board as BoardId, grade, subject);
-    if (syl?.status !== "complete") return [];
+    if (!syl) return [];
     const chapterView = (c: Chapter): StudyChapter => {
       const key = keys();
       const at = { board, grade, subject };
@@ -52,7 +58,8 @@ export function schoolTrack({ board, grades }: Student): StudyTrack | null {
       };
     };
     const groups = syl.units.map((u) => ({ name: u.name, marks: u.marks, chapters: u.chapters.filter((c) => c.assessment !== "practical").map(chapterView) }));
-    return [{ id: subject, label: subjectLabel(subject), groups: groups.filter((g) => g.chapters.length) }];
+    const shown = groups.filter((g) => g.chapters.length);
+    return shown.length ? [{ id: subject, label: courseLabel(board, grade, subject), draft: syl.status === "complete" ? undefined : syl.source, groups: shown }] : [];
   });
   return subjects.length ? { id: SCHOOL_TRACK, label: `Class ${grade} ${boardLabel(board)}`, exam: null, subjects } : null;
 }

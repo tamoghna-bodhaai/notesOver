@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { getSyllabus, subjectsFor } from "@xplain/curriculum";
 import { exerciseSize } from "./exerciseSettings";
 import { cleanExams, markPlayed, playedEnough, playedPercent, practiceCounts, PRACTICE_SIZES, studentExams, topicDone, trackOf } from "./study";
 import { chaptersOf, examTrack, schoolTrack, unitsOf } from "./server/studySyllabus";
@@ -39,7 +40,7 @@ test("only offered exams can be saved", () => {
 test("every exam offered opens a syllabus whose addresses are unique", () => {
   assert.equal(new Set(studentExams.map((e) => e.slug)).size, studentExams.length);
   const tracks = studentExams.map((e) => examTrack(e.slug));
-  for (const board of ["cbse", "cisce"]) for (const grade of [9, 10, 11, 12]) tracks.push(schoolTrack({ board, grades: [grade], exams: null }));
+  for (const board of ["cbse", "cisce"]) for (const grade of [8, 9, 10, 11, 12]) tracks.push(schoolTrack({ board, grades: [grade], exams: null }));
   for (const track of tracks) {
     assert.ok(track?.subjects.length);
     for (const subject of track.subjects) {
@@ -57,8 +58,17 @@ test("every exam offered opens a syllabus whose addresses are unique", () => {
   }
 });
 
-test("draft syllabuses and other boards have no school track", () => {
-  assert.equal(schoolTrack({ board: "cbse", grades: [8], exams: null }), null);
+test("school shows every subject of the class, with drafts marked", () => {
+  for (const board of ["cbse", "cisce"] as const) for (const grade of [8, 9, 10, 11, 12]) {
+    const { subjects } = schoolTrack({ board, grades: [grade], exams: null })!;
+    assert.deepEqual(subjects.map((s) => s.id).sort(), subjectsFor(board, grade).sort());
+    for (const s of subjects) assert.equal(Boolean(s.draft), getSyllabus(board, grade, s.id)!.status !== "complete", s.id);
+  }
+});
+
+test("classes without a syllabus and other boards have no school track", () => {
+  assert.equal(schoolTrack({ board: "cbse", grades: [7], exams: null }), null);
+  assert.equal(schoolTrack({ board: "wbbse", grades: [10], exams: null }), null);
   assert.equal(schoolTrack({ board: "other", grades: [11], exams: null }), null);
   assert.equal(schoolTrack({ board: null, grades: null, exams: null }), null);
 });

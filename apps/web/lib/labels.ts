@@ -28,6 +28,30 @@ export const STYLE_LABEL: Record<string, string> = { intuitive: "Intuitive", rig
 
 export const boardLabel = (b: string) => BOARD_LABEL[b] ?? b;
 export const subjectLabel = (s: string) => SUBJECT_LABEL[s] ?? s.charAt(0).toUpperCase() + s.slice(1);
+/** A subject as its board names the paper in that class, e.g. CBSE 11 English is "English Core". */
+export function courseLabel(board: string, grade: number, id: string) {
+  const label = subjectLabel(id);
+  if (board === "cbse" && grade === 8 && id === "computer-applications") return "Computational Thinking & AI";
+  if (board === "wbchse" && ["english", "bengali", "hindi"].includes(id)) return label + (id === "english" ? " B" : " A");
+  if (board === "cbse" && grade === 10 && id === "hindi") return "Hindi A";
+  if (board === "cbse" && grade >= 11 && ["english", "hindi", "sanskrit"].includes(id)) return `${label} Core`;
+  return label;
+}
+
+const SUBJECT_GROUPS: { label: string; ids: string[] }[] = [
+  { label: "Science & maths", ids: ["physics", "chemistry", "mathematics", "biology", "science", "physical-science", "life-science"] },
+  { label: "Languages", ids: ["english", "english-a", "bengali", "bengali-b", "hindi", "hindi-b", "sanskrit"] },
+  { label: "Humanities", ids: ["social-science", "history", "geography", "civics", "political-science", "economics", "psychology", "sociology"] },
+  { label: "Commerce", ids: ["accountancy", "business-studies"] },
+];
+const GROUPED = new Set(SUBJECT_GROUPS.flatMap((g) => g.ids));
+
+/** Subjects in the order and groups every picker shows. Anything not listed lands in "More", so a new subject is never hidden. */
+export const groupSubjects = (subjects: string[]) => [
+  ...SUBJECT_GROUPS.map((g) => ({ label: g.label, subjects: g.ids.filter((id) => subjects.includes(id)) })),
+  { label: "More", subjects: subjects.filter((id) => !GROUPED.has(id)) },
+].filter((g) => g.subjects.length);
+
 export const lengthLabel = (l: string) => LENGTH_LABEL[l] ?? l;
 export const styleLabel = (s: string) => STYLE_LABEL[s] ?? s;
 

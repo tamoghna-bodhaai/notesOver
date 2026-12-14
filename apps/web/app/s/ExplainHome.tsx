@@ -32,11 +32,12 @@ export function useCredits() {
 
 export function CreditMeter({ credits, className = "" }: { credits: Credits | null; className?: string }) {
   if (!credits) return null;
-  const left = Math.max(0, credits.cap - credits.used);
+  // A cap lowered mid-month can leave more used than allowed.
+  const used = Math.min(credits.used, credits.cap);
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      <LeafMeter ready={left} total={credits.cap} />
-      <p className="t-small text-fg2"><span className="font-medium tabular-nums text-fg">{left} of {credits.cap}</span> videos left this month</p>
+      <LeafMeter ready={used} total={credits.cap} />
+      <p className="t-small text-fg2"><span className="font-medium tabular-nums text-fg">{used} of {credits.cap}</span> videos used this month</p>
     </div>
   );
 }

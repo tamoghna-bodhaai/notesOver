@@ -4,9 +4,10 @@ import Link from "next/link";
 import { Check, Zap } from "lucide-react";
 import { getSyllabus, subjectsFor, normalizeTopics, type BoardId } from "@xplain/curriculum";
 import type { ChapterItem } from "@/app/topics/TopicList";
-import { CoursePicker } from "./CoursePicker";
 import { NewLessonForm } from "./NewLessonForm";
+import { CoursePicker } from "@/components/CoursePicker";
 import { Breadcrumbs } from "@/components/ui";
+import { courseLabel, groupSubjects } from "@/lib/labels";
 import { currentUserFromCookies } from "@/lib/server/auth";
 import { subtopicKey, topicKeys } from "@/lib/lessonOrder";
 
@@ -19,16 +20,6 @@ const BOARDS: { id: BoardId; label: string }[] = [
   { id: "wbbse", label: "West Bengal" },
 ];
 const GRADES = [8, 9, 10, 11, 12];
-import { SUBJECT_LABEL } from "@/lib/labels";
-const ORDER = Array.from(new Set(["physics", "chemistry", "mathematics", "biology", "science", "physical-science", "life-science", ...Object.keys(SUBJECT_LABEL)]));
-/** The subject dropdown's groups. Anything not listed lands in "More", so a new subject is never hidden. */
-const SUBJECT_GROUPS: { label: string; ids: string[] }[] = [
-  { label: "Science & maths", ids: ["physics", "chemistry", "mathematics", "biology", "science", "physical-science", "life-science"] },
-  { label: "Languages", ids: ["english", "english-a", "bengali", "bengali-b", "hindi", "hindi-b", "sanskrit"] },
-  { label: "Humanities", ids: ["social-science", "history", "geography", "civics", "political-science", "economics", "psychology", "sociology"] },
-  { label: "Commerce", ids: ["accountancy", "business-studies"] },
-];
-const GROUPED = new Set(SUBJECT_GROUPS.flatMap((g) => g.ids));
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 /** Lesson builder, step 1: the syllabus browser (/topics redirects here), with topics to tick and Quick video per topic. */
@@ -45,7 +36,7 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
   const boardForGrade = (id: BoardId, g: number) =>
     id === "wbbse" && g >= 11 ? "wbchse" : id;
   const board = boardForGrade(selectedBoard, grade);
-  const subjects = subjectsFor(board, grade).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+  const subjects = groupSubjects(subjectsFor(board, grade)).flatMap((g) => g.subjects);
   const subject = subjects.includes(one("subject") ?? "") ? one("subject")! : subjects[0];
   const syllabus = subject ? getSyllabus(board, grade, subject) : undefined;
   const source = /^[0-9a-f-]{36}$/i.test(one("source") ?? "") ? one("source") : undefined;
@@ -79,27 +70,13 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
   const initial = chapter && selected ? { chapterId: chapter.id, ...selected } : undefined;
   const selectedUnits = initial && unit && chapter ? [{ ...unit, chapters: [chapter] }] : units;
   const competitive = one("section") === "competitive";
-  function courseLabel(id: string) {
-    const label = SUBJECT_LABEL[id] ?? id;
-    if (board === "cbse" && grade === 8 && id === "computer-applications")
-      return "Computational Thinking & AI";
-    if (board === "wbchse" && ["english", "bengali", "hindi"].includes(id))
-      return label + (id === "english" ? " B" : " A");
-    if (board === "cbse" && grade === 10 && id === "hindi") return "Hindi A";
-    if (board === "cbse" && grade >= 11 && ["english", "hindi", "sanskrit"].includes(id))
-      return label + " Core";
-    return label;
-  }
-  const subjectLabel = courseLabel(subject);
-  const subjectGroups = [
-    ...SUBJECT_GROUPS.map((g) => ({ label: g.label, subjects: g.ids.filter((id) => subjects.includes(id)) })),
-    { label: "More", subjects: subjects.filter((id) => !GROUPED.has(id)) },
-  ].filter((g) => g.subjects.length);
+  const subjectLabel = courseLabel(board, grade, subject);
+  const subjectGroups = groupSubjects(subjects);
   const picker = <CoursePicker fields={[
     { label: "Board", value: selectedBoard, groups: [{ options: BOARDS.map((b) => ({ value: b.id, label: b.label, href: href({ board: b.id }) })) }] },
     { label: "Class", value: String(grade), groups: [{ options: GRADES.map((g) => ({ value: String(g), label: `Class ${g}`, href: href({ grade: g }) })) }] },
     { label: "Subject", value: subject, groups: subjectGroups.map((g) => ({
-      label: g.label, options: g.subjects.map((s) => ({ value: s, label: courseLabel(s), href: href({ subject: s }) })),
+      label: g.label, options: g.subjects.map((s) => ({ value: s, label: courseLabel(board, grade, s), href: href({ subject: s }) })),
     })) },
   ]} />;
 

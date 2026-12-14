@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { BookOpenCheck, ChevronRight } from "lucide-react";
 import { LeafMeter } from "@/components/LeafMeter";
+import { CoursePicker } from "@/components/CoursePicker";
 import { EmptyState } from "@/components/ui";
-import { boardLabel } from "@/lib/labels";
+import { boardLabel, groupSubjects } from "@/lib/labels";
 import { currentUserFromCookies } from "@/lib/server/auth";
 import { teacherLessons, trackProgress } from "@/lib/server/study";
 import { chaptersOf, examTrack, schoolTrack, type StudyTrack } from "@/lib/server/studySyllabus";
@@ -24,6 +25,7 @@ export default async function Study({ searchParams }: { searchParams: Promise<{ 
     ? await Promise.all([trackProgress(user.id, track), teacherLessons(user.id, [...new Set(chaptersOf(subject).map((c) => c.lesson.chapterRef))])])
     : [null, []];
   const grade = user.grades?.[0];
+  const subjectHref = (id: string) => `/s/study?track=${encodeURIComponent(track!.id)}&subject=${encodeURIComponent(id)}`;
   const totals = (s: StudyTrack["subjects"][number]) => chaptersOf(s).map(progress!).reduce((a, b) => ({ done: a.done + b.done, total: a.total + b.total }), { done: 0, total: 0 });
 
   return (
@@ -37,17 +39,23 @@ export default async function Study({ searchParams }: { searchParams: Promise<{ 
       {!school && (
         <p className="mt-5 rounded-[16px] border border-subtle bg-surface p-4 t-small text-fg2">
           {grade && user.board
-            ? <><strong className="font-medium text-fg">Your school syllabus is coming soon.</strong> We have CBSE and ICSE / ISC for Classes 9 to 12 so far{user.board === "other" ? "" : `, not ${boardLabel(user.board)} Class ${grade}`}. You can still study for an exam here.</>
+            ? <><strong className="font-medium text-fg">Your school syllabus is coming soon.</strong> We have CBSE and ICSE / ISC for Classes 8 to 12 so far{user.board === "other" ? "" : `, not ${boardLabel(user.board)} Class ${grade}`}. You can still study for an exam here.</>
             : <><strong className="font-medium text-fg">Tell us your board and class</strong> to see your school syllabus. <Link href="/s/account" className="font-medium text-blue hover:underline">Open your account</Link></>}
         </p>
       )}
 
       {track && subject && progress ? (
         <>
-          {track.subjects.length > 1 && (
+          {/* A school class has up to 20 subjects, too many for tabs. */}
+          {!track.exam ? <div className="mt-8"><CoursePicker fields={[{
+            label: "Subject", value: subject.id,
+            groups: groupSubjects(track.subjects.map((s) => s.id)).map((g) => ({
+              label: g.label, options: g.subjects.map((id) => ({ value: id, label: track.subjects.find((s) => s.id === id)!.label, href: subjectHref(id) })),
+            })),
+          }]} /></div> : track.subjects.length > 1 && (
             <nav aria-label="Subjects" className="mt-8 flex gap-5 overflow-x-auto overflow-y-hidden border-b border-subtle">
               {track.subjects.map((s) => (
-                <Link key={s.id} href={`/s/study?track=${encodeURIComponent(track.id)}&subject=${encodeURIComponent(s.id)}`} scroll={false} aria-current={s.id === subject.id ? "page" : undefined}
+                <Link key={s.id} href={subjectHref(s.id)} scroll={false} aria-current={s.id === subject.id ? "page" : undefined}
                   className={`flex min-h-11 shrink-0 items-center border-b-2 t-small font-medium ${s.id === subject.id ? "border-blue text-fg" : "border-transparent text-fg2 hover:text-fg"}`}>{s.label}</Link>
               ))}
             </nav>
@@ -57,6 +65,8 @@ export default async function Study({ searchParams }: { searchParams: Promise<{ 
               <h2 id="subject-h" className="t-h2">{subject.label}</h2>
               <p className="t-small tabular-nums text-fg2">{totals(subject).done} of {totals(subject).total} topics done</p>
             </div>
+            {subject.draft && <p className="mt-1 t-small text-fg3">Draft topics. Check them against your school’s syllabus. Source: {subject.draft.url
+              ? <a href={subject.draft.url} target="_blank" rel="noreferrer" className="underline hover:text-fg2">{subject.draft.title}</a> : subject.draft.title}</p>}
             {track.exam && <p className="mt-1 t-small text-fg3">Our study outline for {track.label}. Check the official syllabus for your year.</p>}
             {track.exam && fromTeacher.map((l) => (
               <Link key={l.id} href={`/s/lessons/${l.id}`} className="mt-3 flex items-center gap-2 t-small font-medium text-blue hover:underline"><BookOpenCheck size={16} aria-hidden />From {l.teacher ?? "your teacher"}: {l.title}</Link>
