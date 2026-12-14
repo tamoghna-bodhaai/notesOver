@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Check, Zap } from "lucide-react";
 import { getSyllabus, subjectsFor, normalizeTopics, type BoardId } from "@xplain/curriculum";
 import type { ChapterItem } from "@/app/topics/TopicList";
+import { CoursePicker } from "./CoursePicker";
 import { NewLessonForm } from "./NewLessonForm";
 import { Breadcrumbs } from "@/components/ui";
 import { currentUserFromCookies } from "@/lib/server/auth";
@@ -20,6 +21,14 @@ const BOARDS: { id: BoardId; label: string }[] = [
 const GRADES = [8, 9, 10, 11, 12];
 import { SUBJECT_LABEL } from "@/lib/labels";
 const ORDER = Array.from(new Set(["physics", "chemistry", "mathematics", "biology", "science", "physical-science", "life-science", ...Object.keys(SUBJECT_LABEL)]));
+/** The subject dropdown's groups. Anything not listed lands in "More", so a new subject is never hidden. */
+const SUBJECT_GROUPS: { label: string; ids: string[] }[] = [
+  { label: "Science & maths", ids: ["physics", "chemistry", "mathematics", "biology", "science", "physical-science", "life-science"] },
+  { label: "Languages", ids: ["english", "english-a", "bengali", "bengali-b", "hindi", "hindi-b", "sanskrit"] },
+  { label: "Humanities", ids: ["social-science", "history", "geography", "civics", "political-science", "economics", "psychology", "sociology"] },
+  { label: "Commerce", ids: ["accountancy", "business-studies"] },
+];
+const GROUPED = new Set(SUBJECT_GROUPS.flatMap((g) => g.ids));
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 /** Lesson builder, step 1: the syllabus browser (/topics redirects here), with topics to tick and Quick video per topic. */
@@ -82,14 +91,26 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
     return label;
   }
   const subjectLabel = courseLabel(subject);
+  const subjectGroups = [
+    ...SUBJECT_GROUPS.map((g) => ({ label: g.label, subjects: g.ids.filter((id) => subjects.includes(id)) })),
+    { label: "More", subjects: subjects.filter((id) => !GROUPED.has(id)) },
+  ].filter((g) => g.subjects.length);
+  const picker = <CoursePicker fields={[
+    { label: "Board", value: selectedBoard, groups: [{ options: BOARDS.map((b) => ({ value: b.id, label: b.label, href: href({ board: b.id }) })) }] },
+    { label: "Class", value: String(grade), groups: [{ options: GRADES.map((g) => ({ value: String(g), label: `Class ${g}`, href: href({ grade: g }) })) }] },
+    { label: "Subject", value: subject, groups: subjectGroups.map((g) => ({
+      label: g.label, options: g.subjects.map((s) => ({ value: s, label: courseLabel(s), href: href({ subject: s }) })),
+    })) },
+  ]} />;
 
   return (
     <div className="w-full max-w-[920px] mx-auto pt-6 md:pt-10 pb-20">
       {initial && <Breadcrumbs className="mb-2" items={[{ label: "All chapters", href: href({}) }, { label: "Create lesson" }]} />}
       <h1 className="t-h1">Create lesson</h1>
-      {!initial && !material && <nav aria-label="Lesson type" className="mt-4 flex gap-2">
+      {!initial && !material && <nav aria-label="Lesson type" className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-3">
         <Chip href={href({})} active={!competitive}>School syllabus</Chip>
         <Chip href="/lessons/new?section=competitive" active={competitive}>Competitive</Chip>
+        {!competitive && <Link href="/textbooks" className="t-small text-blue hover:underline sm:ml-auto">Create from a textbook or notes</Link>}
       </nav>}
       {competitive && !initial && !material ? <Competitive /> : <>
       {material ? <div className="mt-3">
@@ -103,26 +124,19 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
             className="t-small text-blue hover:underline">Choose another chapter</Link>
         </div>
       ) : (
-        <>
-        <Link href="/textbooks" className="inline-block mt-3 text-blue hover:underline">Create from a textbook or notes</Link>
-        <ol className="mt-3 flex flex-wrap gap-x-6 gap-y-1 t-small text-fg2" aria-label="How it works">
+        <ol className="mt-4 flex flex-wrap gap-x-6 gap-y-1 t-small text-fg2" aria-label="How it works">
           <li><span className="font-medium text-fg">1.</span> Choose board, class and subject</li>
           <li><span className="font-medium text-fg">2.</span> Tick topics from one chapter. Each gets a video. Use <Zap size={13} className="inline -mt-0.5 text-blue" aria-label="Quick video" /> for a one-off explanation.</li>
           <li><span className="font-medium text-fg">3.</span> Add worksheet problems on the next page</li>
-        </ol></>
+        </ol>
       )}
       {chapterId && !initial && <p className="mt-3 t-small text-fg2">That syllabus item couldn’t be selected. Choose an item below to start your lesson.</p>}
-      {!initial && <details className="mt-5" open={!material || !material.board || !material.grade || !material.subject}>
-        <summary className="cursor-pointer text-blue t-small">{certificate} Class {grade} · {subjectLabel} · Change class or subject</summary>
-        <div className="mt-3 flex flex-col gap-3">
-        <Row label="Board">
-          {BOARDS.map((b) => <Chip key={b.id} href={href({ board: b.id })} active={b.id === selectedBoard}>{b.label}</Chip>)}
-        </Row>
-        <Row label="Class">
-          {GRADES.map((g) => <Chip key={g} href={href({ grade: g })} active={g === grade}>{g}</Chip>)}
-        </Row>
-        <Row label="Subject">{subjects.map((s) => <Chip key={s} href={href({ subject: s })} active={s === subject}>{courseLabel(s)}</Chip>)}</Row>
-      </div></details>}
+      {!initial && (material
+        ? <details className="mt-5" open={!material.board || !material.grade || !material.subject}>
+          <summary className="cursor-pointer text-blue t-small">{certificate} Class {grade} · {subjectLabel} · Change class or subject</summary>
+          <div className="mt-3">{picker}</div>
+        </details>
+        : <div className="mt-5">{picker}</div>)}
       {syllabus ? (
         <>
           {!material && <p className="mt-6 t-small text-fg3">
@@ -135,15 +149,6 @@ export default async function NewLesson({ searchParams }: { searchParams: Search
         </>
       ) : <p className="mt-8 text-fg2">No syllabus for this selection yet.</p>}
       </>}
-    </div>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div role="group" aria-label={label} className="flex items-center gap-3 flex-wrap">
-      <span className="w-16 t-caption text-fg2 shrink-0" aria-hidden>{label}</span>
-      <div className="flex flex-1 min-w-0 flex-wrap gap-2">{children}</div>
     </div>
   );
 }
