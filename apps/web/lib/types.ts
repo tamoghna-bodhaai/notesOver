@@ -99,6 +99,7 @@ export type Message = {
   status?: "thinking" | "pick" | "done" | "failed";
   problemIds?: string[];
   videoIds?: string[];
+  lessonVideo?: { lessonId: string; itemId: string; playbackId: string; title: string; length: Video["length"]; style: Video["style"]; narrator?: string };
   /** Options the request was made with (used when the user picks a problem from a "pick" message). */
   opts?: SendOpts;
   instructions?: string;

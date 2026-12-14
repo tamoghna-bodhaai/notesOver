@@ -3,7 +3,7 @@ import { VineNode, VineSummary, vineListClass } from "@/components/ChapterVine";
 import Link from "next/link";
 import { use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowDown, BookOpen, ArrowUp, FileDown, Check, ChevronDown, Copy, Download, ExternalLink, Loader2, MonitorPlay, Pause, Pencil, Play, PlayCircle, Plus, RotateCcw, Clapperboard, RefreshCw, Trash2, Upload, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, BookOpen, ArrowUp, FileDown, Check, ChevronDown, Copy, Download, ExternalLink, Loader2, MessageSquare, MonitorPlay, Pause, Pencil, Play, PlayCircle, Plus, RotateCcw, Clapperboard, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import { ActionMenu, Breadcrumbs, Button, ButtonAnchor, ButtonLink, Card, EmptyState, MathText, usePageTitle, type MenuAction } from "@/components/ui";
 import { lessonLevel, lengthLabel, styleLabel, subjectLabel } from "@/lib/labels";
 import { presetById } from "@/lib/presets";
@@ -18,6 +18,7 @@ import { LessonGarden } from "@/components/LessonGarden";
 import { showBloom } from "@/lib/toasts";
 import { WorksheetDialog } from "@/components/WorksheetDialog";
 import { WorkedExampleCounts } from "@/components/WorkedExampleCounts";
+import { openLessonChat } from "@/lib/store";
 import { LessonVideo } from "@/components/LessonVideo";
 import { ExerciseDiagram } from "@/components/ExerciseDiagram";
 import type { ExerciseFigure } from "@/lib/exerciseFigure";
@@ -40,7 +41,7 @@ type Item = {
 };
 type Lesson = {
   id: string; title: string; board: string; grade: number; subject: string; chapterName: string;
-  settings: { length: string; style: string; narrator: string }; shareToken: string | null; items: Item[];
+  settings: { length: Video["length"]; style: Video["style"]; narrator: string }; shareToken: string | null; items: Item[];
   source: LessonSource | null; /** Why the material can't be used right now. */ sourceProblem?: string;
 };
 type Draft = { text: string; answer?: string; solution?: string; keep: boolean };
@@ -66,6 +67,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const [notice, setNotice] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
+  const [opening, setOpening] = useState<string | null>(null);
   const [watching, setWatching] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; mode: "edit" | "replace" | "add" } | null>(null);
   const [suggesting, setSuggesting] = useState(false);
@@ -455,7 +457,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
       : "Remove this item from the lesson? Its video stays in your Library.";
     const asking = confirm?.id === it.id ? confirm.kind : null;
     const actions: MenuAction[] = [
-      ...(it.videoId ? [{ label: "Open video page", icon: <ExternalLink size={15} />, href: `/videos/${it.videoId}?from=${encodeURIComponent(`/lessons/${id}`)}`, onSelect: () => {} }] : []),
+      ...(it.videoId ? [{ label: "Open video page", icon: <ExternalLink size={15} />, href: `/videos/${it.videoId}?from=${encodeURIComponent(`/lessons/${id}#item-${it.id}`)}`, onSelect: () => {} }] : []),
       ...(it.status === "done" ? [{ label: "Make a fresh video", icon: <RefreshCw size={15} />, onSelect: () => setConfirm({ id: it.id, kind: "regen" }) }] : []),
       ...(!explainer && !example && !exercise ? [{ label: "Edit problem", icon: <Pencil size={15} />, disabled: !canEdit, onSelect: () => setEditing({ id: it.id, mode: "edit" }) }] : []),
       ...(!example && !exercise ? [
@@ -477,6 +479,28 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
             </span>
             <span className="flex-1" />
             <div className="flex items-center gap-1">
+              {it.status === "done" && (
+                <button disabled={!!opening} aria-label={`Open in chat: ${name}`}
+                  className="h-9 px-3 inline-flex items-center gap-1.5 rounded-full t-small font-medium bg-blue text-on-accent hover:brightness-110 disabled:opacity-60"
+                  onClick={async () => {
+                    setOpening(it.id);
+                    setError("");
+                    try {
+                      const playbackId = it.videoId ?? (await api<{ id: string }>(`/api/lessons/${id}/items/${it.id}`)).id;
+                      const tid = await openLessonChat({
+                        ...lesson.settings, lessonId: id, itemId: it.id, playbackId, title: it.title || name,
+                      }, { text: it.text, answer: it.answer ?? undefined, solution: it.solution ?? undefined });
+                      router.push(`/chat/${tid}`);
+                    } catch {
+                      setError("Couldn’t open this video in chat. Please try again.");
+                    } finally {
+                      setOpening(null);
+                    }
+                  }}>
+                  {opening === it.id ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <MessageSquare size={15} aria-hidden />}
+                  Open in chat
+                </button>
+              )}
               {it.status === "done" && (
                 <button onClick={() => setWatching(watching === it.id ? null : it.id)} aria-expanded={watching === it.id} aria-label={`${watching === it.id ? "Close" : "Watch"} ${name}`}
                   className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-[7px] t-small font-medium text-blue hover:bg-raised">

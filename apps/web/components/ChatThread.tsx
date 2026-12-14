@@ -8,6 +8,7 @@ import { useImageUrl } from "@/components/AttachmentThumb";
 import { ProblemReview } from "@/components/ProblemReview";
 import { MathText } from "@/components/ui";
 import { VideoProposalCard } from "@/components/VideoProposalCard";
+import { LessonVideo } from "@/components/LessonVideo";
 import { Player } from "@/components/Player";
 import { inStudentApp, workspacePath } from "@/lib/workspace";
 import { presetById } from "@/lib/presets";
@@ -123,10 +124,17 @@ function VideoCard({ raw, narrator, onDismissDraft }: { raw?: Video; narrator?: 
 
 function MessageVideos({ threadId, message }: { threadId: string; message: Message }) {
   const videos = useStore((s) => s.videos);
+  const lesson = message.lessonVideo;
   const cards = (message.videoIds ?? []).map((id) => ({ id, video: videos.find((v) => v.id === id) }));
   const completedProblems = new Set(cards.flatMap(({ video }) => video?.status === "done" ? [video.problemId] : []));
   return (
     <div className="grid gap-3 grid-cols-1 min-w-0 md:-ml-11">
+      {lesson && (
+        <LessonVideo lessonId={lesson.lessonId} itemId={lesson.itemId} title={lesson.title} expectedId={lesson.playbackId}
+          caption={<Link href={`/lessons/${lesson.lessonId}#item-${lesson.itemId}`} className="inline-flex items-start gap-1 font-semibold hover:text-blue">
+            {lesson.title}<ArrowUpRight size={16} aria-hidden />
+          </Link>} />
+      )}
       {cards.map(({ id, video }) => (
         <VideoCard key={id} raw={video} narrator={message.opts?.narrator}
           onDismissDraft={video && completedProblems.has(video.problemId) ? () => dismissStoryboard(threadId, message.id, id) : undefined} />
@@ -227,8 +235,9 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
   const problems = useStore((s) => s.problems);
   const videos = useStore((s) => s.videos);
   const shown = (m.problemIds ?? []).map((id) => problems.find((p) => p.id === id)).filter(Boolean) as typeof problems;
-  const hasVideos = !!m.videoIds?.length;
+  const hasVideos = !!m.lessonVideo || !!m.videoIds?.length;
   const completed = new Set(videos.filter((v) => v.status === "done" && m.videoIds?.includes(v.id)).map((v) => v.problemId));
+  if (m.lessonVideo && m.problemIds?.[0]) completed.add(m.problemIds[0]);
   const narr = m.opts ? presetById(m.opts.narrator)?.label ?? "My voice" : null;
   return (
     <AssistantTurn>
@@ -281,7 +290,7 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
         </div>
       )}
 
-      {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} />}
+      {hasVideos && <MessageVideos threadId={thread.id} message={m} />}
 
       {completed.size === 0 && m.opts && !m.kind && m.status !== "thinking" && m.status !== "failed" && (
         <p className="t-caption text-fg3">{({ short: "Quick", medium: "Standard", deep: "Deep dive" })[m.opts.length]} · {m.opts.style} · {narr}</p>
@@ -299,7 +308,7 @@ export function ChatThread({ thread, onSuggest }: { thread: Thread; onSuggest?: 
       {thread.messages.map((m) => (m.role === "user" ? <UserBubble key={m.id} m={m} />
         : m.kind === "answer" ? <AnswerTurn key={m.id} thread={thread} m={m} onSuggest={onSuggest} />
         : <BotTurn key={m.id} thread={thread} m={m} />))}
-      {ready && <div className="border-t border-subtle pt-4"><Suggestions items={AFTER_VIDEO} onSuggest={onSuggest} /></div>}
+      {(last?.lessonVideo || ready) && <div className="border-t border-subtle pt-4"><Suggestions items={AFTER_VIDEO} onSuggest={onSuggest} /></div>}
     </div>
   );
 }

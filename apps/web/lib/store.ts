@@ -518,6 +518,29 @@ function threadProblems(thread: Thread, beforeIdx = thread.messages.length): Pro
   return state.problems.filter((p) => ids.has(p.id) || mats.has(p.materialId)).slice(-20);
 }
 
+/** A lesson chat references the original playback without adding a copy to the library. */
+export async function openLessonChat(video: NonNullable<Message["lessonVideo"]>, question: Pick<Problem, "text" | "answer" | "solution">) {
+  load();
+  await whenReady;
+  const existing = state.threads.find((t) => t.messages.some(({ lessonVideo: v }) =>
+    v?.itemId === video.itemId && v.lessonId === video.lessonId && v.playbackId === video.playbackId));
+  if (existing) return existing.id;
+  const id = uid();
+  const createdAt = Date.now();
+  const problem: Problem = { ...question, id: uid(), materialId: id, tags: inferTags(question.text) };
+  const message: Message = { id: uid(), role: "assistant", createdAt, status: "pick", text: "Your video is ready.",
+    problemIds: [problem.id], lessonVideo: video };
+  const thread: Thread = { id, createdAt, title: video.title, mode: "chat", messages: [message] };
+  set((s) => ({ ...s, problems: [...s.problems, problem], threads: [thread, ...s.threads] }));
+  return id;
+}
+
+function videoContext(messages: Message[]) {
+  const videoIds = threadVideos(messages).map((v) => v.id);
+  const lessonVideo = messages[0]?.lessonVideo;
+  return { videoIds: videoIds.slice(-3), lessonVideo: videoIds.length < 3 ? lessonVideo : undefined };
+}
+
 /** Videos made in this chat that can still be discussed, oldest first. */
 const threadVideos = (messages: Message[]) => messages.flatMap((m) => m.videoIds ?? []).flatMap((id) => state.videos.filter((v) => v.id === id && v.status !== "failed"));
 
@@ -569,10 +592,9 @@ async function answerTurn(tid: string, user: Message, botId: string, problems: P
   const userIdx = thread.messages.findIndex((m) => m.id === user.id);
   const before = thread.messages.slice(0, userIdx);
   const history = chatHistory(before);
-  const videoIds = threadVideos(before).map((v) => v.id).slice(-3);
   const about = fresh ? undefined : problems[current];
   patchMessage(tid, botId, { kind: "answer", offTopic: undefined, text: "", opts, problemIds: about && [about.id] });
-  const request = JSON.stringify({ message: user.text, problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, videoIds, history });
+  const request = JSON.stringify({ message: user.text, problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, ...videoContext(before), history });
   const files = await recentFiles(thread.messages.slice(0, userIdx + 1));
   let body: string | FormData = request;
   if (files.length) {
@@ -618,13 +640,13 @@ async function requestProposal(tid: string, message: string, before: Message[], 
   const current = Math.max(0, problems.findIndex((p) => p.id === currentId));
   const videos = threadVideos(before);
   const open = refine ? before.filter((m) => m.proposal?.status === "open").at(-1)?.proposal : undefined;
-  const base = videos.filter((v) => v.problemId === currentId).at(-1);
+  const base = videos.filter((v) => v.problemId === currentId).at(-1) ?? (before[0]?.problemIds?.includes(currentId ?? "") ? before[0].lessonVideo : undefined);
   // A change starts from the open proposal or the video being changed; a narrator picked in the composer still wins.
   const chosen = resolveNarrator(opts.narrator);
   const narrator = chosen !== resolveNarrator(state.settings.narrator) ? chosen : open?.narrator ?? base?.narrator ?? chosen;
   const settings = { length: open?.length ?? base?.length ?? opts.length, style: open?.style ?? base?.style ?? opts.style, narrator: resolveNarrator(narrator) };
   const res = await fetch("/api/chat/propose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-    message, history: chatHistory(before), problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, videoIds: videos.map((v) => v.id).slice(-3), settings,
+    message, history: chatHistory(before), problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, ...videoContext(before), settings,
     openProposal: open && { title: open.title, problem: open.problemId ? problems.findIndex((p) => p.id === open.problemId) + 1 || undefined : undefined, problemText: open.problemText, instructions: open.instructions, suggestions: open.suggestions.map(({ label, instruction, on }) => ({ label, instruction, on })) },
   }) });
   const data = await res.json().catch(() => ({}));
@@ -784,7 +806,7 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
       const current = Math.max(0, sheet.findIndex((p) => p.id === currentProblemId(before)));
       // Files alone, and syllabus topics, don't say what they want: the mode decides.
       const route: Route = text && !opts.studyText
-        ? await routeMessage(text, sheet, current, chatHistory(before, 4), mode, threadVideos(before).length > 0)
+        ? await routeMessage(text, sheet, current, chatHistory(before, 4), mode, !!before[0]?.lessonVideo || threadVideos(before).length > 0)
         : { about: "new", want: "auto", pick: [] };
       const action = resolveAction(route, mode, attachments.length > 0);
       const named = route.about === "listed" ? route.pick[0] : undefined;

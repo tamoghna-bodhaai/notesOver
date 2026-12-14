@@ -21,17 +21,35 @@ export function parseChat(b: Record<string, unknown>) {
   return { message: str(b.message, 2000).trim(), problems, current, videoIds, history };
 }
 
+/** Only include narration available through the teacher's own lesson. */
+async function lessonNarration(userId: string, ref: unknown) {
+  if (!ref || typeof ref !== "object") return "";
+  const { lessonId, itemId, playbackId } = ref as Record<string, unknown>;
+  if (typeof lessonId !== "string" || typeof itemId !== "string" || typeof playbackId !== "string") return "";
+  const { itemVideoJob, itemTutorId } = await import("./lessons");
+  const job = await itemVideoJob({ userId, lessonId }, itemId).catch(() => null);
+  if (!job || itemTutorId(userId, itemId, job) !== playbackId) return "";
+  const script = job.script as Script | null;
+  return script ? `Video "${script.title ?? "explainer"}"\nWhat the video says:\n${sceneText(script)}` : "";
+}
+
+function sceneText(script: Script | null) {
+  return (script?.scenes ?? []).map((sc) => `[Scene ${sc.idx + 1}: ${sc.title}] ${sc.narration}`).join("\n").slice(0, 6000);
+}
+
 /** Problems and videos as reference text. Solutions and narration come from the user's own render jobs, never from the client. */
-export async function chatContext(userId: string, problems: ChatProblem[], current: number, videoIds: string[]): Promise<string> {
+export async function chatContext(userId: string, problems: ChatProblem[], current: number, videoIds: string[], lessonVideo?: unknown): Promise<string> {
   const jobs = (await Promise.all(videoIds.map((id) => getJob(userId, id).catch(() => null)))).filter(Boolean);
   const videos = jobs.map((j) => {
     const s = j!.script as Script | null;
     const req = j!.request as { problem?: string; length?: string; style?: string } | null;
     const problem = (j!.problem as { text?: string } | null)?.text ?? req?.problem ?? "";
     const solution = s?.solution ? solutionText(s.solution) : "";
-    const scenes = (s?.scenes ?? []).map((sc) => `[Scene ${sc.idx + 1}: ${sc.title}] ${sc.narration}`).join("\n").slice(0, 6000);
+    const scenes = sceneText(s);
     return `Video "${s?.title ?? "explainer"}" (${req?.length ?? "medium"}, ${req?.style ?? "intuitive"}) for: ${problem.slice(0, 300)}${solution ? `\nVerified solution:\n${solution}` : ""}${scenes ? `\nWhat the video says:\n${scenes}` : ""}`;
   });
+  const lesson = await lessonNarration(userId, lessonVideo);
+  if (lesson) videos.unshift(lesson);
   return [
     ...(problems.length ? ["PROBLEMS:"] : []),
     ...problems.map((p, i) =>

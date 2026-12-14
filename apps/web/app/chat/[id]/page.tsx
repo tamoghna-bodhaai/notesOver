@@ -40,7 +40,7 @@ export default function ChatPage() {
   if (!thread) return <EmptyState title="We couldn't find that explanation." body="It may have been deleted." cta={<ButtonLink href={workspacePath("/explain")}>Start a new one</ButtonLink>} />;
 
   const mode = thread.mode ?? "video";
-  const started = thread.messages.some((m) => m.videoIds?.length);
+  const started = thread.messages.some((m) => m.lessonVideo || m.videoIds?.length);
 
   return (
     <div className="mx-auto w-full max-w-[760px] flex flex-col max-md:h-full md:min-h-[calc(100dvh-5rem)]">

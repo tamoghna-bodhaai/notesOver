@@ -67,7 +67,7 @@ export const POST = withUser(async (req, user) => {
     else console.info("[chat] usage", user.id, u.model, u.cost);
   };
   try {
-    const context = await chatContext(user.id, problems, current, videoIds);
+    const context = await chatContext(user.id, problems, current, videoIds, b.lessonVideo);
     const attached: Part[] = [];
     for (const f of files) {
       // A file that can't be read shouldn't block the rest of the chat: the model is told, and says so.

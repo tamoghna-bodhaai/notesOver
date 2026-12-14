@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Share2, Download, Bell, Check, Loader2, Wrench, AlertTriangle, RotateCcw, Pause, Play } from "lucide-react";
+import { ArrowLeft, MessageSquare, Share2, Download, Bell, Check, Loader2, Wrench, AlertTriangle, RotateCcw, Pause, Play } from "lucide-react";
 import { Button, ButtonLink, Card, EmptyState, MathText, usePageTitle } from "@/components/ui";
 import { inStudentApp, workspacePath } from "@/lib/workspace";
 import { lengthLabel, safePath, styleLabel } from "@/lib/labels";
@@ -13,7 +13,7 @@ import { Stepper } from "@/components/Stepper";
 import { Player } from "@/components/Player";
 import { presetById } from "@/lib/presets";
 import { formatProblemStatement } from "@/lib/problem-text";
-import { deleteVideo, linkVideoToChat, liveVideo, pauseVideo, persistIfDone, regenerateScene, retryVideo, sendMessage, setThreadMode, useHydrated, useStore } from "@/lib/store";
+import { deleteVideo, openLessonChat, linkVideoToChat, liveVideo, pauseVideo, persistIfDone, regenerateScene, retryVideo, sendMessage, setThreadMode, useHydrated, useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
 import type { ExplainMode } from "@/lib/types";
 
@@ -30,7 +30,7 @@ export default function VideoPage() {
   const hydrated = useHydrated();
   const raw = useStore((s) => s.videos.find((v) => v.id === id));
   const problem = useStore((s) => s.problems.find((p) => p.id === raw?.problemId));
-  const threadId = useStore((s) => s.threads.find((t) => t.messages.some((m) => m.videoIds?.includes(id)))?.id);
+  const threadId = useStore((s) => s.threads.find((t) => t.messages.some((m) => m.lessonVideo?.playbackId === id || m.videoIds?.includes(id)))?.id);
   const threadMode = useStore((s) => s.threads.find((t) => t.id === threadId)?.mode);
   const [newMode, setNewMode] = useState<ExplainMode>("video");
   const [now, setNow] = useState(() => Date.now());
@@ -56,6 +56,7 @@ export default function VideoPage() {
 
   // Back to where the teacher came from (a lesson), else the chat that made it, else its material (not the synthetic "restored" one), else the Library.
   const back = from ?? workspacePath(threadId ? `/chat/${threadId}` : problem && problem.materialId !== "restored" ? `/materials/${problem.materialId}` : "/library");
+  const lessonItem = from?.match(/^\/lessons\/([\w-]+)#item-([\w-]+)$/);
   const backLabel = back === "/s" ? "Back to Explain" : back.startsWith("/lessons/") ? "Back to lesson" : /^(\/s)?\/chat\//.test(back) ? "Back to explanation" : /^(\/s)?\/materials\//.test(back) ? "Back to material" : "Back to library";
 
   const run = async (fn: () => Promise<void>) => {
@@ -173,7 +174,16 @@ export default function VideoPage() {
           <h1 className="t-h1">{video.title}</h1>
           <p className="t-small text-fg2 mt-1">{lengthLabel(video.length)} · {styleLabel(video.style)} · {video.scenes.length} scenes{presetById(video.narrator) ? ` · narrated by ${presetById(video.narrator)!.label} (${presetById(video.narrator)!.languageLabel})` : ""}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {lessonItem && problem && !inStudentApp() && (
+            <Button onClick={() => void run(async () => {
+              const tid = await openLessonChat({
+                lessonId: lessonItem[1], itemId: lessonItem[2], playbackId: video.id, title: video.title,
+                length: video.length, style: video.style, narrator: video.narrator,
+              }, problem);
+              router.push(`/chat/${tid}`);
+            })} disabled={busy}><MessageSquare size={18} />Open in chat</Button>
+          )}
           {video.url && <Button variant="secondary" disabled={busy} onClick={share}><Share2 size={18} />{busy ? "Preparing…" : "Share MP4"}</Button>}
           {video.url ? (
             <a href={`${video.url}?download=${encodeURIComponent(video.title.slice(0, 50) || "xplain")}`} className="inline-flex items-center justify-center gap-2 rounded-[8px] px-4 h-12 md:h-10 font-medium text-[15px] bg-raised text-fg hover:bg-subtle"><Download size={18} />Download</a>

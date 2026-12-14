@@ -50,7 +50,7 @@ export const POST = withUser(async (req, user) => {
     else console.info("[chat] usage", user.id, u.model, u.cost);
   };
   try {
-    const context = await chatContext(user.id, problems, current, videoIds);
+    const context = await chatContext(user.id, problems, current, videoIds, b.lessonVideo);
     const open = b.openProposal ? JSON.stringify(b.openProposal).slice(0, 4000) : "";
     const chat = history.map((h) => `${h.role === "assistant" ? "Assistant" : "User"}: ${h.content}`).join("\n");
     const audience = user.role === "student" ? audienceFor(user) ?? "a school student" : "a teacher, for their class";

@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { Player } from "@/components/Player";
 import type { Scene } from "@/lib/types";
 
-type Props = { itemId: string; title: string; ink?: boolean } & ({ lessonId: string; token?: never } | { token: string; lessonId?: never });
+type Props = { expectedId?: string; caption?: React.ReactNode; itemId: string; title: string; ink?: boolean } & ({ lessonId: string; token?: never } | { token: string; lessonId?: never });
 
-export function LessonVideo({ lessonId, token, itemId, title, ink }: Props) {
+export function LessonVideo({ expectedId, caption, lessonId, token, itemId, title, ink }: Props) {
   const itemUrl = token ? `/api/share/${token}/items/${itemId}` : `/api/lessons/${lessonId}/items/${itemId}`;
   const src = token ? itemUrl : `${itemUrl}/file`;
   const metadataUrl = token ? `${itemUrl}/tutor/video` : itemUrl;
@@ -24,6 +24,9 @@ export function LessonVideo({ lessonId, token, itemId, title, ink }: Props) {
   }, [metadataUrl]);
 
   if (!playback) return <p role="status" className="t-small text-fg2">Loading video…</p>;
+  if (expectedId && (playback === "unavailable" || playback.id !== expectedId)) {
+    return <p role="status">The original lesson video is unavailable. {caption}</p>;
+  }
   if (playback === "unavailable") {
     return (
       <>
@@ -37,5 +40,5 @@ export function LessonVideo({ lessonId, token, itemId, title, ink }: Props) {
     session: `${itemUrl}/tutor/session${query}`,
     ...(token ? { history: `${itemUrl}/tutor/history${query}`, usage: `${itemUrl}/tutor/usage${query}` } : {}),
   };
-  return <Player compact ink={ink} downloadable={false} video={{ ...playback, title, url: src }} tutorEndpoints={tutorEndpoints} />;
+  return <Player caption={caption} compact ink={ink} downloadable={false} video={{ ...playback, title, url: src }} tutorEndpoints={tutorEndpoints} />;
 }
