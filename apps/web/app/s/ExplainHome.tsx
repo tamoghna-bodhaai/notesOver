@@ -1,5 +1,6 @@
 "use client";
 import { StartTour } from "@/components/Tour";
+import { StudentGuide } from "./StudentGuide";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -75,7 +76,7 @@ export function ExplainHome({ first, level, starters, progress, children }: { fi
         <p className="t-small text-fg2">{[first && `Hi ${first}`, level].filter(Boolean).join(" · ")}</p>
         <h1 className="t-hero mt-1">What are you stuck on?</h1>
         <p className="mt-2 text-fg2">Type a question, or add a photo or PDF of it. {mode === "chat" ? "You’ll get an answer in text, and you can keep asking." : "You’ll get a short video that explains it step by step."}</p>
-        <StartTour />
+        <div className="flex flex-wrap gap-x-2"><StartTour /><StudentGuide /></div>
       </header>
 
       <section aria-labelledby="quick-ask" className="relative mt-6 rounded-[16px] border border-subtle bg-surface p-4 md:p-6">

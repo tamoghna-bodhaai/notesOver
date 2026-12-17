@@ -26,6 +26,7 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
   const starts = useMemo(() => { let t = 0; return video.scenes.map((s) => { const st = t; t += s.duration; return st; }); }, [video.scenes]);
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(autoPlay);
+  const [speed, setSpeed] = useState(1);
   const [cc, setCc] = useState(true);
   const [revision, setRevision] = useState<number | null>(null);
   const [feedback, setFeedback] = useState("");
@@ -47,6 +48,13 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
   // The panel opens below the video (off screen in full screen), so bring it into view.
   useEffect(() => { if (tutorOpen) panel.current?.scrollIntoView({ block: "nearest" }); }, [tutorOpen]);
 
+  useEffect(() => {
+    const el = vid.current;
+    if (!el) return;
+    el.defaultPlaybackRate = speed;
+    el.playbackRate = speed;
+  }, [speed, video.url]);
+
   // Real video: the element is the clock. Play/pause follow `playing`; rAF keeps captions smooth.
   useEffect(() => {
     const el = vid.current;
@@ -67,7 +75,7 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
       const dt = (now - last.current) / 1000;
       last.current = now;
       setT((x) => {
-        const n = x + dt;
+        const n = x + dt * speed;
         if (n >= total) { setPlaying(false); return total; }
         return n;
       });
@@ -75,7 +83,7 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, total, real]);
+  }, [playing, total, real, speed]);
 
   // Auto-hide controls after 2.5s without pointer/keyboard activity while playing.
   const poke = () => {
@@ -147,14 +155,22 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
         {/* Controls */}
         <div aria-hidden={!showControls} className={`absolute transition-all duration-300 ${ink ? "inset-x-3 bottom-3 rounded-[22px] bg-[#1c211d]/90 backdrop-blur px-3 md:px-4 pt-2.5 pb-1 [--accent-blue:#c8eb8a] [--text-primary:#f8faf5] [--text-secondary:#c9d3c1] [--bg-canvas:#1c211d]" : "inset-x-0 bottom-0 bg-surface/80 backdrop-blur px-2 md:px-3 pt-2 pb-1"} ${showControls ? "opacity-100 translate-y-0" : `opacity-0 ${ink ? "translate-y-4" : "translate-y-full"} pointer-events-none`}`}>
           <ChapterSeekBar scenes={video.scenes} starts={starts} total={total} t={t} onSeek={seek} />
-          <div className="flex items-center gap-1 text-fg">
+          <div className="@container flex items-center gap-1 text-fg">
             <button className="size-11 grid place-items-center" onClick={() => (t >= total ? (setT(0), setPlaying(true)) : setPlaying((p) => !p))} aria-label={playing ? "Pause" : "Play"}>
               {t >= total ? <RotateCcw size={20} /> : playing ? <Pause size={20} /> : <Play size={20} />}
             </button>
-            <span className="t-caption font-mono text-fg2 tabular-nums whitespace-nowrap">{fmt(t)} / {fmt(total)}</span>
-            <span className="t-caption text-fg2 truncate min-w-0 ml-2">{scene.title}</span>
+            <span className="t-caption font-mono text-fg2 tabular-nums whitespace-nowrap">{fmt(t)}<span className="hidden @[320px]:inline"> / {fmt(total)}</span></span>
+            <span className="hidden @[400px]:block t-caption text-fg2 truncate min-w-0 ml-2">{scene.title}</span>
             <span className="flex-1" />
-            {downloadHref && <a href={downloadHref} download className="size-11 grid place-items-center text-fg2 hover:text-fg" aria-label="Download video" title="Download video"><Download size={20} /></a>}
+            <select aria-label="Playback speed" title="Playback speed" value={speed}
+              onFocus={() => setMenu(false)}
+              onChange={(e) => { setSpeed(Number(e.currentTarget.value)); poke(); }}
+              className="h-11 w-14 shrink-0 cursor-pointer appearance-none rounded-md bg-transparent text-center text-sm font-medium tabular-nums text-fg2 hover:text-fg">
+              {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((rate) => (
+                <option key={rate} value={rate} className="bg-canvas text-fg">{rate}×</option>
+              ))}
+            </select>
+            {downloadHref && <a href={downloadHref} download className="size-11 hidden @[400px]:grid place-items-center text-fg2 hover:text-fg" aria-label="Download video" title="Download video"><Download size={20} /></a>}
             <button className={`size-11 grid place-items-center ${cc ? "text-blue" : "text-fg2"}`} onClick={() => setCc((c) => !c)} aria-pressed={cc} aria-label="Captions"><Captions size={20} aria-hidden /></button>
             <button className="size-11 grid place-items-center text-fg2" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : wrap.current?.requestFullscreen())} aria-label="Full screen"><Maximize size={20} aria-hidden /></button>
             {(onRegenerate || downloadHref) && <div className="relative" onKeyDown={(e) => { if (e.key === "Escape" && menu) { e.preventDefault(); setMenu(false); (e.currentTarget.querySelector("button") as HTMLButtonElement | null)?.focus(); } }}>
