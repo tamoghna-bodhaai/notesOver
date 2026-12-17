@@ -2,10 +2,12 @@
 /** Real-time voice conversation with the Gemini Live tutor. Browser connects directly with a single-use token from our server. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GoogleGenAI, Modality, type LiveServerMessage, type Session } from "@google/genai";
+import { TutorPlayback } from "./tutorPlayback";
+import type { BoardStep } from "./tutorBoard";
 import { TUTOR_IDLE_MS, TUTOR_TOOLS } from "./tutorTools";
 
 export type TutorState = "idle" | "connecting" | "listening" | "speaking" | "error";
-export type Line = { who: "you" | "tutor"; text: string; at?: number; math?: { latex: string; caption?: string } };
+export type Line = { who: "you" | "tutor"; text: string; at?: number; board?: BoardStep; math?: { latex: string; caption?: string } };
 export type TutorChat = { at: number; t: number; sceneIdx: number; sceneTitle: string; lines: Line[] };
 export type TutorEndpoints = { session: string; history?: string; usage?: string };
 
@@ -42,6 +44,7 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
   const legacyId = endpoints?.history ? undefined : videoId;
   const [state, setState] = useState<TutorState>("idle");
   const [lines, setLines] = useState<Line[]>([]);
+  const [steps, setSteps] = useState<BoardStep[]>([]);
   const [error, setError] = useState("");
   const [muted, setMuted] = useState(false);
   const [level, setLevel] = useState(0);
@@ -63,7 +66,7 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
   }, [historyUrl, legacyId]);
   const linesRef = useRef<Line[]>([]);
   const metaRef = useRef<Omit<TutorChat, "lines"> | null>(null);
-  const r = useRef<{ session?: Session; ctx?: AudioContext; player?: AudioWorkletNode; stream?: MediaStream; timer?: ReturnType<typeof setTimeout>; idle?: ReturnType<typeof setTimeout>; soft?: ReturnType<typeof setTimeout>; hard?: ReturnType<typeof setTimeout>; fallback?: ReturnType<typeof setTimeout>; timeUp?: boolean; timeUpSent?: boolean; playing?: boolean; resume?: boolean; sid?: string; tin: number; tout: number; closed: boolean }>({ tin: 0, tout: 0, closed: true });
+  const r = useRef<{ session?: Session; playback?: TutorPlayback; ctx?: AudioContext; player?: AudioWorkletNode; stream?: MediaStream; timer?: ReturnType<typeof setTimeout>; idle?: ReturnType<typeof setTimeout>; soft?: ReturnType<typeof setTimeout>; hard?: ReturnType<typeof setTimeout>; fallback?: ReturnType<typeof setTimeout>; timeUp?: boolean; timeUpSent?: boolean; playing?: boolean; resume?: boolean; sid?: string; tin: number; tout: number; closed: boolean }>({ tin: 0, tout: 0, closed: true });
   const mutedRef = useRef(false);
   mutedRef.current = muted;
   const resumeRef = useRef(onResume);
@@ -71,13 +74,13 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
 
   const append = (who: Line["who"], text: string) => {
     const ls = linesRef.current, last = ls[ls.length - 1];
-    linesRef.current = last?.who === who && !last.math ? [...ls.slice(0, -1), { ...last, text: last.text + text }] : [...ls, { who, text: text.trimStart(), at: Date.now() }];
+    linesRef.current = last?.who === who && !last.math && !last.board ? [...ls.slice(0, -1), { ...last, text: last.text + text }] : [...ls, { who, text: text.trimStart(), at: Date.now() }];
     setLines(linesRef.current);
   };
 
   // Save the finished conversation so the learner can revisit it later.
   const save = () => {
-    const meta = metaRef.current, ls = linesRef.current.filter((l) => l.math || l.text.trim());
+    const meta = metaRef.current, ls = linesRef.current.filter((l) => l.board || l.math || l.text.trim());
     metaRef.current = null;
     if (!meta || !ls.length) return;
     const chat: TutorChat = { ...meta, lines: ls };
@@ -118,7 +121,7 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
   const start = useCallback(async (sceneIdx: number, t: number, sceneTitle = "") => {
     if (!r.current.closed) return;
     const s = (r.current = { tin: 0, tout: 0, closed: false } as typeof r.current);
-    setError(""); setLines([]); linesRef.current = []; metaRef.current = { at: Date.now(), t, sceneIdx, sceneTitle }; setState("connecting");
+    setError(""); setLines([]); setSteps([]); linesRef.current = []; metaRef.current = { at: Date.now(), t, sceneIdx, sceneTitle }; setState("connecting");
     const fail = (msg: string) => {
       if (s.closed) return;
       setError(msg); setState("error"); stop();
@@ -131,13 +134,20 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
         return;
       }
       const ctx = (s.ctx = new AudioContext({ sampleRate: 24000 }));
-      await Promise.all([ctx.audioWorklet.addModule("/worklets/mic-capture.js"), ctx.audioWorklet.addModule("/worklets/pcm-player.js")]);
+      await Promise.all([ctx.audioWorklet.addModule("/worklets/mic-capture.js"), ctx.audioWorklet.addModule("/worklets/pcm-player.js?v=board1")]);
       if (s.closed) return;
       const player = (s.player = new AudioWorkletNode(ctx, "pcm-player"));
       player.connect(ctx.destination);
+      const playback = s.playback = new TutorPlayback(player.port, cue => {
+        if ("transcript" in cue) { append("tutor", cue.transcript); return; }
+        clearTimeout(s.idle);
+        setSteps(previous => [...previous, cue.drawing]);
+        linesRef.current = [...linesRef.current, { who: "tutor", text: "", board: cue.drawing, at: Date.now() }];
+        setLines(linesRef.current);
+      });
       // Hand back to the video once the tutor's last words have actually played.
       const done = () => { if (!s.closed) resumeRef.current ? resumeRef.current() : stop(); };
-      const armIdle = () => { clearTimeout(s.idle); s.idle = setTimeout(done, TUTOR_IDLE_MS); };
+      const armIdle = () => { clearTimeout(s.idle); if (!linesRef.current.some(l => l.board)) s.idle = setTimeout(done, TUTOR_IDLE_MS); };
       // Time's up: ask for one closing line (after the tutor finishes its current sentence), stop listening, then resume.
       const sendTimeUp = () => {
         if (s.closed || s.timeUpSent) return;
@@ -150,6 +160,7 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
       };
       player.port.onmessage = (e) => {
         if (s.closed) return;
+        if (e.data.cue !== undefined) { playback.played(e.data.cue); return; }
         s.playing = e.data.playing;
         setState(e.data.playing ? "speaking" : "listening");
         if (e.data.playing) clearTimeout(s.idle);
@@ -172,25 +183,30 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
           onmessage: (m: LiveServerMessage) => {
             if (s.closed) return;
             const c = m.serverContent;
-            if (c?.interrupted) player.port.postMessage("flush");
+            if (m.toolCallCancellation?.ids) playback.cancelled(m.toolCallCancellation.ids);
+            if (c?.interrupted) { playback.interrupt(); s.resume = s.timeUpSent; return; }
+            // Live sends transcription alongside the audio it describes.
+            if (c?.outputTranscription?.text) playback.transcript(c.outputTranscription.text);
             for (const p of c?.modelTurn?.parts ?? []) {
               const data = p.inlineData?.data;
               if (!data) continue;
               const bin = atob(data), pcm = new Int16Array(bin.length >> 1), f = new Float32Array(pcm.length);
               for (let i = 0; i < pcm.length; i++) { const v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); f[i] = (v > 32767 ? v - 65536 : v) / 32768; }
-              player.port.postMessage(f, [f.buffer]);
+              playback.audio(f);
             }
             if (c?.inputTranscription?.text) { append("you", c.inputTranscription.text); armIdle(); }
             const calls = m.toolCall?.functionCalls ?? [];
             if (calls.length) {
-              for (const f of calls) if (f.name === "show_math" && typeof f.args?.latex === "string") {
-                linesRef.current = [...linesRef.current, { who: "tutor", text: "", at: Date.now(), math: { latex: f.args.latex, caption: typeof f.args.caption === "string" ? f.args.caption : undefined } }];
-                setLines(linesRef.current);
-              }
-              s.session?.sendToolResponse({ functionResponses: calls.map((f) => ({ id: f.id, name: f.name, response: { ok: true } })) });
-              if (calls.some((f) => f.name === "resume_video")) { s.resume = true; if (!s.playing) setTimeout(() => { if (!s.playing) done(); }, 600); }
+              clearTimeout(s.idle);
+              s.session?.sendToolResponse({ functionResponses: calls.map(f => ({
+                id: f.id, name: f.name, response: f.name === "resume_video" ? { ok: true } : playback.draw(f),
+              })) });
+              if (calls.some((f) => f.name === "resume_video")) { s.resume = true; if (!s.playing) setTimeout(() => { if (s.resume && !s.playing) done(); }, 600); }
             }
-            if (c?.outputTranscription?.text) append("tutor", c.outputTranscription.text);
+            if (c?.turnComplete && !s.resume && !s.timeUp && !s.timeUpSent) {
+              const next = playback.endTurn();
+              if (next) s.session?.sendClientContent({ turns: [{ role: "user", parts: [{ text: next }] }], turnComplete: true });
+            }
             if (m.usageMetadata) { s.tin += m.usageMetadata.promptTokenCount ?? 0; s.tout += m.usageMetadata.responseTokenCount ?? 0; }
             if (m.goAway) fail("The session is ending. Start a new one to keep going.");
           },
@@ -252,10 +268,12 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
     const s = r.current, clean = text.trim().slice(0, 1000);
     if (s.closed || !s.session || !clean) return false;
     clearTimeout(s.idle);
+    s.playback?.interrupt();
+    s.resume = false;
     append("you", clean);
     // Typed turns read differently from transcripts: ask for a reply that also works on screen.
     s.session.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(Typed by the learner) ${clean}` }] }], turnComplete: true });
     return true;
   }, []);
-  return { state, lines, error, muted, setMuted, level, deadline, wrapping, start, stop, sendText, history, historyError, clearHistory };
+  return { state, lines, steps, error, muted, setMuted, level, deadline, wrapping, start, stop, sendText, history, historyError, clearHistory };
 }

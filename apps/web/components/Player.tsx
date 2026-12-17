@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Play, Pause, RotateCcw, Captions, ChevronDown, Maximize, MoreVertical, RefreshCw, Download, MessageCircleQuestion } from "lucide-react";
 import { useLiveTutor, type TutorEndpoints } from "@/lib/useLiveTutor";
+import { TutorBoard } from "./TutorBoard";
 import { TutorPanel, TutorHistory } from "@/components/TutorPanel";
 import type { Video } from "@/lib/types";
 
@@ -51,6 +52,12 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
   const onTutorChange = useRef(rail?.onTutorChange);
   onTutorChange.current = rail?.onTutorChange;
   const inRail = !!rail?.tutor;
+
+  const hasBoard = tutorOpen && tutor.steps.length > 0;
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (hasBoard) stage.current?.scrollIntoView({ block: "nearest" });
+  }, [hasBoard]);
 
   // The panel opens below the video (off screen in full screen), so bring it into view.
   useEffect(() => { if (tutorOpen && !inRail) panel.current?.scrollIntoView({ block: "nearest" }); }, [tutorOpen, inRail]);
@@ -125,83 +132,86 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
   // On short screens the full-page player narrows so the video and the Ask a doubt row fit without scrolling.
   return (
     <div ref={wrap} className={`group/player flex flex-col gap-4 min-w-0 w-full [&:fullscreen]:block [&:fullscreen]:overflow-auto [&:fullscreen]:bg-canvas ${compact ? "" : "md:max-w-[max(32rem,calc((100dvh-12rem)*16/9))] [&:fullscreen]:max-w-none"}`}>
-      <div tabIndex={0} role="region" aria-label="Video player" onMouseMove={poke} onTouchStart={poke} onMouseLeave={() => playing && setActive(false)} onFocusCapture={poke} onKeyDown={(event) => {
+      <div ref={stage} tabIndex={0} role="region" aria-label="Video player" onMouseMove={poke} onTouchStart={poke} onMouseLeave={() => playing && setActive(false)} onFocusCapture={poke} onKeyDown={(event) => {
         poke();
-        if (event.target !== event.currentTarget) return;
+        if (tutorOpen || event.target !== event.currentTarget) return;
         if (event.code === "Space" || event.key === "k") { event.preventDefault(); setPlaying((p) => !p); }
         if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
           event.preventDefault();
           seek(Math.max(0, Math.min(total, t + (event.key === "ArrowRight" ? 5 : -5))));
         }
-      }} className={`relative aspect-video bg-black overflow-hidden select-none ${compact ? "rounded-[10px]" : "-mx-4 md:mx-0 rounded-none md:rounded-[10px]"} ${showControls ? "" : "cursor-none"}`}>
-        {video.url ? (
-          <>
-            <video ref={vid} src={video.url} preload="metadata" playsInline className="w-full h-full" onEnded={() => { setPlaying(false); setT(total); }} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)}
-              onTimeUpdate={(e) => { const el = e.currentTarget; if (!el.paused && !el.seeking) onPlayed?.(el.currentTime, el.duration); }} />
-            {!playing && t === 0 && (
-              <video src={`${video.url}#t=2`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden className="absolute inset-0 size-full object-contain pointer-events-none" />
-            )}
-            <button className="absolute inset-0 w-full h-full" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} />
-          </>
-        ) : (
-          <button className="absolute inset-0 w-full h-full" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>
-            <SceneArt idx={sceneIdx} p={local} />
-          </button>
-        )}
-
-        {cc && t > 0 && (
-          <div className={`absolute inset-x-0 flex justify-center px-6 pointer-events-none transition-[bottom] duration-300 ${showControls ? "bottom-20" : "bottom-4"}`}>
-            <p className="bg-black/75 text-white text-[15px] md:text-[18px] leading-snug px-3 py-1.5 rounded-md max-w-[80%] text-center">{captionAt(scene.narration, local)}</p>
-          </div>
-        )}
-
-        {!playing && t === 0 && (
-          <div className="absolute inset-0 grid place-items-center pointer-events-none">
-            <span className="size-16 rounded-full bg-blue text-on-accent grid place-items-center"><Play size={28} fill="currentColor" /></span>
-          </div>
-        )}
-
-        {/* In full screen the row below is off screen, so the button floats in the frame and never auto-hides. */}
-        {doubtButton("hidden group-[:fullscreen]/player:inline-flex absolute top-4 right-4")}
-
-        {/* Controls */}
-        <div aria-hidden={!showControls} className={`absolute transition-all duration-300 ${ink ? "inset-x-3 bottom-3 rounded-[22px] bg-[#1c211d]/90 backdrop-blur px-3 md:px-4 pt-2.5 pb-1 [--accent-blue:#c8eb8a] [--text-primary:#f8faf5] [--text-secondary:#c9d3c1] [--bg-canvas:#1c211d]" : "inset-x-0 bottom-0 bg-surface/80 backdrop-blur px-2 md:px-3 pt-2 pb-1"} ${showControls ? "opacity-100 translate-y-0" : `opacity-0 ${ink ? "translate-y-4" : "translate-y-full"} pointer-events-none`}`}>
-          <ChapterSeekBar scenes={video.scenes} starts={starts} total={total} t={t} onSeek={seek} />
-          <div className="@container flex items-center gap-1 text-fg">
-            <button className="size-11 grid place-items-center" onClick={() => (t >= total ? (setT(0), setPlaying(true)) : setPlaying((p) => !p))} aria-label={playing ? "Pause" : "Play"}>
-              {t >= total ? <RotateCcw size={20} /> : playing ? <Pause size={20} /> : <Play size={20} />}
-            </button>
-            <span className="t-caption font-mono text-fg2 tabular-nums whitespace-nowrap">{fmt(t)}<span className="hidden @[320px]:inline"> / {fmt(total)}</span></span>
-            <span className="hidden @[400px]:block t-caption text-fg2 truncate min-w-0 ml-2">{scene.title}</span>
-            <span className="flex-1" />
-            <select aria-label="Playback speed" title="Playback speed" value={speed}
-              onFocus={() => setMenu(false)}
-              onChange={(e) => { setSpeed(Number(e.currentTarget.value)); poke(); }}
-              className="h-11 w-14 shrink-0 cursor-pointer appearance-none rounded-md bg-transparent text-center text-sm font-medium tabular-nums text-fg2 hover:text-fg">
-              {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((rate) => (
-                <option key={rate} value={rate} className="bg-canvas text-fg">{rate}×</option>
-              ))}
-            </select>
-            {downloadHref && <a href={downloadHref} download className="size-11 hidden @[400px]:grid place-items-center text-fg2 hover:text-fg" aria-label="Download video" title="Download video"><Download size={20} /></a>}
-            <button className={`size-11 grid place-items-center ${cc ? "text-blue" : "text-fg2"}`} onClick={() => setCc((c) => !c)} aria-pressed={cc} aria-label="Captions"><Captions size={20} aria-hidden /></button>
-            <button className="size-11 grid place-items-center text-fg2" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : wrap.current?.requestFullscreen())} aria-label="Full screen"><Maximize size={20} aria-hidden /></button>
-            {(onRegenerate || downloadHref) && <div className="relative" onKeyDown={(e) => { if (e.key === "Escape" && menu) { e.preventDefault(); setMenu(false); (e.currentTarget.querySelector("button") as HTMLButtonElement | null)?.focus(); } }}>
-              <button className="size-11 grid place-items-center text-fg2" onClick={() => setMenu((m) => !m)} aria-label="More options" aria-haspopup="true" aria-expanded={menu}><MoreVertical size={20} aria-hidden /></button>
-              {menu && (
-                <div className="absolute right-0 bottom-12 w-56 bg-raised border border-subtle rounded-[8px] py-1 z-10">
-                  {onRegenerate && <button className="w-full text-left px-3 h-11 t-small hover:bg-subtle flex items-center gap-2" onClick={() => { setMenu(false); setPlaying(false); setRevision(sceneIdx); setFeedback(""); setRevisionError(""); }}>
-                    <RefreshCw size={16} />Regenerate this scene
-                  </button>}
-                  {downloadHref ? (
-                    <a href={downloadHref} download onClick={() => setMenu(false)} className="w-full text-left px-3 h-11 t-small hover:bg-subtle flex items-center gap-2"><Download size={16} />Download video (MP4)</a>
-                  ) : (
-                    <span className="w-full px-3 h-11 t-small text-fg3 flex items-center gap-2" title="Previews can't be downloaded"><Download size={16} />Download unavailable for previews</span>
-                  )}
-                </div>
+      }} className={`relative aspect-video ${hasBoard ? "min-h-[min(340px,43dvh)]" : ""} bg-black overflow-hidden select-none ${compact ? "rounded-[10px]" : "-mx-4 md:mx-0 rounded-none md:rounded-[10px]"} ${showControls ? "" : "cursor-none"}`}>
+        <div className="absolute inset-0" inert={tutorOpen}>
+          {video.url ? (
+            <>
+              <video ref={vid} src={video.url} preload="metadata" playsInline className="w-full h-full" onEnded={() => { setPlaying(false); setT(total); }} onPause={() => setPlaying(false)} onPlay={e => tutorOpen ? e.currentTarget.pause() : setPlaying(true)}
+                onTimeUpdate={(e) => { const el = e.currentTarget; if (!el.paused && !el.seeking) onPlayed?.(el.currentTime, el.duration); }} />
+              {!tutorOpen && !playing && t === 0 && (
+                <video src={`${video.url}#t=2`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden className="absolute inset-0 size-full object-contain pointer-events-none" />
               )}
-            </div>}
+              <button className="absolute inset-0 w-full h-full" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"} />
+            </>
+          ) : (
+            <button className="absolute inset-0 w-full h-full" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>
+              <SceneArt idx={sceneIdx} p={local} />
+            </button>
+          )}
+
+          {cc && t > 0 && (
+            <div className={`absolute inset-x-0 flex justify-center px-6 pointer-events-none transition-[bottom] duration-300 ${showControls ? "bottom-20" : "bottom-4"}`}>
+              <p className="bg-black/75 text-white text-[15px] md:text-[18px] leading-snug px-3 py-1.5 rounded-md max-w-[80%] text-center">{captionAt(scene.narration, local)}</p>
+            </div>
+          )}
+
+          {!tutorOpen && !playing && t === 0 && (
+            <div className="absolute inset-0 grid place-items-center pointer-events-none">
+              <span className="size-16 rounded-full bg-blue text-on-accent grid place-items-center"><Play size={28} fill="currentColor" /></span>
+            </div>
+          )}
+
+          {!tutorOpen && <>
+          {/* Controls */}
+          <div aria-hidden={!showControls} className={`absolute transition-all duration-300 ${ink ? "inset-x-3 bottom-3 rounded-[22px] bg-[#1c211d]/90 backdrop-blur px-3 md:px-4 pt-2.5 pb-1 [--accent-blue:#c8eb8a] [--text-primary:#f8faf5] [--text-secondary:#c9d3c1] [--bg-canvas:#1c211d]" : "inset-x-0 bottom-0 bg-surface/80 backdrop-blur px-2 md:px-3 pt-2 pb-1"} ${showControls ? "opacity-100 translate-y-0" : `opacity-0 ${ink ? "translate-y-4" : "translate-y-full"} pointer-events-none`}`}>
+            <ChapterSeekBar scenes={video.scenes} starts={starts} total={total} t={t} onSeek={seek} />
+            <div className="@container flex items-center gap-1 text-fg">
+              <button className="size-11 grid place-items-center" onClick={() => (t >= total ? (setT(0), setPlaying(true)) : setPlaying((p) => !p))} aria-label={playing ? "Pause" : "Play"}>
+                {t >= total ? <RotateCcw size={20} /> : playing ? <Pause size={20} /> : <Play size={20} />}
+              </button>
+              <span className="t-caption font-mono text-fg2 tabular-nums whitespace-nowrap">{fmt(t)}<span className="hidden @[320px]:inline"> / {fmt(total)}</span></span>
+              <span className="hidden @[400px]:block t-caption text-fg2 truncate min-w-0 ml-2">{scene.title}</span>
+              <span className="flex-1" />
+              <select aria-label="Playback speed" title="Playback speed" value={speed}
+                onFocus={() => setMenu(false)}
+                onChange={(e) => { setSpeed(Number(e.currentTarget.value)); poke(); }}
+                className="h-11 w-14 shrink-0 cursor-pointer appearance-none rounded-md bg-transparent text-center text-sm font-medium tabular-nums text-fg2 hover:text-fg">
+                {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((rate) => (
+                  <option key={rate} value={rate} className="bg-canvas text-fg">{rate}×</option>
+                ))}
+              </select>
+              {downloadHref && <a href={downloadHref} download className="size-11 hidden @[400px]:grid place-items-center text-fg2 hover:text-fg" aria-label="Download video" title="Download video"><Download size={20} /></a>}
+              <button className={`size-11 grid place-items-center ${cc ? "text-blue" : "text-fg2"}`} onClick={() => setCc((c) => !c)} aria-pressed={cc} aria-label="Captions"><Captions size={20} aria-hidden /></button>
+              <button className="size-11 grid place-items-center text-fg2" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : wrap.current?.requestFullscreen())} aria-label="Full screen"><Maximize size={20} aria-hidden /></button>
+              {(onRegenerate || downloadHref) && <div className="relative" onKeyDown={(e) => { if (e.key === "Escape" && menu) { e.preventDefault(); setMenu(false); (e.currentTarget.querySelector("button") as HTMLButtonElement | null)?.focus(); } }}>
+                <button className="size-11 grid place-items-center text-fg2" onClick={() => setMenu((m) => !m)} aria-label="More options" aria-haspopup="true" aria-expanded={menu}><MoreVertical size={20} aria-hidden /></button>
+                {menu && (
+                  <div className="absolute right-0 bottom-12 w-56 bg-raised border border-subtle rounded-[8px] py-1 z-10">
+                    {onRegenerate && <button className="w-full text-left px-3 h-11 t-small hover:bg-subtle flex items-center gap-2" onClick={() => { setMenu(false); setPlaying(false); setRevision(sceneIdx); setFeedback(""); setRevisionError(""); }}>
+                      <RefreshCw size={16} />Regenerate this scene
+                    </button>}
+                    {downloadHref ? (
+                      <a href={downloadHref} download onClick={() => setMenu(false)} className="w-full text-left px-3 h-11 t-small hover:bg-subtle flex items-center gap-2"><Download size={16} />Download video (MP4)</a>
+                    ) : (
+                      <span className="w-full px-3 h-11 t-small text-fg3 flex items-center gap-2" title="Previews can't be downloaded"><Download size={16} />Download unavailable for previews</span>
+                    )}
+                  </div>
+                )}
+              </div>}
+            </div>
           </div>
+          </>}
         </div>
+        {hasBoard ? <TutorBoard steps={tutor.steps} onEnd={endTutor} onAsk={tutor.wrapping || tutor.state === "error" ? undefined : tutor.sendText} />
+          : doubtButton("hidden group-[:fullscreen]/player:inline-flex absolute top-4 right-4")}
       </div>
 
       {/* Ask a doubt sits outside the auto-hiding controls, so it is always in reach. */}

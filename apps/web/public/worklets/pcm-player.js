@@ -9,6 +9,12 @@ class PcmPlayer extends AudioWorkletProcessor {
     let i = 0;
     while (i < out.length && this.q.length) {
       const cur = this.q[0];
+      // Cues share FIFO ordering with PCM, including within a render quantum.
+      if (cur.cue !== undefined) {
+        this.q.shift();
+        this.port.postMessage({ cue: cur.cue });
+        continue;
+      }
       const k = Math.min(out.length - i, cur.length - this.off);
       out.set(cur.subarray(this.off, this.off + k), i);
       i += k; this.off += k;
@@ -16,7 +22,7 @@ class PcmPlayer extends AudioWorkletProcessor {
     }
     out.fill(0, i);
     const playing = i > 0;
-    if (playing !== this.wasPlaying) { this.wasPlaying = playing; this.port.postMessage({ playing }); }
+    if (playing !== this.wasPlaying) { this.wasPlaying = playing; this.port.postMessage({ playing, contextTime: currentTime }); }
     return true;
   }
 }

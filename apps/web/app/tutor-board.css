@@ -1,0 +1,51 @@
+.tutor-board {
+  position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; container-type:inline-size;
+  background:#0f1117; color:#fff;
+  font-size:14px; user-select:text; overflow:hidden;
+}
+.tutor-board :is(header,footer) {display:flex; align-items:center; gap:6px; padding:3px 12px; background:#0b0c11ed; font-size:clamp(12px,1.6cqw,15px)}
+.tutor-board header b {margin-right:auto;color:#58C4DD}
+.tutor-board button {display:flex;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border-radius:24px;background:#ffffff0e;cursor:pointer}
+.tutor-board button:hover:not(:disabled) {background:#ffffff24}
+.tutor-board button:focus-visible {outline:2px solid #FFFF00}
+.tutor-board button:disabled {opacity:.35;cursor:default}
+.tutor-board footer {justify-content:center;font-variant-numeric:tabular-nums}
+.tutor-board footer button:last-child:not([aria-label]),.tutor-board header button:last-child {color:#58C4DD}
+.tutor-board.tb-frame {background:transparent}
+.tb-paper {flex:1;min-height:0;overflow:auto;position:relative;overscroll-behavior:contain;padding:1.6cqw 3cqw;display:flex;flex-direction:column}
+.tb-paper article {flex:none;display:flex;gap:2cqw;align-items:flex-start;border-left:3px solid transparent;padding:1.5cqw 2cqw;font-size:clamp(17px,3cqw,34px);line-height:1.35;overflow-wrap:anywhere}
+.tb-paper article:first-child {margin-top:auto}
+.tb-paper article:last-child {margin-bottom:auto}
+.tb-paper small {font:500 clamp(12px,1.6cqw,17px) monospace;color:#adbdbe;padding-top:.35em;min-width:1.4em}
+.tb-paper article>div {min-width:0;flex:1}
+.tb-paper [aria-current] {border-color:#FFFF00;background:#58C4DD08}
+.tb-paper [aria-current] small,.tb-graph strong {color:#FFFF00}
+.tb-annotation {font-size:clamp(14px,1.95cqw,22px);color:#58C4DD;margin-top:.3em}
+.tb-math {overflow:auto;padding-block:.1em}
+.tb-math .katex-display {margin:0}
+.tb-math .katex-display>.katex {text-align:left;width:max-content}
+.tb-graph {max-width:720px;margin:auto;font-size:clamp(13px,1.85cqw,18px)}
+.tb-graph span {color:#a5b5bb}
+.tb-graph svg {width:100%;cursor:crosshair}
+.tb-graph label {display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tb-graph input {flex:1;min-width:70px;accent-color:#5CD0B3}
+.tb-graph output {color:#FFFF00}
+.tb-flow {font-size:clamp(14px,2cqw,22px);max-width:620px;margin:auto;text-align:center}
+.tb-flow div {display:grid;justify-items:center;gap:3px;min-width:0}
+.tb-flow button {border:1px solid #5CD0B380;border-radius:9px;padding:5px 14px;max-width:100%;min-width:0}
+.tb-flow button[aria-pressed=true] {border-color:#FFFF00;color:#FFFF00;background:#FFFF0014}
+.tb-flow section {display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;margin-top:12px;padding-top:5px}
+.tb-flow section:before {content:"";position:absolute;left:25%;right:25%;border-top:1px solid #5CD0B3}
+.tb-flow section:after {content:"";position:absolute;bottom:100%;left:50%;height:12px;border-left:1px solid #5CD0B3}
+.tb-flow span,.tb-flow svg {color:#5CD0B3}
+@container (width < 510px) {
+  .tutor-board :is(header,footer) {gap:4px;padding:2px 5px}
+  .tutor-board :is(header,footer) button {min-height:34px;padding:0 8px}
+  .tb-paper {padding:4px}
+  .tb-paper article {padding:6px}
+  .tb-paper small {min-width:1em}
+}
+@media(prefers-reduced-motion:no-preference){
+  .tb-paper [aria-current] > div {animation:board-write .19s ease-out}
+  @keyframes board-write {from{opacity:.45;transform:translateY(4px)}}
+}

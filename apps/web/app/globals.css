@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
+@import "./tutor-board.css";
 
 :root {
   /* Light (default), "Sage": mist canvas, paper surface, leaf-green primary, ink pill CTA, lime highlight */

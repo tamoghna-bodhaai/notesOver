@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, PhoneOff, Loader2, GraduationCap, Play } from "lucide-react";
 import type { Line, TutorChat, TutorState } from "@/lib/useLiveTutor";
+import { TutorBoard } from "./TutorBoard";
+import { readStep, type BoardStep } from "@/lib/tutorBoard";
 import { MathText } from "@/components/ui";
 
 const LABEL: Record<TutorState, string> = { idle: "Ended", connecting: "Connecting…", listening: "Listening — ask anything", speaking: "Tutor is speaking — talk to interrupt", error: "Something went wrong" };
@@ -65,7 +67,7 @@ export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, s
 
 const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
-/** Past tutor conversations for this video, newest first. Saved in this browser. */
+/** Past tutor conversations for this video, newest first. Includes snapshots of the board. */
 export function TutorHistory({ chats, onSeek, onClear }: { chats: TutorChat[]; onSeek: (t: number) => void; onClear: () => void }) {
   if (!chats.length) return null;
   return (
@@ -92,17 +94,36 @@ const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numer
 
 /** Chat-style message bubbles: learner on the right, tutor on the left, time under each. */
 function Bubbles({ lines, fallbackAt }: { lines: Line[]; fallbackAt?: number }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [atStep, setAtStep] = useState<number>();
+  const steps: BoardStep[] = [];
+  const cards = lines.map(l => {
+    if (!l.board) return;
+    const drawing = fallbackAt ? readStep(l.board) : l.board;
+    if (!drawing) return;
+    steps.push(drawing);
+    return { drawing, number: steps.length };
+  });
   return (
+    <>
     <ul className="grid gap-2 py-1">
       {lines.map((l, i) => {
         const you = l.who === "you", at = l.at ?? fallbackAt;
+        const card = cards[i];
         const grouped = lines[i - 1]?.who === l.who;
         return (
           <li key={i} className={`flex gap-2 max-w-[85%] ${you ? "justify-self-end" : "justify-self-start"} ${grouped ? "-mt-1" : ""}`}>
             {!you && (grouped ? <span className="w-8 shrink-0" /> : <TutorAvatar />)}
             <div className={`flex flex-col min-w-0 ${you ? "items-end" : "items-start"}`}>
             {!grouped && <span className="t-caption text-fg3 px-1 mb-0.5">{you ? "You" : "Tutor"}</span>}
-            {l.math ? (
+            {card ? (
+              <div className="rounded-xl bg-raised px-3 py-2 max-w-full t-small">
+                <span className="block t-caption text-fg2">Board · {card.number}</span>
+                {card.drawing.kind === "show_math" && <div className="overflow-x-auto"><MathText text={`$$${card.drawing.latex}$$`} /></div>}
+                <p>{card.drawing.caption ?? (card.drawing.kind === "show_note" ? card.drawing.note : card.drawing.kind === "show_graph" ? card.drawing.yLabel + " vs " + card.drawing.xLabel : card.drawing.kind === "show_flow" ? "Flowchart" : "")}</p>
+                {fallbackAt && <button className="text-blue underline py-1" onClick={() => { setAtStep(card.number); dialog.current?.showModal(); }}>Review board</button>}
+              </div>
+            ) : l.math ? (
               <figure className="rounded-2xl rounded-bl-md border border-subtle bg-surface shadow-sm overflow-hidden max-w-full">
                 {l.math.caption && <figcaption className="t-caption text-fg3 px-3.5 pt-2">{l.math.caption}</figcaption>}
                 <div className="px-3.5 py-2 overflow-x-auto text-fg tutor-math-card"><MathText text={`$$${l.math.latex}$$`} /></div>
@@ -118,6 +139,11 @@ function Bubbles({ lines, fallbackAt }: { lines: Line[]; fallbackAt?: number }) 
         );
       })}
     </ul>
+    {fallbackAt && steps.length > 0 && <dialog ref={dialog} aria-label="Review blackboard" onClose={() => setAtStep(undefined)}
+      className="fixed m-auto w-[min(95vw,1040px)] h-[min(88dvh,680px)] rounded-xl backdrop:bg-black/65">
+      {atStep && <TutorBoard steps={steps} startAt={atStep} onClose={() => dialog.current?.close()} />}
+    </dialog>}
+    </>
   );
 }
 
