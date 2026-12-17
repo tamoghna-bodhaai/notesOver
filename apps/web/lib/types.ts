@@ -48,7 +48,9 @@ export type Video = {
   storyboardDismissed?: boolean;
   subStatus?: string;
   length: "short" | "medium" | "deep";
-  style: "intuitive" | "rigorous";
+  style: "intuitive" | "rigorous" | "eli5";
+  /** Example scenes woven in after each idea. ELI5 always has them. */
+  examples?: boolean;
   scenes: Scene[];
   startedAt: number;
   etaSeconds: number;
@@ -83,7 +85,7 @@ export type VideoCost = { total: number; pending: number; calls: number; byStage
 export type Caps = { openrouter: boolean; ffmpeg: boolean; worker: boolean; voice: boolean; clone: boolean };
 
 /** narrator: "clone" (the user's own voice) or a preset id from lib/presets.ts. */
-export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; narrator?: string; length?: Video["length"]; style?: Video["style"]; /** Branding picked first for worksheet downloads. */ brandId?: string | null;
+export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; narrator?: string; length?: Video["length"]; style?: Video["style"]; examples?: boolean; /** Branding picked first for worksheet downloads. */ brandId?: string | null;
   /** Where the teacher last was in Create lesson, for Home's "Continue" card. */
   lastSyllabus?: { board: string; grade: number; subject: string; chapterName?: string; at: number } };
 
@@ -99,7 +101,7 @@ export type Message = {
   status?: "thinking" | "pick" | "done" | "failed";
   problemIds?: string[];
   videoIds?: string[];
-  lessonVideo?: { lessonId: string; itemId: string; playbackId: string; title: string; length: Video["length"]; style: Video["style"]; narrator?: string };
+  lessonVideo?: { lessonId: string; itemId: string; playbackId: string; title: string; length: Video["length"]; style: Video["style"]; examples?: boolean; narrator?: string };
   /** Options the request was made with (used when the user picks a problem from a "pick" message). */
   opts?: SendOpts;
   instructions?: string;
@@ -130,11 +132,12 @@ export type VideoProposal = {
   suggestions: VideoSuggestion[];
   length: Video["length"];
   style: Video["style"];
+  examples?: boolean;
   narrator: string;
   status: "open" | "created" | "dismissed";
 };
 
-export type SendOpts = { length: Video["length"]; style: Video["style"]; narrator: string; studyText?: string; /** Absent: video. */ mode?: ExplainMode };
+export type SendOpts = { length: Video["length"]; style: Video["style"]; examples?: boolean; narrator: string; studyText?: string; /** Absent: video. */ mode?: ExplainMode };
 
 /** The Study topic a chat belongs to. The ids let the server read that topic's video; `topic` describes it for the models. */
 export type ThreadStudy = { key: string; topic: string; lessonId?: string; itemId?: string };

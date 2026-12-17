@@ -5,7 +5,7 @@ import { use, useCallback, useEffect, useRef, useState, type ReactNode } from "r
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowDown, BookOpen, ArrowUp, FileDown, Check, ChevronDown, Copy, Download, ExternalLink, Loader2, MessageSquare, MonitorPlay, Pause, Pencil, Play, PlayCircle, Plus, RotateCcw, Clapperboard, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import { ActionMenu, Breadcrumbs, Button, ButtonAnchor, ButtonLink, Card, EmptyState, MathText, usePageTitle, type MenuAction } from "@/components/ui";
-import { lessonLevel, lengthLabel, styleLabel, subjectLabel } from "@/lib/labels";
+import { lessonLevel, lengthLabel, styleWithExamples, subjectLabel } from "@/lib/labels";
 import { presetById } from "@/lib/presets";
 import { VideoOptions } from "@/components/Composer";
 import { ScriptSource, type SourceChoice } from "@/components/ScriptSource";
@@ -41,7 +41,7 @@ type Item = {
 };
 type Lesson = {
   id: string; title: string; board: string; grade: number; subject: string; chapterName: string;
-  settings: { length: Video["length"]; style: Video["style"]; narrator: string }; shareToken: string | null; items: Item[];
+  settings: { length: Video["length"]; style: Video["style"]; examples?: boolean; narrator: string }; shareToken: string | null; items: Item[];
   source: LessonSource | null; /** Why the material can't be used right now. */ sourceProblem?: string;
 };
 type Draft = { text: string; answer?: string; solution?: string; keep: boolean };
@@ -686,7 +686,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
           <p className="t-small text-fg2 mt-1">{lessonLevel(lesson.board, lesson.grade)} · {subjectLabel(lesson.subject)} · {lesson.chapterName}</p>
           <p className="t-small text-fg2 mt-0.5">
             <span className="font-medium text-fg">{done} of {lesson.items.length} videos ready</span>
-            {running ? ` · ${running} generating` : ""} · {lengthName} · {lesson.source ? "Style from material" : styleLabel(lesson.settings.style)} · narrated by {voice}
+            {running ? ` · ${running} generating` : ""} · {lengthName} · {lesson.source ? "Style from material" : styleWithExamples(lesson.settings.style, lesson.settings.examples)} · narrated by {voice}
           </p>
           {lesson.source && <p className="mt-1.5 flex items-center gap-1.5 t-small text-fg2"><BookOpen size={15} strokeWidth={1.75} className="shrink-0" aria-hidden /><span>Written from {lesson.sourceProblem ? lesson.source.name : <Link href={`/textbooks/${lesson.source.corpusId}`} className="font-medium text-blue hover:underline">{lesson.source.name}</Link>}</span></p>}
         </div>
@@ -753,7 +753,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
         <div className="flex flex-wrap items-center gap-2" title="Applies to videos you generate from now on">
           <ScriptSource value={lesson.source} name={lesson.source?.name} corpora={corpora} scope={lesson} disabled={busy || matching} onChange={changeSource}
             className="h-9 rounded-full border border-subtle bg-canvas/40 px-3 t-small font-medium text-fg2 hover:text-fg" />
-          <VideoOptions styleFrom={lesson.source ? "Style from material" : undefined} narrator={lesson.settings.narrator} length={lesson.settings.length as Video["length"]} style={lesson.settings.style as Video["style"]}
+          <VideoOptions styleFrom={lesson.source ? "Style from material" : undefined} narrator={lesson.settings.narrator} length={lesson.settings.length as Video["length"]} style={lesson.settings.style as Video["style"]} examples={lesson.settings.examples}
             onChange={(o) => { setLesson({ ...lesson, settings: { ...lesson.settings, ...o } }); void act(() => api(`/api/lessons/${id}`, "PATCH", { settings: o })); }} />
         </div>
         <div className="flex items-center gap-3 w-full sm:w-auto">

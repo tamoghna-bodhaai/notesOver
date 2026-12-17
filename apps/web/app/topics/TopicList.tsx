@@ -121,7 +121,7 @@ function useCreateVideo(context: Context, chapter: ChapterItem) {
     const text = context.exam
       ? `Explain "${[chapter.name, within, subject].filter(Boolean).join(" — ")}" for a student preparing for ${context.exam} (${context.subject}). Match the exam's level and question style.`
       : `Explain "${subject}" for a ${context.boardLabel} Class ${context.grade} ${context.subject} student (${where}).`;
-    router.push(`/chat/${sendMessage(null, text, [], { narrator, length, style, studyText: subject }, subject)}`);
+    router.push(`/chat/${sendMessage(null, text, [], { narrator, length, style, examples: settings.examples, studyText: subject }, subject)}`);
   };
   return { busy, create };
 }

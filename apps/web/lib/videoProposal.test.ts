@@ -37,3 +37,13 @@ test("only chosen suggestions reach the script writer, and a full proposal fits 
   assert.ok(out.length <= MAX_INSTRUCTIONS);
   assert.equal(out.split("\n").length, 6);
 });
+
+test("ELI5 and examples survive parsing; unknown values fall back", () => {
+  const p = parseProposal({ problem: 1, style: "eli5", examples: true }, 1, defaults);
+  assert.equal(p.style, "eli5");
+  assert.equal(p.examples, true);
+  const q = parseProposal({ problem: 1, style: "toddler", examples: "yes" }, 1, { ...defaults, examples: true });
+  assert.equal(q.style, "intuitive");
+  assert.equal(q.examples, true);
+  assert.equal(parseProposal({ problem: 1 }, 1, defaults).examples, false);
+});

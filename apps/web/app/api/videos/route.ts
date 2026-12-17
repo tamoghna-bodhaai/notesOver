@@ -40,7 +40,7 @@ export const POST = withUser(async (req, user) => {
   if (!(await workerStatus()).online) return Response.json({ error: user.role === "student" ? "Videos can't be made right now. Try again in a few minutes." : "No renderer is online. Start the worker (npm run worker:dev) and try again." }, { status: 503 });
   if (!usageLimitExemption(user.platformRole) && !(await rateLimit(user.id, "videos", 20, 3600))) return Response.json({ error: "You've started a lot of videos this hour. Try again a little later." }, { status: 429 });
   // Students get the video straight away. The script is still checked automatically, and an unverified one never renders.
-  const request: JobRequest = { problem: b.problem, studyText: b.studyText?.trim(), review: b.review === true && user.role !== "student", answer: b.answer || undefined, solution: b.solution || undefined, length: String(b.length || "medium"), style: String(b.style || "intuitive"), narrator: typeof b.narrator === "string" ? b.narrator : undefined, instructions: typeof b.instructions === "string" ? b.instructions.slice(0, 1000) : undefined, audience: audienceFor(user) };
+  const request: JobRequest = { problem: b.problem, studyText: b.studyText?.trim(), review: b.review === true && user.role !== "student", answer: b.answer || undefined, solution: b.solution || undefined, length: String(b.length || "medium"), style: String(b.style || "intuitive"), examples: b.examples === true || undefined, narrator: typeof b.narrator === "string" ? b.narrator : undefined, instructions: typeof b.instructions === "string" ? b.instructions.slice(0, 1000) : undefined, audience: audienceFor(user) };
   try { await reserveVideos(user.id, [id]); }
   catch (e) { return Response.json({ error: e instanceof Error ? e.message : String(e) }, { status: e instanceof QuotaError ? 402 : 409 }); }
   try {
@@ -59,7 +59,7 @@ export const GET = withUser(async (_req, user) => {
     const st = await jobState(user.id, r.videoId);
     const req = r.request as JobRequest;
     if (!st || !req?.problem) return null;
-    return { id: r.videoId, ...st, problem: req.problem, answer: req.answer, solution: req.solution, length: req.length, style: req.style, narrator: req.narrator, instructions: req.instructions, createdAt: r.createdAt.getTime() };
+    return { id: r.videoId, ...st, problem: req.problem, answer: req.answer, solution: req.solution, length: req.length, style: req.style, examples: req.examples, narrator: req.narrator, instructions: req.instructions, createdAt: r.createdAt.getTime() };
   }));
   return Response.json({ videos: out.filter(Boolean) });
 });

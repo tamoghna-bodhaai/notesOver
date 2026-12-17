@@ -81,12 +81,12 @@ export default function MaterialDetail() {
         </div>
       )}
 
-      {picked && <OptionsSheet problem={picked} onClose={() => setPicked(null)} onGo={(len, style, narrator) => {
+      {picked && <OptionsSheet problem={picked} onClose={() => setPicked(null)} onGo={(len, style, narrator, examples) => {
         // One click, one paid job: ignore repeat clicks while the page navigates away.
         if (started.current) return;
         started.current = true;
         void requestNotifications();
-        const vid = createVideo(picked.id, len, style, narrator);
+        const vid = createVideo(picked.id, len, style, narrator, undefined, examples);
         linkVideoToChat(vid, picked.id);
         router.push(workspacePath(`/videos/${vid}`)); }} />}
     </>
@@ -110,9 +110,10 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
   );
 }
 
-function OptionsSheet({ problem, onClose, onGo }: { problem: Problem; onClose: () => void; onGo: (l: Video["length"], s: Video["style"], n: string) => void }) {
+function OptionsSheet({ problem, onClose, onGo }: { problem: Problem; onClose: () => void; onGo: (l: Video["length"], s: Video["style"], n: string, examples: boolean) => void }) {
   const [length, setLength] = useState<Video["length"]>("medium");
   const [style, setStyle] = useState<Video["style"]>("intuitive");
+  const [examples, setExamples] = useState<"off" | "on">("off");
   const defaultNarrator = useStore((s) => s.settings.narrator);
   const canClone = useCanClone();
   const cloneReady = useStore((s) => s.voice.status === "ready");
@@ -138,11 +139,16 @@ function OptionsSheet({ problem, onClose, onGo }: { problem: Problem; onClose: (
           <Segmented label="Style" value={style} onChange={setStyle} options={[
             { v: "intuitive", label: "Intuitive", hint: "Pictures first" },
             { v: "rigorous", label: "Rigorous", hint: "Every step" },
+            { v: "eli5", label: "ELI5", hint: "Simple words" },
+          ]} />
+          <Segmented label="Examples" value={style === "eli5" ? "on" : examples} onChange={(v) => style !== "eli5" && setExamples(v)} options={[
+            { v: "off", label: "Without", hint: "Straight through" },
+            { v: "on", label: "With examples", hint: style === "eli5" ? "Always on in ELI5" : "A little longer" },
           ]} />
           <NarratorSelect value={narrator} onChange={setNarrator} cloneReady={cloneReady} canClone={canClone} />
         </div>
         <RenderNote narrator={narrator} />
-        <Button className="w-full mt-4 mb-2" disabled={going} onClick={() => { setGoing(true); onGo(length, style, narrator); }}>{going ? "Starting…" : "Make the video"}</Button>
+        <Button className="w-full mt-4 mb-2" disabled={going} onClick={() => { setGoing(true); onGo(length, style, narrator, examples === "on"); }}>{going ? "Starting…" : "Make the video"}</Button>
       </div>
     </div>
   );

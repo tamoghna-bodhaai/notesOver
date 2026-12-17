@@ -485,7 +485,7 @@ async function waitForMaterials(ids: string[], timeoutMs = 180_000) {
   }
 }
 
-type Intent = { pick: number[]; instructions: string; length: Video["length"] | null; style: Video["style"] | null; reply: string; clarify: boolean };
+type Intent = { pick: number[]; instructions: string; length: Video["length"] | null; style: Video["style"] | null; examples?: boolean | null; reply: string; clarify: boolean };
 
 /** Offline fallback for /api/intent: question numbers and a few keywords. */
 function localIntent(text: string, n: number): Intent {
@@ -493,8 +493,9 @@ function localIntent(text: string, n: number): Intent {
   const nums = [...t.matchAll(/(?:q|question|problem|ques|#|no\.?)\s*(\d{1,2})/g)].map((m) => Number(m[1]) - 1).filter((i) => i >= 0 && i < n);
   const pick = nums.length ? [...new Set(nums)].slice(0, 3) : /\ball\b/.test(t) ? Array.from({ length: Math.min(n, 3) }, (_, i) => i) : n === 1 ? [0] : [];
   const length = /quick|short|brief|fast|summary/.test(t) ? "short" : /deep|detail|thorough|in depth/.test(t) ? "deep" : null;
-  const style = /every step|rigor|proof|step by step|derive/.test(t) ? "rigorous" : /intuit|visual|picture|idea/.test(t) ? "intuitive" : null;
-  return { pick, instructions: text, length, style, reply: "", clarify: !pick.length && n > 1 };
+  const style = /eli5|like i'?m (5|five)|simple words|for a (kid|child)|first time|beginner/.test(t) ? "eli5" : /every step|rigor|proof|step by step|derive/.test(t) ? "rigorous" : /intuit|visual|picture|idea/.test(t) ? "intuitive" : null;
+  const examples = /with examples|give (some )?examples|some examples|more examples/.test(t) ? true : null;
+  return { pick, instructions: text, length, style, examples, reply: "", clarify: !pick.length && n > 1 };
 }
 
 /** What a message wants: a text answer, a changed video, another problem from the sheet, something new, or something off-topic. */
@@ -645,7 +646,7 @@ async function requestProposal(tid: string, message: string, before: Message[], 
   // A change starts from the open proposal or the video being changed; a narrator picked in the composer still wins.
   const chosen = resolveNarrator(opts.narrator);
   const narrator = chosen !== resolveNarrator(state.settings.narrator) ? chosen : open?.narrator ?? base?.narrator ?? chosen;
-  const settings = { length: open?.length ?? base?.length ?? opts.length, style: open?.style ?? base?.style ?? opts.style, narrator: resolveNarrator(narrator) };
+  const settings = { length: open?.length ?? base?.length ?? opts.length, style: open?.style ?? base?.style ?? opts.style, examples: open?.examples ?? base?.examples ?? opts.examples ?? false, narrator: resolveNarrator(narrator) };
   const res = await fetch("/api/chat/propose", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
     message, history: chatHistory(before), problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, ...videoContext(before), settings, study: state.threads.find((t) => t.id === tid)?.study,
     openProposal: open && { title: open.title, problem: open.problemId ? problems.findIndex((p) => p.id === open.problemId) + 1 || undefined : undefined, problemText: open.problemText, instructions: open.instructions, suggestions: open.suggestions.map(({ label, instruction, on }) => ({ label, instruction, on })) },
@@ -700,7 +701,7 @@ export function createFromProposal(tid: string, msgId: string) {
     set((s) => ({ ...s, problems: [...s.problems, problem], materials: [{ id: materialId, name: p.title, kind: "text", pasted: true, createdAt: Date.now(), status: "ready", problemIds: [problem.id] }, ...s.materials] }));
   }
   if (state.settings.notifications) void requestNotifications();
-  const vid = createVideo(problemId, p.length, p.style, p.narrator, proposalInstructions(p) || undefined);
+  const vid = createVideo(problemId, p.length, p.style, p.narrator, proposalInstructions(p) || undefined, p.examples);
   patchMessage(tid, msgId, { videoIds: [vid], problemIds: [problemId], proposal: { ...p, problemId, status: "created" } });
 }
 
@@ -717,9 +718,9 @@ async function routeIntent(text: string, problems: Problem[]): Promise<Intent> {
 
 const LENGTH_WORD = { short: "quick", medium: "standard", deep: "in-depth" } as const;
 
-function describe(videos: number, length: Video["length"], style: Video["style"], narrator: string) {
+function describe(videos: number, length: Video["length"], style: Video["style"], narrator: string, examples?: boolean) {
   const who = presetById(narrator)?.label ?? "your voice";
-  return `${videos > 1 ? `Making ${videos} videos` : "Making your video"}: ${LENGTH_WORD[length]}, ${style}, narrated by ${who}.`;
+  return `${videos > 1 ? `Making ${videos} videos` : "Making your video"}: ${LENGTH_WORD[length]}, ${style === "eli5" ? "explained like you're 5" : style}${examples && style !== "eli5" ? ", with examples" : ""}, narrated by ${who}.`;
 }
 
 /** Readable one-line chat title from a problem's text: LaTeX turned into plain symbols, cut at a word. */
@@ -770,7 +771,7 @@ export function sendMessage(threadId: string | null, text: string, files: File[]
     set((s) => ({ ...s, threads: [{ id: tid, title: name, createdAt: Date.now(), mode: opts.mode, ...(study && { study }), messages: [user, bot] }, ...s.threads] }));
   }
   // Depth and style carry over from the last request; the narrator is a per-video override of the default set on /voice.
-  updateSettings({ length: opts.length, style: opts.style });
+  updateSettings({ length: opts.length, style: opts.style, examples: opts.examples ?? false });
   void runTurn(tid, user, bot.id, opts);
   return tid;
 }
@@ -846,7 +847,8 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
       const intent = await routeIntent(prior.length ? `Earlier: ${prior.join(" / ")}\nNow: ${text}` : text, pool);
       const length = intent.length ?? opts.length;
       const style = intent.style ?? opts.style;
-      const final = { ...opts, length, style };
+      const examples = intent.examples ?? opts.examples ?? false;
+      const final = { ...opts, length, style, examples };
       const pick = action === "switch" && route.pick.length ? route.pick : intent.pick;
       if (materialIds.length || !pick.length) {
         return patchMessage(tid, bot.id, { status: "pick", problemIds: pool.map((p) => p.id), opts: final, instructions: intent.instructions,
@@ -856,10 +858,10 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
       const t0 = state.threads.find((t) => t.id === tid);
       if (t0 && / \(\+\d+ more\)$/.test(t0.title)) patchThread(tid, (x) => ({ ...x, title: "New chat" }));
       nameThread(tid, picked.map((p) => p.id));
-      const videoIds = picked.map((p) => createVideo(p.id, length, style, resolveNarrator(opts.narrator), intent.instructions || undefined));
+      const videoIds = picked.map((p) => createVideo(p.id, length, style, resolveNarrator(opts.narrator), intent.instructions || undefined, examples));
       if (state.settings.notifications) void requestNotifications();
       patchMessage(tid, bot.id, { status: "done", problemIds: picked.map((p) => p.id), videoIds, opts: final, instructions: intent.instructions,
-        text: (intent.reply || describe(videoIds.length, length, style, opts.narrator))
+        text: (intent.reply || describe(videoIds.length, length, style, opts.narrator, examples))
           + (canRender(state.caps, opts.narrator) ? "" : resolveNarrator(opts.narrator) === "clone" && state.voice.status !== "ready"
             ? "\n\nPreview only: set up your voice (Voice in the sidebar) or pick a preset narrator to get a real MP4."
             : "\n\nPreview only: the render service isn't available right now.") });
@@ -877,7 +879,7 @@ export function pickProblem(threadId: string, msgId: string, problemId: string) 
   if (th && / \(\+\d+ more\)$/.test(th.title)) patchThread(threadId, (x) => ({ ...x, title: "New chat" }));
   nameThread(threadId, [problemId]);
   if (state.settings.notifications) void requestNotifications();
-  const vid = createVideo(problemId, m.opts.length, m.opts.style, m.opts.narrator, m.instructions || undefined);
+  const vid = createVideo(problemId, m.opts.length, m.opts.style, m.opts.narrator, m.instructions || undefined, m.opts.examples);
   patchMessage(threadId, msgId, { videoIds: [...(m.videoIds ?? []), vid] });
 }
 
@@ -941,7 +943,7 @@ export function linkVideoToChat(videoId: string, problemId: string): string {
   const v = state.videos.find((x) => x.id === videoId);
   const msg: Message = {
     id: uid(), role: "assistant", createdAt: Date.now(), status: "done", problemIds: [problemId], videoIds: [videoId],
-    text: v ? describe(1, v.length, v.style, v.narrator ?? DEFAULT_PRESET) + (material && material.id !== "restored" ? ` From ${material.name}.` : "") : "Making your video.",
+    text: v ? describe(1, v.length, v.style, v.narrator ?? DEFAULT_PRESET, v.examples) + (material && material.id !== "restored" ? ` From ${material.name}.` : "") : "Making your video.",
   };
   const owner = state.threads.find((t) => t.messages.some((m) => m.attachments?.some((a) => a.materialId === p?.materialId) || m.problemIds?.includes(problemId)));
   if (owner) { patchThread(owner.id, (t) => ({ ...t, messages: [...t.messages, msg] })); return owner.id; }
@@ -954,7 +956,8 @@ const pendingVideoRequests = new Set<string>();
 const missingVideoPolls = new Map<string, number>();
 const MISSING_VIDEO_POLL_LIMIT = 3;
 
-export function createVideo(problemId: string, length: Video["length"], style: Video["style"], narrator = state.settings.narrator, instructions?: string): string {
+export function createVideo(problemId: string, length: Video["length"], style: Video["style"], narrator = state.settings.narrator, instructions?: string, examples?: boolean): string {
+  examples = examples || undefined;
   narrator = resolveNarrator(narrator);
   const p = state.problems.find((x) => x.id === problemId);
   if (!p) throw new Error("Problem not found");
@@ -965,12 +968,12 @@ export function createVideo(problemId: string, length: Video["length"], style: V
   // Students never get the offline placeholder video: the server makes it, or says why it can't.
   const server = inStudentApp() || canRender(state.caps, narrator);
   const v: Video = server
-    ? { id, problemId, title, createdAt: Date.now(), status: "running", stage: "planning", subStatus: "Choosing visuals and pacing", length, style, scenes, startedAt: Date.now(), etaSeconds: 60 + scenes.length * 50, mode: "server", narrator, instructions }
-    : { id, problemId, title, createdAt: Date.now(), status: "running", stage: "understanding", length, style, scenes, startedAt: Date.now(), etaSeconds: total, narrator, instructions };
+    ? { id, problemId, title, createdAt: Date.now(), status: "running", stage: "planning", subStatus: "Choosing visuals and pacing", length, style, scenes, startedAt: Date.now(), etaSeconds: 60 + scenes.length * 50, mode: "server", narrator, instructions, examples }
+    : { id, problemId, title, createdAt: Date.now(), status: "running", stage: "understanding", length, style, scenes, startedAt: Date.now(), etaSeconds: total, narrator, instructions, examples };
   if (server) pendingVideoRequests.add(id);
   set((s) => ({ ...s, videos: [v, ...s.videos] }));
-  if (server) void startServerVideo(id, p, length, style, narrator, instructions);
-  else void writeScript(id, p, length, style, narrator, instructions);
+  if (server) void startServerVideo(id, p, length, style, narrator, instructions, examples);
+  else void writeScript(id, p, length, style, narrator, instructions, examples);
   return id;
 }
 
@@ -978,10 +981,10 @@ function patchVideo(id: string, patch: Partial<Video>) {
   set((s) => ({ ...s, videos: s.videos.map((v) => (v.id === id ? { ...v, ...patch } : v)) }));
 }
 
-async function startServerVideo(id: string, p: Problem, length: Video["length"], style: Video["style"], narrator: string, instructions?: string) {
+async function startServerVideo(id: string, p: Problem, length: Video["length"], style: Video["style"], narrator: string, instructions?: string, examples?: boolean) {
   try {
     const studyText = state.materials.find((m) => m.id === p.materialId)?.studyText;
-    const request = { id, review: true, problem: p.text, studyText, answer: p.answer, solution: p.solution, length, style, narrator, instructions };
+    const request = { id, review: true, problem: p.text, studyText, answer: p.answer, solution: p.solution, length, style, examples, narrator, instructions };
     const source = p.figures?.length ? await getSourceFile(p.materialId) : undefined;
     let body: string | FormData = JSON.stringify(request);
     if (source && figureSourceKind(source)) {
@@ -1056,7 +1059,7 @@ async function restoreServerVideos() {
   try {
     const res = await fetch("/api/videos", { cache: "no-store" });
     if (!res.ok) return;
-    const { videos } = (await res.json()) as { videos: (ServerVideo & { id: string; problem: string; answer?: string; solution?: string; length?: string; style?: string; narrator?: string; instructions?: string; createdAt: number })[] };
+    const { videos } = (await res.json()) as { videos: (ServerVideo & { id: string; problem: string; answer?: string; solution?: string; length?: string; style?: string; examples?: boolean; narrator?: string; instructions?: string; createdAt: number })[] };
     const remoteById = new Map(videos.map((video) => [video.id, video]));
     const reconcile = (local: Video): Video => {
       const remote = remoteById.get(local.id);
@@ -1080,7 +1083,7 @@ async function restoreServerVideos() {
       return {
         id: sv.id, problemId: p.id, title: sv.title || stripMath(sv.problem, "…").slice(0, 60), createdAt: sv.createdAt,
         status: sv.status, stage: sv.stage, verificationIssue: sv.verificationIssue, subStatus: sv.subStatus, error: sv.error, url: sv.url, cost: sv.cost,
-        length: (sv.length as Video["length"]) || "medium", style: (sv.style as Video["style"]) || "intuitive",
+        length: (sv.length as Video["length"]) || "medium", style: (sv.style as Video["style"]) || "intuitive", examples: sv.examples,
         scenes: sv.scenes ?? [], startedAt: sv.createdAt, etaSeconds: 0, mode: "server", narrator: sv.narrator, instructions: sv.instructions,
       };
     });
@@ -1151,9 +1154,9 @@ export function startSync() {
 }
 
 /** POST /api/script: replaces the placeholder plan with the LLM's title and narration. Keeps placeholders if no key. */
-async function writeScript(id: string, p: Problem, length: Video["length"], style: Video["style"], narrator: string, instructions?: string) {
+async function writeScript(id: string, p: Problem, length: Video["length"], style: Video["style"], narrator: string, instructions?: string, examples?: boolean) {
   try {
-    const res = await fetch("/api/script", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ problem: p.text, answer: p.answer, solution: p.solution, length, style, instructions, language: presetById(narrator)?.language ?? "en" }) });
+    const res = await fetch("/api/script", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ problem: p.text, answer: p.answer, solution: p.solution, length, style, examples, instructions, language: presetById(narrator)?.language ?? "en" }) });
     if (res.status === 503) return;
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `Script failed (${res.status})`);

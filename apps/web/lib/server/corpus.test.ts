@@ -34,6 +34,14 @@ test("a material, its revision and the mode each make a different video", () => 
   assert.equal(key(1, "close"), key(1, "close", "rigorous"), "the material decides the style, so the old choice doesn't matter");
 });
 
+test("turning examples on makes a different explainer, but not a different worked example", () => {
+  const item = { kind: "topic", text: "A" } as const;
+  assert.notEqual(cacheKey("u", lesson, { ...settings, examples: true }, item), cacheKey("u", lesson, settings, item));
+  assert.equal(cacheKey("u", lesson, { ...settings, examples: false }, item), cacheKey("u", lesson, settings, item), "off keeps the keys of videos made before the option existed");
+  const worked = { kind: "problem", text: "Q", exampleFor: "x" } as const;
+  assert.equal(cacheKey("u", lesson, { ...settings, examples: true }, worked), cacheKey("u", lesson, settings, worked));
+});
+
 const section = (text: string, continues = false, page = 1) => ({ heading: `H${page}`, kind: "concept" as const, continues, pageStart: page, pageEnd: page, summary: "", text });
 
 test("sections that run across page groups are joined", () => {

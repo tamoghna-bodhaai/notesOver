@@ -45,6 +45,7 @@ export function NewLessonForm({ exam, board, grade, subject, units, context, ini
   const [exampleCounts, setExampleCounts] = useState(DEFAULT_WORKED_EXAMPLE_COUNTS);
   const [length, setLength] = useState<string>(settings.length ?? "medium");
   const [style, setStyle] = useState<string>(settings.style ?? "intuitive");
+  const [examples, setExamples] = useState<boolean>(settings.examples ?? false);
   const [narrator, setNarrator] = useState<string>(resolveNarrator(settings.narrator, cloneReady));
   const [source, setSource] = useState<SourceChoice>(initialSource ? { corpusId: initialSource, mode: "close" } : null);
   const { corpora } = useCorpora();
@@ -95,7 +96,7 @@ export function NewLessonForm({ exam, board, grade, subject, units, context, ini
   const create = async () => {
     setBusy(true); setError("");
     try {
-      const r = await fetch("/api/lessons", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ board, grade, subject, chapterId: chapter, title: title || undefined, settings: { length, style, narrator }, selection: material ? undefined : selection, materialTopics: material ? [...picked] : undefined, source }) });
+      const r = await fetch("/api/lessons", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ board, grade, subject, chapterId: chapter, title: title || undefined, settings: { length, style, narrator, examples }, selection: material ? undefined : selection, materialTopics: material ? [...picked] : undefined, source }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Couldn't create the lesson");
       const next = includeExamples ? new URLSearchParams({ suggestExamples: "1", exampleCounts: JSON.stringify(exampleCounts) }) : null;
@@ -153,8 +154,12 @@ export function NewLessonForm({ exam, board, grade, subject, units, context, ini
             </select>
             {!exam && !material && <ScriptSource value={source} corpora={corpora} scope={{ board, grade, subject }} onChange={setSource} disabled={busy} className={select} />}
             {source ? <span className="t-small text-fg2">Style from material</span> : <select value={style} onChange={(e) => setStyle(e.target.value)} aria-label="Style" className={select}>
-              <option value="intuitive">Intuitive</option><option value="rigorous">Rigorous</option>
+              <option value="intuitive">Intuitive</option><option value="rigorous">Rigorous</option><option value="eli5">ELI5 (simple words)</option>
             </select>}
+            <label className="inline-flex items-center gap-2 t-small text-fg2">
+              <input type="checkbox" checked={examples || (style === "eli5" && !source)} disabled={style === "eli5" && !source} onChange={(e) => setExamples(e.target.checked)} className="size-4 accent-[var(--accent-blue)]" />
+              With examples
+            </label>
             <select value={narrator} onChange={(e) => setNarrator(e.target.value)} aria-label="Narrator" className={select}>
               {cloneReady && <option value="clone">My voice</option>}
               {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label} · {p.languageLabel}</option>)}

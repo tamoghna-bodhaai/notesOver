@@ -1,4 +1,5 @@
 "use client";
+import { styleWithExamples } from "@/lib/labels";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { SparkMark } from "@/components/Logo";
@@ -73,7 +74,7 @@ function VideoCard({ raw, narrator, onDismissDraft }: { raw?: Video; narrator?: 
           <Link href={workspacePath(`/videos/${v.id}`)} className="inline-flex items-start gap-1 text-base leading-6 font-semibold wrap-anywhere hover:text-blue">
             {v.title}<ArrowUpRight className="mt-1 shrink-0" size={16} aria-hidden />
           </Link>
-          <p className="mt-1 t-caption text-fg3">{length} · {v.style}{voice && ` · ${presetById(voice)?.label ?? "My voice"}`}</p>
+          <p className="mt-1 t-caption text-fg3">{length} · {styleWithExamples(v.style, v.examples)}{voice && ` · ${presetById(voice)?.label ?? "My voice"}`}</p>
         </>}
       />
     );
@@ -293,7 +294,7 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
       {hasVideos && <MessageVideos threadId={thread.id} message={m} />}
 
       {completed.size === 0 && m.opts && !m.kind && m.status !== "thinking" && m.status !== "failed" && (
-        <p className="t-caption text-fg3">{({ short: "Quick", medium: "Standard", deep: "Deep dive" })[m.opts.length]} · {m.opts.style} · {narr}</p>
+        <p className="t-caption text-fg3">{({ short: "Quick", medium: "Standard", deep: "Deep dive" })[m.opts.length]} · {styleWithExamples(m.opts.style, m.opts.examples)} · {narr}</p>
       )}
     </AssistantTurn>
   );

@@ -34,7 +34,7 @@ import { bookItems, candidates, pickQuestions, scriptSource, type BookQuestion }
 import { MATCH_VERSION, outline, usableCorpus, ensureMatches, lessonCorpus, parseSource, sourceFor, sourceKey, sourceState } from "./corpus";
 import { EXCERPT_CAP, sourceBlock } from "./sourcePrompt";
 
-export type LessonSettings = { length: "short" | "medium" | "deep"; style: "intuitive" | "rigorous"; narrator: string };
+export type LessonSettings = { length: "short" | "medium" | "deep"; style: "intuitive" | "rigorous" | "eli5"; /** Example scenes in explainers; worked examples and exercises never get them. */ examples?: boolean; narrator: string };
 export type ItemRow = typeof schema.lessonItems.$inferSelect;
 export type LessonRow = typeof schema.lessons.$inferSelect;
 
@@ -50,7 +50,8 @@ const MAX_BATCH = LESSON_BATCH_LIMIT;
 export function cleanSettings(s: Partial<LessonSettings> | undefined): LessonSettings {
   return {
     length: s?.length === "short" || s?.length === "deep" ? s.length : "medium",
-    style: s?.style === "rigorous" ? "rigorous" : "intuitive",
+    style: s?.style === "rigorous" || s?.style === "eli5" ? s.style : "intuitive",
+    examples: s?.examples === true,
     narrator: typeof s?.narrator === "string" && s.narrator ? s.narrator.slice(0, 40) : "hinglish-f",
   };
 }
@@ -100,7 +101,7 @@ export function cacheKey(userId: string, l: Pick<LessonRow, "board" | "chapterRe
   const input = attachment ? JSON.stringify(attachmentInput) : what;
   const studyText = lessonStudyText(item);
   const intro = studyText === null ? "" : `|study:${studyText}`;
-  return createHash("sha256").update(`${input}|${s.length}|${source ? "material" : s.style}|${voice}${intro}${source ? `|source:${source}` : ""}`).digest("hex");
+  return createHash("sha256").update(`${input}|${s.length}|${source ? "material" : s.style}${s.examples && !attachment ? "|examples" : ""}|${voice}${intro}${source ? `|source:${source}` : ""}`).digest("hex");
 }
 
 /** Always worked out from the lesson as it is now: an item keeps the key its last video was made with, which may have used other settings or another source. */
@@ -813,6 +814,7 @@ export async function generateBatch(userId: string, id: string, itemIds: string[
       const videoId = videoIds[i];
       const problem = it.exerciseFigure ? `${it.text}\n\nFigure description: ${it.exerciseFigure.description}` : it.text;
       const req: JobRequest = { problem, studyText: lessonStudyText(it), answer: it.answer ?? undefined, solution: it.solution ?? undefined, length: s.length, style: s.style, narrator: s.narrator, review: false,
+        ...(s.examples && !it.exerciseFor && !it.exampleFor ? { examples: true, lessonExamples: all.filter((x) => x.exampleFor === it.id).map((x) => ({ text: x.text, answer: x.answer ?? undefined })) } : {}),
         ...(corpus && source && matches ? { source: await scriptSource(userId, corpus, source.mode, matches.get(it.id)!, isExplainer(it)) } : {}) };
       // Only show an original picture on the opening card for an explicitly chosen topic.
       const picture = it.sourceMatch?.pinned && it.sourceMatch.corpusId === source?.corpusId && it.kind === "topic" && source?.mode === "close"

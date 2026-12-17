@@ -10,7 +10,7 @@ const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slic
 export type ProposalDraft = Omit<VideoProposal, "status" | "problemId" | "baseVideoId"> & { problemIndex: number | null };
 
 /** Clamp a model's proposal to what the video pipeline really supports. Throws when there is nothing to make a video of. */
-export function parseProposal(raw: unknown, problems: number, defaults: Pick<SendOpts, "length" | "style" | "narrator">): ProposalDraft {
+export function parseProposal(raw: unknown, problems: number, defaults: Pick<SendOpts, "length" | "style" | "narrator" | "examples">): ProposalDraft {
   const r = (raw ?? {}) as Record<string, unknown>;
   const n = Number(r.problem);
   const problemIndex = Number.isInteger(n) && n >= 1 && n <= problems ? n - 1 : null;
@@ -35,7 +35,8 @@ export function parseProposal(raw: unknown, problems: number, defaults: Pick<Sen
     instructions: text(r.instructions, 400),
     suggestions,
     length: r.length === "short" || r.length === "medium" || r.length === "deep" ? r.length : defaults.length,
-    style: r.style === "intuitive" || r.style === "rigorous" ? r.style : defaults.style,
+    style: r.style === "intuitive" || r.style === "rigorous" || r.style === "eli5" ? r.style : defaults.style,
+    examples: typeof r.examples === "boolean" ? r.examples : defaults.examples ?? false,
     narrator,
   };
 }

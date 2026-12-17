@@ -11,9 +11,9 @@ export const maxDuration = 120;
 export const POST = withTeacher(async (req, user) => {
   if (!usageLimitExemption(user.platformRole) && !(await rateLimit(user.id, "script", 30, 3600))) return Response.json({ error: "Too many requests this hour. Try again later." }, { status: 429 });
   try {
-    const { problem, answer, solution, length, style, language, instructions } = await req.json();
+    const { problem, answer, solution, length, style, language, instructions, examples } = await req.json();
     if (typeof problem !== "string" || !problem.trim()) return Response.json({ error: "Missing problem" }, { status: 400 });
-    return Response.json(await generateScript(problem, answer, length, style, language, undefined, typeof instructions === "string" ? instructions : undefined, false, typeof solution === "string" ? solution : undefined));
+    return Response.json(await generateScript(problem, answer, length, style, language, undefined, typeof instructions === "string" ? instructions : undefined, false, typeof solution === "string" ? solution : undefined, undefined, undefined, undefined, { examples: examples === true }));
   } catch (e) {
     return errorResponse(e);
   }

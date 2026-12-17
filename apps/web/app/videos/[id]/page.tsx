@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, MessageSquare, Share2, Download, Bell, Check, Loader2, Wrench, AlertTriangle, RotateCcw, Pause, Play } from "lucide-react";
 import { Button, ButtonLink, Card, EmptyState, MathText, usePageTitle } from "@/components/ui";
 import { inStudentApp, workspacePath } from "@/lib/workspace";
-import { lengthLabel, safePath, styleLabel } from "@/lib/labels";
+import { lengthLabel, safePath, styleWithExamples } from "@/lib/labels";
 import { Composer } from "@/components/Composer";
 import { StoryboardReview } from "@/components/StoryboardReview";
 import { SceneThumb } from "@/components/SceneThumb";
@@ -172,14 +172,14 @@ export default function VideoPage() {
       <div className="flex flex-col sm:flex-row sm:items-start gap-4 mt-6">
         <div className="flex-1 min-w-0">
           <h1 className="t-h1">{video.title}</h1>
-          <p className="t-small text-fg2 mt-1">{lengthLabel(video.length)} · {styleLabel(video.style)} · {video.scenes.length} scenes{presetById(video.narrator) ? ` · narrated by ${presetById(video.narrator)!.label} (${presetById(video.narrator)!.languageLabel})` : ""}</p>
+          <p className="t-small text-fg2 mt-1">{lengthLabel(video.length)} · {styleWithExamples(video.style, video.examples)} · {video.scenes.length} scenes{presetById(video.narrator) ? ` · narrated by ${presetById(video.narrator)!.label} (${presetById(video.narrator)!.languageLabel})` : ""}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {lessonItem && problem && !inStudentApp() && (
             <Button onClick={() => void run(async () => {
               const tid = await openLessonChat({
                 lessonId: lessonItem[1], itemId: lessonItem[2], playbackId: video.id, title: video.title,
-                length: video.length, style: video.style, narrator: video.narrator,
+                length: video.length, style: video.style, examples: video.examples, narrator: video.narrator,
               }, problem);
               router.push(`/chat/${tid}`);
             })} disabled={busy}><MessageSquare size={18} />Open in chat</Button>

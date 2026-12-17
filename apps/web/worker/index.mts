@@ -89,7 +89,7 @@ async function plan(d: JobData, signal: AbortSignal) {
   try {
     script = await generateScript(req.problem, req.answer, req.length, req.style, presetById(req.narrator)?.language ?? "en", (u) => {
       void db().insert(schema.videoCosts).values({ userId: d.userId, videoId: d.videoId, at: Date.now() / 1000, stage: "script", kind: "llm", model: u.model, cost: u.cost, genId: u.genId ?? null, meta: { tokens_in: u.tokensIn, tokens_out: u.tokensOut, src: "worker" } }).catch(() => {});
-    }, [req.audience && `This is for ${req.audience}. Use methods and vocabulary from that level.`, req.instructions].filter(Boolean).join("\n") || undefined, req.review, req.solution, signal, req.presolved, req.source);
+    }, [req.audience && `This is for ${req.audience}. Use methods and vocabulary from that level.`, req.instructions].filter(Boolean).join("\n") || undefined, req.review, req.solution, signal, req.presolved, req.source, { examples: req.examples, lessonExamples: req.lessonExamples });
   } catch (e) {
     if (signal.aborted) return;
     message = e instanceof Error ? e.message : String(e);

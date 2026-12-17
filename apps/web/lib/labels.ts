@@ -24,7 +24,9 @@ export const SUBJECT_LABEL: Record<string, string> = { mathematics: "Maths", sci
 };
 export const LENGTH_LABEL: Record<string, string> = { short: "Quick", medium: "Standard", deep: "Deep dive" };
 export const LENGTH_HINT: Record<string, string> = { short: "~2 min", medium: "~4 min", deep: "~7 min" };
-export const STYLE_LABEL: Record<string, string> = { intuitive: "Intuitive", rigorous: "Rigorous" };
+export const STYLE_LABEL: Record<string, string> = { intuitive: "Intuitive", rigorous: "Rigorous", eli5: "ELI5" };
+/** "Intuitive · with examples" — ELI5 always has examples, so it never says so twice. */
+export const styleWithExamples = (style: string, examples?: boolean) => STYLE_LABEL[style] ? `${STYLE_LABEL[style]}${examples && style !== "eli5" ? " · with examples" : ""}` : style;
 
 export const boardLabel = (b: string) => BOARD_LABEL[b] ?? b;
 export const subjectLabel = (s: string) => SUBJECT_LABEL[s] ?? s.charAt(0).toUpperCase() + s.slice(1);

@@ -14,12 +14,13 @@ const MAX = 15 * 1024 * 1024;
 
 export const DEPTHS: { v: Video["length"]; label: string; hint: string }[] = [
   { v: "short", label: "Quick", hint: "Up to ~2 min, just the key idea" },
-  { v: "medium", label: "Standard", hint: "Up to ~4 min, full walkthrough" },
+  { v: "medium", label: "Standard", hint: "Up to ~4 min, built from first principles" },
   { v: "deep", label: "Deep dive", hint: "Up to ~7 min, every step" },
 ];
 const STYLES: { v: Video["style"]; label: string; hint: string }[] = [
   { v: "intuitive", label: "Intuitive", hint: "Pictures first" },
   { v: "rigorous", label: "Rigorous", hint: "Every algebra step" },
+  { v: "eli5", label: "ELI5", hint: "Simple words and pictures, for a first-timer" },
 ];
 
 function kindIcon(name: string) {
@@ -80,10 +81,10 @@ function Menu({ trigger, label, children, align = "left", iconOnly = false }: { 
   );
 }
 
-function Item({ selected, onClick, title, hint }: { selected: boolean; onClick: () => void; title: ReactNode; hint?: ReactNode }) {
+function Item({ selected, onClick, title, hint, role = "menuitemradio", disabled = false }: { selected: boolean; onClick: () => void; title: ReactNode; hint?: ReactNode; role?: "menuitemradio" | "menuitemcheckbox"; disabled?: boolean }) {
   return (
-    <button type="button" role="menuitemradio" aria-checked={selected} onClick={onClick} tabIndex={-1}
-      className={`w-full text-left flex items-start gap-2.5 rounded-[8px] px-2.5 py-2 transition-colors ${selected ? "bg-raised" : "hover:bg-raised"}`}>
+    <button type="button" role={role} aria-checked={selected} aria-disabled={disabled || undefined} onClick={disabled ? undefined : onClick} tabIndex={-1}
+      className={`w-full text-left flex items-start gap-2.5 rounded-[8px] px-2.5 py-2 transition-colors ${disabled ? "cursor-default" : ""} ${selected ? "bg-raised" : disabled ? "" : "hover:bg-raised"}`}>
       <span className="size-4 mt-0.5 shrink-0 text-blue">{selected && <Check size={16} />}</span>
       <span className="min-w-0">
         <span className="block t-small font-medium text-fg">{title}</span>
@@ -109,15 +110,19 @@ function AttachmentAction({ icon: Icon, title, hint, onClick }: { icon: typeof P
 }
 
 /** Narrator + depth/style pickers, shared by the chat composer and the lesson page. */
-export function VideoOptions({ narrator: n, length: len, style: sty, styleFrom, onChange }: {
-  narrator: string; length: Video["length"]; style: Video["style"];
+export function VideoOptions({ narrator: n, length: len, style: sty, examples = false, styleFrom, onChange }: {
+  narrator: string; length: Video["length"]; style: Video["style"]; examples?: boolean;
   /** Set when something else decides the style, e.g. "Style from material": the style choice is hidden. */ styleFrom?: string;
-  onChange: (o: Partial<{ narrator: string; length: Video["length"]; style: Video["style"] }>) => void;
+  onChange: (o: Partial<{ narrator: string; length: Video["length"]; style: Video["style"]; examples: boolean }>) => void;
 }) {
   const cloneReady = useStore((s) => s.voice.status === "ready");
   const canClone = useCanClone();
   const preset = presetById(n);
   const depth = DEPTHS.find((d) => d.v === len) ?? DEPTHS[1];
+  const styleName = (STYLES.find((s) => s.v === sty) ?? STYLES[0]).label;
+  // ELI5 always weaves in examples, unless the material decides the style.
+  const eli5 = sty === "eli5" && !styleFrom;
+  const withExamples = examples || eli5;
   return (
     <>
           <Menu label="Narrator" trigger={<><Mic2 size={15} className="text-purple shrink-0" aria-hidden /><span className="max-w-[9rem] truncate">{preset ? `${preset.label} · ${preset.languageLabel === "English (Indian)" ? "English" : preset.languageLabel}` : "My voice"}</span></>}>
@@ -140,7 +145,7 @@ export function VideoOptions({ narrator: n, length: len, style: sty, styleFrom, 
             )}
           </Menu>
 
-          <Menu label="Depth and style" trigger={<><Gauge size={15} className="text-teal shrink-0" aria-hidden /><span>{depth.label}</span><span className="hidden sm:inline text-fg3 font-normal">· {styleFrom ?? (sty === "rigorous" ? "Rigorous" : "Intuitive")}</span></>}>
+          <Menu label="Depth and style" trigger={<><Gauge size={15} className="text-teal shrink-0" aria-hidden /><span>{depth.label}</span><span className="hidden sm:inline text-fg3 font-normal">· {styleFrom ?? styleName}{withExamples && sty !== "eli5" ? " · Examples" : ""}</span></>}>
             {(close) => (
               <>
                 <Section>Depth</Section>
@@ -148,6 +153,10 @@ export function VideoOptions({ narrator: n, length: len, style: sty, styleFrom, 
                 <Section>Style</Section>
                 {styleFrom && <p role="presentation" className="px-2.5 pb-2 t-caption font-normal text-fg3">{styleFrom}. Switch the script source to AI generated to choose one here.</p>}
                 {!styleFrom && STYLES.map((s) => <Item key={s.v} selected={sty === s.v} onClick={() => { onChange({ style: s.v }); close(); }} title={s.label} hint={s.hint} />)}
+                <Section>Examples</Section>
+                {/* A toggle, so the menu stays open to show its new state. */}
+                <Item role="menuitemcheckbox" selected={withExamples} disabled={eli5} onClick={() => onChange({ examples: !examples })}
+                  title="With examples" hint={eli5 ? "ELI5 always includes examples" : "Explain, show an example, move on. A little longer"} />
               </>
             )}
           </Menu>
@@ -204,6 +213,7 @@ export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus =
   const [narrator, setNarrator] = useState<string | null>(null);
   const [length, setLength] = useState<Video["length"] | null>(null);
   const [style, setStyle] = useState<Video["style"] | null>(null);
+  const [examples, setExamples] = useState<boolean | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const ta = useRef<HTMLTextAreaElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -214,6 +224,7 @@ export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus =
   const n = narrator ?? defNarr;
   const len = length ?? settings.length ?? "medium";
   const sty = style ?? settings.style ?? "intuitive";
+  const ex = examples ?? settings.examples ?? false;
 
   useEffect(() => { if (seed) { setText(seed.text); ta.current?.focus(); } }, [seed]);
   useEffect(() => {
@@ -240,7 +251,7 @@ export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus =
   const canSend = !busy && (text.trim().length > 0 || files.length > 0);
   function send() {
     if (!canSend) return;
-    onSend(text.trim(), files, { narrator: n, length: len, style: sty, mode });
+    onSend(text.trim(), files, { narrator: n, length: len, style: sty, examples: ex || undefined, mode });
     setText(""); setFiles([]); setError(null);
   }
 
@@ -288,7 +299,7 @@ export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus =
         <div className="flex flex-wrap items-center gap-2 px-3 pb-3 pt-1">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <ModeSwitch mode={mode} onChange={onModeChange} />
-            {mode === "video" && <VideoOptions narrator={n} length={len} style={sty} onChange={(o) => { if (o.narrator) setNarrator(o.narrator); if (o.length) setLength(o.length); if (o.style) setStyle(o.style); }} />}
+            {mode === "video" && <VideoOptions narrator={n} length={len} style={sty} examples={ex} onChange={(o) => { if (o.narrator) setNarrator(o.narrator); if (o.length) setLength(o.length); if (o.style) setStyle(o.style); if (o.examples !== undefined) setExamples(o.examples); }} />}
           </div>
           <div className="ml-auto flex items-center gap-1 shrink-0">
           <input ref={imageInput} type="file" multiple accept={ACCEPT_IMAGES} hidden onChange={(e) => { if (e.currentTarget.files?.length) add(e.currentTarget.files); e.currentTarget.value = ""; }} />

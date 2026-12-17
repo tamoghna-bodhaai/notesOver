@@ -49,7 +49,7 @@ export function VideoProposalCard({ threadId, messageId, proposal: p, withSummar
         </fieldset>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <VideoOptions narrator={p.narrator} length={p.length} style={p.style} onChange={(o) => updateProposal(threadId, messageId, o)} />
+        <VideoOptions narrator={p.narrator} length={p.length} style={p.style} examples={p.examples} onChange={(o) => updateProposal(threadId, messageId, o)} />
       </div>
       {caps && !inStudentApp() && !canRender(caps, p.narrator) && <p role="status" className="t-caption text-fg3">Preview only: this video can&apos;t be rendered right now.</p>}
       {error && <p role="alert" className="t-small text-red">{error}</p>}

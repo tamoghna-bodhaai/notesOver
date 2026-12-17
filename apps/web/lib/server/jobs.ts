@@ -6,7 +6,7 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db, schema, withLock } from "./db";
-import { verifyScript, type Script } from "./script";
+import { verifyScript, type LessonExample, type Script } from "./script";
 import { enqueue, publishProgress, queuedJobState, signalCancel } from "./queue";
 import * as storage from "./storage";
 import { DEFAULT_PRESET, presetById } from "../presets";
@@ -18,7 +18,7 @@ import type { Solution } from "./solver";
 import type { ScriptSource } from "./sourcePrompt";
 import type { FigureSourceKind, ProblemFigure } from "../problem-figures";
 
-export type JobRequest = { problem: string; studyText?: string | null; answer?: string; solution?: string; length: string; style: string; narrator?: string; instructions?: string; /** Who the video is for, e.g. "a CBSE Class 10 student". Set by the server from the profile. */ audience?: string; review?: boolean; presolved?: Solution; /** The lesson's material for this item, as it was when the video was started. Only lesson batches set it. */ source?: ScriptSource; introFigures?: { kind: FigureSourceKind; crops: ProblemFigure[] } };
+export type JobRequest = { problem: string; studyText?: string | null; answer?: string; solution?: string; length: string; style: string; /** Example scenes woven in; lessonExamples are the explainer's attached worked examples to use for them. */ examples?: boolean; lessonExamples?: LessonExample[]; narrator?: string; instructions?: string; /** Who the video is for, e.g. "a CBSE Class 10 student". Set by the server from the profile. */ audience?: string; review?: boolean; presolved?: Solution; /** The lesson's material for this item, as it was when the video was started. Only lesson batches set it. */ source?: ScriptSource; introFigures?: { kind: FigureSourceKind; crops: ProblemFigure[] } };
 /** A student's board and class, for pitching explanations at their level. Teachers' requests carry their own context. */
 export function audienceFor(user: { role: string; board: string | null; grades: number[] | null }) {
   if (user.role !== "student" || !user.grades?.length) return undefined;
@@ -171,7 +171,7 @@ export async function approveJob(userId: string, id: string, edits?: unknown) {
       const original = row.script as Script;
       if (script.verificationIssue || JSON.stringify(original.scenes) !== JSON.stringify(script.scenes)) {
         const req = row.request as JobRequest;
-        await verifyScript(req.problem, req.answer, script.scenes, (u) => void recordCost(userId, id, u), script.solution, undefined, req.source);
+        await verifyScript(req.problem, req.answer, script.scenes, (u) => void recordCost(userId, id, u), script.solution, undefined, req.source, { examples: !!req.examples || req.style === "eli5", style: req.style });
         delete script.verificationIssue;
       }
     }
