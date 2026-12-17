@@ -1,7 +1,7 @@
 // node --import tsx --test apps/web/lib/tutorBoard.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formula, readStep, rowsAt, type BoardStep } from "./tutorBoard";
+import { liveBoard, formula, readStep, rowsAt, type BoardStep } from "./tutorBoard";
 import { TutorPlayback } from "./tutorPlayback";
 
 test("reject malformed tool and history data", () => {
@@ -73,4 +73,55 @@ test("a tool-only Gemini turn never reveals a line or requests the next one", ()
   playback.audio(new Float32Array(128));
   playback.interrupt();
   assert.equal(playback.endTurn(),undefined);
+});
+
+test("a new example replaces previous work and can also open the first board", () => {
+  const first: BoardStep = {kind:"show_note",note:"Wheat contract"};
+  const example = readStep({kind:"show_example",setup:"Coffee beans",outcomes:["Fixed price"]});
+  assert.ok(example);
+  assert.equal(rowsAt([first,example]).rows.length,1);
+  assert.equal(rowsAt([first,example],1).rows[0].drawing,first);
+  assert.equal(readStep({kind:"show_example",setup:"Invalid",outcomes:[]}),undefined);
+  for (const steps of [[],[first]]) {
+    const shown = liveBoard(steps, [
+      {who:"you",text:"Give me a different example than the current one."},
+      {who:"tutor",text:"A coffee shop locks in a price. Does that make sense?"}
+    ]);
+    assert.deepEqual(rowsAt(shown).rows.map(r=>r.drawing),[{kind:"show_note",fresh:true,note:"A coffee shop locks in a price."}]);
+  }
+  assert.deepEqual(liveBoard([], [{who:"tutor",text:"Hello!"}]),[]);
+});
+
+test("a missing fresh flag is repaired only on the first line of the new example", () => {
+  const drawings: BoardStep[]=[];
+  const playback = new TutorPlayback({postMessage(){}}, c=>{ if ("drawing" in c) drawings.push(c.drawing); });
+  playback.learnerQuestion("Another example please");
+  for (const key of [1,2]) {
+    playback.draw({name:"show_note",args:{note:String(key)}});
+    playback.audio(new Float32Array(128));
+    playback.played(key);
+  }
+  assert.equal(rowsAt(drawings).rows.length,2);
+  assert.equal(drawings[0].kind==="show_note" && drawings[0].fresh,true);
+});
+
+test("custom diagrams survive history and focus without subject lookup", () => {
+  const sketch = ["mint ellipse 80 60 52 39","yellow circle 85 60 12","arrow 10 10 70 55","label 40 10 केंद्रक"];
+  for (const step of [
+    {kind:"show_note",note:"Inside a cell"}, {kind:"show_math",latex:"A=\\pi r^2"},
+    {kind:"show_example",setup:"Unseen subject",outcomes:["Observe"]},
+  ]) {
+    const parsed = readStep(JSON.parse(JSON.stringify({...step,sketch})));
+    assert.ok(parsed);
+    const d = rowsAt([parsed,{kind:"focus_step",step:1,caption:"Look here"}]).rows[0].drawing;
+    assert.deepEqual("sketch" in d && d.sketch,sketch);
+  }
+});
+
+test("invalid or excessive sketches leave the original teaching text usable", () => {
+  const note = {kind:"show_note",note:"Observe the outline"};
+  for (const sketch of [["circle 80 60 500"], ["line 0 0 10 10","<script>"], ["label 10 10 x"], ["arrow NaN 1 2 3"],
+    ["box 100 20 90 10"], ["line 0 0 1"], Array(13).fill("circle 50 50 10"), {svg:"<svg/>"}]) {
+    assert.deepEqual(readStep({...note,sketch}),{...note,sketch:undefined});
+  }
 });

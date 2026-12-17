@@ -1,12 +1,83 @@
 "use client";
-import { memo, useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown, ChevronLeft, ChevronRight, Presentation, X } from "lucide-react";
+import { memo, useId, useLayoutEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Presentation, X } from "lucide-react";
+import { parseStroke } from "@/lib/tutorSketch";
 import { formula, rowsAt, type BoardStep, type Drawing } from "@/lib/tutorBoard";
 
 const tick = (n: number) => {
   const text = Number(n.toPrecision(4)).toString();
   return text.length <= 7 ? text : n.toExponential(1);
 };
+
+function Ring() {
+  return <svg aria-hidden className="tb-ring" viewBox="0 0 150 56" preserveAspectRatio="none">
+    <path pathLength="1" d="M117 6 C80 -3 0 3 4 31 S149 62 146 25 C145 7 95 -1 57 5 M12 39 Q4 35 7 22" />
+  </svg>;
+}
+
+function Arrow() {
+  return <svg aria-hidden className="tb-arrow" viewBox="0 0 56 30">
+    <path pathLength="1" d="M2 25 Q21 8 52 8 M40 2 L53 8 L42 17" />
+  </svg>;
+}
+
+// Emphasize only values already present in the tutor's words.
+function ChalkLine({ text, result = false }: { text: string; result?: boolean }) {
+  const parts = text.split(/([−-]?[₹$€£]?\d+(?:[.,]\d+)*%?)/g);
+  return <span>{parts.map((part, i) => {
+    if (i % 2 === 0) return part;
+    if (result && i === parts.length - 2)
+      return <span key={i} className="tb-result">{part}<Ring /></span>;
+    if (result && i > 1) return part;
+    return <span key={i} className="tb-value">{part}</span>;
+  })}</span>;
+}
+
+function Sketch({ lines, description }: { lines: string[]; description: string }) {
+  const strokes = lines.map(parseStroke);
+  const labels = strokes.flatMap(s => s?.label ? [s.label] : []);
+  return <svg className="tb-sketch" viewBox="-5 -5 170 148" role="img"
+    aria-label={[description, ...labels].join(" · ")}>
+    {strokes.map((s,i) => {
+      if (!s || s.label) return null;
+      const [x,y,a,b,c,d] = s.coords;
+      const pen = { stroke: s.color, pathLength: 1 };
+      switch (s.kind) {
+        case "circle": return <circle key={i} {...pen} cx={x} cy={y} r={a}/>;
+        case "ellipse": return <ellipse key={i} {...pen} cx={x} cy={y} rx={a} ry={b}/>;
+        case "box": return <rect key={i} {...pen} x={x} y={y} width={a} height={b} rx={2}/>;
+        case "line": return <polyline key={i} {...pen} points={s.coords.join(" ")}/>;
+        case "curve": return <path key={i} {...pen} d={`M${x} ${y} Q${a} ${b} ${c} ${d}`}/>;
+        case "arrow": {
+          const angle = Math.atan2(b-y,a-x)*180/Math.PI;
+          const size = Math.min(7, Math.hypot(b-y,a-x)*.4);
+          return <g key={i}>
+            <path {...pen} d={`M${x} ${y} L${a} ${b}`}/>
+            <path stroke={s.color} transform={`translate(${a} ${b}) rotate(${angle})`} d={`M-${size} -${size/2} L0 0 L-${size} ${size/2}`}/>
+          </g>;
+        }
+      }
+    })}
+    {strokes.map((s,i) => {
+      if (!s?.label) return null;
+      const [x,y] = s.coords;
+      const halfWidth = Math.min(78, s.label.length*4);
+      // Move oversized center labels outside small circles with a leader.
+      const circle = strokes.find(t => t?.kind === "circle" && t.coords[0] === x && t.coords[1] === y && t.coords[2] < halfWidth);
+      const side = x > 80 ? -1 : 1;
+      const outside = circle && (side > 0 ? 160-x : x) >= circle.coords[2]+8+2*halfWidth;
+      const edge = circle ? x+side*circle.coords[2] : x;
+      const anchor = outside ? edge+side*(8+halfWidth) : x;
+      return <g key={i}>
+        {outside && <path d={`M${edge} ${y}h${side*9}`} stroke={s.color} strokeWidth="1"/>}
+        <text x={Math.max(halfWidth,Math.min(160-halfWidth,anchor))} y={Math.max(7,Math.min(113,y))}
+        fill={s.color} textAnchor="middle" dominantBaseline="central" fontSize="14"
+        stroke="#202020" strokeWidth="3" paintOrder="stroke">{s.label}</text>
+      </g>;
+    })}
+    <text x="80" y="138" textAnchor="middle" fontSize="11" stroke="none" fill="#ccc">Sketch · not to scale</text>
+  </svg>;
+}
 
 function Graph({ graph }: { graph: Extract<Drawing, { kind: "show_graph" }> }) {
   const { points, threshold, xLabel, yLabel } = graph;
@@ -18,7 +89,10 @@ function Graph({ graph }: { graph: Extract<Drawing, { kind: "show_graph" }> }) {
   const x = (v: number) => 86 + 496 * (v - xs[0]) / (xs[xs.length - 1] - xs[0]);
   const y = (v: number) => 16 + 182 * (hi + pad - v) / (hi - lo + 2 * pad);
   const target = points[index];
-  const ticks = [0, .25, .5, .75, 1];
+  const ticks = [0, .5, 1];
+  const gradient = useId();
+  const level = threshold === undefined ? undefined : y(threshold);
+  const trace = points.map(p => `${x(p.x)},${y(p.y)}`).join(" ");
   return <figure className="tb-graph">
     <figcaption>{yLabel} <span>vs</span> {xLabel}{threshold !== undefined && <strong> · Reference {threshold}</strong>}</figcaption>
     <svg viewBox="0 0 640 244" role="img" aria-label={`${yLabel} plotted against ${xLabel}. Inspect samples below.`}
@@ -27,22 +101,34 @@ function Graph({ graph }: { graph: Extract<Drawing, { kind: "show_graph" }> }) {
         const pos = 640 * (e.clientX - rect.left) / rect.width;
         select(xs.reduce((best, v, i) => Math.abs(x(v)-pos) < Math.abs(x(xs[best])-pos) ? i : best, 0));
       }}>
+      {level !== undefined && <defs>
+        <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="198">
+          <stop offset={level/198} stopColor="var(--mint)" />
+          <stop offset={level/198} stopColor="var(--coral)" />
+        </linearGradient>
+      </defs>}
       {ticks.map(t => {
         const a = xs[0] + t * (xs[xs.length - 1] - xs[0]);
         const b = lo === hi ? lo + (2*t-1)*pad : lo + t * (hi-lo);
-        return <g key={t} fill="#d3dfdc" fontSize="17">
-          <path d={`M86 ${y(b)}H582 M${x(a)} 16V198`} stroke="#ffffff22" />
-          <text x="78" y={y(b)+6} textAnchor="end">{tick(b)}</text>
-          <text x={x(a)} y="225" textAnchor="middle">{tick(a)}</text>
+        return <g key={t} fill="currentColor" fontSize="22">
+          <path d={`M81 ${y(b)}h10 M${x(a)} 194v9`} stroke="currentColor" strokeWidth="2" />
+          <text x="74" y={y(b)+6} textAnchor="end">{tick(b)}</text>
+          <text x={x(a)} y="227" textAnchor="middle">{tick(a)}</text>
         </g>;
       })}
-      <path d="M86 16V198H582" stroke="#bebebe" fill="none" />
-      {lo < 0 && hi > 0 && <path d={`M86 ${y(0)}H582`} stroke="#bebebe" />}
-      {xs[0] < 0 && xs[xs.length-1] > 0 && <path d={`M${x(0)} 16V198`} stroke="#bebebe" />}
-      {threshold !== undefined && <path d={`M86 ${y(threshold)}H582`} stroke="#FFFF00" strokeWidth="2" strokeDasharray="8 6" />}
-      <polyline points={points.map(p => `${x(p.x)},${y(p.y)}`).join(" ")} fill="none" stroke="#5CD0B3" strokeWidth="4" strokeLinejoin="round" />
-      {points.length < 25 && points.map(p => <circle key={p.x} cx={x(p.x)} cy={y(p.y)} r="4" fill="#5CD0B3" />)}
-      <circle cx={x(target.x)} cy={y(target.y)} r="8" fill="#FFFF00" stroke="#0f1117" strokeWidth="3" />
+      <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <path d="M78 22L86 8L94 23 M86 9Q84 99 86 198Q368 200 612 198L599 191 M612 198L599 205" />
+        {lo < 0 && hi > 0 && <path d={`M86 ${y(0)}H582`} opacity=".55" />}
+        {xs[0] < 0 && xs[xs.length-1] > 0 && <path d={`M${x(0)} 16V198`} opacity=".55" />}
+        {level !== undefined && <path d={`M86 ${level}H605`} stroke="var(--yellow)" strokeWidth="2.6" strokeDasharray="14 9 10 8" />}
+        <polyline className="tb-trace" pathLength="1" points={trace} stroke={level === undefined ? "var(--mint)" : `url(#${gradient})`} strokeWidth="4" strokeLinejoin="round" />
+        <path d={`M86 ${y(target.y)}H${x(target.x)}V198`} strokeDasharray="3 7" opacity=".4" />
+      </g>
+      {points.length < 25 && points.map(p => <circle key={p.x} cx={x(p.x)} cy={y(p.y)} r="4" fill={threshold !== undefined && p.y < threshold ? "var(--coral)" : "var(--mint)"} />)}
+      <g transform={`translate(${x(target.x)},${y(target.y)})`}>
+        <circle r="5" fill="var(--yellow)" />
+        <path d="M4 -11 C-13 -14 -18 11 -1 12 S15 -12 -2 -11" stroke="var(--yellow)" strokeWidth="2" fill="none" />
+      </g>
     </svg>
     <label>Inspect <input aria-label="Inspect graph point" type="range" min={0} max={points.length-1} value={index}
       aria-valuetext={`${xLabel} ${target.x}, ${yLabel} ${target.y}`} onChange={e => select(+e.target.value)} />
@@ -53,12 +139,12 @@ function Graph({ graph }: { graph: Extract<Drawing, { kind: "show_graph" }> }) {
 
 function Flow({ flow }: { flow: Extract<Drawing, { kind: "show_flow" }> }) {
   const [focus, set] = useState(flow.focus ?? 1);
-  const box = (text: string, n: number) => <button aria-pressed={focus === n} onClick={() => set(n)}>{text}</button>;
+  const box = (text: string, n: number) => <button aria-pressed={focus === n} onClick={() => set(n)}>{text}{focus === n && <Ring />}</button>;
   return <div className="tb-flow" role="group" aria-label="Flowchart">
-    {flow.steps.map((text,i) => <div key={i}>{i > 0 && <ArrowDown size={19} />}{box(text,i+1)}</div>)}
+    {flow.steps.map((text,i) => <div key={i}>{i > 0 && <Arrow />}{box(text,i+1)}</div>)}
     {flow.yes && flow.no && <section>
-      <div><span>Yes ↓</span>{box(flow.yes,flow.steps.length+1)}</div>
-      <div><span>No ↓</span>{box(flow.no,flow.steps.length+2)}</div>
+      <div><Arrow /><span>Yes</span>{box(flow.yes,flow.steps.length+1)}</div>
+      <div><Arrow /><span>No</span>{box(flow.no,flow.steps.length+2)}</div>
     </section>}
   </div>;
 }
@@ -66,7 +152,11 @@ function Flow({ flow }: { flow: Extract<Drawing, { kind: "show_flow" }> }) {
 function Content({ drawing: d }: { drawing: Drawing }) {
   switch (d.kind) {
     case "show_math": return <div className="tb-math" dangerouslySetInnerHTML={{ __html: formula(d.latex, d.highlight) }} />;
-    case "show_note": return <p>{d.note}</p>;
+    case "show_example": return <div className="tb-example">
+      <p><ChalkLine text={d.setup} /></p>
+      <ol>{d.outcomes.map((outcome,i) => <li key={i}><Arrow /><ChalkLine text={outcome} result={outcome.includes("=") || i === d.outcomes.length - 1} /></li>)}</ol>
+    </div>;
+    case "show_note": return <p><ChalkLine text={d.note} /></p>;
     case "show_flow": return <Flow flow={d} />;
     case "show_graph": return <Graph graph={d} />;
   }
@@ -76,10 +166,11 @@ type Props = { steps: BoardStep[]; startAt?: number; onClose?: () => void; onEnd
 export const TutorBoard = memo(function TutorBoard({ steps, startAt, onClose, onEnd, onAsk }: Props) {
   const [review, setReview] = useState<number | undefined>(startAt);
   const [frame, showFrame] = useState(false);
-  const count = review ?? steps.length;
+  const count = Math.min(review ?? steps.length, steps.length);
   const { rows, active } = rowsAt(steps, count);
   const chosen = rows.find(r => r.step === active)?.drawing;
   const describe = chosen?.kind === "show_math" ? chosen.latex : chosen?.kind === "show_note" ? chosen.note
+    : chosen?.kind === "show_example" ? [chosen.setup, ...chosen.outcomes].join(" · ")
     : chosen?.kind === "show_graph" ? chosen.yLabel + " vs " + chosen.xLabel : chosen?.steps.join(" → ");
   const paper = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -89,7 +180,7 @@ export const TutorBoard = memo(function TutorBoard({ steps, startAt, onClose, on
       if (top < el.scrollTop || bottom > el.scrollTop + el.clientHeight)
         el.scrollTop = Math.min(top, Math.max(0, bottom - el.clientHeight + 10));
     }
-  }, [count, frame]);
+  }, [count, frame, steps]);
   return <section className={`tutor-board${frame ? " tb-frame" : ""}`} aria-label="Tutor blackboard">
     <header>
       <Presentation size={17} aria-hidden />
@@ -102,10 +193,11 @@ export const TutorBoard = memo(function TutorBoard({ steps, startAt, onClose, on
     {!frame && <>
       <div className="tb-paper" ref={paper} tabIndex={0}>
         {rows.map(({step, drawing}) => <article key={step} aria-current={step === active ? "step" : undefined}>
-          <small>{step}</small>
-          <div key={step === active ? count : step}>
+          {rows.length > 1 && <small>{step}</small>}
+          <div key={step === active ? count : step} className={drawing.kind}>
+            {"sketch" in drawing && drawing.sketch && <Sketch lines={drawing.sketch} description={drawing.caption ?? (drawing.kind === "show_example" ? drawing.setup : drawing.kind === "show_note" ? drawing.note : drawing.latex)} />}
             <Content drawing={drawing} />
-            {drawing.caption && <p className="tb-annotation">{drawing.caption}</p>}
+            {drawing.caption && <p className="tb-annotation"><Arrow />{drawing.caption}</p>}
           </div>
         </article>)}
       </div>

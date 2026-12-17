@@ -120,7 +120,7 @@ function Bubbles({ lines, fallbackAt }: { lines: Line[]; fallbackAt?: number }) 
               <div className="rounded-xl bg-raised px-3 py-2 max-w-full t-small">
                 <span className="block t-caption text-fg2">Board · {card.number}</span>
                 {card.drawing.kind === "show_math" && <div className="overflow-x-auto"><MathText text={`$$${card.drawing.latex}$$`} /></div>}
-                <p>{card.drawing.caption ?? (card.drawing.kind === "show_note" ? card.drawing.note : card.drawing.kind === "show_graph" ? card.drawing.yLabel + " vs " + card.drawing.xLabel : card.drawing.kind === "show_flow" ? "Flowchart" : "")}</p>
+                <p>{card.drawing.caption ?? (card.drawing.kind === "show_example" ? card.drawing.setup : card.drawing.kind === "show_note" ? card.drawing.note : card.drawing.kind === "show_graph" ? card.drawing.yLabel + " vs " + card.drawing.xLabel : card.drawing.kind === "show_flow" ? "Flowchart" : "")}</p>
                 {fallbackAt && <button className="text-blue underline py-1" onClick={() => { setAtStep(card.number); dialog.current?.showModal(); }}>Review board</button>}
               </div>
             ) : l.math ? (

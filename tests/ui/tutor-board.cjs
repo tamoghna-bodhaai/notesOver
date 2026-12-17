@@ -52,18 +52,19 @@ async function run() {
     await page.route("**/*", async route=>{
       const req=route.request(), url=new URL(req.url()).pathname;
       const send=(contentType,body)=>route.fulfill({contentType,body});
-      if(url==="/") return send("text/html",'<meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/style.css"><main></main><script src="/test.js"></script>');
+      if(url==="/") return send("text/html",'<meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/style.css"><main></main><script src="/test.js"></script>');
       if(url==="/test.js") return send("text/javascript",Buffer.from(script.outputFiles[0].contents));
       if(url==="/style.css") return send("text/css",css.css);
       if(url==="/video.webm") return send("video/webm",video);
       if(url.startsWith("/worklets/")) return send("text/javascript",fs.readFileSync(web+"/public"+url));
+      if(url.startsWith("/chalk/")) return route.fulfill({path:path.join(web,"public/chalk",path.basename(url))});
       if(url.includes("/fonts/")) return route.fulfill({path:path.resolve(web,"../../node_modules/katex/dist/fonts",path.basename(url))});
       if(url.endsWith("/history") && req.method()==="POST") chats=req.postDataJSON().chats;
       return route.fulfill({json:{chats,maxSeconds:240}});
     });
     const button=name=>page.getByRole("button",{name,exact:true});
     const board=page.locator(".tutor-board");
-    const shot=async name=>{if(process.env.BOARD_SHOTS) await board.screenshot({path:process.env.BOARD_SHOTS+"/"+name+".png"});};
+    const shot=async name=>{if(process.env.BOARD_SHOTS) await board.screenshot({animations:"disabled",path:process.env.BOARD_SHOTS+"/"+name+".png"});};
     // Optional replay of a local Gemini Live event capture, without API credentials.
     if (process.env.BOARD_CAPTURE) await page.addInitScript(()=>{
       window.AudioWorkletNode = class extends AudioWorkletNode {
@@ -107,7 +108,7 @@ async function run() {
       const times=await page.evaluate(()=>observed.map(t=>t-firstPCM));
       console.log("PCM cue offsets",expected,"Rendered offsets",times);
       assert.ok(times.every((t,i)=>Math.abs(t-expected[i])<0.15));
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(650);
       await shot("live-"+path.basename(process.env.BOARD_CAPTURE,".json"));
       assert.deepEqual(errors,[]);
       return;
@@ -164,6 +165,71 @@ async function run() {
     await button("Close board").click();
     assert.equal(chats[0].lines.filter(l=>l.board).length,5);
     assert.doesNotMatch(JSON.stringify(chats),/Never reveal/);
+    assert.deepEqual(errors,[]);
+    // Two failures from the classroom: a first answer with no tool, then a
+    // spoken follow-up that would otherwise leave the previous example visible.
+    await page.evaluate(()=>delete window.emit);
+    await button("Ask a doubt").click();
+    await page.waitForFunction(()=>!!window.emit);
+    await page.locator("#tutor-typed").fill("Give me a different example than the current one.");
+    await button("Send").click();
+    await page.evaluate(()=>{
+      emit({serverContent:{outputTranscription:{text:"A share at 80 with a strike of 50."}}});
+      speak(.15);
+    });
+    await board.getByText(/A share at 80/).waitFor();
+    await page.evaluate(()=>{
+      draw("show_note",{note:"A farmer and bakery agree on wheat prices."});
+      speak(.2);
+    });
+    await board.getByText(/farmer and bakery/).waitFor();
+    await page.evaluate(()=>{
+      emit({serverContent:{inputTranscription:{text:"Can you give me another "}}});
+      emit({serverContent:{inputTranscription:{text:"example?"}}});
+      emit({serverContent:{outputTranscription:{text:"A coffee shop buys beans."}}});
+      speak(.2);
+    });
+    await board.getByText(/coffee shop/).waitFor();
+    assert.doesNotMatch(await board.innerText(),/farmer|bakery/);
+    await page.evaluate(()=>{
+      draw("show_example",{setup:"Coffee beans at a fixed price",outcomes:["Price rises → shop saves money","Price falls → shop pays more"]});
+      speak(.3);
+    });
+    await board.getByText(/shop saves money/).waitFor();
+    await page.evaluate(()=>document.fonts.ready);
+    assert.ok(await page.evaluate(()=>document.fonts.check("600 30px BoardHand")));
+    await shot("beans");
+    await page.setViewportSize({width:960,height:850});
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.evaluate(()=>{
+      draw("show_example",{setup:"Coffee beans @ ₹100/kg",
+        sketch:["ellipse 80 32 40 9","line 40 32 32 98 128 98 120 32","yellow label 80 65 Beans"],outcomes:["At ₹120 → 120 − 100 = ₹20 saved","At ₹80 → 100 − 80 = ₹20 extra"]});
+      speak(.3);
+    });
+    await board.getByText(/saved/).first().waitFor();
+    assert.equal(await board.locator(".tb-result").count(),2);
+    assert.equal(await board.locator(".tb-result").first().textContent(),"₹20");
+    assert.equal(await board.locator(".tb-sketch").count(),1);
+    assert.equal(await board.locator(".tb-ring path").first().evaluate(el=>getComputedStyle(el).animationName),"none");
+    await shot("chalk-coffee");
+    await page.setViewportSize({width:375,height:812});
+    await shot("sketch-mobile");
+    await button("Previous step").click();
+    await board.getByText(/shop saves money/).waitFor();
+    assert.equal(await board.locator("article").count(),1);
+    await button("Previous step").click();
+    await board.getByText(/farmer and bakery/).waitFor();
+    await button("Go live").click();
+    await board.getByText(/Coffee beans @/).waitFor();
+    await board.locator(".tb-sketch ellipse").waitFor();
+    await page.evaluate(()=>{
+      draw("show_note",{fresh:true,note:"A river flows from mountains to the sea.",
+        sketch:["line 5 45 28 10 51 45","blue curve 28 30 116 60 80 100","blue line 10 100 150 100","label 80 110 Sea"]});
+      speak(.3);
+    });
+    await board.getByText("Sea",{exact:true}).waitFor();
+    assert.equal(await board.locator(".tb-sketch ellipse").count(),0);
+    await button("Resume").click();
     assert.deepEqual(errors,[]);
     console.log("Tutor board browser checks passed");
   } finally {server.close(); await browser.close();}

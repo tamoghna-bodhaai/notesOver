@@ -1,9 +1,9 @@
 "use client";
 /** Real-time voice conversation with the Gemini Live tutor. Browser connects directly with a single-use token from our server. */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GoogleGenAI, Modality, type LiveServerMessage, type Session } from "@google/genai";
 import { TutorPlayback } from "./tutorPlayback";
-import type { BoardStep } from "./tutorBoard";
+import { asksForExample, liveBoard, type BoardStep } from "./tutorBoard";
 import { TUTOR_IDLE_MS, TUTOR_TOOLS } from "./tutorTools";
 
 export type TutorState = "idle" | "connecting" | "listening" | "speaking" | "error";
@@ -194,7 +194,11 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
               for (let i = 0; i < pcm.length; i++) { const v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); f[i] = (v > 32767 ? v - 65536 : v) / 32768; }
               playback.audio(f);
             }
-            if (c?.inputTranscription?.text) { append("you", c.inputTranscription.text); armIdle(); }
+            if (c?.inputTranscription?.text) {
+              append("you", c.inputTranscription.text);
+              playback.learnerQuestion(linesRef.current[linesRef.current.length - 1].text);
+              armIdle();
+            }
             const calls = m.toolCall?.functionCalls ?? [];
             if (calls.length) {
               clearTimeout(s.idle);
@@ -271,9 +275,11 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
     s.playback?.interrupt();
     s.resume = false;
     append("you", clean);
-    // Typed turns read differently from transcripts: ask for a reply that also works on screen.
-    s.session.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(Typed by the learner) ${clean}` }] }], turnComplete: true });
+    s.playback?.learnerQuestion(clean);
+    const hint = asksForExample(clean) ? " (Draw the new example with show_example before explaining it.)" : "";
+    s.session.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(Typed by the learner) ${clean}${hint}` }] }], turnComplete: true });
     return true;
   }, []);
-  return { state, lines, steps, error, muted, setMuted, level, deadline, wrapping, start, stop, sendText, history, historyError, clearHistory };
+  const displayed = useMemo(() => liveBoard(steps, lines), [steps, lines]);
+  return { state, lines, steps: displayed, error, muted, setMuted, level, deadline, wrapping, start, stop, sendText, history, historyError, clearHistory };
 }

@@ -1,4 +1,4 @@
-import { readStep, rowsAt, type BoardStep } from "./tutorBoard";
+import { asksForExample, readStep, rowsAt, type BoardStep } from "./tutorBoard";
 
 type Cue = { id?: string; drawing: BoardStep } | { transcript: string };
 
@@ -10,14 +10,23 @@ export class TutorPlayback {
   private visible: BoardStep[] = [];
   private serial = 0;
   private more = false;
+  private newExample = false;
   private continuations = 0;
 
   constructor(private port: Pick<MessagePort, "postMessage">, private reveal: (cue: Cue) => void) {}
+
+  learnerQuestion(text: string) {
+    this.newExample = asksForExample(text);
+  }
 
   draw(call: { id?: string; name?: string; args?: Record<string, unknown> }) {
     if (this.held.length) return { error: "Explain the previous drawing aloud first, then call this tool again." };
     const drawing = readStep({ ...call.args, kind: call.name });
     if (!drawing) return { error: "Invalid drawing. Check KaTeX, label lengths, increasing x values and paired branches." };
+    if (this.newExample) {
+      if (drawing.kind === "focus_step") return { error: "Use show_example to illustrate the new scenario." };
+      drawing.fresh = true;
+    }
     const planned = [...this.visible];
     for (const item of this.pending.values()) if ("drawing" in item) planned.push(item.drawing);
     if (planned.length >= 80) return { error: "Board full. Continue aloud." };
@@ -27,6 +36,7 @@ export class TutorPlayback {
       if (!target || !readStep({ ...target.drawing, focus: drawing.focus, highlight: drawing.highlight }))
         return { error: "Choose a visible step and valid one-based focus." };
     }
+    this.newExample = false;
     this.more = drawing.kind === "show_math" && call.args?.more === true;
     if (!this.more) this.continuations = 0;
     const instruction = drawing.kind !== "show_math" ? undefined : this.more
