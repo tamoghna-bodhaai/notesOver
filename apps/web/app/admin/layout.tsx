@@ -1,3 +1,4 @@
+import "./records.css";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentUserFromCookies } from "@/lib/server/auth";

@@ -15,8 +15,11 @@ test("students have one class and teachers may have several", () => {
   const teacher = cleanProfile({ ...base, role: "teacher", grades: [12, 9, 12] });
   assert.deepEqual(teacher, { ok: true, value: { role: "teacher", name: "Asha", board: "cbse", grades: [9, 12] } });
   assert.equal(cleanProfile({ ...base, role: "student", grades: [9, 10] }).ok, false);
-  assert.equal(cleanProfile({ ...base, role: "student", grades: [10] }).ok, true);
-  for (const bad of [null, { ...base, role: "admin", grades: [9] }, { ...base, role: "student", grades: [] }, { ...base, role: "student", grades: [8] },
+  for (const grade of [1, 8, 10, 12]) {
+    assert.equal(cleanProfile({ ...base, role: "student", grades: [grade] }).ok, true);
+  }
+  for (const bad of [null, { ...base, role: "admin", grades: [9] }, { ...base, role: "student", grades: [] }, { ...base, role: "student", grades: [0] },
+    { ...base, role: "student", grades: [13] },
     { ...base, role: "student", grades: ["9"] }, { ...base, board: "x", role: "student", grades: [9] }, { role: "student", name: " ", board: "cbse", grades: [9] }]) {
     assert.equal(cleanProfile(bad).ok, false);
   }

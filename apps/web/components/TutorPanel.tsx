@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Mic, MicOff, PhoneOff, Loader2, GraduationCap } from "lucide-react";
+import { Mic, MicOff, PhoneOff, Loader2, GraduationCap, Play } from "lucide-react";
 import type { Line, TutorChat, TutorState } from "@/lib/useLiveTutor";
 import { MathText } from "@/components/ui";
 
 const LABEL: Record<TutorState, string> = { idle: "Ended", connecting: "Connecting…", listening: "Listening — ask anything", speaking: "Tutor is speaking — talk to interrupt", error: "Something went wrong" };
 
-export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, sceneTitle, deadline, wrapping, onSend }: { state: TutorState; lines: Line[]; error: string; muted: boolean; level: number; onMute: () => void; onEnd: () => void; sceneTitle: string; deadline?: number | null; wrapping?: boolean; onSend?: (text: string) => boolean }) {
+/** The live doubt. `fill`: it takes the whole conversation rail beside the video, log scrolling and input pinned. */
+export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, sceneTitle, pausedAt, fill = false, deadline, wrapping, onSend }: { state: TutorState; lines: Line[]; error: string; muted: boolean; level: number; onMute: () => void; onEnd: () => void; sceneTitle: string; pausedAt?: string; fill?: boolean; deadline?: number | null; wrapping?: boolean; onSend?: (text: string) => boolean }) {
   const [draft, setDraft] = useState("");
   const log = useRef<HTMLDivElement>(null);
   // Coarse clock for the "time left" hint; no ticking countdown.
@@ -21,7 +22,7 @@ export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, s
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [lines]);
   const scale = 1 + Math.min(0.5, level * 4);
   return (
-    <section aria-label="Voice tutor" className="rounded-[10px] border border-subtle bg-surface p-4 grid gap-3">
+    <section aria-label="Voice tutor" className={fill ? "h-full min-h-0 flex flex-col gap-3 p-4" : "rounded-[10px] border border-subtle bg-surface p-4 grid gap-3"}>
       <div className="flex items-center gap-3">
         <span className="relative size-12 shrink-0 grid place-items-center">
           <span className={`absolute inset-0 rounded-full transition-transform duration-100 ${state === "speaking" ? "bg-teal/25 animate-pulse" : "bg-blue/20"}`} style={{ transform: state === "listening" ? `scale(${scale})` : undefined }} />
@@ -31,13 +32,19 @@ export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, s
         </span>
         <div className="flex-1 min-w-0">
           <p className="font-medium" aria-live="polite">{muted && state === "listening" ? "Muted" : LABEL[state]}</p>
-          <p className="t-caption text-fg3 truncate">Paused at: {sceneTitle}{timeHint && <span className="text-yellow"> · {timeHint}</span>}</p>
+          <p className="t-caption text-fg3 truncate">{pausedAt ? <><span className="font-mono rounded-full bg-[var(--marker)] text-fg px-1.5 mr-1">{pausedAt}</span>{sceneTitle}</> : <>Paused at: {sceneTitle}</>}{timeHint && <span className="text-yellow"> · {timeHint}</span>}</p>
         </div>
         <button onClick={onMute} disabled={state === "connecting" || state === "error"} aria-pressed={muted} aria-label={muted ? "Unmute" : "Mute"} className="size-11 grid place-items-center rounded-full bg-raised hover:bg-subtle disabled:opacity-50">{muted ? <MicOff size={18} /> : <Mic size={18} />}</button>
-        <button onClick={onEnd} aria-label="End and resume video" className="h-11 px-3 inline-flex items-center gap-2 rounded-full bg-red text-on-accent"><PhoneOff size={18} /><span className="hidden sm:inline">End</span></button>
+        {fill
+          ? <button onClick={onEnd} className="h-11 px-4 inline-flex items-center gap-2 rounded-full bg-blue text-on-accent t-small font-medium whitespace-nowrap"><Play size={16} aria-hidden />Resume video</button>
+          : <button onClick={onEnd} aria-label="End and resume video" className="h-11 px-3 inline-flex items-center gap-2 rounded-full bg-red text-on-accent"><PhoneOff size={18} /><span className="hidden sm:inline">End</span></button>}
       </div>
       {error && <p role="alert" className="t-small text-red">{error}</p>}
-      {lines.length > 0 && (
+      {fill ? (
+        <div ref={log} className="flex-1 min-h-0 overflow-y-auto">
+          {lines.length > 0 ? <Bubbles lines={lines} /> : <p className="t-small text-fg2 py-2">Ask about what&apos;s on screen, by voice or typing. The video stays paused here.</p>}
+        </div>
+      ) : lines.length > 0 && (
         <div ref={log} className="max-h-72 overflow-y-auto">
           <Bubbles lines={lines} />
         </div>

@@ -95,75 +95,77 @@ function SidebarBody({ path, collapsed, onNavigate, student, enrolled, fresh = 0
   const onCreate = () => { onNavigate?.(); if (student && path === "/s") setTimeout(() => document.querySelector<HTMLElement>("#main textarea")?.focus()); };
   return (
     <>
-      <div className={`shrink-0 px-3 mb-3 ${collapsed ? "flex justify-center" : ""}`}>
-        <Link href={create.href} onClick={onCreate} aria-current={createActive ? "page" : undefined} aria-label={collapsed ? create.label : undefined} title={collapsed ? create.label : undefined}
-          className={`flex items-center justify-center gap-2 h-10 rounded-full bg-cta text-on-cta font-medium t-small elev-1 hover:brightness-125 ${collapsed ? "w-10" : "w-full"} ${createActive ? "ring-2 ring-offset-2 ring-offset-canvas ring-cta/30" : ""}`}>
-          <create.Icon size={18} aria-hidden />{!collapsed && create.label}
-        </Link>
-      </div>
-      <nav className="shrink-0 px-3 flex flex-col gap-0.5" aria-label="Main">
-        {(student ? studentLinks(enrolled) : MAIN_LINKS).map(renderLink)}
-      </nav>
-      <section className="flex flex-1 min-h-0 flex-col mt-3 pt-3 border-t border-subtle" aria-labelledby={collapsed ? undefined : "quick-heading"} aria-label={collapsed ? "Quick explanations" : undefined}>
-        <div className={`shrink-0 px-3 flex items-center ${collapsed ? "justify-center" : "justify-between"}`}>
-          {!collapsed && <h2 id="quick-heading" className="px-3 t-caption text-fg3" title="Chats and one-off videos, outside a lesson">Quick explanations</h2>}
-          {!student && <Link href="/explain" onClick={onNavigate} aria-current={newExplain ? "page" : undefined} aria-label="New quick explanation" title="New quick explanation"
-            className={`size-9 md:size-8 grid place-items-center rounded-[7px] transition-colors ${newExplain ? "bg-raised text-fg" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
-            <SquarePen size={16} strokeWidth={1.75} aria-hidden />
-          </Link>}
-        </div>
-        {!collapsed && hydrated && threads.length === 0 && (
-          <Link href={explain} onClick={onCreate} className="mx-3 mt-2 flex items-start gap-2.5 rounded-[8px] border border-dashed border-subtle px-3 py-2.5 text-fg2 hover:text-fg hover:bg-raised transition-colors">
-            <SquarePen size={15} strokeWidth={1.75} className="mt-0.5 shrink-0 text-blue" aria-hidden />
-            <span className="t-caption">{student ? "Your questions and videos are saved here." : "Talk through a question or make a short video, no lesson needed."}</span>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className={`shrink-0 px-3 mb-3 ${collapsed ? "flex justify-center" : ""}`}>
+          <Link href={create.href} onClick={onCreate} aria-current={createActive ? "page" : undefined} aria-label={collapsed ? create.label : undefined} title={collapsed ? create.label : undefined}
+            className={`flex items-center justify-center gap-2 h-10 rounded-full bg-cta text-on-cta font-medium t-small elev-1 hover:brightness-125 ${collapsed ? "w-10" : "w-full"} ${createActive ? "ring-2 ring-offset-2 ring-offset-canvas ring-cta/30" : ""}`}>
+            <create.Icon size={18} aria-hidden />{!collapsed && create.label}
           </Link>
-        )}
-        {!collapsed && hydrated && threads.length > 0 && (
-          <ul className="flex flex-col gap-0.5 min-h-0 overflow-y-auto px-3 mt-1">
-            {threads.slice(0, 30).map((t) => {
-              const href = `${student ? "/s" : ""}/chat/${t.id}`;
-              const active = path === href;
-              const act = activity(t);
-              const asking = confirmId === t.id;
-              const title = chatTitle(t.title);
-              return (
-                <li key={t.id} className="group relative">
-                  <Link href={href} onClick={onNavigate} aria-current={active ? "page" : undefined} title={title}
-                    className={`flex items-center gap-2.5 h-10 md:h-9 pl-3 pr-9 rounded-[8px] t-small transition-colors ${active ? "bg-raised text-fg font-medium" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
-                    {act === "running" ? <Loader2 size={15} strokeWidth={2} className="shrink-0 text-blue animate-spin" aria-hidden />
-                      : act === "paused" ? <Pause size={14} fill="currentColor" className="shrink-0 text-fg3" aria-hidden />
-                      : <MessageSquare size={15} strokeWidth={1.75} className="shrink-0 opacity-70" aria-hidden />}
-                    <span className={`truncate ${act === "running" ? "shimmer-text" : ""}`}>{title}</span>
-                    {act && <span className="sr-only">{act === "running" ? " (video generating)" : " (video paused)"}</span>}
-                  </Link>
-                  {asking ? (
-                    <div role="alertdialog" aria-label={`Delete "${title}"?`} className="absolute inset-0 flex items-center gap-1 pl-3 pr-1 rounded-[8px] bg-raised t-small"
-                      title="Videos and uploads from this chat stay in your Library.">
-                      <span className="flex-1 truncate text-fg2">Delete?</span>
-                      <button autoFocus onClick={() => setConfirmId(null)} className="h-8 px-2 rounded-[6px] text-fg2 hover:text-fg">Cancel</button>
-                      <button onClick={() => {
-                        setConfirmId(null);
-                        deleteThread(t.id);
-                        if (active) router.replace(explain);
-                      }} className="h-8 px-2 rounded-[6px] text-red font-medium hover:bg-red/10">Delete</button>
-                    </div>
-                  ) : (
-                    <button onClick={() => setConfirmId(t.id)} aria-label={`Delete "${title}"`}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 size-8 grid place-items-center rounded-[6px] text-fg3 hover:text-red opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100">
-                      <Trash2 size={14} aria-hidden />
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-      <nav className="shrink-0 px-3 pt-3 mt-2 border-t border-subtle flex flex-col gap-0.5" aria-label={student ? "Account" : "School setup"}>
-        {!collapsed && !student && <h2 className={groupLabel}>School setup</h2>}
-        {(student ? STUDENT_PREFERENCES : PREFERENCE_LINKS).map((l) => renderLink(l.href === "/voice" && !canClone ? { ...l, label: "Default narrator" } : l))}
-        <SupportButton collapsed={collapsed} onNavigate={onNavigate} />
-      </nav>
+        </div>
+        <nav className="shrink-0 px-3 flex flex-col gap-0.5" aria-label="Main">
+          {(student ? studentLinks(enrolled) : MAIN_LINKS).map(renderLink)}
+        </nav>
+        <section className="flex flex-1 min-h-fit flex-col mt-3 pt-3 border-t border-subtle" aria-labelledby={collapsed ? undefined : "quick-heading"} aria-label={collapsed ? "Quick explanations" : undefined}>
+          <div className={`shrink-0 px-3 flex items-center ${collapsed ? "justify-center" : "justify-between"}`}>
+            {!collapsed && <h2 id="quick-heading" className="px-3 t-caption text-fg3" title="Chats and one-off videos, outside a lesson">Quick explanations</h2>}
+            {!student && <Link href="/explain" onClick={onNavigate} aria-current={newExplain ? "page" : undefined} aria-label="New quick explanation" title="New quick explanation"
+              className={`size-9 md:size-8 grid place-items-center rounded-[7px] transition-colors ${newExplain ? "bg-raised text-fg" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
+              <SquarePen size={16} strokeWidth={1.75} aria-hidden />
+            </Link>}
+          </div>
+          {!collapsed && hydrated && threads.length === 0 && (
+            <Link href={explain} onClick={onCreate} className="mx-3 mt-2 flex items-start gap-2.5 rounded-[8px] border border-dashed border-subtle px-3 py-2.5 text-fg2 hover:text-fg hover:bg-raised transition-colors">
+              <SquarePen size={15} strokeWidth={1.75} className="mt-0.5 shrink-0 text-blue" aria-hidden />
+              <span className="t-caption">{student ? "Your questions and videos are saved here." : "Talk through a question or make a short video, no lesson needed."}</span>
+            </Link>
+          )}
+          {!collapsed && hydrated && threads.length > 0 && (
+            <ul className="flex flex-col gap-0.5 px-3 mt-1">
+              {threads.slice(0, 30).map((t) => {
+                const href = `${student ? "/s" : ""}/chat/${t.id}`;
+                const active = path === href;
+                const act = activity(t);
+                const asking = confirmId === t.id;
+                const title = chatTitle(t.title);
+                return (
+                  <li key={t.id} className="group relative">
+                    <Link href={href} onClick={onNavigate} aria-current={active ? "page" : undefined} title={title}
+                      className={`flex items-center gap-2.5 h-10 md:h-9 pl-3 pr-9 rounded-[8px] t-small transition-colors ${active ? "bg-raised text-fg font-medium" : "text-fg2 hover:text-fg hover:bg-raised"}`}>
+                      {act === "running" ? <Loader2 size={15} strokeWidth={2} className="shrink-0 text-blue animate-spin" aria-hidden />
+                        : act === "paused" ? <Pause size={14} fill="currentColor" className="shrink-0 text-fg3" aria-hidden />
+                        : <MessageSquare size={15} strokeWidth={1.75} className="shrink-0 opacity-70" aria-hidden />}
+                      <span className={`truncate ${act === "running" ? "shimmer-text" : ""}`}>{title}</span>
+                      {act && <span className="sr-only">{act === "running" ? " (video generating)" : " (video paused)"}</span>}
+                    </Link>
+                    {asking ? (
+                      <div role="alertdialog" aria-label={`Delete "${title}"?`} className="absolute inset-0 flex items-center gap-1 pl-3 pr-1 rounded-[8px] bg-raised t-small"
+                        title="Videos and uploads from this chat stay in your Library.">
+                        <span className="flex-1 truncate text-fg2">Delete?</span>
+                        <button autoFocus onClick={() => setConfirmId(null)} className="h-8 px-2 rounded-[6px] text-fg2 hover:text-fg">Cancel</button>
+                        <button onClick={() => {
+                          setConfirmId(null);
+                          deleteThread(t.id);
+                          if (active) router.replace(explain);
+                        }} className="h-8 px-2 rounded-[6px] text-red font-medium hover:bg-red/10">Delete</button>
+                      </div>
+                    ) : (
+                      <button onClick={() => setConfirmId(t.id)} aria-label={`Delete "${title}"`}
+                        className="absolute right-1 top-1/2 -translate-y-1/2 size-8 grid place-items-center rounded-[6px] text-fg3 hover:text-red opacity-100 md:opacity-0 md:group-hover:opacity-100 focus:opacity-100">
+                        <Trash2 size={14} aria-hidden />
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+        <nav className="shrink-0 px-3 pt-3 mt-2 border-t border-subtle flex flex-col gap-0.5" aria-label={student ? "Account" : "School setup"}>
+          {!collapsed && !student && <h2 className={groupLabel}>School setup</h2>}
+          {(student ? STUDENT_PREFERENCES : PREFERENCE_LINKS).map((l) => renderLink(l.href === "/voice" && !canClone ? { ...l, label: "Default narrator" } : l))}
+          <SupportButton collapsed={collapsed} onNavigate={onNavigate} />
+        </nav>
+      </div>
       <AccountChip collapsed={collapsed} student={student} />
     </>
   );
@@ -229,9 +231,9 @@ function AccountChip({ collapsed, student }: { collapsed: boolean; student?: boo
   const label = me.user.name || me.user.email || me.user.phone || "Account";
   const cap = me.limits.monthlyVideos;
   return (
-    <div ref={wrap} className="relative px-3 pt-2">
+    <div ref={wrap} className="relative shrink-0 px-3 pt-2">
       {open && (
-        <div role="menu" aria-label="Account" className="absolute z-30 bottom-full mb-1 left-3 right-3 min-w-56 rounded-[10px] border border-subtle bg-surface elev-2 p-1 fade-up">
+        <div role="menu" aria-label="Account" className="absolute z-30 bottom-full max-h-[calc(100dvh-5rem)] overflow-y-auto mb-1 left-3 right-3 min-w-56 rounded-[10px] border border-subtle bg-surface elev-2 p-1 fade-up">
           <div className="px-3 py-2">
             <p className="t-small font-medium truncate">{label}</p>
             {(me.user.email || me.user.phone) && me.user.name && <p className="t-caption text-fg3 truncate">{me.user.email || me.user.phone}</p>}
@@ -329,7 +331,7 @@ export function AppFrame({ children, student, enrolled, fresh }: { children: Rea
       <a href="#main" className="skip-link">Skip to content</a>
       {/* Desktop sidebar */}
       <aside className={`hidden md:flex flex-col sticky top-0 z-30 h-dvh border-r border-subtle bg-canvas pb-3 transition-[width] duration-[200ms] ease-smooth ${collapsed ? "w-[72px]" : "w-64"}`}>
-        <div className={`flex items-center h-16 px-5 ${collapsed ? "justify-center px-0" : "justify-between"}`}>
+        <div className={`flex shrink-0 items-center h-16 px-5 ${collapsed ? "justify-center px-0" : "justify-between"}`}>
           <Logo collapsed={collapsed} student={student} />
           {!collapsed && (
             <div className="flex items-center gap-0.5">
@@ -360,7 +362,7 @@ export function AppFrame({ children, student, enrolled, fresh }: { children: Rea
 
       <TourProvider student={!!student} paused={drawer}>
         <main id="main" tabIndex={-1} className="flex-1 min-h-0 min-w-0 focus:outline-none">
-          <div className={`mx-auto w-full ${path.startsWith("/textbooks/") && path !== "/textbooks/new" ? "max-w-[1640px] md:py-6" : "max-w-[1200px] md:py-10"} px-4 md:px-8 ${inChat ? "max-md:h-full" : "py-6"}`}>{children}</div>
+          <div className={`mx-auto w-full ${(path.startsWith("/textbooks/") && path !== "/textbooks/new") || inChat ? "max-w-[1640px] md:py-6" : "max-w-[1200px] md:py-10"} px-4 md:px-8 ${inChat ? "max-md:h-full" : "py-6"}`}>{children}</div>
         </main>
       </TourProvider>
       <BloomToaster />
@@ -377,7 +379,7 @@ function Drawer({ path, onClose, student, enrolled, fresh }: { path: string; onC
     <div ref={ref} className="md:hidden fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Menu">
       <button className="absolute inset-0 bg-fg/30" aria-label="Close menu" tabIndex={-1} onClick={onClose} />
       <div className="absolute inset-y-0 left-0 w-[82%] max-w-80 bg-canvas border-r border-subtle flex flex-col pb-safe pb-4 slide-in">
-        <div className="flex items-center justify-between h-14 px-4">
+        <div className="flex items-center justify-between shrink-0 h-14 px-4">
           <Logo student={student} />
           <button onClick={onClose} aria-label="Close menu" data-autofocus className="size-11 grid place-items-center text-fg2"><X size={20} aria-hidden /></button>
         </div>

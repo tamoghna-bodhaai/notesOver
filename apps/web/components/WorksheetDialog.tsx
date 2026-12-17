@@ -22,7 +22,7 @@ export function WorksheetDialog({ lessonId, kind = "practice", onClose }: { less
   const ref = useRef<HTMLDivElement>(null);
   useDialog(ref, true, onClose);
   const defaultBrand = useStore((s) => s.settings.brandId); // undefined: never chosen; null: "No branding"
-  const { brands } = useBrands();
+  const { brands, error: brandError, reload } = useBrands();
   const [source, setSource] = useState<Source | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -32,6 +32,7 @@ export function WorksheetDialog({ lessonId, kind = "practice", onClose }: { less
   const [name, setName] = useState<string | null>(null);
   const [studentLine, setStudentLine] = useState(!worked);
   const [answerSpace, setAnswerSpace] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState<{ url?: string; busy: boolean; error?: string }>({ busy: false });
   const [download, setDownload] = useState<{ busy: boolean; error?: string; done?: string }>({ busy: false });
 
@@ -64,13 +65,19 @@ export function WorksheetDialog({ lessonId, kind = "practice", onClose }: { less
     if (!source || !brands || !request.itemIds.length) { setPreview({ busy: false }); return; }
     const ac = new AbortController();
     setPreview((p) => ({ url: p.url, busy: true }));
+    const deadline = setTimeout(() => {
+      ac.abort();
+      setPreview({ busy: false, error: "Preview took too long. Your selections are saved in this dialog." });
+    }, 20000);
     const t = setTimeout(() => {
       api<ExportStatus>(`/api/lessons/${lessonId}/exports`, { method: "POST", json: { ...request, format: "pdf" }, signal: ac.signal })
         .then((s) => waitForExport(s, ac.signal))
-        .then((url) => setPreview({ url, busy: false }), (e: Error) => { if (e.name !== "AbortError") setPreview({ busy: false, error: e.message }); });
+        .then((url) => { if (!ac.signal.aborted) setPreview({ url, busy: false }); },
+          (e: Error) => { if (!ac.signal.aborted) setPreview({ busy: false, error: e.message }); })
+        .finally(() => clearTimeout(deadline));
     }, 500);
-    return () => { clearTimeout(t); ac.abort(); };
-  }, [lessonId, request, source, brands]);
+    return () => { clearTimeout(t); clearTimeout(deadline); ac.abort(); };
+  }, [lessonId, request, source, brands, attempt]);
 
   async function save() {
     setDownload({ busy: true });
@@ -121,32 +128,36 @@ export function WorksheetDialog({ lessonId, kind = "practice", onClose }: { less
                   const ids = g.questions.map((q) => q.id);
                   const n = ids.filter((id) => picked.has(id)).length;
                   return (
-                    <details key={g.id} className="rounded-[8px] border border-subtle" open={source.groups.length <= 2}>
-                      <summary className="flex cursor-pointer items-center gap-3 px-3 py-2.5 min-h-11">
-                        <input type="checkbox" className="size-4 accent-[var(--accent-blue)]" aria-label={`Include all of ${g.heading}`}
+                    <div key={g.id} className="relative rounded-[8px] border border-subtle">
+                      <label className="absolute top-1 left-0 grid size-11 place-items-center cursor-pointer">
+                        <input type="checkbox" className="size-6 accent-[var(--accent-blue)]" aria-label={`Include all of ${g.heading}`}
                           checked={n === ids.length} ref={(el) => { if (el) el.indeterminate = n > 0 && n < ids.length; }}
-                          onClick={(e) => e.stopPropagation()} onChange={(e) => toggle(ids, e.target.checked)} />
-                        <span className="flex-1 min-w-0">
-                          <span className="block truncate font-medium t-small">{g.heading}</span>
-                          <span className="block t-caption font-normal text-fg2">
-                            {n} of {ids.length} ticked{g.kind === "exercise" && !g.published ? " · draft, not shown to students yet" : ""}
+                          onChange={(e) => toggle(ids, e.target.checked)} />
+                      </label>
+                      <details open={source.groups.length <= 2}>
+                        <summary className="ml-12 cursor-pointer pr-3 py-2.5 min-h-12">
+                          <span className="inline-block align-top max-w-[85%]">
+                            <span className="block truncate font-medium t-small">{g.heading}</span>
+                            <span className="block t-caption font-normal text-fg2">
+                              {n} of {ids.length} ticked{g.kind === "exercise" && !g.published ? " · draft, not shown to students yet" : ""}
+                            </span>
                           </span>
-                        </span>
-                      </summary>
-                      <ul className="border-t border-subtle divide-y divide-[var(--border-subtle)]">
-                        {g.questions.map((q) => (
-                          <li key={q.id}>
-                            <label className="flex items-start gap-3 px-3 py-2.5 cursor-pointer hover:bg-raised">
-                              <input type="checkbox" className="mt-1 size-4 shrink-0 accent-[var(--accent-blue)]" checked={picked.has(q.id)} onChange={(e) => toggle([q.id], e.target.checked)} />
-                              <span className="min-w-0 flex-1 t-small"><MathText text={q.text} previewLines={2} /></span>
-                              {((needsSteps && !q.hasSteps) || !q.hasAnswer) && (
-                                <span className="t-caption text-fg3 shrink-0 mt-0.5">{needsSteps && !q.hasSteps ? "Missing steps" : "Missing answer"}</span>
-                              )}
-                            </label>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
+                        </summary>
+                        <ul className="border-t border-subtle divide-y divide-[var(--border-subtle)]">
+                          {g.questions.map((q) => (
+                            <li key={q.id}>
+                              <label className="flex items-start gap-3 px-3 py-2.5 cursor-pointer hover:bg-raised">
+                                <input type="checkbox" className="mt-1 size-4 shrink-0 accent-[var(--accent-blue)]" checked={picked.has(q.id)} onChange={(e) => toggle([q.id], e.target.checked)} />
+                                <span className="min-w-0 flex-1 t-small"><MathText text={q.text} previewLines={2} /></span>
+                                {((needsSteps && !q.hasSteps) || !q.hasAnswer) && (
+                                  <span className="t-caption text-fg3 shrink-0 mt-0.5">{needsSteps && !q.hasSteps ? "Missing steps" : "Missing answer"}</span>
+                                )}
+                              </label>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    </div>
                   );
                 })}
               </fieldset>
@@ -206,7 +217,7 @@ export function WorksheetDialog({ lessonId, kind = "practice", onClose }: { less
               {!ordered.length ? (
                 <div className="grid flex-1 place-items-center t-small text-fg2">Tick at least one question to see the worksheet.</div>
               ) : preview.error ? (
-                <p role="alert" className="t-small text-red">{preview.error}</p>
+                <p className="t-small text-fg2">Preview unavailable</p>
               ) : preview.url ? (
                 <iframe key={preview.url} title="Worksheet preview" src={`${preview.url}?inline=1#view=FitH&toolbar=0`}
                   className={cx("flex-1 w-full rounded-[4px] border border-subtle bg-white transition-opacity", preview.busy && "opacity-60")} />
@@ -219,6 +230,10 @@ export function WorksheetDialog({ lessonId, kind = "practice", onClose }: { less
 
         {source && source.groups.length > 0 && (
           <div className="flex flex-wrap items-center justify-end gap-3 border-t border-subtle px-5 md:px-6 py-3 pb-safe">
+            {(preview.error || brandError) && <div className="flex w-full items-center gap-3 t-small">
+              <p role="alert" className="flex-1 text-red">{brandError ?? preview.error}</p>
+              <Button variant="secondary" onClick={() => brandError ? reload() : setAttempt((n) => n + 1)}>Retry preview</Button>
+            </div>}
             <span aria-live="polite" className={cx("t-small mr-auto", download.error ? "text-red" : "text-fg2")}>{download.error ?? download.done ?? ""}</span>
             <Button variant="secondary" onClick={onClose}>Close</Button>
             <Button onClick={() => void save()} disabled={download.busy || !ordered.length}>

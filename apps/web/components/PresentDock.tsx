@@ -67,7 +67,7 @@ export function PresentDock({ steps, i, setI, unit, full, onFullscreen, exit }: 
       <div className={`relative flex items-center gap-2 max-w-full ${resting ? "" : "pointer-events-auto"}`}>
         {open && (
           <div id={listId} role="menu" aria-label={`Jump to a ${unit}`}
-            className="absolute bottom-full mb-3 left-0 w-[min(28rem,calc(100vw-2rem))] max-h-[55vh] overflow-y-auto rounded-[24px] bg-[#1c211d] p-2 shadow-2xl shadow-black/30 fade-up">
+            className="absolute bottom-full mb-3 left-0 w-[min(28rem,calc(100vw-2rem))] max-h-[55vh] overflow-y-auto rounded-[24px] bg-[#1c211d] p-2 shadow-2xl shadow-black/30">
             {steps.map((s, n) => (
               <button key={s.id} role="menuitem" autoFocus={n === i} onClick={() => { setI(n); setOpen(false); current.current?.focus(); }}
                 aria-current={n === i ? "step" : undefined}
@@ -83,7 +83,7 @@ export function PresentDock({ steps, i, setI, unit, full, onFullscreen, exit }: 
           <button className={icon} aria-label={`Previous ${unit}`} title="Previous (←)" disabled={i === 0} onClick={() => setI(i - 1)}>
             <ChevronLeft size={22} aria-hidden />
           </button>
-          <button ref={current} onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? listId : undefined}
+          <button aria-label={`Step picker · ${i + 1}/${steps.length} ${step?.label}`} ref={current} onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? listId : undefined}
             title="Jump to another step"
             className="h-12 min-w-0 flex items-center gap-3 rounded-full bg-[#f8faf5] pl-1.5 pr-4 text-[#18201a] hover:bg-white transition-colors">
             <span className="shrink-0 h-9 min-w-9 px-2 rounded-full bg-[#c8eb8a] grid place-items-center font-mono text-[13px] font-medium tabular-nums">{i + 1}/{steps.length}</span>

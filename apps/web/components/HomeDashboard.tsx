@@ -72,7 +72,7 @@ export function HomeDashboard({ board, grades }: { board: string | null; grades:
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[16px]"><div className="absolute -right-16 -top-20 size-64 rounded-full bg-blue/10 blur-3xl" /></div>
         <div className="relative flex flex-wrap items-center justify-between gap-2">
           <h2 id="quick-ask" className="font-medium flex items-center gap-2"><SquarePen size={17} className="text-blue" aria-hidden />Quick explanation</h2>
-          <Link href="/lessons/new" className="t-small font-medium text-blue hover:underline underline-offset-4 flex items-center gap-1.5"><Plus size={15} aria-hidden />Create lesson instead</Link>
+          <Link href="/lessons/new" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-cta px-4 font-medium text-on-cta"><Plus size={15} aria-hidden />Create lesson</Link>
         </div>
         <div data-tour="explain" className="relative mt-3">
           <Composer mode={mode} onModeChange={setMode} seed={seed} placeholder={mode === "chat" ? "Ask anything, or share notes, a photo or a PDF" : "Type a question, or attach a worksheet photo or PDF"} onSend={(text, files, opts) => router.push(`/chat/${sendMessage(null, text, files, opts)}`)} />

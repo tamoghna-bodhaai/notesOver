@@ -1,4 +1,5 @@
 "use client";
+import { CATALOGUE, fromTemplate } from "@/lib/brand";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { BrandPagePreview } from "@/components/BrandPagePreview";
@@ -24,11 +25,17 @@ export default function BrandingPage() {
           {Array.from({ length: 4 }, (_, i) => <li key={i} className="aspect-[3/4] rounded-[10px] bg-raised animate-pulse" />)}
         </ul>
       ) : !brands.length ? (
+        <>
         <EmptyState
           title="No branding yet"
           body="Add your school's logo and name once. Every worksheet, answer key and solution sheet you download can then carry it, as PDF or Word."
           cta={<ButtonLink href="/branding/new"><Plus size={16} aria-hidden />Set up school branding</ButtonLink>}
         />
+        <details className="mx-auto max-w-sm">
+          <summary className="cursor-pointer py-3 text-blue font-medium">Sample worksheet with school branding</summary>
+          <BrandPagePreview brand={fromTemplate(CATALOGUE.templates[0], { institute: "Example School", tagline: "Department of Science" })} />
+        </details>
+        </>
       ) : (
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {brands.map((b) => (

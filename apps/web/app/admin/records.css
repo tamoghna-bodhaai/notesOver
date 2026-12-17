@@ -1,0 +1,37 @@
+/* The sidebar can leave a tablet with less room than a landscape phone. */
+.admin-records { container-type: inline-size; position: relative; }
+
+@container (width < 62rem) {
+  .admin-records table, .admin-records tbody { display: block; min-width: 0; }
+  .admin-records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .admin-records tbody tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.75rem 1rem;
+    padding: 1rem;
+  }
+  .admin-records td {
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  .admin-records td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--text-muted);
+    margin-bottom: 0.125rem;
+  }
+  .admin-records td:first-child, .admin-records td:has(form) { grid-column: 1 / -1; }
+  .admin-records td .truncate { white-space: normal; }
+}

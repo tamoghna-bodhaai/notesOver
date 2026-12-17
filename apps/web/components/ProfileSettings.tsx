@@ -8,7 +8,7 @@ type Profile = { role: string; name: string; board: string; grades: number[]; lo
 type ProfileDraft = Omit<Profile, "grades"> & { classText: string };
 
 /** Name, board and classes, for both apps. The role can change only while nothing is tied to it. */
-export function ProfileSettings() {
+export function ProfileSettings({ study = false }: { study?: boolean }) {
   const [saved, setSaved] = useState<Profile | null>(null);
   const [p, setP] = useState<ProfileDraft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,6 +42,7 @@ export function ProfileSettings() {
     const profile = { role: p.role, name: p.name.trim(), board: p.board, grades };
     const r = await postProfile(profile);
     if ("error" in r) setError(r.error);
+    else if (study && student) { window.location.assign("/s/study"); return; }
     else if (switching) { window.location.assign(student ? "/s" : "/app"); return; }
     else { setSaved({ ...profile, locked: p.locked }); setStatus("Saved."); }
     setBusy(false);
@@ -49,17 +50,17 @@ export function ProfileSettings() {
 
   return (
     <form onSubmit={save} className="space-y-5">
-      <div>
+      {(!study || !saved.name.trim()) && <div>
         <label htmlFor="profile-name" className="t-small font-medium">Your name</label>
         <p id="profile-name-hint" className="t-caption text-fg3">{student ? "Your teachers see this name next to your progress." : "Students see this name when you add them or assign a lesson."}</p>
         <input id="profile-name" aria-describedby="profile-name-hint" value={p.name} maxLength={80} autoComplete="name" onChange={(e) => change({ name: e.target.value })}
           className="mt-2 h-11 w-full max-w-md rounded-[10px] border border-subtle bg-canvas px-3 text-fg" />
-      </div>
+      </div>}
       <ProfileFields student={student} board={p.board} classText={p.classText} onBoard={(board) => change({ board })} onClassText={(classText) => change({ classText })} />
       {switching && <p className="t-small text-fg2">Saving changes this to a {p.role} account.</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" variant="secondary" disabled={busy || same || !p.name.trim() || !p.board || !grades.length}>{busy ? "Saving…" : "Save"}</Button>
-        {!saved.locked && (
+        <Button type="submit" variant="secondary" disabled={busy || same || !p.name.trim() || !p.board || !grades.length}>{busy ? "Saving…" : study ? "Save and return to Study" : "Save"}</Button>
+        {!study && !saved.locked && (
           <Button variant="ghost" type="button" disabled={busy} onClick={() => change({ role: student ? "teacher" : "student", classText: student ? p.classText : p.classText.split(",", 1)[0].trim() })}>
             {switching ? `Stay a ${saved.role}` : student ? "I’m a teacher" : "I’m a student"}
           </Button>

@@ -53,7 +53,7 @@ export function AssignStudents({ lessonId }: { lessonId: string }) {
   return (
     <Card className="mt-3 p-3">
       <details>
-        <summary className="cursor-pointer font-medium">Assign to students{rows?.some((s) => s.assigned) ? ` (${rows.filter((s) => s.assigned).length})` : ""}</summary>
+        <summary className="cursor-pointer font-medium">Assigned students · {rows ? rows.filter((s) => s.assigned).length : "…"} · Manage</summary>
         {rows && !rows.length ? (
           <p className="mt-2 t-small text-fg2">Nobody is on your student list yet. <Link href="/students" className="font-medium text-blue hover:underline underline-offset-4">Add students</Link> by their student ID first.</p>
         ) : rows && (

@@ -43,18 +43,23 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
 
       <form className="flex flex-wrap items-end gap-3" role="search">
         <label className="grid gap-1.5 flex-1 min-w-56"><span className="t-caption text-fg2">Search</span><input name="q" defaultValue={sp.q} placeholder="Name, email or phone" className={field} /></label>
-        <label className="grid gap-1.5"><span className="t-caption text-fg2">Show</span>
-          <select name="status" defaultValue={sp.status ?? ""} className={field}>{STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-        </label>
-        <label className="grid gap-1.5"><span className="t-caption text-fg2">Sort by</span>
-          <select name="sort" defaultValue={sp.sort ?? ""} className={field}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-        </label>
+        <details className="rounded-lg border border-subtle px-3">
+          <summary className="cursor-pointer py-2 t-small">Filters and sort · {[sp.status, sp.sort].filter(Boolean).length} active</summary>
+          <div className="flex flex-wrap gap-3 pb-3">
+            <label className="grid gap-1.5"><span className="t-caption text-fg2">Show</span>
+              <select name="status" defaultValue={sp.status ?? ""} className={field}>{STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            </label>
+            <label className="grid gap-1.5"><span className="t-caption text-fg2">Sort by</span>
+              <select name="sort" defaultValue={sp.sort ?? ""} className={field}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            </label>
+          </div>
+        </details>
         <button className="h-10 md:h-9 px-3.5 rounded-[7px] bg-blue text-on-accent t-small font-medium">Apply</button>
       </form>
 
       <Panel title="Accounts" className="overflow-hidden">
         {users.length === 0 ? <p className="t-small text-fg3">No accounts match.</p> : (
-          <div className="overflow-x-auto -m-4">
+          <div className="admin-records overflow-x-auto -m-4">
             <table className="w-full t-small min-w-[920px]">
               <thead>
                 <tr className="text-left t-caption text-fg3 border-b border-subtle">
@@ -65,7 +70,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id} className="border-b border-subtle last:border-0 hover:bg-raised/50">
-                    <td className="px-4 py-2.5">
+                    <td data-label="User" className="px-4 py-2.5">
                       <Link href={`/admin/users/${u.id}`} className="font-medium hover:underline">{who(u)}</Link>
                       <div className="t-caption text-fg3 flex flex-wrap gap-x-2">
                         {u.name && <span>{u.email || u.phone}</span>}
@@ -74,12 +79,12 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
                         {u.status !== "active" && <span className="text-red">suspended</span>}
                       </div>
                     </td>
-                    <td className="px-4 py-2.5 t-caption text-fg2">{u.orgs.map((o) => `${o.name} · ${o.role}`).join(", ") || "—"}</td>
-                    <td className="px-4 py-2.5 t-caption text-fg2 whitespace-nowrap">{ago(u.lastSeenAt)}</td>
-                    <td className="px-4 py-2.5"><CreditCell id={u.id} used={u.videosMonth} limit={u.limits.monthlyVideos} source={u.limits.source.videos} ownLimits={u.ownLimits} configured={u.configuredVideos} canEdit={scope.platform} /></td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{usd(u.usdMonth)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums t-caption text-fg2">{num(u.videosTotal)} · {usd(u.usdTotal)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{num(u.lessons)}</td>
+                    <td data-label="Organization" className="px-4 py-2.5 t-caption text-fg2">{u.orgs.map((o) => `${o.name} · ${o.role}`).join(", ") || "—"}</td>
+                    <td data-label="Last active" className="px-4 py-2.5 t-caption text-fg2 whitespace-nowrap">{ago(u.lastSeenAt)}</td>
+                    <td data-label="Video credits (month)" className="px-4 py-2.5"><CreditCell id={u.id} used={u.videosMonth} limit={u.limits.monthlyVideos} source={u.limits.source.videos} ownLimits={u.ownLimits} configured={u.configuredVideos} canEdit={scope.platform} /></td>
+                    <td data-label="Spend (month)" className="px-4 py-2.5 text-right tabular-nums">{usd(u.usdMonth)}</td>
+                    <td data-label="Lifetime" className="px-4 py-2.5 text-right tabular-nums t-caption text-fg2">{num(u.videosTotal)} · {usd(u.usdTotal)}</td>
+                    <td data-label="Lessons" className="px-4 py-2.5 text-right tabular-nums">{num(u.lessons)}</td>
                   </tr>
                 ))}
               </tbody>

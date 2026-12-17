@@ -61,7 +61,7 @@ export function PresetPicker({ value, onChange }: { value?: string; onChange: (i
         return (
           <section key={lang} aria-label={group[0].languageLabel}>
             <h3 className="t-caption text-fg3 mb-2">{group[0].languageLabel}</h3>
-            <div className="grid sm:grid-cols-2 gap-3 items-start">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-3 items-start">
               {group.map((p) => (
                 <Swatch key={p.id} preset={p} selected={value === p.id} playing={playing === p.id} loading={loading === p.id}
                   progress={playing === p.id && pos.d ? pos.t / pos.d : 0} time={playing === p.id ? pos : null}
@@ -86,18 +86,18 @@ function Swatch({ preset: p, selected, playing, loading, progress, time, onPlay,
   return (
     <div className={`rounded-[22px] p-4 transition-colors duration-300 ${
       active ? "bg-[#1c211d] text-[#f8faf5] elev-1" : selected ? "bg-chip text-on-chip" : "border border-subtle bg-surface"}`}>
-      <div className="flex gap-3 items-center">
+      <div className="flex flex-wrap gap-3 items-center">
         <button type="button" onClick={onPlay}
           aria-label={active ? `Stop ${p.label}` : `Play a sample of ${p.label}`}
           className={`size-11 shrink-0 rounded-full grid place-items-center transition-colors ${
             active ? "bg-[#c8eb8a] text-[#1c211d]" : selected ? "bg-surface text-blue hover:brightness-95" : "bg-raised text-blue hover:bg-chip"}`}>
           {loading ? <Loader2 size={18} className="animate-spin" aria-hidden /> : playing ? <Pause size={18} aria-hidden /> : <Play size={18} className="translate-x-px" aria-hidden />}
         </button>
-        <div className="flex-1 min-w-0">
-          <p className="font-medium">{p.label} <span className={`t-small capitalize ${active ? "text-[#c9d3c1]" : "opacity-70"}`}>· {p.gender}</span></p>
+        <div className="flex-1 min-w-32 [overflow-wrap:anywhere]">
+          <p className="font-medium">{p.label} <span className="t-small capitalize">· {p.gender}</span></p>
           <p className={`t-small ${active ? "text-[#c9d3c1]" : selected ? "" : "text-fg2"}`}>{p.blurb}</p>
         </div>
-        <button type="button" onClick={onChoose} aria-pressed={selected}
+        <button type="button" onClick={onChoose} aria-label={`${selected ? "Default" : "Use"} ${p.label}, ${p.languageLabel}`} aria-pressed={selected}
           className={`h-9 px-3.5 rounded-full t-small font-medium shrink-0 transition-colors ${
             selected ? (active ? "bg-[#c8eb8a] text-[#1c211d]" : "bg-blue text-on-accent")
               : active ? "bg-white/10 text-[#f8faf5] hover:bg-white/20" : "bg-raised hover:bg-chip"}`}>

@@ -5,9 +5,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui";
 
-export const field = "h-10 md:h-9 rounded-[7px] border border-subtle bg-raised px-3 t-small text-fg placeholder:text-fg3 focus:outline-none focus:border-blue";
+export const field = "min-w-0 max-w-full h-10 md:h-9 rounded-[7px] border border-subtle bg-raised px-3 t-small text-fg placeholder:text-fg3 focus:outline-none focus:border-blue";
 
-function useApi() {
+function useApi({ refresh = true } = {}) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +19,7 @@ function useApi() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { setError(d.error || `Request failed (${r.status}).`); return null; }
       if (ok) setNotice(ok);
-      router.refresh();
+      if (refresh) router.refresh();
       return d;
     } catch { setError("No connection. Try again."); return null; }
     finally { setBusy(null); }
@@ -42,30 +42,31 @@ export function InviteForm({ orgs, platform, fixedOrgId }: { orgs: { id: string;
   const [contacts, setContacts] = useState("");
   const [role, setRole] = useState("teacher");
   const [orgId, setOrgId] = useState(fixedOrgId ?? (platform ? "" : orgs[0]?.id ?? ""));
+  const [copyStatus, setCopyStatus] = useState("");
   const [noticeText, setNoticeText] = useState<string | null>(null);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setNoticeText(null);
+    setNoticeText(null); setCopyStatus("");
     const d = await call("invite", "/api/admin/invites", "POST", { contacts, role, orgId: orgId || null });
-    if (d) { setContacts(""); setNoticeText(`Invited ${d.created} ${d.created === 1 ? "person" : "people"}. They can sign in now with that Google account or phone number.`); }
+    if (d) { setContacts(""); setNoticeText(`Created invites for ${d.created} ${d.created === 1 ? "person" : "people"}. They can sign in now with that Google account or phone number.`); }
   }
   return (
-    <form onSubmit={submit} className="grid gap-3">
-      <label className="grid gap-1.5">
+    <form onSubmit={submit} className="grid grid-cols-1 gap-3">
+      <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5">
         <span className="t-caption text-fg2">Emails or mobile numbers (one per line or comma-separated)</span>
         <textarea value={contacts} onChange={(e) => setContacts(e.target.value)} rows={3} required placeholder={"teacher@school.edu\n+91 98765 43210"} className={`${field} h-auto py-2 resize-y`} />
       </label>
       <div className="flex flex-wrap gap-3 items-end">
         {!fixedOrgId && (
-          <label className="grid gap-1.5">
+          <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5">
             <span className="t-caption text-fg2">Organization</span>
             <select value={orgId} onChange={(e) => setOrgId(e.target.value)} className={field}>
-              {platform && <option value="">Own workspace (individual teacher)</option>}
+              {platform && <option value="">Own workspace</option>}
               {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           </label>
         )}
-        <label className="grid gap-1.5">
+        <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5">
           <span className="t-caption text-fg2">Role</span>
           <select value={role} onChange={(e) => setRole(e.target.value)} className={field}>
             <option value="teacher">Teacher</option>
@@ -74,10 +75,20 @@ export function InviteForm({ orgs, platform, fixedOrgId }: { orgs: { id: string;
             <option value="student">Student</option>
           </select>
         </label>
-        <Button type="submit" disabled={!!busy || !contacts.trim()}><Spin on={busy === "invite"} />Send invites</Button>
+        <Button type="submit" disabled={!!busy || !contacts.trim()}><Spin on={busy === "invite"} />Create invites</Button>
       </div>
-      <p className="t-caption text-fg3">No email is sent yet: tell people to sign in at this site with the invited Google account or number. Invites expire in 14 days.</p>
+      <p className="t-caption text-fg3">No email is sent. Tell people to sign in at this site with the invited Google account or number. Invites expire in 14 days.</p>
       <Feedback error={error} notice={notice ?? noticeText} />
+      {noticeText && <div className="space-y-2">
+        <p className="break-words">Sign in at {window.location.origin}/login with your invited Google account or phone number within 14 days.</p>
+        <Button type="button" variant="secondary" onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(`Sign in at ${window.location.origin}/login with your invited Google account or phone number within 14 days.`);
+            setCopyStatus("Instructions copied.");
+          } catch { setCopyStatus("Select and copy the instructions above."); }
+        }}>Copy sign-in instructions</Button>
+        <p role="status">{copyStatus}</p>
+      </div>}
     </form>
   );
 }
@@ -244,8 +255,8 @@ const KIND_OPTIONS = [["update", "Product update"], ["feature", "New feature"], 
 /** Compose an announcement: who sees it, what it says, and when it shows. Dates are entered in the admin's local time. */
 export function AnnouncementForm({ orgs, platform }: { orgs: { id: string; name: string }[]; platform: boolean }) {
   const { busy, error, notice, call } = useApi();
-  const [audience, setAudience] = useState<"all" | "org" | "users">(platform ? "all" : "org");
-  const [orgId, setOrgId] = useState(orgs[0]?.id ?? "");
+  const [audience, setAudience] = useState<"all" | "org" | "users" | "">("");
+  const [orgId, setOrgId] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [contacts, setContacts] = useState("");
   const [kind, setKind] = useState("update");
@@ -254,37 +265,44 @@ export function AnnouncementForm({ orgs, platform }: { orgs: { id: string; name:
   const [href, setHref] = useState("");
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
+  const roles = roleFilter === "all" ? "Teachers and students" : roleFilter === "teacher" ? "Teachers only" : "Students only";
+  const recipients = !audience ? "Choose an audience" : audience === "users"
+    ? `Specific people · ${contacts.split(/[,\n]/).filter((v) => v.trim()).length} contacts`
+    : `${audience === "all" ? "Everyone" : orgs.find((org) => org.id === orgId)?.name ?? "Choose an organization"} · ${roles}`;
+  const valid = !!audience && (audience !== "org" || !!orgId) && (audience !== "users" || !!contacts.trim()) && !!title.trim();
   const iso = (v: string) => (v ? new Date(v).toISOString() : null);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const scheduled = startsAt && new Date(startsAt).getTime() > Date.now() + 60_000;
+    if (!valid || busy || !confirm(`${scheduled ? "Schedule" : "Send"} “${title}” for ${recipients}?${audience === "users" ? "\n" + contacts : ""}`)) return;
     const d = await call("send", "/api/admin/announcements", "POST",
       { audience, roleFilter: audience === "users" ? "all" : roleFilter, orgId: audience === "org" ? orgId : undefined, contacts: audience === "users" ? contacts : undefined, kind, title, body, href, startsAt: iso(startsAt), endsAt: iso(endsAt) },
       scheduled ? "Scheduled. It will appear in people's notifications on the start date." : "Sent. It's in people's notifications now.");
-    if (d) { setTitle(""); setBody(""); setHref(""); setStartsAt(""); setEndsAt(""); setContacts(""); }
+    if (d) { setAudience(""); setOrgId(""); setRoleFilter("all"); setTitle(""); setBody(""); setHref(""); setStartsAt(""); setEndsAt(""); setContacts(""); }
   }
   const tabs = [...(platform ? [["all", "Everyone"]] : []), ["org", "An organization"], ["users", "Specific people"]] as [typeof audience, string][];
   return (
-    <form onSubmit={submit} className="grid gap-4">
-      <fieldset className="grid gap-1.5">
+    <form onSubmit={submit} className="grid grid-cols-1 gap-4">
+      <fieldset className="grid min-w-0 max-w-full grid-cols-1 gap-1.5">
         <legend className="t-caption text-fg2 mb-1.5">Send to</legend>
-        <div className="inline-flex flex-wrap gap-1 p-1 rounded-[9px] bg-raised w-fit" role="radiogroup">
+        <div className="inline-flex flex-wrap gap-1 p-1 rounded-[9px] bg-raised w-fit">
           {tabs.map(([v, l]) => (
-            <button key={v} type="button" role="radio" aria-checked={audience === v} onClick={() => setAudience(v)}
-              className={`h-8 px-3 rounded-[7px] t-small ${audience === v ? "bg-surface text-fg font-medium elev-1" : "text-fg2 hover:text-fg"}`}>{l}</button>
+            <label key={v} className="inline-flex min-h-11 items-center gap-2 px-3 rounded-lg cursor-pointer t-small has-checked:bg-surface">
+              <input type="radio" name="audience" value={v} checked={audience === v} onChange={() => setAudience(v)} required />{l}
+            </label>
           ))}
         </div>
-        <p className="t-caption text-fg3">{audience === "all" ? "Every account, now and anyone who joins while it's live. Shows under Updates." : audience === "org" ? "Every member of one organization. Shows under Updates." : "Only the people you list. Shows under For you, like a direct message."}</p>
+        <p className="t-caption text-fg3">{!audience ? "Choose who should receive this announcement." : audience === "all" ? "Every account, now and anyone who joins while it's live. Shows under Updates." : audience === "org" ? "Every member of one organization. Shows under Updates." : "Only the people you list. Shows under For you, like a direct message."}</p>
       </fieldset>
-      {audience !== "users" && (
+      {audience && audience !== "users" && (
         <div className="flex flex-wrap gap-3">
           {audience === "org" && (
-            <label className="grid gap-1.5 w-fit"><span className="t-caption text-fg2">Organization</span>
-              {orgs.length ? <select value={orgId} onChange={(e) => setOrgId(e.target.value)} className={`${field} min-w-64`}>{orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
+            <label className="grid grid-cols-1 gap-1.5 w-fit max-w-full"><span className="t-caption text-fg2">Organization</span>
+              {orgs.length ? <select value={orgId} onChange={(e) => setOrgId(e.target.value)} className={`${field} w-64`}><option value="">Choose an organization</option>{orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
                 : <span className="t-small text-fg3">No organizations yet.</span>}
             </label>
           )}
-          <label className="grid gap-1.5 w-fit"><span className="t-caption text-fg2">Who</span>
+          <label className="grid grid-cols-1 gap-1.5 w-fit max-w-full"><span className="t-caption text-fg2">Who</span>
             <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className={`${field} min-w-44`}>
               <option value="all">Teachers and students</option><option value="teacher">Teachers only</option><option value="student">Students only</option>
             </select>
@@ -292,36 +310,37 @@ export function AnnouncementForm({ orgs, platform }: { orgs: { id: string; name:
         </div>
       )}
       {audience === "users" && (
-        <label className="grid gap-1.5"><span className="t-caption text-fg2">Emails or mobile numbers (one per line or comma-separated)</span>
+        <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Emails or mobile numbers (one per line or comma-separated)</span>
           <textarea value={contacts} onChange={(e) => setContacts(e.target.value)} rows={2} required placeholder={"teacher@school.edu\n+91 98765 43210"} className={`${field} h-auto py-2 resize-y`} />
         </label>
       )}
       <div className="grid sm:grid-cols-[180px_1fr] gap-3">
-        <label className="grid gap-1.5"><span className="t-caption text-fg2">Type</span>
+        <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Type</span>
           <select value={kind} onChange={(e) => setKind(e.target.value)} className={field}>{KIND_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         </label>
-        <label className="grid gap-1.5"><span className="t-caption text-fg2">Title</span>
+        <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Title</span>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required placeholder="Bangla narration is here" className={field} />
         </label>
       </div>
-      <label className="grid gap-1.5"><span className="t-caption text-fg2">Message (optional)</span>
+      <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Message (optional)</span>
         <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={2000} placeholder="Pick Bangla in Voice & narrators to narrate your next lesson in Bangla." className={`${field} h-auto py-2 resize-y`} />
       </label>
-      <div className="grid sm:grid-cols-3 gap-3">
-        <label className="grid gap-1.5"><span className="t-caption text-fg2">Link (optional)</span>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] items-start gap-3">
+        <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Link (optional)</span>
           <input value={href} onChange={(e) => setHref(e.target.value)} placeholder="/voice or https://…" className={field} />
         </label>
-        <label className="grid gap-1.5"><span className="t-caption text-fg2">Show from</span>
+        <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Show from</span>
           <input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className={field} />
           <span className="t-caption text-fg3">Leave empty to send now.</span>
         </label>
-        <label className="grid gap-1.5"><span className="t-caption text-fg2">Hide after (optional)</span>
+        <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Hide after (optional)</span>
           <input type="datetime-local" value={endsAt} min={startsAt || undefined} onChange={(e) => setEndsAt(e.target.value)} className={field} />
           <span className="t-caption text-fg3">e.g. after a maintenance window.</span>
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={!!busy || !title.trim() || (audience === "org" && !orgId)}><Spin on={busy === "send"} />{startsAt && new Date(startsAt).getTime() > Date.now() + 60_000 ? "Schedule announcement" : "Send announcement"}</Button>
+        <p className="w-full t-small font-medium break-words" role="status">Audience · {recipients}</p>
+        <Button type="submit" disabled={!!busy || !valid}><Spin on={busy === "send"} />{startsAt && new Date(startsAt).getTime() > Date.now() + 60_000 ? "Schedule announcement" : "Send announcement"}</Button>
         <Feedback error={error} notice={notice} />
       </div>
     </form>
@@ -350,13 +369,14 @@ export function AnnouncementControls({ id, status }: { id: number; status: "sche
 /* ---------------- organizations ---------------- */
 
 export function CreateOrgForm() {
-  const { busy, error, notice, call, router } = useApi();
+  // The new organization page loads its own data. Refreshing the list races that navigation.
+  const { busy, error, notice, call, router } = useApi({ refresh: false });
   const [name, setName] = useState("");
   const [kind, setKind] = useState("school");
   return (
     <form className="flex flex-wrap items-end gap-3" onSubmit={async (e) => { e.preventDefault(); const d = await call("org", "/api/admin/orgs", "POST", { name, kind }); if (d?.org) router.push(`/admin/orgs/${d.org.id}`); }}>
-      <label className="grid gap-1.5"><span className="t-caption text-fg2">Name</span><input className={`${field} w-64`} value={name} onChange={(e) => setName(e.target.value)} placeholder="St. Xavier's School" required /></label>
-      <label className="grid gap-1.5"><span className="t-caption text-fg2">Type</span>
+      <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Name</span><input className={`${field} w-64`} value={name} onChange={(e) => setName(e.target.value)} placeholder="St. Xavier's School" required /></label>
+      <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Type</span>
         <select className={field} value={kind} onChange={(e) => setKind(e.target.value)}><option value="school">School</option><option value="institute">Coaching institute</option></select>
       </label>
       <Button type="submit" disabled={!!busy || !name.trim()}><Spin on={busy === "org"} />Create organization</Button>
@@ -377,9 +397,9 @@ export function OrgSettings({ id, name, limits, platform }: { id: string; name: 
       if (platform) body.limits = { monthlyVideos: videos === "" ? null : Number(videos), monthlyUsd: spend === "" ? null : Number(spend) };
       void call("save", `/api/admin/orgs/${id}`, "PATCH", body, "Saved.");
     }}>
-      <label className="grid gap-1.5"><span className="t-caption text-fg2">Name</span><input className={`${field} w-64`} value={n} onChange={(e) => setN(e.target.value)} required /></label>
-      {platform && <label className="grid gap-1.5"><span className="t-caption text-fg2">Videos / member / month</span><input className={`${field} w-36`} inputMode="numeric" value={videos} onChange={(e) => setVideos(e.target.value.replace(/[^\d]/g, ""))} placeholder="default" /></label>}
-      {platform && <label className="grid gap-1.5"><span className="t-caption text-fg2">Spend / member / month</span><input className={`${field} w-36`} inputMode="decimal" value={spend} onChange={(e) => setSpend(e.target.value.replace(/[^\d.]/g, ""))} placeholder="default" /></label>}
+      <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Name</span><input className={`${field} w-64`} value={n} onChange={(e) => setN(e.target.value)} required /></label>
+      {platform && <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Videos / member / month</span><input className={`${field} w-36`} inputMode="numeric" value={videos} onChange={(e) => setVideos(e.target.value.replace(/[^\d]/g, ""))} placeholder="default" /></label>}
+      {platform && <label className="grid min-w-0 max-w-full grid-cols-1 gap-1.5"><span className="t-caption text-fg2">Spend / member / month</span><input className={`${field} w-36`} inputMode="decimal" value={spend} onChange={(e) => setSpend(e.target.value.replace(/[^\d.]/g, ""))} placeholder="default" /></label>}
       <Button type="submit" variant="secondary" disabled={!!busy}><Spin on={busy === "save"} />Save</Button>
       <div className="basis-full"><Feedback error={error} notice={notice} /></div>
     </form>
@@ -406,8 +426,8 @@ export function MemberControls({ orgId, userId, role, platform, self }: { orgId:
 
 export function Panel({ title, action, children, className = "" }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`bg-surface border border-subtle rounded-[10px] elev-1 ${className}`}>
-      <header className="flex items-center justify-between gap-3 px-4 h-12 border-b border-subtle"><h2 className="t-small font-medium">{title}</h2>{action}</header>
+    <section className={`min-w-0 bg-surface border border-subtle rounded-[10px] elev-1 ${className}`}>
+      <header className="flex items-center justify-between gap-3 px-4 min-h-12 py-2 border-b border-subtle"><h2 className="t-small font-medium">{title}</h2>{action}</header>
       <div className="p-4">{children}</div>
     </section>
   );

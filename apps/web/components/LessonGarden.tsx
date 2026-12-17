@@ -65,7 +65,7 @@ export function LessonGarden({ rings, remaining }: { rings: GardenRing[]; remain
         <span className="absolute inset-0 grid place-items-center text-center">
           <span>
             <span className="block t-h2 tabular-nums leading-none">{percent}%</span>
-            <span className="mt-1 block t-caption text-fg3">{complete ? "grown" : "ready"}</span>
+            <span className="mt-1 block t-caption text-fg3">overall progress</span>
           </span>
         </span>
       </div>

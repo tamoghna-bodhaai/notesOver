@@ -70,7 +70,7 @@ export function ExamPicker({ current, first, onClose }: { current: string[]; fir
         <Search size={18} strokeWidth={1.75} aria-hidden className="pointer-events-none absolute left-3 top-[22px] -translate-y-1/2 text-fg3" />
         <input ref={input} role="combobox" aria-label="Search exams" aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list"
           aria-activedescendant={open && options[active] ? `${id}-${active}` : undefined} autoComplete="off" value={query}
-          placeholder="Type an exam, like NEET or JEE" onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onKeyDown={onKeyDown}
+          placeholder="Search exams" onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onKeyDown={onKeyDown}
           onChange={(e) => { setQuery(e.target.value); setActive(0); setOpen(true); }}
           className="h-11 w-full rounded-[8px] border border-subtle bg-canvas pl-10 pr-3 text-fg placeholder:text-fg3" />
         {open && (

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Play, Pause, RotateCcw, Captions, ChevronDown, Maximize, MoreVertical, RefreshCw, Download, MessageCircleQuestion } from "lucide-react";
 import { useLiveTutor, type TutorEndpoints } from "@/lib/useLiveTutor";
 import { TutorPanel, TutorHistory } from "@/components/TutorPanel";
@@ -9,7 +10,7 @@ import type { Video } from "@/lib/types";
  * Video player. With a URL it drives a real <video> (custom controls, chapters, captions and
  * transcript follow its clock); otherwise it plays a time-driven Manim-style preview.
  */
-export function Player({ video, caption, onRegenerate, compact = false, autoPlay = false, downloadable = true, tutorEndpoints, ink = false, onPlayed }: {
+export function Player({ video, caption, onRegenerate, compact = false, autoPlay = false, downloadable = true, tutorEndpoints, ink = false, onPlayed, rail }: {
   video: Pick<Video, "id" | "title" | "scenes" | "url">;
   caption?: React.ReactNode;
   compact?: boolean;
@@ -21,6 +22,8 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
   /** Present mode: controls float as an ink panel inside the frame, matching the Present dock. */
   ink?: boolean;
   onRegenerate?: (idx: number, instructions?: string) => void | Promise<void>;
+  /** Chat stage: the live doubt and past doubts render in the conversation beside the video, never under it. */
+  rail?: { tutor: HTMLElement | null; history: HTMLElement | null; onTutorChange?: (open: boolean) => void };
 }) {
   const total = useMemo(() => video.scenes.reduce((a, s) => a + s.duration, 0), [video.scenes]);
   const starts = useMemo(() => { let t = 0; return video.scenes.map((s) => { const st = t; t += s.duration; return st; }); }, [video.scenes]);
@@ -44,9 +47,18 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
   const tutor = useLiveTutor(video.id, () => endTutorRef.current(), tutorEndpoints);
   const [tutorOpen, setTutorOpen] = useState(false);
   const [tutorScene, setTutorScene] = useState(0);
+  const [tutorAt, setTutorAt] = useState(0);
+  const onTutorChange = useRef(rail?.onTutorChange);
+  onTutorChange.current = rail?.onTutorChange;
+  const inRail = !!rail?.tutor;
 
   // The panel opens below the video (off screen in full screen), so bring it into view.
-  useEffect(() => { if (tutorOpen) panel.current?.scrollIntoView({ block: "nearest" }); }, [tutorOpen]);
+  useEffect(() => { if (tutorOpen && !inRail) panel.current?.scrollIntoView({ block: "nearest" }); }, [tutorOpen, inRail]);
+  // Tell the stage when a doubt opens or closes, and close it if this player goes away mid-doubt.
+  useEffect(() => {
+    onTutorChange.current?.(tutorOpen);
+    return () => { if (tutorOpen) onTutorChange.current?.(false); };
+  }, [tutorOpen]);
 
   useEffect(() => {
     const el = vid.current;
@@ -100,13 +112,13 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
   const seek = (s: number) => { setT(s); if (vid.current) vid.current.currentTime = s; };
   if (!scene) return <p role="status">Scene details are unavailable for this video.</p>;
   const downloadHref = downloadable && video.url ? `${video.url}?download=${encodeURIComponent(video.title.slice(0, 50) || "xplain")}` : null;
-  const askTutor = () => { setPlaying(false); setMenu(false); setTutorScene(sceneIdx); setTutorOpen(true); void tutor.start(sceneIdx, t, scene?.title ?? ""); };
+  const askTutor = () => { setPlaying(false); setMenu(false); setTutorScene(sceneIdx); setTutorAt(t); setTutorOpen(true); void tutor.start(sceneIdx, t, scene?.title ?? ""); };
   const endTutor = () => { tutor.stop(); setTutorOpen(false); if (t < total) setPlaying(true); };
   endTutorRef.current = endTutor;
   const doubtButton = (className = "inline-flex") => real && (
     <button type="button" onClick={() => (tutorOpen ? endTutor() : askTutor())} title={tutorOpen ? "End the chat and resume the video" : "Pause and ask the tutor, by voice or typing"}
       className={`${className} shrink-0 h-11 px-4 items-center gap-2 rounded-full t-small font-medium whitespace-nowrap transition-colors ${tutorOpen ? "border border-subtle bg-surface text-fg hover:bg-raised" : "bg-blue text-on-accent"}`}>
-      {tutorOpen ? <Play size={18} aria-hidden /> : <MessageCircleQuestion size={18} aria-hidden />}{tutorOpen ? "Back to video" : "Ask a doubt"}
+      {tutorOpen ? <Play size={18} aria-hidden /> : <MessageCircleQuestion size={18} aria-hidden />}{tutorOpen ? (inRail ? "Resume video" : "Back to video") : "Ask a doubt"}
     </button>
   );
 
@@ -200,9 +212,17 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
         </div>
       )}
 
-      {tutorOpen && <div ref={panel} className="scroll-my-4"><TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} deadline={tutor.deadline} wrapping={tutor.wrapping} onSend={tutor.sendText} /></div>}
-      <TutorHistory chats={tutor.history} onSeek={(s) => { if (tutorOpen) endTutor(); seek(s); setPlaying(false); }} onClear={tutor.clearHistory} />
-      {tutor.historyError && <p role="status" className="t-small text-fg2">{tutor.historyError}</p>}
+      {(() => {
+        const live = tutorOpen && <TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} pausedAt={fmt(tutorAt)} fill={inRail} deadline={tutor.deadline} wrapping={tutor.wrapping} onSend={tutor.sendText} />;
+        const past = <>
+          <TutorHistory chats={tutor.history} onSeek={(s) => { if (tutorOpen) endTutor(); seek(s); setPlaying(false); }} onClear={tutor.clearHistory} />
+          {tutor.historyError && <p role="status" className="t-small text-fg2">{tutor.historyError}</p>}
+        </>;
+        return <>
+          {rail?.tutor ? (live && createPortal(live, rail.tutor)) : live && <div ref={panel} className="scroll-my-4">{live}</div>}
+          {rail?.history ? createPortal(past, rail.history) : rail ? null : past}
+        </>;
+      })()}
 
       {revision !== null && onRegenerate && <form className="rounded-[8px] border border-subtle p-3 grid gap-2" onSubmit={async (e) => {
         e.preventDefault();
@@ -221,7 +241,7 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
       {!!scene.qualityWarnings?.length && <p className="t-small text-fg2" role="status">{scene.qualityWarnings.join(" ")}</p>}
 
       {/* Transcript synced to playback */}
-      {!compact && <details className="group/transcript rounded-[10px] border border-subtle">
+      {!compact && <details className="player-transcript group/transcript rounded-[10px] border border-subtle">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-[9px] px-3 py-2 hover:bg-surface [&::-webkit-details-marker]:hidden">
           <span className="t-h2">Transcript</span>
           <ChevronDown size={18} aria-hidden className="shrink-0 text-fg2 group-open/transcript:rotate-180" />

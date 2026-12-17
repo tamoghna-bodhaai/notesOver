@@ -3,7 +3,7 @@ import { styleWithExamples } from "@/lib/labels";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { SparkMark } from "@/components/Logo";
-import { AlertTriangle, ArrowUpRight, Clapperboard, FileText, FileType, Image as ImageIcon, Loader2, MessageCircleQuestion, Pause, RotateCcw } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, Clapperboard, FileText, FileType, Image as ImageIcon, Loader2, MessageCircleQuestion, Pause, RotateCcw } from "lucide-react";
 import { AnswerMarkdown } from "@/components/AnswerMarkdown";
 import { useImageUrl } from "@/components/AttachmentThumb";
 import { ProblemReview } from "@/components/ProblemReview";
@@ -11,6 +11,7 @@ import { MathText } from "@/components/ui";
 import { VideoProposalCard } from "@/components/VideoProposalCard";
 import { LessonVideo } from "@/components/LessonVideo";
 import { Player } from "@/components/Player";
+import { useLiveVideo } from "@/components/VideoStage";
 import { inStudentApp, workspacePath } from "@/lib/workspace";
 import { presetById } from "@/lib/presets";
 import { dismissStoryboard, liveVideo, persistIfDone, pickProblem, regenerateScene, retryTurn, STAGES, useStore, videoFromAnswer } from "@/lib/store";
@@ -123,20 +124,47 @@ function VideoCard({ raw, narrator, onDismissDraft }: { raw?: Video; narrator?: 
   );
 }
 
-function MessageVideos({ threadId, message }: { threadId: string; message: Message }) {
+/** The chat's stage shows the selected video; the thread only lists them, so each can be put on the stage. */
+export type ThreadStage = { selected?: string; onSelect: (id: string) => void };
+
+function VideoPick({ id, stage }: { id: string; stage: ThreadStage }) {
+  const v = useLiveVideo(id);
+  if (!v) return <p className="t-small text-fg3">This video was deleted.</p>;
+  const on = stage.selected === id;
+  const idx = Math.max(0, STAGES.findIndex((s) => s.key === v.stage));
+  const status = v.status === "done" ? (on ? "On screen" : "Ready · show it")
+    : v.status === "failed" ? "Hit a problem"
+    : v.status === "paused" ? "Paused"
+    : v.stage === "review" ? "Storyboard ready to review"
+    : `Growing · ${STAGES[idx]?.label ?? "Starting"}`;
+  return (
+    <button type="button" onClick={() => stage.onSelect(id)} aria-pressed={on}
+      className={`flex items-center gap-3 rounded-[16px] bg-surface p-2 pr-3 text-left transition-colors ${on ? "ring-2 ring-[var(--marker)]" : "border border-subtle hover:border-fg3"}`}>
+      <span className={`grid place-items-center w-16 aspect-video shrink-0 rounded-[8px] ${v.status === "done" ? "bg-black text-white" : v.status === "failed" ? "bg-red/10 text-red" : "thumb text-blue"}`} aria-hidden>
+        {v.status === "done" ? <Check size={16} /> : v.status === "failed" ? <AlertTriangle size={16} /> : v.status === "paused" ? <Pause size={14} /> : <Loader2 size={16} className="animate-spin" />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block t-small font-medium line-clamp-1">{v.title}</span>
+        <span className={`block t-caption ${v.status === "failed" ? "text-red" : "text-fg3"}`}>{status}</span>
+      </span>
+    </button>
+  );
+}
+
+function MessageVideos({ threadId, message, stage }: { threadId: string; message: Message; stage?: ThreadStage }) {
   const videos = useStore((s) => s.videos);
   const lesson = message.lessonVideo;
   const cards = (message.videoIds ?? []).map((id) => ({ id, video: videos.find((v) => v.id === id) }));
   const completedProblems = new Set(cards.flatMap(({ video }) => video?.status === "done" ? [video.problemId] : []));
   return (
-    <div className="grid gap-3 grid-cols-1 min-w-0 md:-ml-11">
+    <div className={`grid gap-3 grid-cols-1 min-w-0 ${stage ? "" : "md:-ml-11"}`}>
       {lesson && (
         <LessonVideo lessonId={lesson.lessonId} itemId={lesson.itemId} title={lesson.title} expectedId={lesson.playbackId}
           caption={<Link href={`/lessons/${lesson.lessonId}#item-${lesson.itemId}`} className="inline-flex items-start gap-1 font-semibold hover:text-blue">
             {lesson.title}<ArrowUpRight size={16} aria-hidden />
           </Link>} />
       )}
-      {cards.map(({ id, video }) => (
+      {stage ? cards.map(({ id }) => <VideoPick key={id} id={id} stage={stage} />) : cards.map(({ id, video }) => (
         <VideoCard key={id} raw={video} narrator={message.opts?.narrator}
           onDismissDraft={video && completedProblems.has(video.problemId) ? () => dismissStoryboard(threadId, message.id, id) : undefined} />
       ))}
@@ -199,7 +227,7 @@ function AssistantTurn({ children }: { children: ReactNode }) {
   );
 }
 
-function AnswerTurn({ thread, m, onSuggest }: { thread: Thread; m: Message; onSuggest?: (text: string) => void }) {
+function AnswerTurn({ thread, m, onSuggest, stage }: { thread: Thread; m: Message; onSuggest?: (text: string) => void; stage?: ThreadStage }) {
   const thinking = m.status === "thinking";
   return (
     <AssistantTurn>
@@ -225,14 +253,14 @@ function AnswerTurn({ thread, m, onSuggest }: { thread: Thread; m: Message; onSu
           </div>
           {m.status === "done" && !m.videoIds?.length && m.proposal?.status !== "open" && <VideoFromAnswer threadId={thread.id} messageId={m.id} />}
           {m.proposal && <VideoProposalCard threadId={thread.id} messageId={m.id} proposal={m.proposal} withSummary />}
-          {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} />}
+          {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} stage={stage} />}
         </>
       )}
     </AssistantTurn>
   );
 }
 
-function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
+function BotTurn({ thread, m, stage }: { thread: Thread; m: Message; stage?: ThreadStage }) {
   const problems = useStore((s) => s.problems);
   const videos = useStore((s) => s.videos);
   const shown = (m.problemIds ?? []).map((id) => problems.find((p) => p.id === id)).filter(Boolean) as typeof problems;
@@ -291,7 +319,7 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
         </div>
       )}
 
-      {hasVideos && <MessageVideos threadId={thread.id} message={m} />}
+      {hasVideos && <MessageVideos threadId={thread.id} message={m} stage={stage} />}
 
       {completed.size === 0 && m.opts && !m.kind && m.status !== "thinking" && m.status !== "failed" && (
         <p className="t-caption text-fg3">{({ short: "Quick", medium: "Standard", deep: "Deep dive" })[m.opts.length]} · {styleWithExamples(m.opts.style, m.opts.examples)} · {narr}</p>
@@ -300,15 +328,15 @@ function BotTurn({ thread, m }: { thread: Thread; m: Message }) {
   );
 }
 
-export function ChatThread({ thread, onSuggest }: { thread: Thread; onSuggest?: (text: string) => void }) {
+export function ChatThread({ thread, onSuggest, stage }: { thread: Thread; onSuggest?: (text: string) => void; stage?: ThreadStage }) {
   const last = thread.messages.at(-1);
   // Once the latest turn's video is ready, show what can be done with it.
   const ready = useStore((s) => !!last?.videoIds?.length && s.videos.some((v) => last.videoIds!.includes(v.id) && v.status === "done"));
   return (
     <div className="flex flex-col gap-6">
       {thread.messages.map((m) => (m.role === "user" ? <UserBubble key={m.id} m={m} />
-        : m.kind === "answer" ? <AnswerTurn key={m.id} thread={thread} m={m} onSuggest={onSuggest} />
-        : <BotTurn key={m.id} thread={thread} m={m} />))}
+        : m.kind === "answer" ? <AnswerTurn key={m.id} thread={thread} m={m} onSuggest={onSuggest} stage={stage} />
+        : <BotTurn key={m.id} thread={thread} m={m} stage={stage} />))}
       {(last?.lessonVideo || ready) && <div className="border-t border-subtle pt-4"><Suggestions items={AFTER_VIDEO} onSuggest={onSuggest} /></div>}
     </div>
   );

@@ -26,7 +26,7 @@ export function VineNode({ status, last }: { status: VineStatus; last: boolean }
   );
 }
 
-/** "4 of 6 grown" next to the section heading. */
+/** "4 of 6 ready" next to the section heading. */
 export function VineSummary({ done, total, running }: { done: number; total: number; running: number }) {
   if (!total) return null;
   return (
@@ -34,7 +34,7 @@ export function VineSummary({ done, total, running }: { done: number; total: num
       <span className="relative h-1.5 w-14 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--on-chip)_18%,transparent)]">
         <span className="absolute inset-y-0 left-0 rounded-full bg-blue transition-[width] duration-[320ms] ease-smooth" style={{ width: `${(done / total) * 100}%` }} />
       </span>
-      {done === total ? "All grown" : `${done} of ${total} grown`}{running ? ` · ${running} growing` : ""}
+      {done === total ? "All ready" : `${done} of ${total} ready`}{running ? ` · ${running} generating` : ""}
     </span>
   );
 }

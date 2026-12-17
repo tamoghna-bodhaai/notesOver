@@ -20,7 +20,8 @@ export default async function StudentDoubts() {
       {!doubts.length ? (
         <Card className="mt-6 p-6">
           <h2 className="t-h2">No doubts yet</h2>
-          <p className="mt-2 text-fg2">While watching a lesson video, press <strong>Ask a doubt</strong>. The video pauses and you can ask the tutor by voice or by typing.</p>
+          <p className="mt-2 text-fg2">Open a lesson video with the <strong>Ask a doubt</strong> button. The video pauses and you can ask the tutor by voice or by typing.</p>
+          <Link href="/s/lessons" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-cta px-4 text-on-cta">My lessons</Link>
         </Card>
       ) : (
         <ul className="mt-6 space-y-3">

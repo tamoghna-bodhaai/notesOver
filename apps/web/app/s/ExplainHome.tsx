@@ -64,6 +64,7 @@ export function ExplainHome({ first, level, starters, progress, children }: { fi
   const videos = useStore((s) => s.videos);
   const credits = useCredits();
   const [seed, setSeed] = useState<{ text: string; n: number }>();
+  const videoUnavailable = useStore((s) => !!s.caps && (!s.caps.worker || !s.caps.openrouter));
   const out = !!credits && credits.used >= credits.cap;
   const [picked, setPicked] = useState<ExplainMode | null>(null);
   // Text answers are free, so that's where to start once the month's videos are used up.
@@ -75,7 +76,7 @@ export function ExplainHome({ first, level, starters, progress, children }: { fi
       <header data-tour="welcome">
         <p className="t-small text-fg2">{[first && `Hi ${first}`, level].filter(Boolean).join(" · ")}</p>
         <h1 className="t-hero mt-1">What are you stuck on?</h1>
-        <p className="mt-2 text-fg2">Type a question, or add a photo or PDF of it. {mode === "chat" ? "You’ll get an answer in text, and you can keep asking." : "You’ll get a short video that explains it step by step."}</p>
+        <p className="mt-2 text-fg2">Type a question, or add a photo or PDF of it. {mode === "chat" ? "You’ll get an answer in text, and you can keep asking." : videoUnavailable ? "Switch to Chat for a text explanation." : "You’ll get a short video that explains it step by step."}</p>
         <div className="flex flex-wrap gap-x-2"><StartTour /><StudentGuide /></div>
       </header>
 

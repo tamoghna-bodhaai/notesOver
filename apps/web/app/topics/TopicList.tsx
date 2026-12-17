@@ -62,12 +62,12 @@ export function TopicList({ units, context, picker, initialTopic }: { units: Uni
                 const count = mine ? picker!.picked.size : 0;
                 return (
                   <ChapterCard key={ch.id} name={ch.name} count={count} open={isOpen}
-                    meta={`${ch.discipline && context.subject === "Science" ? `${ch.discipline} · ` : ""}${ch.topics.length} topic${ch.topics.length === 1 ? "" : "s"}${ch.formative ? " · not in board exam" : ""}`}
+                    meta={`${ch.discipline && context.subject === "Science" ? `${ch.discipline} · ` : ""}${ch.topics.length} topic${ch.topics.length === 1 ? "" : "s"}${picker ? ` · ${chapterKeys(ch).length} video${chapterKeys(ch).length === 1 ? "" : "s"}` : ""}${ch.formative ? " · not in board exam" : ""}`}
                     onToggle={() => {
                       if (q) setClosedResults((closed) => isOpen ? [...closed, ch.id] : closed.filter((id) => id !== ch.id));
                       else setOpen(isOpen ? null : ch.id);
                     }}
-                    check={picker && <Check picker={picker} chapter={ch} keys={chapterKeys(ch)} label={`Add all topics and subtopics in ${ch.name} to the lesson`} className="ml-4" />}>
+                    check={picker && <Check picker={picker} chapter={ch} keys={chapterKeys(ch)} label={`Add all topics and subtopics in ${ch.name} to the lesson`} className="ml-1" />}>
                     {topics.map(({ topic, subtopics, reveal }) => <TopicRow key={topic.name} topic={topic} subtopics={subtopics} chapter={ch} context={context} reveal={reveal ? q : undefined} picker={picker} initiallyOpen={topic.name === initialTopic} />)}
                   </ChapterCard>
                 );
@@ -87,7 +87,7 @@ export function ChapterCard({ name, meta, count, open, onToggle, check, children
     <li className={`rounded-[10px] border bg-surface elev-1 ${count ? "border-blue" : "border-subtle"}`}>
       <div className="flex items-center">
         {check}
-        <button type="button" onClick={onToggle} aria-expanded={open} className="w-full flex items-center gap-3 px-4 py-3 text-left">
+        <button type="button" onClick={onToggle} aria-expanded={open} className="min-w-0 flex-1 flex items-center gap-2 px-3 py-3 text-left">
           <span className="flex-1 min-w-0">
             <span className="font-medium">{name}</span>
             <span className="ml-2 t-caption text-fg3">{meta}</span>
@@ -96,6 +96,7 @@ export function ChapterCard({ name, meta, count, open, onToggle, check, children
           <ChevronDown size={18} aria-hidden className={`text-fg3 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
       </div>
+      {count > 0 && <a href="#lesson-details" className="mx-4 inline-flex min-h-11 items-center text-blue font-medium underline">Review lesson details</a>}
       {open && (
         <div className="px-4 pb-4">
           <p className="t-caption text-fg3 uppercase tracking-wide">Topics &amp; subtopics</p>
@@ -129,9 +130,11 @@ function useCreateVideo(context: Context, chapter: ChapterItem) {
 function Check({ picker, chapter, keys, label, className = "" }: { picker: Picker; chapter: ChapterItem; keys: string[]; label: string; className?: string }) {
   const count = picker.chapterId === chapter.id ? keys.filter((key) => picker.picked.has(key)).length : 0;
   const all = keys.length > 0 && count === keys.length;
-  return <input type="checkbox" aria-label={label} checked={all}
-    ref={(el) => { if (el) el.indeterminate = count > 0 && !all; }}
-    onChange={() => picker.toggle(chapter, keys)} className={`size-4 shrink-0 ${className}`} />;
+  return <label className={`grid size-11 shrink-0 cursor-pointer place-items-center ${className}`}>
+    <input type="checkbox" aria-label={label} checked={all}
+      ref={(el) => { if (el) el.indeterminate = count > 0 && !all; }}
+      onChange={() => picker.toggle(chapter, keys)} className="size-6 cursor-pointer" />
+  </label>;
 }
 
 export function TopicRow({ topic, subtopics, chapter, context, reveal, picker, initiallyOpen }: { topic: TopicItem; subtopics: string[]; chapter: ChapterItem; context: Context; reveal?: string; picker?: Picker; initiallyOpen: boolean }) {

@@ -187,10 +187,10 @@ function DevSignIn({ next }: { next: string }) {
   }
 
   return (
-    <form className="mt-6 grid gap-2 rounded-[14px] border border-subtle bg-surface p-6" onSubmit={submit}>
+    <form className="mt-6 grid grid-cols-1 gap-2 rounded-[14px] border border-subtle bg-surface p-6" onSubmit={submit}>
       <label className="t-caption text-fg2" htmlFor="dev">Dev sign-in (localhost only)</label>
       <div className="flex gap-2">
-        <input id="dev" className="min-w-0 flex-1 rounded-[8px] border border-subtle bg-raised px-3 t-small" placeholder="Email or +91 phone" value={value} onChange={(event) => setValue(event.target.value)} required />
+        <input id="dev" className="w-0 min-w-0 flex-1 rounded-[8px] border border-subtle bg-raised px-3 t-small" placeholder="Email or +91 phone" value={value} onChange={(event) => setValue(event.target.value)} required />
         <Button type="submit" variant="secondary" disabled={busy}>Go</Button>
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-2 t-caption text-fg3">

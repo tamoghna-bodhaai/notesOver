@@ -181,7 +181,7 @@
 .wl-cover-card > .wl-ghost { align-self: flex-start; margin-top: auto; color: var(--wl-blue); }
 
 /* How it works */
-.wl-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 56px !important; }
+.wl-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; margin-top: 56px !important; }
 .wl-steps > li {
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--wl-paper); border: 1px solid var(--wl-line); border-radius: 16px;
@@ -205,7 +205,7 @@
 .wl-progress > span { display: block; height: 100%; background: var(--wl-blue); animation: wl-fill 4s ease-out infinite; }
 .wl-progress.is-dark { height: 3px; margin: 14px 0 8px; background: var(--wl-dark-line); }
 .wl-progress.is-dark > span { background: #ffd54f; animation-duration: 6s; animation-timing-function: linear; }
-.wl-ok { color: var(--wl-green); animation: wl-in 4s 1.6s ease infinite both; }
+.wl-ok { color: var(--wl-green); }
 .wl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; }
 .wl-tile { padding: 14px; border-radius: 10px; background: var(--wl-paper); border: 1px solid var(--wl-line); color: var(--wl-blue); line-height: 18px; }
 .wl-tile strong { display: block; margin-top: 22px; color: var(--wl-ink); }
@@ -295,7 +295,7 @@
 .wl-end-inner > p { max-width: 520px; margin: 14px auto 0 !important; color: #dfe5fb; font-size: 18px; line-height: 28px; }
 .wl-end-inner .wl-actions { justify-content: center; gap: 12px 24px; margin-top: 32px; }
 .wl-end-inner .wl-ghost:hover { color: var(--wl-marker); }
-.wl-glyphs { position: absolute; inset: 0; pointer-events: none; font-family: var(--font-serif); font-style: italic; color: rgb(255 255 255 / 0.14); }
+.wl-glyphs { position: absolute; inset: 0; pointer-events: none; font-family: var(--font-serif); font-style: italic; color: rgb(255 255 255 / 0.65); }
 .wl-glyphs span { position: absolute; animation: wl-float 5s ease-in-out infinite; }
 .wl-glyphs span:nth-child(1) { left: 6%; top: 18%; font-size: 64px; }
 .wl-glyphs span:nth-child(2) { left: 16%; bottom: 12%; font-size: 40px; animation-delay: -1.5s; }

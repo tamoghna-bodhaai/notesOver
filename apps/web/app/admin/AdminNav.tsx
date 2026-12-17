@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, Building2, LayoutDashboard, MailPlus, Megaphone, ScrollText, ShieldCheck, Users, Video } from "lucide-react";
@@ -15,18 +16,25 @@ const LINKS = [
 
 export function AdminNav({ platform, label, alerts = 0 }: { platform: boolean; label: string; alerts?: number }) {
   const path = usePathname();
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [path]);
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   return (
-    <aside className="md:sticky md:top-0 md:h-dvh md:w-60 shrink-0 border-b md:border-b-0 md:border-r border-subtle bg-canvas flex md:flex-col">
+    <aside className="md:sticky md:top-0 md:h-dvh md:w-60 shrink-0 border-b md:border-b-0 md:border-r border-subtle bg-canvas flex flex-col">
       <div className="hidden md:flex items-center gap-2 h-16 px-5">
         <span className="grid place-items-center size-7 rounded-[7px] bg-fg text-canvas"><ShieldCheck size={16} strokeWidth={2} aria-hidden /></span>
         <span className="font-semibold text-[15px] tracking-[-0.02em]">Admin</span>
         <span className="ml-auto t-caption px-1.5 rounded-[5px] border border-subtle text-fg3">{platform ? "Platform" : "Org"}</span>
       </div>
-      <nav aria-label="Admin" className="flex md:flex-col gap-0.5 px-2 md:px-3 py-2 overflow-x-auto flex-1">
+      <button type="button" aria-expanded={open} aria-controls="admin-sections" onClick={() => setOpen(!open)}
+        className="md:hidden m-2 flex min-h-11 items-center justify-between gap-2 rounded-lg bg-surface px-3 t-small">
+        <strong>{LINKS.find((link) => active(link.href))?.label}</strong>
+        <span className="text-blue">{open ? "Close sections" : "All sections"}</span>
+      </button>
+      <nav id="admin-sections" aria-label="Admin" className={`${open ? "flex" : "hidden"} md:flex flex-col gap-0.5 px-2 md:px-3 py-2 overflow-y-auto md:flex-1`}>
         {LINKS.map(({ href, label: l, icon: Icon }) => (
           <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
-            className={`flex items-center gap-3 h-10 md:h-9 px-3 rounded-[7px] t-small whitespace-nowrap ${active(href) ? "bg-surface text-fg font-medium" : "text-fg2 hover:bg-surface hover:text-fg"}`}>
+            className={`flex shrink-0 items-center gap-3 h-10 md:h-9 px-3 rounded-[7px] t-small whitespace-nowrap ${active(href) ? "bg-surface text-fg font-medium" : "text-fg2 hover:bg-surface hover:text-fg"}`}>
             <Icon size={17} strokeWidth={1.75} aria-hidden />{l}
             {href === "/admin" && alerts > 0 && (
               <span className="ml-auto min-w-5 h-5 px-1.5 grid place-items-center rounded-full bg-red text-on-accent text-[11px] font-semibold tabular-nums" title={`${alerts} failed ${alerts === 1 ? "video needs" : "videos need"} attention`}>

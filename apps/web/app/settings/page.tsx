@@ -66,7 +66,7 @@ export default function SettingsPage() {
             <ChevronRight size={20} className="text-fg3" aria-hidden />
           </Row>
           ) : (
-          <Row icon={Mic} title="Default narrator" hint={`${presetById(resolveNarrator(s.narrator, false))!.label} (${presetById(resolveNarrator(s.narrator, false))!.languageLabel}). Used for new videos unless you pick another. Tap to hear and change.`}>
+          <Row icon={Mic} title="Default narrator" hint={`${presetById(resolveNarrator(s.narrator, false))!.label} (${presetById(resolveNarrator(s.narrator, false))!.languageLabel}). New lessons use this voice unless you choose another. Existing lessons keep their narrator.`}>
             <ChevronRight size={20} className="text-fg3" aria-hidden />
           </Row>
           )}
@@ -99,7 +99,7 @@ export default function SettingsPage() {
           )}
         </Row>
         <Link href="/branding" className="block hover:bg-raised rounded-b-[10px]">
-          <Row icon={Stamp} title="Manage school branding" hint="Logo, school name, header, footer and watermark.">
+          <Row icon={Stamp} title="School branding" hint="Logo, school name, header, footer and watermark.">
             <ChevronRight size={20} className="text-fg3" aria-hidden />
           </Row>
         </Link>

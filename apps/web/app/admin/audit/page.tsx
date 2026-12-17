@@ -9,6 +9,18 @@ type Search = Promise<{ action?: string; user?: string; page?: string }>;
 
 const FILTERS = [["", "Everything"], ["auth.", "Sign-ins and sign-outs"], ["admin.user", "Account changes"], ["admin.member", "Membership changes"], ["admin.invite", "Invites"], ["admin.org", "Organizations"]] as const;
 
+const actionLabels: Record<string, string> = {
+  "auth.sign_in": "Signed in", "auth.sign_out": "Signed out", "auth.sign_up": "Created account",
+  "user.profile": "Updated profile", "admin.user.update": "Updated account", "admin.user.delete": "Deleted account",
+  "admin.user.sign_out_everywhere": "Signed user out on all devices", "admin.users.export": "Exported accounts",
+  "admin.member.role": "Changed member role", "admin.member.remove": "Removed member",
+  "admin.org.create": "Created organization", "admin.org.update": "Updated organization",
+  "admin.invite.create": "Created invites", "admin.invite.revoke": "Revoked invite",
+  "admin.video.resume": "Resumed video", "admin.video.dismiss_alert": "Dismissed video alert",
+  "admin.announcement.create": "Created announcement", "admin.announcement.end": "Ended announcement",
+  "admin.announcement.delete": "Deleted announcement",
+};
+
 function summary(meta: unknown) {
   if (!meta || typeof meta !== "object") return "";
   return Object.entries(meta as Record<string, unknown>)
@@ -37,16 +49,16 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
       </form>
       <Panel title="Events" className="overflow-hidden">
         {events.length === 0 ? <p className="t-small text-fg3">No events.</p> : (
-          <div className="overflow-x-auto -m-4">
+          <div className="admin-records overflow-x-auto -m-4">
             <table className="w-full t-small min-w-[760px]">
               <thead><tr className="text-left t-caption text-fg3 border-b border-subtle"><th className="font-medium px-4 py-2.5">When</th><th className="font-medium px-4 py-2.5">Who</th><th className="font-medium px-4 py-2.5">Action</th><th className="font-medium px-4 py-2.5">Details</th></tr></thead>
               <tbody>
                 {events.map((e) => (
                   <tr key={e.id} className="border-b border-subtle last:border-0 align-top">
-                    <td className="px-4 py-2.5 t-caption text-fg2 whitespace-nowrap">{dateTime(e.at)}</td>
-                    <td className="px-4 py-2.5">{e.actorId ? <Link href={`/admin/users/${e.actorId}`} className="hover:underline">{who({ name: e.actorName, email: e.actorEmail, phone: e.actorPhone })}</Link> : <span className="text-fg3">System</span>}{e.ip && <div className="t-caption text-fg3">{e.ip}</div>}</td>
-                    <td className="px-4 py-2.5"><code className="t-caption font-mono">{e.action}</code>{e.targetType === "user" && e.targetId && e.targetId !== e.actorId && <div><Link href={`/admin/users/${e.targetId}`} className="t-caption text-blue hover:underline">target user</Link></div>}</td>
-                    <td className="px-4 py-2.5 t-caption text-fg2 break-all max-w-[420px]">{summary(e.meta)}</td>
+                    <td data-label="When" className="px-4 py-2.5 t-caption text-fg2 whitespace-nowrap">{dateTime(e.at)}</td>
+                    <td data-label="Who" className="px-4 py-2.5">{e.actorId ? <Link href={`/admin/users/${e.actorId}`} className="hover:underline">{who({ name: e.actorName, email: e.actorEmail, phone: e.actorPhone })}</Link> : <span className="text-fg3">System</span>}{e.ip && <div className="t-caption text-fg3">{e.ip}</div>}</td>
+                    <td data-label="Action" className="px-4 py-2.5"><span>{actionLabels[e.action] ?? e.action.replace(/[._]/g, " ")}</span><code className="block t-caption font-mono text-fg2 break-all">{e.action}</code>{e.targetType === "user" && e.targetId && e.targetId !== e.actorId && <div><Link href={`/admin/users/${e.targetId}`} className="t-caption text-blue hover:underline">target user</Link></div>}</td>
+                    <td data-label="Details" className="px-4 py-2.5 t-caption text-fg2 break-all max-w-[420px]">{summary(e.meta)}</td>
                   </tr>
                 ))}
               </tbody>

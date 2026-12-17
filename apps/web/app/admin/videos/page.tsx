@@ -39,6 +39,7 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
       <header>
         <h1 className="t-h1">Videos</h1>
         <p className="t-small text-fg2 mt-1">Every generation with its AI cost, time taken and errors. Teachers never see costs. Times are India time.</p>
+        <a href="#video-results" className="inline-flex min-h-11 items-center text-blue underline">Jump to video results</a>
       </header>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -78,40 +79,42 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
         </Panel>
       )}
 
-      <Panel title={`${num(total)} ${total === 1 ? "video" : "videos"}`} className="overflow-hidden">
-        {videos.length === 0 ? <p className="t-small text-fg3">No videos match.</p> : (
-          <div className="overflow-x-auto -m-4">
-            <table className="w-full t-small min-w-[980px]">
-              <thead>
-                <tr className="text-left t-caption text-fg3 border-b border-subtle">
-                  <th className="font-medium px-4 py-2.5">Video</th><th className="font-medium px-4 py-2.5">User</th><th className="font-medium px-4 py-2.5">Status</th>
-                  <th className="font-medium px-4 py-2.5">Started</th><th className="font-medium px-4 py-2.5 text-right">Time</th><th className="font-medium px-4 py-2.5 text-right">AI calls</th><th className="font-medium px-4 py-2.5 text-right">Cost</th>
-                </tr>
-              </thead>
-              <tbody>
-                {videos.map((v) => (
-                  <tr key={`${v.userId}/${v.videoId}`} className="border-b border-subtle last:border-0 align-top hover:bg-raised/50">
-                    <td className="px-4 py-2.5 max-w-[380px]">
-                      <Link href={`/admin/videos/${v.userId}/${encodeURIComponent(v.videoId)}`} className="font-medium hover:underline block truncate">{v.title || v.problem || v.videoId}</Link>
-                      <p className="t-caption text-fg3 truncate">{[v.length, v.style, v.narrator, v.batchId ? "lesson batch" : null].filter(Boolean).join(" · ")}</p>
-                      {v.state === "failed" && v.error && <p className="t-caption text-red truncate" title={v.error}>{v.error}</p>}
-                    </td>
-                    <td className="px-4 py-2.5"><Link href={`/admin/videos${qs({ user: v.userId, page: undefined })}`} className="hover:underline">{who(v.user)}</Link></td>
-                    <td className={`px-4 py-2.5 t-caption capitalize ${STATE_TONE[v.state] ?? "text-fg2"}`}>
-                      {stateLabel(v.state)}{v.state !== "done" && v.state !== "failed" ? <span className="text-fg3"> · {v.stage}</span> : null}
-                      {v.state === "failed" && <div className="mt-1.5 normal-case"><VideoAlertActions userId={v.userId} videoId={v.videoId} dismiss={false} /></div>}
-                    </td>
-                    <td className="px-4 py-2.5 t-caption text-fg2 whitespace-nowrap">{dateTime(v.createdAt)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{dur(v.seconds)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{num(v.calls)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{usd(v.usd)}{v.pending ? <span className="text-fg3">+</span> : null}</td>
+      <div id="video-results" tabIndex={-1}>
+        <Panel title={`${num(total)} ${total === 1 ? "video" : "videos"}`} className="overflow-hidden">
+          {videos.length === 0 ? <p className="t-small text-fg3">No videos match.</p> : (
+            <div className="admin-records overflow-x-auto -m-4">
+              <table className="w-full t-small min-w-[980px]">
+                <thead>
+                  <tr className="text-left t-caption text-fg3 border-b border-subtle">
+                    <th className="font-medium px-4 py-2.5">Video</th><th className="font-medium px-4 py-2.5">User</th><th className="font-medium px-4 py-2.5">Status</th>
+                    <th className="font-medium px-4 py-2.5">Started</th><th className="font-medium px-4 py-2.5 text-right">Time</th><th className="font-medium px-4 py-2.5 text-right">AI calls</th><th className="font-medium px-4 py-2.5 text-right">Cost</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Panel>
+                </thead>
+                <tbody>
+                  {videos.map((v) => (
+                    <tr key={`${v.userId}/${v.videoId}`} className="border-b border-subtle last:border-0 align-top hover:bg-raised/50">
+                      <td data-label="Video" className="px-4 py-2.5 max-w-[380px]">
+                        <Link href={`/admin/videos/${v.userId}/${encodeURIComponent(v.videoId)}`} className="font-medium hover:underline block truncate">{v.title || v.problem || v.videoId}</Link>
+                        <p className="t-caption text-fg3 truncate">{[v.length, v.style, v.narrator, v.batchId ? "lesson batch" : null].filter(Boolean).join(" · ")}</p>
+                        {v.state === "failed" && v.error && <p className="t-caption text-red truncate" title={v.error}>{v.error}</p>}
+                      </td>
+                      <td data-label="User" className="px-4 py-2.5"><Link href={`/admin/videos${qs({ user: v.userId, page: undefined })}`} className="hover:underline">{who(v.user)}</Link></td>
+                      <td data-label="Status" className={`px-4 py-2.5 t-caption capitalize ${STATE_TONE[v.state] ?? "text-fg2"}`}>
+                        {stateLabel(v.state)}{v.state !== "done" && v.state !== "failed" ? <span className="text-fg3"> · {v.stage}</span> : null}
+                        {v.state === "failed" && <div className="mt-1.5 normal-case"><VideoAlertActions userId={v.userId} videoId={v.videoId} dismiss={false} /></div>}
+                      </td>
+                      <td data-label="Started" className="px-4 py-2.5 t-caption text-fg2 whitespace-nowrap">{dateTime(v.createdAt)}</td>
+                      <td data-label="Time" className="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{dur(v.seconds)}</td>
+                      <td data-label="AI calls" className="px-4 py-2.5 text-right tabular-nums">{num(v.calls)}</td>
+                      <td data-label="Cost" className="px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{usd(v.usd)}{v.pending ? <span className="text-fg3">+</span> : null}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Panel>
+      </div>
 
       {pages > 1 && (
         <nav aria-label="Pages" className="flex items-center justify-between t-small">

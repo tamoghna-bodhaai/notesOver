@@ -63,7 +63,16 @@ export function exportQueue(): Queue<ExportJobData> {
   return g.__nbExportQueue;
 }
 export async function enqueueExport(data: ExportJobData) {
-  await exportQueue().add("export", data, { jobId: `export_${data.exportId}` });
+  const queue = exportQueue();
+  const jobId = `export_${data.exportId}`;
+  // BullMQ keeps terminal jobs. Adding the same id would silently leave a retry queued forever.
+  const previous = await queue.getJob(jobId);
+  const state = await previous?.getState();
+  if (previous && (state === "failed" || state === "completed")) {
+    await previous.retry(state, { resetAttemptsMade: true, resetAttemptsStarted: true });
+    return;
+  }
+  await queue.add("export", data, { jobId });
 }
 
 /**

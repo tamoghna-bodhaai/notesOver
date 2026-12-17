@@ -136,17 +136,17 @@ export function NewLessonForm({ exam, board, grade, subject, units, context, ini
       <p className="sr-only" role="status">{announce}</p>
 
       {pending && current && (
-        <div role="alertdialog" aria-labelledby="switch-title" className="sticky bottom-4 z-20 rounded-[10px] border border-yellow bg-surface elev-2 p-4 flex flex-wrap items-center gap-3">
+        <dialog ref={(el) => { if (el && !el.open) el.showModal(); }} onCancel={() => setPending(null)} aria-labelledby="switch-title" className="m-auto w-[min(92vw,36rem)] text-fg backdrop:bg-black/50 rounded-[10px] border border-yellow bg-surface elev-2 p-4 flex flex-wrap items-center gap-3">
           <p id="switch-title" className="flex-1 min-w-60">
             A lesson covers one chapter. Switch to <b>{pending.chapter.name}</b>? Your {picked.size} pick{picked.size === 1 ? "" : "s"} from <b>{current.name}</b> will be cleared.
           </p>
           <Button variant="secondary" autoFocus onClick={() => setPending(null)}>Keep {current.name}</Button>
           <Button onClick={() => { const p = pending; setPending(null); p.apply(); }}>Switch chapter</Button>
-        </div>
+        </dialog>
       )}
 
       {current && picked.size > 0 && !pending && (
-        <section data-tour="details" aria-label="Lesson details" className="sticky bottom-4 rounded-[10px] border border-subtle bg-surface elev-1 p-4 flex flex-col gap-3">
+        <section data-tour="details" aria-label="Lesson details" id="lesson-details" tabIndex={-1} className="mt-5 scroll-mt-24 rounded-[10px] border border-subtle bg-surface elev-1 p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`Title (default: ${current.name})`} aria-label="Lesson title" className="flex-1 min-w-48 h-9 rounded-[7px] border border-subtle bg-surface px-3" />
             <select value={length} onChange={(e) => setLength(e.target.value)} aria-label="Depth" className={select}>
@@ -157,8 +157,8 @@ export function NewLessonForm({ exam, board, grade, subject, units, context, ini
               <option value="intuitive">Intuitive</option><option value="rigorous">Rigorous</option><option value="eli5">ELI5 (simple words)</option>
             </select>}
             <label className="inline-flex items-center gap-2 t-small text-fg2">
-              <input type="checkbox" checked={examples || (style === "eli5" && !source)} disabled={style === "eli5" && !source} onChange={(e) => setExamples(e.target.checked)} className="size-4 accent-[var(--accent-blue)]" />
-              With examples
+              <input type="checkbox" checked={examples || (style === "eli5" && !source)} disabled={style === "eli5" && !source} onChange={(e) => setExamples(e.target.checked)} className="size-6 accent-[var(--accent-blue)]" />
+              Use examples in narration
             </label>
             <select value={narrator} onChange={(e) => setNarrator(e.target.value)} aria-label="Narrator" className={select}>
               {cloneReady && <option value="clone">My voice</option>}
@@ -166,8 +166,8 @@ export function NewLessonForm({ exam, board, grade, subject, units, context, ini
             </select>
             <span className="t-small text-fg2">{picked.size} explainer video{picked.size === 1 ? "" : "s"} from {current.name}</span>
             <label className="flex items-center gap-2 t-small text-fg2">
-              <input type="checkbox" checked={includeExamples} onChange={(e) => setIncludeExamples(e.target.checked)} className="size-4" />
-              Include worked examples with solutions
+              <input type="checkbox" checked={includeExamples} onChange={(e) => setIncludeExamples(e.target.checked)} className="size-6" />
+              Add separate worked examples with solutions
             </label>
             <Button data-tour="create" onClick={create} disabled={busy || (includeExamples && invalidExampleCounts)}>{busy && <Loader2 size={16} className="animate-spin" aria-hidden />}{busy ? "Creating…" : "Create lesson"}</Button>
           </div>

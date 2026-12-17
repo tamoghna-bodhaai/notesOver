@@ -1,9 +1,10 @@
+import { ProfileSettings } from "@/components/ProfileSettings";
 import Link from "next/link";
 import { BookOpenCheck, ChevronRight } from "lucide-react";
 import { LeafMeter } from "@/components/LeafMeter";
 import { CoursePicker } from "@/components/CoursePicker";
 import { EmptyState } from "@/components/ui";
-import { boardLabel, groupSubjects } from "@/lib/labels";
+import { groupSubjects } from "@/lib/labels";
 import { currentUserFromCookies } from "@/lib/server/auth";
 import { teacherLessons, trackProgress } from "@/lib/server/study";
 import { chaptersOf, examTrack, schoolTrack, type StudyTrack } from "@/lib/server/studySyllabus";
@@ -34,15 +35,15 @@ export default async function Study({ searchParams }: { searchParams: Promise<{ 
         <h1 className="t-h1">Study</h1>
         <p className="mt-1 text-fg2">Your whole syllabus. Pick a chapter, watch a topic, then practise it.</p>
       </header>
-      <div data-tour="tracks"><Tracks tracks={tracks.map(({ id, label }) => ({ id, label }))} current={track?.id ?? null} exams={user.exams ?? []} ask={user.exams === null} /></div>
 
       {!school && (
-        <p className="mt-5 rounded-[16px] border border-subtle bg-surface p-4 t-small text-fg2">
-          {grade && user.board
-            ? <><strong className="font-medium text-fg">Your school syllabus is coming soon.</strong> We have CBSE and ICSE / ISC for Classes 8 to 12 so far{user.board === "other" ? "" : `, not ${boardLabel(user.board)} Class ${grade}`}. You can still study for an exam here.</>
-            : <><strong className="font-medium text-fg">Tell us your board and class</strong> to see your school syllabus. <Link href="/s/account" className="font-medium text-blue hover:underline">Open your account</Link></>}
-        </p>
+        <section className="mt-5 rounded-[16px] border border-subtle bg-surface p-4">
+          <h2 className="t-h2 mb-3">School syllabus</h2>
+          {grade && user.board && <p className="mb-3 text-fg2">This syllabus is not available yet. We currently support CBSE and ICSE / ISC Classes 8 to 12.</p>}
+          <ProfileSettings study />
+        </section>
       )}
+      <div data-tour="tracks"><Tracks tracks={tracks.map(({ id, label }) => ({ id, label }))} current={track?.id ?? null} exams={user.exams ?? []} ask={user.exams === null} /></div>
 
       {track && subject && progress ? (
         <div data-tour="chapters">

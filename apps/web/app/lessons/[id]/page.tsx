@@ -164,12 +164,13 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
       return it.status === to && (was === "running" || was === "paused");
     });
     const label = (it: Item) => { const name = it.title || topicName(it.text); return name.length > 60 ? `${name.slice(0, 57)}…` : name; };
-    const ready = lesson.items.filter((it) => it.status === "done").length;
+    const videos = lesson.items.filter((it) => !it.exerciseFor);
+    const ready = videos.filter((it) => it.status === "done").length;
     const grown = changed("done");
     if (grown.length) showBloom({
       kind: "ready",
       title: grown.length === 1 ? `${label(grown[0])} is ready` : `${grown.length} videos are ready`,
-      detail: `${lesson.title} · ${ready} of ${lesson.items.length} grown`,
+      detail: `${lesson.title} · ${ready} of ${videos.length} lesson videos ready`,
       href: `/lessons/${lesson.id}#item-${grown[0].id}`,
       action: grown.length === 1 ? "Watch" : "Show",
       videoIds: grown.flatMap((it) => it.videoId ?? []),
@@ -204,8 +205,9 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const selectAll = runnableItems.slice(0, LESSON_BATCH_LIMIT);
   const picked = lesson.items.filter((it) => selected.has(it.id));
   const toRun = picked.filter(runnable);
-  const done = lesson.items.filter((it) => it.status === "done").length;
-  const running = lesson.items.filter((it) => it.status === "running").length;
+  const videos = lesson.items.filter((it) => !it.exerciseFor);
+  const done = videos.filter((it) => it.status === "done").length;
+  const running = videos.filter((it) => it.status === "running").length;
   const toggle = (itemId: string) => setSelected((s) => { const n = new Set(s); if (n.has(itemId)) n.delete(itemId); else n.add(itemId); return n; });
 
   const act = async (fn: () => Promise<unknown>, after?: () => void) => {
@@ -250,8 +252,12 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const publishedExercises = exerciseRows.filter(({ status }) => status === "published").length;
   const matchesExerciseFilter = (status: ExerciseStatus) => exerciseFilter === "all" || exerciseFilter === status;
   const exerciseUrl = (topicId: string) => `/api/lessons/${id}/items/${topicId}/exercise`;
-  const canPresent = lessonSteps(lesson.items).length > 0;
+  const studentSteps = lessonSteps(lesson.items);
+  const canPresent = studentSteps.length > 0;
+  const visibleVideos = studentSteps.filter((step) => step.kind === "video").length;
+  const visibleSolutions = studentSteps.reduce((sum, step) => sum + (step.kind === "exercise" ? step.questions.filter((q) => q.ready).length : 0), 0);
   const gardenLeft = [
+    problems.some(({ item }) => item.status !== "done") && "additional problem videos to make",
     topics.length - topicsReady && `${topics.length - topicsReady} explainer video${topics.length - topicsReady === 1 ? "" : "s"} to make`,
     exerciseRows.length - publishedExercises && `${exerciseRows.length - publishedExercises} exercise${exerciseRows.length - publishedExercises === 1 ? "" : "s"} to publish`,
     examples.length - examplesReady && `${examples.length - examplesReady} worked example video${examples.length - examplesReady === 1 ? "" : "s"} to make`,
@@ -430,12 +436,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
   const shareUrl = lesson.shareToken ? `${typeof window !== "undefined" ? window.location.origin : ""}/l/${lesson.shareToken}` : "";
 
   const lengthName = lengthLabel(lesson.settings.length);
-  // What students won't see yet: unfinished videos, and unfinished solutions on published exercises.
-  const published = new Set(lesson.items.filter((it) => it.exercisePublished).map((it) => it.id));
   const hasWorksheet = lesson.items.some((it) => it.exerciseFor || (it.kind === "problem" && !it.exampleFor));
-  const sharedTotal = lesson.items.filter((it) => !it.exerciseFor || published.has(it.exerciseFor)).length;
-  const notShared = lesson.items.filter((it) => it.status !== "done" && (!it.exerciseFor || published.has(it.exerciseFor))).length;
-
   const itemCard = (it: Item, idx: number, exercise?: Item, vine?: { last: boolean }) => {
     const example = !!it.exampleFor;
     const canEdit = !busy && !exercise?.exercisePublished && it.status !== "running" && it.status !== "paused";
@@ -685,7 +686,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
           <h1 className="t-h1">{lesson.title}</h1>
           <p className="t-small text-fg2 mt-1">{lessonLevel(lesson.board, lesson.grade)} · {subjectLabel(lesson.subject)} · {lesson.chapterName}</p>
           <p className="t-small text-fg2 mt-0.5">
-            <span className="font-medium text-fg">{done} of {lesson.items.length} videos ready</span>
+            <span className="font-medium text-fg">{done} of {videos.length} lesson videos ready · {publishedExercises} published {publishedExercises === 1 ? "exercise" : "exercises"}</span>
             {running ? ` · ${running} generating` : ""} · {lengthName} · {lesson.source ? "Style from material" : styleWithExamples(lesson.settings.style, lesson.settings.examples)} · narrated by {voice}
           </p>
           {lesson.source && <p className="mt-1.5 flex items-center gap-1.5 t-small text-fg2"><BookOpen size={15} strokeWidth={1.75} className="shrink-0" aria-hidden /><span>Written from {lesson.sourceProblem ? lesson.source.name : <Link href={`/textbooks/${lesson.source.corpusId}`} className="font-medium text-blue hover:underline">{lesson.source.name}</Link>}</span></p>}
@@ -721,7 +722,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
         <LessonGarden remaining={gardenRemaining} rings={[
           { key: "videos", label: "Explainer videos", href: "#lesson-topics", color: "var(--accent-blue)",
             done: topicsReady, partial: topicsRunning, total: topics.length, value: `${topicsReady} / ${topics.length}`,
-            detail: topicsRunning ? `${topicsRunning} growing` : topicsReady < topics.length ? `${topics.length - topicsReady} to make` : "all ready" },
+            detail: topicsRunning ? `${topicsRunning} generating` : topicsReady < topics.length ? `${topics.length - topicsReady} to make` : "all ready" },
           { key: "exercises", label: "Exercises published", href: "#lesson-exercises", color: "#5fae5a",
             done: publishedExercises, partial: draftExercises, total: exerciseRows.length, value: `${publishedExercises} / ${exerciseRows.length}`,
             progress: exerciseRows.length ? (publishedExercises + draftExercises * 0.5) / exerciseRows.length : 0,
@@ -729,7 +730,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
           { key: "examples", label: "Worked example videos", href: "#lesson-examples", color: "#a9d96b",
             done: examplesReady, partial: examplesRunning, total: examples.length, value: examples.length ? `${examplesReady} / ${examples.length}` : "None",
             progress: examples.length ? (examplesReady + examplesTextOnly * 0.5) / examples.length : 0,
-            detail: examplesRunning ? `${examplesRunning} growing` : examplesTextOnly ? `${examplesTextOnly} with text solution` : examples.length ? undefined : "none added" },
+            detail: examplesRunning ? `${examplesRunning} generating` : examplesTextOnly ? `${examplesTextOnly} with text solution` : examples.length ? undefined : "none added" },
         ]} />
       </section>
 
@@ -921,16 +922,17 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
       <section id="lesson-settings" aria-labelledby="lesson-settings-heading" className="mt-6 scroll-mt-20 md:scroll-mt-32">
         <h2 id="lesson-settings-heading" className="t-h2">Sharing</h2>
         <StudentTicket title={lesson.title} meta={`${lessonLevel(lesson.board, lesson.grade)} · ${subjectLabel(lesson.subject)}`}
-          url={shareUrl} ready={sharedTotal - notShared} total={sharedTotal} busy={busy}
+          url={shareUrl} ready={visibleVideos} total={videos.length} busy={busy}
           onCopy={() => { void navigator.clipboard.writeText(shareUrl); setNotice("Lesson link copied. It includes finished videos and published exercises."); }}
-          onStop={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: false }), () => setNotice("Sharing stopped. The old link no longer works."))}
+          onStop={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: false }), () => setNotice("Playback link disabled. Assignments are unchanged."))}
           onShare={() => void act(() => api(`/api/lessons/${id}/share`, "POST", { on: true }), () => setNotice("Sharing is on. Copy the playback link to send it."))} />
-        {notShared > 0 && (
-          <p className="mt-2 t-small text-fg2">
-            {notShared} {notShared === 1 ? "video isn't" : "videos aren't"} ready yet. Students and Present mode skip {notShared === 1 ? "it" : "them"} until {notShared === 1 ? "it's" : "they're"} made.
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="t-small text-fg2">
+            Available to students with access · {visibleVideos} lesson videos · {publishedExercises} published exercises · {visibleSolutions} video solutions
           </p>
-        )}
-
+          {canPresent && <ButtonLink variant="secondary" href={`/lessons/${id}/present?preview=student`}>Preview as student</ButtonLink>}
+        </div>
+        <p className="mt-2 t-small text-fg2">Assignments work independently of the playback link. Students can open published exercises while videos are being made.</p>
         <AssignStudents key={`assign-${id}`} lessonId={id} />
         <StudentInvites key={id} lessonId={id} />
       </section>

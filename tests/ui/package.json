@@ -1,0 +1,6 @@
+{
+  "name": "xplain-ui-checks",
+  "private": true,
+  "scripts": { "test": "node audit.cjs" },
+  "devDependencies": { "playwright": "1.61.1", "axe-core": "4.11.4" }
+}

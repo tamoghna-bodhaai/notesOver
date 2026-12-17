@@ -5,7 +5,7 @@ import { CameraDialog } from "@/components/CameraDialog";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUp, Check, ChevronDown, FileText, FileType, Gauge, Clapperboard, Image as ImageIcon, Loader2, MessageCircle, Mic2, Paperclip, Camera, X } from "lucide-react";
 import { PRESETS, SCRIPT_LANGUAGES, presetById } from "@/lib/presets";
-import { resolveNarrator, useCanClone, useStore } from "@/lib/store";
+import { canRender, refreshCaps, resolveNarrator, useCanClone, useStore } from "@/lib/store";
 import type { ExplainMode, SendOpts, Video } from "@/lib/types";
 
 const ACCEPT_IMAGES = "image/*,.heic";
@@ -248,7 +248,10 @@ export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus =
     setFiles((prev) => [...prev, ...fits.slice(0, room)]);
   }
 
-  const canSend = !busy && (text.trim().length > 0 || files.length > 0);
+  const unavailable = mode === "video" && !canRender(caps, n);
+  const [checking, setChecking] = useState(false);
+  const previewOnly = unavailable && !!caps && !inStudentApp();
+  const canSend = (!unavailable || previewOnly) && !busy && (text.trim().length > 0 || files.length > 0);
   function send() {
     if (!canSend) return;
     onSend(text.trim(), files, { narrator: n, length: len, style: sty, examples: ex || undefined, mode });
@@ -257,7 +260,16 @@ export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus =
 
   return (
     <div className="w-full">
-      {mode === "video" && (!caps?.openrouter || !caps.worker || (n === "clone" && !caps.voice)) && <p className="t-caption text-fg3 mb-2 w-fit inline-flex items-center gap-1.5 rounded-full border border-subtle bg-surface px-2.5 py-0.5" role="status"><span className="size-1.5 rounded-full bg-yellow" aria-hidden />{caps ? (inStudentApp() ? "Videos can’t be made right now. Try again in a few minutes." : "Preview only: videos can’t be rendered right now") : "Checking video rendering…"}</p>}
+      {unavailable && (
+        <div className="mb-2 flex flex-wrap items-center gap-x-3 rounded-xl border border-subtle bg-surface px-3 py-1 t-small">
+          <p role="status">{!caps ? "Checking video rendering…" : previewOnly ? "Video rendering unavailable. Send creates a preview only." : "Video rendering unavailable. Your draft is here."}</p>
+          <button type="button" className="min-h-11 text-blue underline" onClick={() => { onModeChange("chat"); ta.current?.focus(); }}>Switch to Chat</button>
+          <button type="button" disabled={checking} className="min-h-11 text-blue underline" onClick={async () => {
+            setChecking(true);
+            try { await refreshCaps(); } finally { setChecking(false); }
+          }}>{checking ? "Checking…" : "Check again"}</button>
+        </div>
+      )}
       <div
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false); }}
@@ -314,7 +326,7 @@ export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus =
               </>
             )}
           </Menu>
-          <button type="button" onClick={send} disabled={!canSend} aria-label={busy ? "Working on your last request" : "Send"}
+          <button type="button" onClick={send} disabled={!canSend} aria-label={busy ? "Working on your last request" : mode === "chat" ? "Send chat message" : previewOnly ? "Send for preview only" : "Send video request"}
             className="size-10 grid place-items-center rounded-full bg-blue text-on-accent transition-[filter,transform,opacity] hover:brightness-110 active:scale-95 disabled:bg-raised disabled:text-fg3 disabled:hover:brightness-100 disabled:active:scale-100">
             {busy ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <ArrowUp size={19} strokeWidth={2.25} aria-hidden />}
           </button>

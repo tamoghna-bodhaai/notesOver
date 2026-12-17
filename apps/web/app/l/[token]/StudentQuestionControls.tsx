@@ -11,8 +11,10 @@ const feedbackText = {
   unrecognized: "Enter a number using the units in the question, or use the solution to check your work.",
 };
 
-export function StudentQuestionControls({ token, question, practice, number, response, onAnswer, onBlur, onChanged, renderVideo }: {
-  token: string;
+export function StudentQuestionControls({ token, preview, question, practice, number, response, onAnswer, onBlur, onChanged, renderVideo }: ({ token: string; preview?: never } | {
+  token?: never;
+  preview: { check: (answer: string) => StudentResponse["feedback"]; solution: string | null };
+}) & {
   question: ExerciseQuestion;
   practice: StudentQuestion;
   number: number;
@@ -35,6 +37,11 @@ export function StudentQuestionControls({ token, question, practice, number, res
 
   async function request(action: "check" | "solution") {
     setError("");
+    if (preview) {
+      if (action === "check") onAnswer(answer, preview.check(answer));
+      else { setSolution(preview.solution); setRevealed(true); }
+      return;
+    }
     setBusy(action);
     try {
       const res = await fetch(`/api/share/${token}/items/${question.id}/practice`, {

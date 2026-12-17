@@ -111,7 +111,7 @@ function Section({ label, count, children }: { label: string; count: number; chi
   return (
     <section className="mb-8 last:mb-0">
       <h2 className="t-caption uppercase tracking-wide text-fg3 mb-2.5 flex items-center gap-2">
-        {label}<span className="text-fg3/70 normal-case tracking-normal">· {count}</span>
+        {label}<span className="text-fg2 normal-case tracking-normal">· {count}</span>
       </h2>
       {children}
     </section>

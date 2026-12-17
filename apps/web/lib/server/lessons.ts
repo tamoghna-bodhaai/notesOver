@@ -125,13 +125,13 @@ export async function listLessons(userId: string) {
     grade: lessons.grade,
     subject: lessons.subject,
     updatedAt: lessons.updatedAt,
-    items: sql<number>`count(${lessonItems.id})::int`,
-    generated: sql<number>`count(${lessonItems.videoId})::int`,
+    items: sql<number>`count(${lessonItems.id}) filter (where ${lessonItems.exerciseFor} is null)::int`,
+    generated: sql<number>`count(${lessonItems.videoId}) filter (where ${lessonItems.exerciseFor} is null)::int`,
     exercises: sql<number>`count(distinct ${lessonItems.exerciseFor})::int`,
     publishedExercises: sql<number>`count(${lessonItems.exercisePublishedAt})::int`,
     // Match stateOf: local jobs must be done, while shared cache hits only need a finished file.
     ready: sql<number>`count(${renderJobs.finalKey}) filter (
-      where ${renderJobs.state} = 'done' or ${renderJobs.userId} <> ${lessons.userId}
+      where ${lessonItems.exerciseFor} is null and (${renderJobs.state} = 'done' or ${renderJobs.userId} <> ${lessons.userId})
     )::int`,
   })
     .from(lessons)

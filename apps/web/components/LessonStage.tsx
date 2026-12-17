@@ -64,14 +64,16 @@ export function Stage({ title, steps, i, setI, children, exit, presenting = fals
       <div className="flex items-center gap-2 mb-3 flex-wrap">
         <h1 className={`${presenting ? "t-h1 md:text-[28px] md:leading-[36px]" : "t-h2"} flex-1 min-w-40 truncate`}>{title}</h1>
         <span className={`${presenting ? "" : "t-small"} text-fg2`} aria-live="polite">{unit === "step" ? "Step" : "Video"} {i + 1} of {steps.length}<span className="sr-only">: {label(step, i)}</span></span>
-        <button aria-label={`Previous ${unit}`} title="Previous (←)" disabled={i === 0} onClick={() => setI(i - 1)} className={ctl}><ChevronLeft size={18} aria-hidden /></button>
-        <button aria-label={`Next ${unit}`} title="Next (→)" disabled={i >= steps.length - 1} onClick={() => setI(i + 1)} className={ctl}><ChevronRight size={18} aria-hidden /></button>
+        <div className="inline-flex shrink-0 gap-2">
+          <button aria-label={`Previous ${unit}`} title="Previous (←)" disabled={i === 0} onClick={() => setI(i - 1)} className={ctl}><ChevronLeft size={18} aria-hidden /></button>
+          <button aria-label={`Next ${unit}`} title="Next (→)" disabled={i >= steps.length - 1} onClick={() => setI(i + 1)} className={ctl}><ChevronRight size={18} aria-hidden /></button>
+        </div>
         {presenting && (
           <button className={ctl} aria-pressed={full} onClick={() => (document.fullscreenElement ? document.exitFullscreen() : root.current?.requestFullscreen())}>
             {full ? <Minimize size={16} aria-hidden /> : <Maximize size={16} aria-hidden />}<span className="hidden sm:inline">{full ? "Exit full screen" : "Full screen"}</span>
           </button>
         )}
-        {exit && <Link href={exit} className={ctl}><X size={16} aria-hidden /><span className="hidden sm:inline">Exit</span><span className="sr-only sm:hidden">Exit presentation</span></Link>}
+        {exit && <Link href={exit} className={ctl}><X size={16} aria-hidden />Exit preview</Link>}
       </div>
       )}
       {it?.exampleFor && description}
@@ -84,7 +86,7 @@ export function Stage({ title, steps, i, setI, children, exit, presenting = fals
       {presenting && outline}
       {!it?.exampleFor && description}
       {!presenting && outline}
-      {presenting && <p className="mt-6 t-caption text-fg2 font-normal">Use ← and → or a presentation clicker to move between {unit}s. Tap the white pill in the dock to jump anywhere.</p>}
+      {presenting && <p className="mt-6 t-caption text-fg2 font-normal">Use ← and → or a presentation clicker to move between {unit}s. Open the step picker in the bottom toolbar to jump to another {unit}.</p>}
     </div>
   );
 }

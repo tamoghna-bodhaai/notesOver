@@ -213,3 +213,16 @@ html { scroll-padding-top: 72px; }
 @media (max-width: 767px) {
   #main[data-touring] [data-tour="details"] { position: static; }
 }
+
+/* Reserve room for controls before sizing the video. Long transcripts scroll independently. */
+@media (width < 64rem) {
+  .chat-stage > section { max-height: min(48dvh, calc(100dvh - 26rem)); }
+  .chat-stage .chat-messages { min-height: 7rem; }
+}
+
+/* On shorter screens the player scrolls away so it cannot cover a focused message. */
+@media (width < 64rem) and (height < 42rem) {
+  .chat-stage { height: auto; }
+  .chat-stage > section { max-height: none; }
+  .chat-stage .chat-messages { flex: none; height: 50dvh; }
+}

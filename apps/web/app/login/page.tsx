@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Sign in" };
 
 export default function LoginPage() {
   return (
-    <main id="main" className="min-h-dvh grid place-items-center bg-canvas px-4 py-10">
+    <main id="main" className="min-h-dvh grid grid-cols-1 place-items-center bg-canvas px-4 py-10">
       <Suspense><LoginForm /></Suspense>
     </main>
   );
