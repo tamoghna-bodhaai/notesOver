@@ -3,9 +3,10 @@ import { StartTour } from "@/components/Tour";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, BookOpen, Library, Mic, Pause, Plus, SquarePen, Stamp } from "lucide-react";
+import { ArrowRight, BookOpen, Library, Mic, Pause, Plus, Stamp } from "lucide-react";
 import { Generate, Lesson } from "@/components/icons/sprout";
 import { Composer } from "@/components/Composer";
+import { PromptList } from "@/components/PromptList";
 import { VideoStrip } from "@/components/VideoStrip";
 import { LessonList } from "@/components/LessonList";
 import { ButtonLink } from "@/components/ui";
@@ -67,23 +68,17 @@ export function HomeDashboard({ board, grades }: { board: string | null; grades:
         <StartTour />
       </header>
 
-      <section aria-labelledby="quick-ask" className="relative mt-6 rounded-[16px] border border-subtle bg-surface p-4 md:p-6">
-        {/* Only the glow is clipped: clipping the card would cut off the composer's menus. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[16px]"><div className="absolute -right-16 -top-20 size-64 rounded-full bg-blue/10 blur-3xl" /></div>
-        <div className="relative flex flex-wrap items-center justify-between gap-2">
-          <h2 id="quick-ask" className="font-medium flex items-center gap-2"><SquarePen size={17} className="text-blue" aria-hidden />Quick explanation</h2>
-          <Link href="/lessons/new" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-cta px-4 font-medium text-on-cta"><Plus size={15} aria-hidden />Create lesson</Link>
+      <section aria-labelledby="quick-ask" className="mt-7">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h2 id="quick-ask" className="t-h2">Quick explanation</h2>
+          {/* A link, not the ink pill: the sidebar (the top bar on phones) already has that. */}
+          <Link href="/lessons/new" className="inline-flex min-h-11 items-center gap-1.5 t-small font-medium text-blue underline-offset-4 hover:underline md:min-h-9">Create a full lesson<ArrowRight size={15} aria-hidden /></Link>
         </div>
-        <div data-tour="explain" className="relative mt-3">
+        <div data-tour="explain" className="mt-1">
           <Composer mode={mode} onModeChange={setMode} seed={seed} placeholder={mode === "chat" ? "Ask anything, or share notes, a photo or a PDF" : "Type a question, or attach a worksheet photo or PDF"} onSend={(text, files, opts) => router.push(`/chat/${sendMessage(null, text, files, opts)}`)} />
         </div>
-        <div className="relative mt-3 flex flex-wrap gap-2">
-          {EXPLAIN_EXAMPLES[mode].map(({ icon: Icon, text }, i) => (
-            <button key={text} type="button" onClick={() => setSeed({ text, n: i + Date.now() })}
-              className="min-h-9 py-1.5 px-3 rounded-full border border-subtle bg-canvas t-small text-fg2 hover:text-fg hover:border-fg3 flex items-center gap-2 transition-colors">
-              <Icon size={14} strokeWidth={1.75} className="text-blue shrink-0" aria-hidden />{text}
-            </button>
-          ))}
+        <div className="mt-2 px-2">
+          <PromptList columns items={EXPLAIN_EXAMPLES[mode]} onPick={(text) => setSeed({ text, n: Date.now() })} />
         </div>
       </section>
 

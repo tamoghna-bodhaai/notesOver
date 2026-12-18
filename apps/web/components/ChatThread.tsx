@@ -2,10 +2,10 @@
 import { styleWithExamples } from "@/lib/labels";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { SparkMark } from "@/components/Logo";
-import { AlertTriangle, ArrowUpRight, Check, Clapperboard, FileText, FileType, Image as ImageIcon, Loader2, MessageCircleQuestion, Pause, RotateCcw } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Clapperboard, FileText, FileType, Image as ImageIcon, Loader2, Pause, RotateCcw } from "lucide-react";
 import { AnswerMarkdown } from "@/components/AnswerMarkdown";
 import { useImageUrl } from "@/components/AttachmentThumb";
+import { PromptList } from "@/components/PromptList";
 import { ProblemReview } from "@/components/ProblemReview";
 import { MathText } from "@/components/ui";
 import { VideoProposalCard } from "@/components/VideoProposalCard";
@@ -139,8 +139,8 @@ function VideoPick({ id, stage }: { id: string; stage: ThreadStage }) {
     : `Growing · ${STAGES[idx]?.label ?? "Starting"}`;
   return (
     <button type="button" onClick={() => stage.onSelect(id)} aria-pressed={on}
-      className={`flex items-center gap-3 rounded-[16px] bg-surface p-2 pr-3 text-left transition-colors ${on ? "ring-2 ring-[var(--marker)]" : "border border-subtle hover:border-fg3"}`}>
-      <span className={`grid place-items-center w-16 aspect-video shrink-0 rounded-[8px] ${v.status === "done" ? "bg-black text-white" : v.status === "failed" ? "bg-red/10 text-red" : "thumb text-blue"}`} aria-hidden>
+      className={"-mx-2 flex items-center gap-3 rounded-[16px] p-2 text-left transition-colors hover:bg-raised"}>
+      <span className={`grid place-items-center w-16 aspect-video shrink-0 rounded-[8px] ${on ? "ring-2 ring-[var(--marker)] ring-offset-2 ring-offset-surface" : ""} ${v.status === "done" ? "bg-black text-white" : v.status === "failed" ? "bg-red/10 text-red" : "thumb text-blue"}`} aria-hidden>
         {v.status === "done" ? <Check size={16} /> : v.status === "failed" ? <AlertTriangle size={16} /> : v.status === "paused" ? <Pause size={14} /> : <Loader2 size={16} className="animate-spin" />}
       </span>
       <span className="min-w-0 flex-1">
@@ -157,7 +157,7 @@ function MessageVideos({ threadId, message, stage }: { threadId: string; message
   const cards = (message.videoIds ?? []).map((id) => ({ id, video: videos.find((v) => v.id === id) }));
   const completedProblems = new Set(cards.flatMap(({ video }) => video?.status === "done" ? [video.problemId] : []));
   return (
-    <div className={`grid gap-3 grid-cols-1 min-w-0 ${stage ? "" : "md:-ml-11"}`}>
+    <div className={`grid grid-cols-1 min-w-0 ${stage ? "gap-1" : "gap-3"}`}>
       {lesson && (
         <LessonVideo lessonId={lesson.lessonId} itemId={lesson.itemId} title={lesson.title} expectedId={lesson.playbackId}
           caption={<Link href={`/lessons/${lesson.lessonId}#item-${lesson.itemId}`} className="inline-flex items-start gap-1 font-semibold hover:text-blue">
@@ -179,22 +179,6 @@ function suggestionsFor(thread: Thread): string[] {
     : ["Why does a ball thrown up slow down?", "What does a derivative really tell us?", "How do plants make food?"];
 }
 
-const AFTER_VIDEO = ["Make it slower and more detailed", "Make a shorter version", "Explain the key step in text"];
-
-/** Pills that fill the composer, so the user can edit before sending. */
-function Suggestions({ items, onSuggest }: { items: string[]; onSuggest?: (text: string) => void }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {items.map((s) => (
-        <button key={s} type="button" onClick={() => onSuggest?.(s)}
-          className="min-h-9 py-1.5 px-3 rounded-full border border-subtle bg-canvas t-small text-left text-fg2 hover:text-fg hover:border-fg3 flex items-center gap-2 transition-colors">
-          <MessageCircleQuestion size={14} strokeWidth={1.75} className="text-blue shrink-0" aria-hidden />{s}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** "Make a video of this" under a text answer: plans a video and shows it as a card to adjust. */
 function VideoFromAnswer({ threadId, messageId }: { threadId: string; messageId: string }) {
   const [busy, setBusy] = useState(false);
@@ -213,18 +197,9 @@ function VideoFromAnswer({ threadId, messageId }: { threadId: string; messageId:
   );
 }
 
+/** Replies run the full width; only the reader's own messages sit in a bubble. */
 function AssistantTurn({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2 fade-up md:flex-row md:gap-3">
-      <div className="flex items-center gap-2 md:self-start md:mt-0.5">
-        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-blue/15 text-blue md:size-8" aria-hidden="true">
-          <SparkMark size={18} />
-        </span>
-        <span className="t-caption text-fg2 md:sr-only">Assistant</span>
-      </div>
-      <div className="flex-1 min-w-0 flex flex-col gap-3">{children}</div>
-    </div>
-  );
+  return <div className="flex min-w-0 flex-col gap-3 fade-up"><span className="sr-only">Assistant</span>{children}</div>;
 }
 
 function AnswerTurn({ thread, m, onSuggest, stage }: { thread: Thread; m: Message; onSuggest?: (text: string) => void; stage?: ThreadStage }) {
@@ -243,7 +218,7 @@ function AnswerTurn({ thread, m, onSuggest, stage }: { thread: Thread; m: Messag
           <div className="pt-1 t-small text-fg2 border-l-2 border-subtle pl-3">
             <AnswerMarkdown text={m.text} />
           </div>
-          <Suggestions items={suggestionsFor(thread)} onSuggest={onSuggest} />
+          <div className="-mx-2.5"><PromptList items={suggestionsFor(thread)} onPick={(text) => onSuggest?.(text)} /></div>
         </>
       ) : (
         <>
@@ -290,11 +265,11 @@ function BotTurn({ thread, m, stage }: { thread: Thread; m: Message; stage?: Thr
           {shown.map((p, i) => {
             const explanationStarted = hasVideos && videos.some((v) => v.problemId === p.id && v.status !== "failed" && m.videoIds?.includes(v.id));
             if (completed.has(p.id)) return (
-              <details key={p.id} className="rounded-[10px] border border-subtle bg-surface">
-                <summary className="cursor-pointer px-4 py-3 t-small font-medium hover:text-blue">
-                  {shown.length === 1 ? "Original question" : `Problem ${i + 1}`} · Review or edit
+              <details key={p.id} className="group">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 t-small text-fg2 hover:text-fg md:min-h-8 [&::-webkit-details-marker]:hidden">
+                  {shown.length === 1 ? "Original question" : `Problem ${i + 1}`} · Review or edit<ChevronDown size={14} className="transition-transform group-open:rotate-180" aria-hidden />
                 </summary>
-                <div className="overflow-x-auto px-4 pb-3"><ProblemReview problem={p} /></div>
+                <div className="overflow-x-auto pb-3 pt-1"><ProblemReview problem={p} /></div>
               </details>
             );
             return (
@@ -329,15 +304,11 @@ function BotTurn({ thread, m, stage }: { thread: Thread; m: Message; stage?: Thr
 }
 
 export function ChatThread({ thread, onSuggest, stage }: { thread: Thread; onSuggest?: (text: string) => void; stage?: ThreadStage }) {
-  const last = thread.messages.at(-1);
-  // Once the latest turn's video is ready, show what can be done with it.
-  const ready = useStore((s) => !!last?.videoIds?.length && s.videos.some((v) => last.videoIds!.includes(v.id) && v.status === "done"));
   return (
     <div className="flex flex-col gap-6">
       {thread.messages.map((m) => (m.role === "user" ? <UserBubble key={m.id} m={m} />
         : m.kind === "answer" ? <AnswerTurn key={m.id} thread={thread} m={m} onSuggest={onSuggest} stage={stage} />
         : <BotTurn key={m.id} thread={thread} m={m} stage={stage} />))}
-      {(last?.lessonVideo || ready) && <div className="border-t border-subtle pt-4"><Suggestions items={AFTER_VIDEO} onSuggest={onSuggest} /></div>}
     </div>
   );
 }

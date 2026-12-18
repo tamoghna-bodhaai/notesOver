@@ -25,7 +25,7 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
   return (
     <button role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="p-2 -m-2">
       <span className={`block w-11 h-6 rounded-full relative transition-colors duration-[200ms] ${on ? "bg-blue" : "bg-subtle"}`}>
-        <span className={`absolute top-0.5 size-5 rounded-full bg-white transition-[left] duration-[200ms] ease-smooth ${on ? "left-[22px]" : "left-0.5"}`} />
+        <span className={`absolute top-0.5 size-5 rounded-full transition-[left] duration-[200ms] ease-smooth ${on ? "left-[22px] bg-on-accent" : "left-0.5 bg-white"}`} />
       </span>
     </button>
   );
@@ -110,7 +110,7 @@ export default function SettingsPage() {
         <Row icon={s.theme === "dark" ? Moon : Sun} title="Theme">
           <div className="flex bg-raised rounded-[8px] p-1" role="radiogroup" aria-label="Theme">
             {(["dark", "light"] as const).map((t) => (
-              <button key={t} role="radio" aria-checked={s.theme === t} onClick={() => updateSettings({ theme: t })} className={`h-9 px-3 rounded-[6px] t-small capitalize ${s.theme === t ? "bg-surface text-fg" : "text-fg2"}`}>{t}</button>
+              <button key={t} role="radio" aria-checked={s.theme === t} onClick={() => updateSettings({ theme: t })} className={`h-9 px-3 rounded-[6px] t-small capitalize ${s.theme !== t ? "text-fg2" : t === "dark" ? "bg-chip text-on-chip" : "bg-surface text-fg"}`}>{t}</button>
             ))}
           </div>
         </Row>

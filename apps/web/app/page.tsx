@@ -284,7 +284,7 @@ export default function Landing() {
               <p className="wl-copy">Clean board-style animations that build one step at a time, so students follow the reasoning, not just the answer.</p>
               <div className="wl-board">
                 <svg viewBox="0 0 320 170" role="img" aria-label="Pressure–volume graph: the cycle A to B to C, drawn step by step">
-                  <path d="M40 10V150H310" fill="none" stroke="#4a515c" strokeWidth="1.5" />
+                  <path d="M40 10V150H310" fill="none" stroke="var(--wl-dark-line)" strokeWidth="1.5" />
                   <text x="16" y="20" className="wl-axis">P</text>
                   <text x="300" y="166" className="wl-axis">V</text>
                   <path d="M80 30L260 130L80 130Z" className="wl-area wl-seq" style={{ animationDelay: "2.4s" }} />

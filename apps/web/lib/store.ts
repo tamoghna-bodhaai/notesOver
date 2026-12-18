@@ -670,6 +670,24 @@ async function proposeTurn(tid: string, user: Message, botId: string, opts: Send
   patchMessage(tid, botId, { status: "done", text: proposal.summary, proposal, problemIds });
 }
 
+const suggesting = new Set<string>();
+/** Writes what the user might ask next under the latest reply. On failure the reply keeps an empty list, so it isn't asked for again. */
+export async function suggestNext(tid: string, msgId: string) {
+  const t = state.threads.find((x) => x.id === tid);
+  if (!t || suggesting.has(msgId)) return;
+  suggesting.add(msgId);
+  let next: string[] = [];
+  try {
+    const problems = threadProblems(t), currentId = currentProblemId(t.messages);
+    const res = await fetch("/api/chat/suggest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current: Math.max(0, problems.findIndex((p) => p.id === currentId)),
+      ...videoContext(t.messages), history: chatHistory(t.messages), study: t.study,
+    }) });
+    if (res.ok) next = (await res.json()).suggestions ?? [];
+  } catch {} finally { suggesting.delete(msgId); }
+  patchMessage(tid, msgId, { next });
+}
+
 /** "Make a video of this" on a text answer: offers a video of what was just discussed, under that answer. */
 export async function videoFromAnswer(tid: string, msgId: string) {
   const t = state.threads.find((x) => x.id === tid);

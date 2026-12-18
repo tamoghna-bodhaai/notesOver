@@ -1,7 +1,11 @@
 "use client";
+import { Menu } from "@/components/Menu";
 import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, PhoneOff, Loader2, GraduationCap, Play } from "lucide-react";
 import type { Line, TutorChat, TutorState } from "@/lib/useLiveTutor";
+
+/** The video's scenes, so a reply that names one can jump the video there. */
+export type Moments = { scenes: { title: string }[]; starts: number[]; onSeek: (t: number) => void };
 import { TutorBoard } from "./TutorBoard";
 import { readStep, type BoardStep } from "@/lib/tutorBoard";
 import { MathText } from "@/components/ui";
@@ -9,7 +13,7 @@ import { MathText } from "@/components/ui";
 const LABEL: Record<TutorState, string> = { idle: "Ended", connecting: "Connecting…", listening: "Listening — ask anything", speaking: "Tutor is speaking — talk to interrupt", error: "Something went wrong" };
 
 /** The live doubt. `fill`: it takes the whole conversation rail beside the video, log scrolling and input pinned. */
-export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, sceneTitle, pausedAt, fill = false, deadline, wrapping, onSend }: { state: TutorState; lines: Line[]; error: string; muted: boolean; level: number; onMute: () => void; onEnd: () => void; sceneTitle: string; pausedAt?: string; fill?: boolean; deadline?: number | null; wrapping?: boolean; onSend?: (text: string) => boolean }) {
+export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, sceneTitle, pausedAt, fill = false, moments, deadline, wrapping, onSend }: { state: TutorState; lines: Line[]; error: string; muted: boolean; level: number; onMute: () => void; onEnd: () => void; sceneTitle: string; pausedAt?: string; fill?: boolean; moments?: Moments; deadline?: number | null; wrapping?: boolean; onSend?: (text: string) => boolean }) {
   const [draft, setDraft] = useState("");
   const log = useRef<HTMLDivElement>(null);
   // Coarse clock for the "time left" hint; no ticking countdown.
@@ -44,11 +48,11 @@ export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, s
       {error && <p role="alert" className="t-small text-red">{error}</p>}
       {fill ? (
         <div ref={log} className="flex-1 min-h-0 overflow-y-auto">
-          {lines.length > 0 ? <Bubbles lines={lines} /> : <p className="t-small text-fg2 py-2">Ask about what&apos;s on screen, by voice or typing. The video stays paused here.</p>}
+          {lines.length > 0 ? <Bubbles lines={lines} moments={moments} /> : <p className="t-small text-fg2 py-2">Ask about what&apos;s on screen, by voice or typing. The video stays paused here.</p>}
         </div>
       ) : lines.length > 0 && (
         <div ref={log} className="max-h-72 overflow-y-auto">
-          <Bubbles lines={lines} />
+          <Bubbles lines={lines} moments={moments} />
         </div>
       )}
       {onSend && (
@@ -67,25 +71,29 @@ export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, s
 
 const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
-/** Past tutor conversations for this video, newest first. Includes snapshots of the board. */
-export function TutorHistory({ chats, onSeek, onClear }: { chats: TutorChat[]; onSeek: (t: number) => void; onClear: () => void }) {
+/** Past tutor conversations for this video, newest first. Includes snapshots of the board. `menu` opens them from a button, for the chat panel's header. */
+export function TutorHistory({ chats, onSeek, onClear, moments, menu = false }: { chats: TutorChat[]; onSeek: (t: number) => void; onClear: () => void; moments?: Moments; menu?: boolean }) {
   if (!chats.length) return null;
+  const list = [...chats].reverse().map((c) => (
+    <div key={c.at} className="grid gap-2 border-t border-subtle pt-3 first:border-0 first:pt-0">
+      <div className="flex items-center gap-2 t-caption text-fg3">
+        <button type="button" onClick={() => onSeek(c.t)} className="font-mono text-blue hover:underline" title="Jump to this moment">{fmt(c.t)}</button>
+        <span className="truncate">{c.sceneTitle}</span>
+        <span className="ml-auto shrink-0">{new Date(c.at).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}</span>
+      </div>
+      <Bubbles lines={c.lines} fallbackAt={c.at} moments={moments} />
+    </div>
+  ));
+  const clear = <button type="button" onClick={onClear} className="justify-self-start t-caption text-fg3 hover:text-red">Clear history</button>;
+  if (menu) return (
+    <Menu dialog variant="quiet" label={`Tutor conversations (${chats.length})`} trigger={<>Tutor conversations <span className="font-mono text-[12px]">{chats.length}</span></>}>
+      {() => <div className="grid gap-4 p-4">{list}{clear}</div>}
+    </Menu>
+  );
   return (
     <details className="rounded-[10px] border border-subtle bg-surface p-4">
       <summary className="cursor-pointer font-medium">Tutor conversations <span className="t-caption text-fg3">({chats.length})</span></summary>
-      <div className="mt-3 grid gap-4 max-h-96 overflow-y-auto">
-        {[...chats].reverse().map((c) => (
-          <div key={c.at} className="grid gap-2 border-t border-subtle pt-3 first:border-0 first:pt-0">
-            <div className="flex items-center gap-2 t-caption text-fg3">
-              <button onClick={() => onSeek(c.t)} className="font-mono text-blue hover:underline" title="Jump to this moment">{fmt(c.t)}</button>
-              <span className="truncate">{c.sceneTitle}</span>
-              <span className="ml-auto shrink-0">{new Date(c.at).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}</span>
-            </div>
-            <Bubbles lines={c.lines} fallbackAt={c.at} />
-          </div>
-        ))}
-        <button onClick={onClear} className="justify-self-start t-caption text-fg3 hover:text-red">Clear history</button>
-      </div>
+      <div className="mt-3 grid gap-4 max-h-96 overflow-y-auto">{list}{clear}</div>
     </details>
   );
 }
@@ -93,7 +101,32 @@ export function TutorHistory({ chats, onSeek, onClear }: { chats: TutorChat[]; o
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 /** Chat-style message bubbles: learner on the right, tutor on the left, time under each. */
-function Bubbles({ lines, fallbackAt }: { lines: Line[]; fallbackAt?: number }) {
+/**
+ * Scenes a tutor reply points at: a scene title it names, "scene 3", or a time like 1:42.
+ * Shown as chips under the reply that seek the video, so "look at Linked Values" is one tap away.
+ */
+export function momentsIn(text: string, m: Moments): { t: number; label: string }[] {
+  // One chip per scene: a named scene links to its start, an exact time inside it wins.
+  const found = new Map<number, number>();
+  const lower = text.toLowerCase();
+  m.scenes.forEach((s, i) => {
+    const title = s.title.trim().toLowerCase();
+    if (title.length >= 4 && lower.includes(title)) found.set(i, m.starts[i]);
+  });
+  for (const x of text.matchAll(/\bscene\s+(\d{1,2})\b/gi)) {
+    const i = Number(x[1]) - 1;
+    if (m.scenes[i] && !found.has(i)) found.set(i, m.starts[i]);
+  }
+  const end = m.starts.at(-1) ?? 0;
+  for (const x of text.matchAll(/\b(\d{1,2}):([0-5]\d)\b/g)) {
+    const t = Number(x[1]) * 60 + Number(x[2]);
+    if (t > end + 600) continue;
+    found.set(Math.max(0, m.starts.findLastIndex((s) => s <= t)), t);
+  }
+  return [...found].sort((a, b) => a[1] - b[1]).slice(0, 3).map(([i, t]) => ({ t, label: m.scenes[i]?.title ?? "" }));
+}
+
+function Bubbles({ lines, fallbackAt, moments }: { lines: Line[]; fallbackAt?: number; moments?: Moments }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [atStep, setAtStep] = useState<number>();
   const steps: BoardStep[] = [];
@@ -133,6 +166,19 @@ function Bubbles({ lines, fallbackAt }: { lines: Line[]; fallbackAt?: number }) 
                 <MathText text={l.text} />
               </div>
             )}
+            {moments && !you && !l.math && (() => {
+              const hits = momentsIn(l.text, moments);
+              return hits.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  {hits.map((h) => (
+                    <button key={h.t} type="button" onClick={() => moments.onSeek(h.t)} title="Show this moment in the video"
+                      className="inline-flex items-center gap-1.5 min-h-8 px-2.5 rounded-full bg-chip text-on-chip t-caption font-medium hover:brightness-95">
+                      <Play size={12} aria-hidden /><span className="font-mono">{fmt(h.t)}</span>{h.label && <span className="truncate max-w-[12rem]">{h.label}</span>}
+                    </button>
+                  ))}
+                </div>
+              );
+            })()}
             {at && <time className="t-caption text-fg3 px-1 mt-0.5" dateTime={new Date(at).toISOString()}>{clock(at)}</time>}
           </div>
           </li>
@@ -150,7 +196,7 @@ function Bubbles({ lines, fallbackAt }: { lines: Line[]; fallbackAt?: number }) 
 /** Profile-picture style avatar for the tutor, like a chat app DP. */
 export function TutorAvatar({ size = 32 }: { size?: number }) {
   return (
-    <span aria-hidden className="shrink-0 rounded-full grid place-items-center text-white shadow-sm ring-2 ring-[var(--bg-surface,white)]" style={{ width: size, height: size, background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #14b8a6 100%)" }}>
+    <span aria-hidden className="shrink-0 rounded-full grid place-items-center bg-blue text-on-accent shadow-sm ring-2 ring-surface" style={{ width: size, height: size }}>
       <GraduationCap size={Math.round(size * 0.55)} strokeWidth={2} />
     </span>
   );

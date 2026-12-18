@@ -1,24 +1,25 @@
 import { useId } from "react";
 import { FIGURE_HEIGHT, FIGURE_WIDTH, type ExerciseFigure } from "@/lib/exerciseFigure";
 
-const colors = { ink: "#25334a", blue: "#2456b3", teal: "#116b61", orange: "#a04318" };
+// Keep the figure format compatible with saved lessons while rendering in the active theme.
+const colors = { ink: "var(--text-primary)", blue: "var(--accent-blue)", teal: "var(--accent-teal)", orange: "var(--accent-yellow)" };
 
 export function ExerciseDiagram({ figure }: { figure: ExerciseFigure }) {
   const id = useId();
   return (
     <figure className="mt-3 w-full max-w-[480px]">
       <svg role="img" aria-labelledby={id} viewBox={`0 0 ${FIGURE_WIDTH} ${FIGURE_HEIGHT}`}
-        className="block h-auto w-full rounded-[8px] border border-subtle bg-white">
+        className="block h-auto w-full rounded-[8px] border border-subtle bg-surface">
         <title id={id}>{figure.description}</title>
         {figure.marks.map((mark, index) => {
           if (mark.kind === "label") {
             return <text key={index} x={mark.at[0]} y={mark.at[1]} textAnchor={mark.align ?? "start"}
-              fontSize={17} fill={colors.ink} stroke="white" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">
+              fontSize={17} fill={colors.ink} stroke="var(--bg-surface)" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">
               {mark.text}
             </text>;
           }
           const stroke = colors[mark.color ?? "ink"];
-          const fill = mark.fill ? `${stroke}22` : "none";
+          const fill = mark.fill ? `color-mix(in srgb, ${stroke} 13%, transparent)` : "none";
           if (mark.kind === "ellipse") {
             return <ellipse key={index} cx={mark.center[0]} cy={mark.center[1]} rx={mark.rx} ry={mark.ry}
               fill={fill} stroke={stroke} strokeWidth={2} />;

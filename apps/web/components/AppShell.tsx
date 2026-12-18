@@ -276,9 +276,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const theme = useStore((s) => s.settings.theme);
 
   useEffect(() => {
+    // Keep the pre-paint theme until the saved workspace settings are ready.
+    if (!hydrated) return;
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem("notesover-theme", theme); } catch {} // read by the inline script in layout.tsx
-  }, [theme]);
+  }, [hydrated, theme]);
   // Public pages (landing, sign-in, student links) don't load anyone's workspace. startSync runs once.
   useEffect(() => { if (!isPublicPath(path)) startSync(); }, [path]);
   useEffect(() => {

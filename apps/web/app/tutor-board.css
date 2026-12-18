@@ -1,17 +1,17 @@
 .tutor-board {
   position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; container-type:inline-size;
   background:#202020 url("/chalk/slate.webp") center/cover; color:#faf9f3;
-  --yellow:#ffe463; --mint:#73e2ca; --coral:#ff8b7e; --sky:#80d5fa;
+  --yellow:#ffe463; --mint:#80d6ae; --coral:#ff8b7e; --leaf:#c8eb8a;
   font-size:14px; user-select:text; overflow:hidden;
 }
 .tutor-board :is(header,footer) {display:flex; align-items:center; gap:6px; padding:3px 12px; background:#0002; font-size:clamp(12px,1.6cqw,15px)}
-.tutor-board header b {margin-right:auto;color:var(--sky)}
+.tutor-board header b {margin-right:auto;color:var(--leaf)}
 .tutor-board button {display:flex;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border-radius:24px;background:#ffffff0e;cursor:pointer}
 .tutor-board button:hover:not(:disabled) {background:#ffffff24}
 .tutor-board button:focus-visible {outline:2px solid var(--yellow)}
 .tutor-board button:disabled {opacity:.35;cursor:default}
 .tutor-board footer {justify-content:center;font-variant-numeric:tabular-nums}
-.tutor-board footer button:last-child:not([aria-label]),.tutor-board header button:last-child {color:var(--sky)}
+.tutor-board footer button:last-child:not([aria-label]),.tutor-board header button:last-child {color:var(--leaf)}
 .tutor-board.tb-frame {background:transparent}
 .tutor-board.tb-frame header {background:#111d}
 
@@ -43,7 +43,7 @@
 .tb-ring path {vector-effect:non-scaling-stroke}
 .tb-arrow {width:1.4em;flex:none;color:var(--yellow)}
 .tb-sketch {width:100%;stroke-width:1.9}
-.tb-annotation {font-size:max(18px,.76em);color:var(--sky);display:flex;align-items:center;gap:.35em;margin-top:.25em}
+.tb-annotation {font-size:max(18px,.76em);color:var(--leaf);display:flex;align-items:center;gap:.35em;margin-top:.25em}
 .tb-annotation .tb-arrow {color:inherit}
 .show_math {display:flex;flex-wrap:wrap;align-items:center;gap:0 1em}
 .show_math .tb-annotation {flex:1 1 12em;margin:0;font-size:max(18px,.68em)}
@@ -65,7 +65,7 @@
 .tb-result {margin-inline:.2em;padding-inline:.08em;color:var(--yellow)}
 .tb-value::after,.tb-graph figcaption::after {
   content:"";position:absolute;inset:auto -2% .02em;height:.13em;
-  border-block:.05em solid var(--sky);border-radius:40%;transform:rotate(-3deg)
+  border-block:.05em solid var(--leaf);border-radius:40%;transform:rotate(-3deg)
 }
 .tb-graph {max-width:75cqw;margin:auto;font-size:clamp(18px,2.9cqw,36px)}
 .tb-graph figcaption {position:relative;width:fit-content;padding-bottom:.1em}
@@ -82,10 +82,10 @@
 .tb-flow div {display:grid;justify-items:center;min-width:0}
 .tb-flow button {position:relative;padding:.1em .55em;max-width:83%;min-width:0;background:none}
 .tb-flow button[aria-pressed=true] {color:var(--yellow)}
-.tb-flow .tb-arrow {height:.65em;transform:rotate(110deg);color:var(--sky);margin:.32em}
+.tb-flow .tb-arrow {height:.65em;transform:rotate(110deg);color:var(--leaf);margin:.32em}
 .tb-flow section {display:grid;grid-template-columns:1fr 1fr;position:relative;margin-top:.45em}
-.tb-flow section:before {content:"";position:absolute;left:25%;right:25%;border-top:2px solid var(--sky);transform:rotate(-.4deg)}
-.tb-flow section:after {content:"";position:absolute;bottom:100%;left:50%;height:.4em;border-left:2px solid var(--sky)}
+.tb-flow section:before {content:"";position:absolute;left:25%;right:25%;border-top:2px solid var(--leaf);transform:rotate(-.4deg)}
+.tb-flow section:after {content:"";position:absolute;bottom:100%;left:50%;height:.4em;border-left:2px solid var(--leaf)}
 .tb-flow section div {color:var(--mint)}
 .tb-flow section div+div {color:var(--coral)}
 .tb-flow section span {font-size:.83em}
@@ -130,6 +130,6 @@
 .tb-thumb .tb-flow {font-size:40px}
 .tb-audio {display:flex;width:100%;align-items:center;gap:9px;flex-wrap:wrap;justify-content:center;font-variant-numeric:tabular-nums}
 .tb-audio input {min-width:50px;flex:1;accent-color:var(--mint)}
-.tb-audio select {background:#222;color:var(--sky);padding:4px}
+.tb-audio select {background:#222;color:var(--leaf);padding:4px}
 .tb-audio>div {display:flex;align-items:center;gap:8px}
 .tb-audio>button {width:5.5em}

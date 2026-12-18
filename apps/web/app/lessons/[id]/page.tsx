@@ -7,7 +7,7 @@ import { AlertTriangle, ArrowDown, BookOpen, ArrowUp, FileDown, Check, ChevronDo
 import { ActionMenu, Breadcrumbs, Button, ButtonAnchor, ButtonLink, Card, EmptyState, MathText, usePageTitle, type MenuAction } from "@/components/ui";
 import { lessonLevel, lengthLabel, styleWithExamples, subjectLabel } from "@/lib/labels";
 import { presetById } from "@/lib/presets";
-import { VideoOptions } from "@/components/Composer";
+import { VideoOptions } from "@/components/VideoOptions";
 import { ScriptSource, type SourceChoice } from "@/components/ScriptSource";
 import { pageLabel, type LessonSource, type SourceRef } from "@/lib/corpus";
 import { useCorpora } from "@/lib/corpusClient";

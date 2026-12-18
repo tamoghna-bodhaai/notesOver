@@ -70,7 +70,7 @@ Use `AUTH_MODE=session` and configure Clerk for verified Google and phone identi
 | `WORKER_CONCURRENCY`, `PLAN_CONCURRENCY` | Per-worker active render and model-only planning limits. Defaults are 3 and 10. |
 | `RENDER_SLOTS`, `RENDER_MEMORY_GB`, `SCENE_PARALLEL`, `TTS_PARALLEL`, `VIDEO_QUALITY` | Manim/encoding slots, memory estimate per slot, within-video scene and narration concurrency, and final resolution. The default quality is `m` (720p30). `h` selects 1080p60. |
 | `RENDER_SANDBOX`, `WORK_DIR` | Renderer isolation policy and temporary working directory. `auto` probes Bubblewrap. A host running with `bwrap` required must support its Linux namespaces. |
-| `SENTRY_DSN`, `SENTRY_TRACES_SAMPLE_RATE`, `TAWK_PROPERTY_ID`, `TAWK_WIDGET_ID`, `TAWK_API_KEY` | Optional monitoring and signed-in support chat. |
+| `SENTRY_DSN`, `SENTRY_TRACES_SAMPLE_RATE`, `TAWK_ENABLED`, `TAWK_PROPERTY_ID`, `TAWK_WIDGET_ID`, `TAWK_API_KEY` | Optional monitoring and signed-in support chat. Chat is disabled by default; set `TAWK_ENABLED=1` and configure the property ID to enable it. |
 
 ## Verify and troubleshoot
 

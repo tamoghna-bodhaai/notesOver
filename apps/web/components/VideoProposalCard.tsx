@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
-import { VideoOptions } from "@/components/Composer";
+import { VideoOptions } from "@/components/VideoOptions";
 import { Button, MathText } from "@/components/ui";
 import { canRender, createFromProposal, updateProposal, useStore } from "@/lib/store";
 import type { VideoProposal } from "@/lib/types";
@@ -17,7 +17,7 @@ export function VideoProposalCard({ threadId, messageId, proposal: p, withSummar
     // The video itself shows below; a replaced or declined card only leaves a line.
     const picked = on.map((s) => s.label).join(" · ");
     return p.status === "created"
-      ? picked ? <p className="t-small text-fg2 border-l-2 border-subtle pl-3">Made with: {picked}</p> : null
+      ? picked ? <p className="t-caption font-normal text-fg3">Made with: {picked}</p> : null
       : <p className="t-caption text-fg3">This video wasn&apos;t created.</p>;
   }
 

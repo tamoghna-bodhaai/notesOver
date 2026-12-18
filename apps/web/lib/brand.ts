@@ -40,7 +40,7 @@ export const brandSchema = z.object({
   header: bandSchema.default(bandSchema.parse({})),
   footer: bandSchema.default(bandSchema.parse({})),
   watermark: watermarkSchema.default(watermarkSchema.parse({})),
-  accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Pick a colour like #1f2937.").transform((v) => v.toLowerCase()).default("#1f2937"),
+  accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Pick a colour like #2f6b2f.").transform((v) => v.toLowerCase()).default("#2f6b2f"),
   updated_at: z.string().default(""),
 });
 
@@ -59,7 +59,7 @@ export const DEFAULT_WATERMARK: Watermark = { kind: "none", text: "", placement:
 /** Apply a layout template, keeping the school's details and any watermark text already typed. */
 export function fromTemplate(t: BrandTemplate, base: Partial<Brand>): Brand {
   return {
-    id: "", name: "", institute: "", tagline: "", logo: null, accent: "#1f2937", updated_at: "",
+    id: "", name: "", institute: "", tagline: "", logo: null, accent: "#2f6b2f", updated_at: "",
     ...base,
     template: t.id,
     masthead: t.masthead,

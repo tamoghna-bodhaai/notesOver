@@ -111,6 +111,8 @@ export type Message = {
   proposal?: VideoProposal;
   /** answer: the question was outside this chat's problems; shown as a redirect note with suggestions. */
   offTopic?: boolean;
+  /** assistant: messages the user might send next, offered in the composer. Empty when none could be written. */
+  next?: string[];
 };
 
 /** What a quick explanation does when a message doesn't say: reply in text or make a video. Explicit requests always win. */

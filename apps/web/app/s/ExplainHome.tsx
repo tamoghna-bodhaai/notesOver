@@ -4,9 +4,10 @@ import { StudentGuide } from "./StudentGuide";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { BookOpenCheck, MessageSquare, SquarePen } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import { LeafMeter } from "@/components/LeafMeter";
 import { Composer } from "@/components/Composer";
+import { PromptList } from "@/components/PromptList";
 import { timeAgo } from "@/components/ui";
 import { chatTitle } from "@/components/AppShell";
 import { VideoStrip } from "@/components/VideoStrip";
@@ -80,28 +81,22 @@ export function ExplainHome({ first, level, starters, progress, children }: { fi
         <div className="flex flex-wrap gap-x-2"><StartTour /><StudentGuide /></div>
       </header>
 
-      <section aria-labelledby="quick-ask" className="relative mt-6 rounded-[16px] border border-subtle bg-surface p-4 md:p-6">
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[16px]"><div className="absolute -right-16 -top-20 size-64 rounded-full bg-blue/10 blur-3xl" /></div>
-        <div className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h2 id="quick-ask" className="flex items-center gap-2 font-medium"><SquarePen size={17} className="text-blue" aria-hidden />Quick explanation</h2>
+      <section aria-labelledby="quick-ask" className="mt-7">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 id="quick-ask" className="t-h2">Quick explanation</h2>
           <CreditMeter credits={credits} />
         </div>
         {out && (
-          <p className="relative mt-3 t-small text-fg2">
+          <p className="mt-2 t-small text-fg2">
             <strong className="font-medium text-fg">You’ve used this month’s videos.</strong> {credits.cap > 0 ? `You get ${credits.cap} more on ${credits.resetsOn}. ` : ""}You can still ask questions in text.
           </p>
         )}
-        <div data-tour="explain" className="relative mt-3">
+        <div data-tour="explain" className="mt-3">
           <Composer seed={seed} mode={mode} onModeChange={setPicked} placeholder={mode === "chat" ? "Ask anything, or share notes, a photo or a PDF" : "Type your question, or attach a photo or PDF"}
             onSend={(text, files, opts) => router.push(`/s/chat/${sendMessage(null, text, files, opts)}`)} />
         </div>
-        <div className="relative mt-3 flex flex-wrap gap-2" role="group" aria-label={level ? `Ideas from ${level}` : "Ideas"}>
-          {starters.map((name, i) => (
-            <button key={name} type="button" onClick={() => setSeed({ text: `Explain the main idea of ${name} with a solved example`, n: i + Date.now() })}
-              className="flex min-h-9 items-center gap-2 rounded-full border border-subtle bg-canvas px-3 py-1.5 text-left t-small text-fg2 transition-colors hover:border-fg3 hover:text-fg">
-              <BookOpenCheck size={14} strokeWidth={1.75} className="shrink-0 text-blue" aria-hidden />{name}
-            </button>
-          ))}
+        <div className="mt-2 px-2">
+          <PromptList columns items={starters} label={level ? `Ideas from ${level}` : "Ideas"} onPick={(name) => setSeed({ text: `Explain the main idea of ${name} with a solved example`, n: Date.now() })} />
         </div>
       </section>
 

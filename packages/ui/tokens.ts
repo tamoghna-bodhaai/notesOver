@@ -21,17 +21,16 @@ export const app = {
     marker: "#C8EB8A",
   },
   dark: {
-    bg: { canvas: "#0F1115", surface: "#171A20", raised: "#20242C" },
-    border: { subtle: "#2B3039" },
-    text: { primary: "#ECEEF2", secondary: "#A0A7B3", muted: "#8A919D" },
-    accent: { blue: "#7D93FF", yellow: "#FFD54F", teal: "#5CD0B3", red: "#FC6255", purple: "#B189F5", green: "#83C167" },
-    onAccent: "#0F1115",
-    // Dark keeps the earlier look: the CTA is the primary, chips are a primary tint (color-mix 16% in CSS).
-    cta: "#7D93FF",
-    onCta: "#0F1115",
-    chip: "rgba(125, 147, 255, 0.16)",
-    onChip: "#7D93FF",
-    marker: "#5A4C00",
+    bg: { canvas: "#101612", surface: "#19211B", raised: "#243027" },
+    border: { subtle: "#38473B" },
+    text: { primary: "#EFF5EB", secondary: "#B9C9B9", muted: "#99AD9C" },
+    accent: { blue: "#A6D99A", yellow: "#EBC975", teal: "#80D6AE", red: "#FF9182", purple: "#B9C9B9", green: "#BCDF83" },
+    onAccent: "#132114",
+    cta: "#C8EB8A",
+    onCta: "#18201A",
+    chip: "#30482F",
+    onChip: "#D9F0C8",
+    marker: "#465E2C",
   },
 } as const;
 
@@ -40,7 +39,7 @@ export const brand = {
   name: "xplAIn",
   font: "Geist",
   light: { mark: "#18201A", accent: "#2F6B2F" },
-  dark: { mark: "#ECEEF2", accent: "#7D93FF" },
+  dark: { mark: "#EFF5EB", accent: "#A6D99A" },
   icon: { tile: "#2F6B2F", mark: "#FFFFFF", spark: "#C8EB8A" },
 } as const;
 

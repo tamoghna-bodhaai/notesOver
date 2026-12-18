@@ -9,7 +9,7 @@ import { LOGO_SLOTS, NAME_SLOTS, TAG_SLOTS, type Band, type Brand, type SlotCont
 
 type PreviewBrand = Pick<Brand, "institute" | "tagline" | "logo" | "masthead" | "header" | "footer" | "watermark" | "accent">;
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
-const GREY = "#6b7280";
+const GREY = "#657164";
 
 export function BrandPagePreview({ brand, thumb = false, page = 1, studentLine = true, className }: {
   brand: PreviewBrand; thumb?: boolean; page?: 1 | 2; studentLine?: boolean; className?: string;

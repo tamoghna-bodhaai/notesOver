@@ -1,7 +1,7 @@
 // Live calls and persisted boards share this small drawing language. No model
 // markup, URLs, CSS or raw path strings reach the renderer.
 const colors = new Map([
-  ["white", "#faf9f3"], ["yellow", "var(--yellow)"], ["blue", "var(--sky)"],
+  ["white", "#faf9f3"], ["yellow", "var(--yellow)"], ["blue", "var(--leaf)"],
   ["mint", "var(--mint)"], ["red", "var(--coral)"],
 ]);
 

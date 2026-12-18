@@ -217,7 +217,7 @@ function TourCard({ step, index, count, move, close, back, explain }: {
   const next = !step.action || selected;
   return <>
     <div ref={ring} hidden aria-hidden className="fixed pointer-events-none z-[45] rounded-[14px]"
-      style={{ boxShadow: "0 0 0 2px var(--accent-blue), 0 0 0 150vmax rgb(10 20 30 / 42%)" }} />
+      style={{ boxShadow: "0 0 0 2px var(--accent-blue), 0 0 0 150vmax rgb(16 22 18 / 42%)" }} />
     <div ref={card} tabIndex={-1} role="region" aria-labelledby="tour-title" aria-describedby="tour-body"
       className="fixed z-[46] bottom-0 md:bottom-auto md:top-4 left-0 md:left-4 w-full md:w-[354px] max-h-[45dvh] overflow-y-auto rounded-t-[20px] md:rounded-[18px] border border-subtle bg-surface text-fg p-4 md:p-5 shadow-xl outline-none">
       <div className="flex items-center gap-2 text-blue t-caption font-medium">

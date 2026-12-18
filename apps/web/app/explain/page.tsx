@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Composer } from "@/components/Composer";
+import { PromptList } from "@/components/PromptList";
 import { EXPLAIN_EXAMPLES } from "@/lib/explainExamples";
 import { sendMessage } from "@/lib/store";
 import type { ExplainMode } from "@/lib/types";
@@ -22,14 +23,8 @@ export default function ExplainQuestion() {
         <Composer mode={mode} onModeChange={setMode} seed={seed} onSend={(text, files, opts) => router.push(`/chat/${sendMessage(null, text, files, opts)}`)} />
       </div>
 
-      <h2 className="sr-only">Example requests</h2>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {EXPLAIN_EXAMPLES[mode].map(({ icon: Icon, text }, i) => (
-          <button key={text} onClick={() => setSeed({ text, n: i + Date.now() })}
-            className="min-h-9 py-1.5 text-left px-3.5 rounded-full border border-subtle bg-surface t-small text-fg2 hover:text-fg hover:border-fg3 flex items-center gap-2 transition-colors">
-            <Icon size={15} strokeWidth={1.75} className="text-blue shrink-0" aria-hidden />{text}
-          </button>
-        ))}
+      <div className="mt-2 px-2">
+        <PromptList columns items={EXPLAIN_EXAMPLES[mode]} onPick={(text) => setSeed({ text, n: Date.now() })} />
       </div>
     </section>
   );

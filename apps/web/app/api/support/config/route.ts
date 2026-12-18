@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
  */
 export const GET = withUser(async (_req, user) => {
   const e = env();
-  if (!e.TAWK_PROPERTY_ID) return Response.json({ provider: null });
+  if (e.TAWK_ENABLED !== "1" || !e.TAWK_PROPERTY_ID) return Response.json({ provider: null });
   const label = user.name || user.email || user.phone || "xplAIn user";
   const name = user.phone && !user.email ? `${label} (${user.phone})` : label;
   const email = user.email ?? undefined;

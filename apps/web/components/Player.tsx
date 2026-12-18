@@ -5,7 +5,7 @@ import { Play, Pause, RotateCcw, Captions, ChevronDown, Maximize, MoreVertical, 
 import { useLiveTutor, type TutorEndpoints } from "@/lib/useLiveTutor";
 import { BoardHistory } from "./BoardHistory";
 import { TutorBoard } from "./TutorBoard";
-import { TutorPanel, TutorHistory } from "@/components/TutorPanel";
+import { TutorPanel, TutorHistory, type Moments } from "@/components/TutorPanel";
 import type { Video } from "@/lib/types";
 
 /**
@@ -120,6 +120,10 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
   const seek = (s: number) => { setT(s); if (vid.current) vid.current.currentTime = s; };
   if (!scene) return <p role="status">Scene details are unavailable for this video.</p>;
   const downloadHref = downloadable && video.url ? `${video.url}?download=${encodeURIComponent(video.title.slice(0, 50) || "xplain")}` : null;
+  // Seek without leaving the doubt: the video stays paused on the moment the tutor pointed at.
+  const moments: Moments = { scenes: video.scenes, starts, onSeek: (s) => { setPlaying(false); seek(s + 0.01); } };
+  // Where doubts were asked: past ones, plus the one open now.
+  const marks = [...tutor.history.map((c) => ({ t: c.t, label: c.sceneTitle })), ...(tutorOpen ? [{ t: tutorAt, label: "Doubt open now" }] : [])];
   const askTutor = () => { setPlaying(false); setMenu(false); setTutorScene(sceneIdx); setTutorAt(t); setTutorOpen(true); void tutor.start(sceneIdx, t, scene?.title ?? ""); };
   const endTutor = () => { tutor.stop(); setTutorOpen(false); if (t < total) setPlaying(true); };
   endTutorRef.current = endTutor;
@@ -173,7 +177,7 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
           {!tutorOpen && <>
           {/* Controls */}
           <div aria-hidden={!showControls} className={`absolute transition-all duration-300 ${ink ? "inset-x-3 bottom-3 rounded-[22px] bg-[#1c211d]/90 backdrop-blur px-3 md:px-4 pt-2.5 pb-1 [--accent-blue:#c8eb8a] [--text-primary:#f8faf5] [--text-secondary:#c9d3c1] [--bg-canvas:#1c211d]" : "inset-x-0 bottom-0 bg-surface/80 backdrop-blur px-2 md:px-3 pt-2 pb-1"} ${showControls ? "opacity-100 translate-y-0" : `opacity-0 ${ink ? "translate-y-4" : "translate-y-full"} pointer-events-none`}`}>
-            <ChapterSeekBar scenes={video.scenes} starts={starts} total={total} t={t} onSeek={seek} />
+            <ChapterSeekBar scenes={video.scenes} starts={starts} total={total} t={t} onSeek={seek} marks={marks} />
             <div className="@container flex items-center gap-1 text-fg">
               <button className="size-11 grid place-items-center" onClick={() => (t >= total ? (setT(0), setPlaying(true)) : setPlaying((p) => !p))} aria-label={playing ? "Pause" : "Play"}>
                 {t >= total ? <RotateCcw size={20} /> : playing ? <Pause size={20} /> : <Play size={20} />}
@@ -224,9 +228,9 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
       )}
 
       {(() => {
-        const live = tutorOpen && <TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} pausedAt={fmt(tutorAt)} fill={inRail} deadline={tutor.deadline} wrapping={tutor.wrapping} onSend={tutor.sendText} />;
+        const live = tutorOpen && <TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} pausedAt={fmt(tutorAt)} fill={inRail} moments={moments} deadline={tutor.deadline} wrapping={tutor.wrapping} onSend={tutor.sendText} />;
         const past = <>
-          <TutorHistory chats={tutor.history} onSeek={(s) => { if (tutorOpen) endTutor(); seek(s); setPlaying(false); }} onClear={tutor.clearHistory} />
+          <TutorHistory menu={!!rail} chats={tutor.history} onSeek={(s) => { if (tutorOpen) endTutor(); seek(s); setPlaying(false); }} onClear={tutor.clearHistory} moments={{ ...moments, onSeek: (s) => { if (tutorOpen) endTutor(); moments.onSeek(s); } }} />
           {tutor.historyError && <p role="status" className="t-small text-fg2">{tutor.historyError}</p>}
         </>;
         return <>
@@ -276,7 +280,7 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** Progress bar split into one segment per chapter; hovering or dragging names the chapter under the pointer. */
-function ChapterSeekBar({ scenes, starts, total, t, onSeek }: { scenes: Video["scenes"]; starts: number[]; total: number; t: number; onSeek: (s: number) => void }) {
+function ChapterSeekBar({ scenes, starts, total, t, onSeek, marks = [] }: { scenes: Video["scenes"]; starts: number[]; total: number; t: number; onSeek: (s: number) => void; marks?: { t: number; label: string }[] }) {
   const [hover, setHover] = useState<number | null>(null); // 0..1 along the bar
   const span = total || 1;
   const at = (time: number) => Math.max(0, starts.findLastIndex((s) => s <= time));
@@ -296,11 +300,16 @@ function ChapterSeekBar({ scenes, starts, total, t, onSeek }: { scenes: Video["s
           <span className="block h-full bg-blue" style={{ width: `${s.duration ? Math.max(0, Math.min(1, (t - starts[i]) / s.duration)) * 100 : 0}%` }} />
         </span>
       ))}
+      {/* Lime dots where a doubt was asked; the hover label names it. Seeking stays on the bar itself. */}
+      {marks.map((m, i) => (
+        <span key={`${m.t}-${i}`} aria-hidden className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--marker)] ring-2 ring-surface pointer-events-none"
+          style={{ left: `${Math.min(100, (m.t / span) * 100)}%` }} />
+      ))}
       <span aria-hidden className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue pointer-events-none peer-focus-visible:ring-4 peer-focus-visible:ring-blue/35" style={{ left: `${pct}%` }} />
       {hover !== null && scenes[hovered] && (
         <span aria-hidden className="absolute bottom-full z-20 mb-2 max-w-[min(18rem,80%)] rounded-[8px] bg-[#1c211d] px-3 py-1.5 text-center text-[#f8faf5] pointer-events-none" style={{ left: `${hover * 100}%`, transform: `translateX(-${hover * 100}%)` }}>
           <span className="block t-small font-medium truncate">{scenes[hovered].title}</span>
-          <span className="block t-caption font-mono tabular-nums">{fmt(hover * span)}{!!scenes[hovered].qualityWarnings?.length && " · Needs review"}</span>
+          <span className="block t-caption font-mono tabular-nums">{fmt(hover * span)}{!!scenes[hovered].qualityWarnings?.length && " · Needs review"}{marks.some((m) => Math.abs(m.t / span - hover) < 0.015) && " · Doubt asked here"}</span>
         </span>
       )}
     </div>
@@ -328,16 +337,16 @@ function SceneArt({ idx, p }: { idx: number; p: number }) {
   const draw = Math.min(1, p * 1.6);
   const px = Math.min(1, Math.max(0, (p - 0.4) / 0.6));
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-full" style={{ background: "#0E1116" }} aria-hidden>
-      {Array.from({ length: 9 }, (_, i) => <line key={"v" + i} x1={40 + i * 31.25} y1={20} x2={40 + i * 31.25} y2={150} stroke="#58C4DD" strokeOpacity="0.08" />)}
-      <line x1="40" y1="140" x2="295" y2="140" stroke="#ECEFF4" strokeOpacity="0.6" />
-      <line x1="40" y1="20" x2="40" y2="150" stroke="#ECEFF4" strokeOpacity="0.6" />
-      {k === 2 && <path d={`${curve(fx, draw)} L ${40 + draw * 250} 140 L 40 140 Z`} fill="#5CD0B3" fillOpacity={0.25 * px} />}
-      <path d={curve(fx, draw)} fill="none" stroke={k === 3 ? "#83C167" : "#58C4DD"} strokeWidth="2.5" strokeLinecap="round" />
-      {px > 0 && <circle cx={40 + px * 250} cy={140 - fx(px) * 100} r="4.5" fill="#FFD54F" />}
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-full bg-canvas" aria-hidden>
+      {Array.from({ length: 9 }, (_, i) => <line key={"v" + i} x1={40 + i * 31.25} y1={20} x2={40 + i * 31.25} y2={150} stroke="var(--accent-blue)" strokeOpacity="0.08" />)}
+      <line x1="40" y1="140" x2="295" y2="140" stroke="var(--text-primary)" strokeOpacity="0.6" />
+      <line x1="40" y1="20" x2="40" y2="150" stroke="var(--text-primary)" strokeOpacity="0.6" />
+      {k === 2 && <path d={`${curve(fx, draw)} L ${40 + draw * 250} 140 L 40 140 Z`} fill="var(--accent-teal)" fillOpacity={0.25 * px} />}
+      <path d={curve(fx, draw)} fill="none" stroke={k === 3 ? "var(--accent-green)" : "var(--accent-blue)"} strokeWidth="2.5" strokeLinecap="round" />
+      {px > 0 && <circle cx={40 + px * 250} cy={140 - fx(px) * 100} r="4.5" fill="var(--accent-yellow)" />}
       {k === 1 && px > 0 && (() => {
         const x = px, y = fx(x), m = 2 * x;
-        return <line x1={40 + (x - 0.2) * 250} y1={140 - (y - 0.2 * m) * 100} x2={40 + (x + 0.2) * 250} y2={140 - (y + 0.2 * m) * 100} stroke="#FFD54F" strokeWidth="1.5" />;
+        return <line x1={40 + (x - 0.2) * 250} y1={140 - (y - 0.2 * m) * 100} x2={40 + (x + 0.2) * 250} y2={140 - (y + 0.2 * m) * 100} stroke="var(--accent-yellow)" strokeWidth="1.5" />;
       })()}
     </svg>
   );

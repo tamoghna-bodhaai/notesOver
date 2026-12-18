@@ -30,25 +30,26 @@
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #0f1115;
-  --bg-surface: #171a20;
-  --bg-raised: #20242c;
-  --border-subtle: #2b3039;
-  --text-primary: #eceef2;
-  --text-secondary: #a0a7b3;
-  --text-muted: #8a919d; /* ≥4.5:1 on canvas, surface and raised (WCAG AA) */
-  --accent-blue: #7d93ff;
-  --accent-yellow: #ffd54f;
-  --accent-teal: #5cd0b3;
-  --accent-red: #fc6255;
-  --accent-purple: #b189f5;
-  --accent-green: #83c167;
-  --on-accent: #0f1115;
-  --cta: var(--accent-blue);
-  --on-cta: var(--on-accent);
-  --chip: color-mix(in srgb, var(--accent-blue) 16%, transparent);
-  --on-chip: var(--accent-blue);
-  --marker: #5a4c00;
+  /* Sage dark: forest surfaces, soft leaf controls and a lime action. */
+  --bg-canvas: #101612;
+  --bg-surface: #19211b;
+  --bg-raised: #243027;
+  --border-subtle: #38473b;
+  --text-primary: #eff5eb;
+  --text-secondary: #b9c9b9;
+  --text-muted: #99ad9c; /* ≥4.5:1 on canvas, surface and raised (WCAG AA) */
+  --accent-blue: #a6d99a;
+  --accent-yellow: #ebc975;
+  --accent-teal: #80d6ae;
+  --accent-red: #ff9182;
+  --accent-purple: #b9c9b9;
+  --accent-green: #bcdf83;
+  --on-accent: #132114;
+  --cta: #c8eb8a;
+  --on-cta: #18201a;
+  --chip: #30482f;
+  --on-chip: #d9f0c8;
+  --marker: #465e2c;
   --shadow-1: none;
   --shadow-2: 0 12px 32px -12px rgb(0 0 0 / 0.5);
   color-scheme: dark;
@@ -83,6 +84,7 @@
   --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+html { accent-color: var(--accent-blue); }
 html, body { background: var(--bg-canvas); color: var(--text-primary); }
 body { font-family: var(--font-sans); font-size: 14.5px; line-height: 22px; -webkit-font-smoothing: antialiased;  }
 ::selection { background: color-mix(in srgb, var(--accent-blue) 18%, transparent); }

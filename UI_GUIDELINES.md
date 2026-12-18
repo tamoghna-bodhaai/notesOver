@@ -11,7 +11,7 @@ The design guide for the xplAIn web app. The design and branding system is **Sag
 
 ## 2. Color
 
-The app theme is **"Sage"**: a calm, botanical light theme. Light is the default; dark (`[data-theme="dark"]`) keeps the earlier graphite + periwinkle look. Values live in `packages/ui/tokens.ts` (`app`) and the CSS variables in `apps/web/app/globals.css`; keep the two in step. Token names are unchanged from the blue theme, so the primary is still called `accent.blue` even though it is green.
+The app theme is **"Sage"**: a calm, botanical theme. Light is the default; dark (`[data-theme="dark"]`) uses deep forest surfaces and pale leaf accents. Values live in `packages/ui/tokens.ts` (`app`) and the CSS variables in `apps/web/app/globals.css`; keep the two in step. Token names are unchanged from the blue theme, so the primary is still called `accent.blue` even though it is green.
 
 ### Core palette (light, default)
 | Token | CSS variable | Hex | Use |
@@ -42,7 +42,7 @@ Rules:
 - **Ink for the one action, green for everything else.** Each screen has at most one `cta` pill. Leaf green handles links, focus and selection so it never competes with the CTA.
 - **Elevation by tint, not shadow.** Canvas → surface → white for floating controls. Keep borders as hairlines; large radii do the separating.
 - Use one accent per component. Use accents on text only at 16px+ or semibold weight.
-- **Dark theme:** canvas `#0F1115`, surface `#171A20`, text `#ECEEF2`, primary `#7D93FF`. In dark, `cta` falls back to the primary and `chip` to a 16% primary tint. Test every screen in both themes.
+- **Dark theme:** canvas `#101612`, surface `#19211B`, raised `#243027`, text `#EFF5EB`, leaf primary `#A6D99A`. Reserve lime `#C8EB8A` with ink text for the main action. Selected chips use moss `#30482F` with mint text `#D9F0C8`. Test every screen in both themes.
 - **Videos keep their own palette.** Rendered Manim videos use the dark 3Blue1Brown-style colours in `tokens.ts` (`colors`), shared with `manim_kit`; the app theme doesn't change them.
 
 ## 3. Typography
@@ -95,12 +95,21 @@ Both Geist faces load through `next/font/google` in `app/layout.tsx`.
 ### Problem card
 - Problem text (KaTeX preview, clamped to 3 lines), topic chips (colored by math accent), and a primary "Explain this" button.
 
-### Chat / Video switch
-- A two-option pill radiogroup (`ModeSwitch` in `components/Composer.tsx`), first in the composer toolbar: `bg.raised` track, `bg.surface` selected option, icon plus label. New explanations start in Video.
-- It only settles messages that don't say what they want. A request for text or a video always wins, in either mode. Chat hides the narrator and depth pickers.
+### Composer toolbar
+- One row at every width, in this order: attach, Chat / Video switch, video settings, send. Only the switch and send are filled; nothing in the toolbar is outlined.
+- **Chat / Video switch** (`ModeSwitch` in `components/Composer.tsx`): a two-option pill radiogroup, `bg.raised` track, `bg.surface` selected option, labels only. New explanations start in Video. It only settles messages that don't say what they want: a request for text or a video always wins, in either mode. Chat hides the video settings.
+- **Video settings** (`components/VideoOptions.tsx`): narrator, depth, style and examples behind one button that sums them up ("Vikram · Deep dive · Rigorous"). It drops the style, then the narrator, as the composer narrows. The proposal card and lesson page use the same menu from an outlined pill.
+
+### Suggestions
+- Example requests are plain `text.secondary` lines under the composer (`components/PromptList.tsx`), two columns where there's room, never outlined pills. Picking one fills the composer.
+- In a chat, suggestions live inside the composer: one message that fits the conversation shows as `text.muted` text where the placeholder would be, with a small Tab key beside it ("Use" on touch). Tab completes it, up and down arrows or the refresh button show the others, typing completes a matching one, and Escape hides them so Tab moves on. They are written once per reply (`/api/chat/suggest`, `lib/useSuggestions.ts`).
+
+### Conversation
+- Replies run the full width with no avatar or box; only the reader's own messages sit in a bubble. Videos are unboxed rows, and the one on screen has a lime `marker` ring on its thumbnail.
+- Beside a video, the panel header holds the past tutor conversations.
 
 ### Video proposal card
-- Shown in a chat when someone asks for a video or a change to one (`components/VideoProposalCard.tsx`): title, suggestion toggles (mint `chip` with a check when on, hairline pill with a plus when off), the narrator and depth pickers, then one `cta` "Create video" and a ghost "Not now".
+- Shown in a chat when someone asks for a video or a change to one (`components/VideoProposalCard.tsx`): title, suggestion toggles (mint `chip` with a check when on, hairline pill with a plus when off), the video settings pill, then one `cta` "Create video" and a ghost "Not now".
 - Nothing is made until Create video is pressed. Only the latest proposal stays open; earlier ones collapse to a line.
 
 ### Generation progress

@@ -27,7 +27,8 @@ const schema = z.object({
   DEFAULT_STUDENT_MONTHLY_VIDEOS: z.coerce.number().min(0).default(20), // student accounts; organization limits don't apply to them
   ENFORCE_LIMITS: z.string().optional(), // "1": apply caps during local testing, where they are normally off
   DEFAULT_MONTHLY_USD: z.coerce.number().min(0).default(0),
-  // Support chat bubble (tawk.to). Off when TAWK_PROPERTY_ID is unset. TAWK_API_KEY turns on secure mode (verified visitor emails).
+  // Support chat is disabled unless explicitly enabled. TAWK_API_KEY enables verified visitor emails.
+  TAWK_ENABLED: z.string().optional(),
   TAWK_PROPERTY_ID: z.string().optional(),
   TAWK_WIDGET_ID: z.string().default("default"),
   TAWK_API_KEY: z.string().optional(),
