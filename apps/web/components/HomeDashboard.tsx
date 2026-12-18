@@ -13,12 +13,8 @@ import { ButtonLink } from "@/components/ui";
 import { EXPLAIN_EXAMPLES } from "@/lib/explainExamples";
 import { sendMessage, useCanClone, useHydrated, useStore } from "@/lib/store";
 import type { ExplainMode } from "@/lib/types";
+import { videoStatusLine } from "@/lib/videoProgress";
 import { boardLabel, subjectLabel } from "@/lib/labels";
-
-const STAGE_LABEL: Record<string, string> = {
-  understanding: "Reading the problem", planning: "Planning", review: "Waiting for your review", script: "Writing the script",
-  voicing: "Recording narration", animating: "Animating", finalizing: "Finishing up", done: "Ready",
-};
 
 function greeting() {
   const h = new Date().getHours();
@@ -128,7 +124,7 @@ export function HomeDashboard({ board, grades }: { board: string | null; grades:
                   {v.status === "paused" ? <Pause size={14} className="text-fg3 shrink-0" aria-hidden /> : <span className="size-2 rounded-full bg-blue shrink-0" aria-hidden />}
                   <span className="min-w-0 flex-1 truncate t-small font-medium group-hover:underline">{v.title}</span>
                   <span className={`t-caption shrink-0 ${v.stage === "review" ? "text-yellow font-medium" : "text-fg3"}`}>
-                    {v.status === "paused" ? "Paused" : v.status === "queued" ? "Queued" : STAGE_LABEL[v.stage] ?? "Working"}
+                    {videoStatusLine(v, Date.now())}
                   </span>
                 </Link>
               </li>

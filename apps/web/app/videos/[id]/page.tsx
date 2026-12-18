@@ -7,7 +7,7 @@ import { Button, ButtonLink, EmptyState, MathText, usePageTitle } from "@/compon
 import { inStudentApp, workspacePath } from "@/lib/workspace";
 import { lengthLabel, safePath, styleWithExamples } from "@/lib/labels";
 import { Composer } from "@/components/Composer";
-import { StoryboardReview } from "@/components/StoryboardReview";
+import { ScriptCheck } from "@/components/ScriptCheck";
 import { VideoGrowing } from "@/components/VideoGrowing";
 import { Player } from "@/components/Player";
 import { presetById } from "@/lib/presets";
@@ -74,7 +74,7 @@ export default function VideoPage() {
         <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} aria-hidden />{backLabel}</Link>
         <div className="flex flex-col items-center text-center gap-4 py-10">
           <span className="grid place-items-center size-14 rounded-full bg-red/15 text-red"><AlertTriangle size={28} strokeWidth={1.75} /></span>
-          <h1 className="t-h1">This video hit a problem</h1>
+          <h1 className="t-h1">This video didn’t finish</h1>
           {video.url && <div className="w-full"><p>Previous export</p><video controls src={video.url} className="w-full" /></div>}
           {problem && <div className="w-full"><ProblemStatement text={problem.text} /></div>}
           <div className="t-small text-fg2 bg-surface border border-subtle rounded-[8px] p-3 w-full overflow-x-auto text-left leading-6"><MathText text={video.error || "Something went wrong while rendering."} /></div>
@@ -93,17 +93,17 @@ export default function VideoPage() {
     return <div className="max-w-3xl mx-auto">
       <Link href={back} className="inline-flex items-center gap-1 t-small text-fg2 mb-4"><ArrowLeft size={16} aria-hidden />{backLabel}</Link>
       {problem && <div className="mb-4"><ProblemStatement text={problem.text} /></div>}
-      <StoryboardReview key={video.id} video={video} />
+      <ScriptCheck key={video.id} video={video} />
     </div>;
   }
 
   if (video.status !== "done") {
     return (
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-3xl mx-auto">
         <Link href={back} className="inline-flex items-center gap-1.5 t-small text-fg2 hover:text-fg mb-4 h-11 -mt-3"><ArrowLeft size={16} aria-hidden />{backLabel}</Link>
         <h1 className="t-h1">{video.title}</h1>
         {problem && <div className="mt-3"><ProblemStatement text={problem.text} /></div>}
-        <div className="mt-8"><VideoGrowing video={video} now={now} leave={{ href: back, label: backLabel }} onDeleted={() => router.replace(back)} /></div>
+        <div className="mt-6"><VideoGrowing video={video} now={now} onDeleted={() => router.replace(back)} /></div>
       </div>
     );
   }

@@ -44,7 +44,7 @@ Rules:
 - Write maths in LaTeX between $...$ (inline) or $$...$$ (display). Never use \\( \\) or \\[ \\].
 - Reply in the ${who}'s language (English, Hindi, Hinglish, Bengali), matching their script.
 - When problems are numbered and the message is ambiguous, assume the current problem.
-- You cannot start a video yourself. If they want one, tell them to press "Make a video of this" or ask for a video.
+- You cannot start a video yourself. If they want one, tell them to ask for it in a message, e.g. "make a video of this". Don't bring up videos otherwise.
 - Sentence case, no exclamation marks, no emojis.`;
 }
 

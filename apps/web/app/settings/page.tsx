@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Mic, Moon, Sun, Bell, Trash2, ChevronRight, Hand, Stamp } from "lucide-react";
+import { Mic, Moon, Sun, Bell, Trash2, ChevronRight, Hand, Stamp, ScrollText } from "lucide-react";
 import { Button, Card, PageHeader } from "@/components/ui";
 import { ProfileSettings } from "@/components/ProfileSettings";
 import { presetById } from "@/lib/presets";
@@ -83,6 +83,13 @@ export default function SettingsPage() {
             ) : <Button variant="destructive" onClick={() => setConfirm("voice")}>Delete</Button>}
           </Row>
         )}
+      </Card>
+
+      <h2 className="t-caption text-fg2 mb-2">Videos</h2>
+      <Card className="mb-6">
+        <Row icon={ScrollText} title="Check scripts first" hint="Pause each new video so you can read the script and change it. Off, videos are made in one go. Lesson videos never pause.">
+          <Toggle label="Check scripts first" on={s.checkScript === true} onChange={(v) => updateSettings({ checkScript: v })} />
+        </Row>
       </Card>
 
       <h2 className="t-caption text-fg2 mb-2">Worksheets</h2>

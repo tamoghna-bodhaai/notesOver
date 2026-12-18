@@ -3,6 +3,9 @@
 const colors = new Map([
   ["white", "#faf9f3"], ["yellow", "var(--yellow)"], ["blue", "var(--leaf)"],
   ["mint", "var(--mint)"], ["red", "var(--coral)"],
+  // Near names the model reaches for; dropping a whole diagram over a colour word helps nobody.
+  ["cyan", "var(--leaf)"], ["green", "var(--mint)"], ["teal", "var(--mint)"], ["orange", "var(--yellow)"],
+  ["gold", "var(--yellow)"], ["pink", "var(--coral)"], ["coral", "var(--coral)"], ["gray", "#faf9f3"], ["grey", "#faf9f3"],
 ]);
 
 export function parseStroke(command: string) {
@@ -34,4 +37,12 @@ export function parseStroke(command: string) {
     default: return;
   }
   return { kind, coords, label, color: color ?? "#faf9f3" };
+}
+
+/** Why a sketch can't be drawn, worded so the tutor can correct it. Undefined when it is fine. */
+export function sketchProblem(sketch: unknown): string | undefined {
+  if (!Array.isArray(sketch) || !sketch.length || sketch.length > 20) return "sketch needs 1 to 20 commands.";
+  const bad = sketch.findIndex((s) => typeof s !== "string" || !parseStroke(s));
+  if (bad >= 0) return `sketch command ${bad + 1} is invalid: "${String(sketch[bad]).slice(0, 80)}". Colours: white, blue, yellow, mint, red. Coordinates must be plain numbers inside 160 by 120, including the edges of circles and boxes.`;
+  if (sketch.every((s) => parseStroke(s)?.label)) return "sketch needs at least one shape, not only labels.";
 }

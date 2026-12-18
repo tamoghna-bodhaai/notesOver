@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
+import { CheckScriptSwitch } from "@/components/CheckScriptSwitch";
 import { VideoOptions } from "@/components/VideoOptions";
 import { Button, MathText } from "@/components/ui";
 import { canRender, createFromProposal, updateProposal, useStore } from "@/lib/store";
@@ -51,12 +52,12 @@ export function VideoProposalCard({ threadId, messageId, proposal: p, withSummar
       <div className="flex flex-wrap items-center gap-2">
         <VideoOptions narrator={p.narrator} length={p.length} style={p.style} examples={p.examples} onChange={(o) => updateProposal(threadId, messageId, o)} />
       </div>
+      {!inStudentApp() && <CheckScriptSwitch className="border-y border-subtle" />}
       {caps && !inStudentApp() && !canRender(caps, p.narrator) && <p role="status" className="t-caption text-fg3">Preview only: this video can&apos;t be rendered right now.</p>}
       {error && <p role="alert" className="t-small text-red">{error}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={create}>Create video</Button>
         <Button variant="ghost" onClick={() => updateProposal(threadId, messageId, { status: "dismissed" })}>Not now</Button>
-        <p className="t-caption text-fg3 font-normal">You&apos;ll review the storyboard before it renders.</p>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 /**
  * Render worker service: consumes the video-jobs queue.
- *   plan:   solve + write the script (LLM), then wait for review or enqueue render
+ *   plan:   solve + write the script (LLM), then enqueue render (or wait, if the user wants to check it or the answer is unconfirmed)
  *   render: restore the cached run, run services/worker/pipeline.py, sync progress/costs to Postgres,
  *           upload final.mp4 and the run archive to object storage
  * Runs as its own Railway service (Dockerfile.worker). Locally: npm run worker:dev.
@@ -89,7 +89,7 @@ async function plan(d: JobData, signal: AbortSignal) {
   try {
     script = await generateScript(req.problem, req.answer, req.length, req.style, presetById(req.narrator)?.language ?? "en", (u) => {
       void db().insert(schema.videoCosts).values({ userId: d.userId, videoId: d.videoId, at: Date.now() / 1000, stage: "script", kind: "llm", model: u.model, cost: u.cost, genId: u.genId ?? null, meta: { tokens_in: u.tokensIn, tokens_out: u.tokensOut, src: "worker" } }).catch(() => {});
-    }, [req.audience && `This is for ${req.audience}. Use methods and vocabulary from that level.`, req.instructions].filter(Boolean).join("\n") || undefined, req.review, req.solution, signal, req.presolved, req.source, { examples: req.examples, lessonExamples: req.lessonExamples });
+    }, [req.audience && `This is for ${req.audience}. Use methods and vocabulary from that level.`, req.instructions].filter(Boolean).join("\n") || undefined, req.review || req.askIfUnsure, req.solution, signal, req.presolved, req.source, { examples: req.examples, lessonExamples: req.lessonExamples });
   } catch (e) {
     if (signal.aborted) return;
     message = e instanceof Error ? e.message : String(e);
@@ -100,8 +100,8 @@ async function plan(d: JobData, signal: AbortSignal) {
     if (!(await load(d))) return; // paused/deleted/restarted meanwhile
     if (!script) { await patch(d, { state: "failed", error: message || "Planning failed.", heartbeatAt: null }); return; }
     const problem = script.solution ? { text: req.problem, answer: req.answer ?? null, solution: solutionText(script.solution) } : undefined;
-    if (req.review) {
-      await patch(d, { script, ...(problem ? { problem } : {}), state: "review", stage: "review", sub: "Review your script before rendering", heartbeatAt: null });
+    if (req.review || script.verificationIssue) {
+      await patch(d, { script, ...(problem ? { problem } : {}), state: "review", stage: "review", sub: "Waiting for you to check the script", heartbeatAt: null });
       return;
     }
     await patch(d, { script, ...(problem ? { problem } : {}), state: "rendering", stage: "voicing", sub: "Starting the renderer", heartbeatAt: null, progress: null });

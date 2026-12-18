@@ -20,6 +20,12 @@ test("an open proposal shows its choices and asks before creating", () => {
   assert.match(html, /Create video/);
 });
 
+test("checking the script is offered, and off until asked for", () => {
+  const html = render({});
+  assert.match(html, /role="switch" aria-checked="false"[^>]*>.*?Let me check the script first/);
+  assert.doesNotMatch(html, /storyboard/i);
+});
+
 test("a settled proposal can't be created again", () => {
   assert.doesNotMatch(render({ status: "created" }), /Create video/);
   assert.match(render({ status: "created" }), /Made with: One idea per scene/);

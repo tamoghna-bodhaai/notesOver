@@ -3,10 +3,12 @@ import { styleWithExamples } from "@/lib/labels";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Clapperboard, FileText, FileType, Image as ImageIcon, Loader2, Pause, RotateCcw } from "lucide-react";
+import { GrowingSprout } from "@/components/GrowingSprout";
 import { AnswerMarkdown } from "@/components/AnswerMarkdown";
 import { useImageUrl } from "@/components/AttachmentThumb";
 import { PromptList } from "@/components/PromptList";
 import { ProblemReview } from "@/components/ProblemReview";
+import { ThinkingSprout } from "@/components/ThinkingSprout";
 import { MathText } from "@/components/ui";
 import { VideoProposalCard } from "@/components/VideoProposalCard";
 import { LessonVideo } from "@/components/LessonVideo";
@@ -14,7 +16,8 @@ import { Player } from "@/components/Player";
 import { useLiveVideo } from "@/components/VideoStage";
 import { inStudentApp, workspacePath } from "@/lib/workspace";
 import { presetById } from "@/lib/presets";
-import { dismissStoryboard, liveVideo, persistIfDone, pickProblem, regenerateScene, retryTurn, STAGES, useStore, videoFromAnswer } from "@/lib/store";
+import { videoProgress, videoStatusLine } from "@/lib/videoProgress";
+import { dismissStoryboard, liveVideo, persistIfDone, pickProblem, regenerateScene, retryTurn, useStore, videoFromAnswer } from "@/lib/store";
 import type { Material, Message, Thread, Video } from "@/lib/types";
 
 const KIND_ICON: Record<Material["kind"], typeof FileText> = { pdf: FileType, image: ImageIcon, docx: FileText, text: FileText };
@@ -86,39 +89,31 @@ function VideoCard({ raw, narrator, onDismissDraft }: { raw?: Video; narrator?: 
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-subtle px-4 py-2">
           <p className="t-small text-fg2">A video is already ready for this problem.</p>
           <button type="button" onClick={onDismissDraft} className="min-h-9 rounded-[8px] px-3 t-small font-medium text-fg2 hover:bg-raised hover:text-fg">
-            Dismiss storyboard
+            Dismiss script
           </button>
         </div>
       );
     }
-    return <Link href={workspacePath(`/videos/${v.id}`)} className="rounded-[10px] border border-blue p-4 text-blue font-medium">Review storyboard and approve render <ArrowUpRight className="inline" size={16} /></Link>;
+    return <Link href={workspacePath(`/videos/${v.id}`)} className="rounded-[10px] border border-blue p-4 text-blue font-medium">{videoStatusLine(v, now)} <ArrowUpRight className="inline" size={16} /></Link>;
   }
   if (v.status === "failed") {
     return (
       <Link href={workspacePath(`/videos/${v.id}`)} className="flex items-center gap-3 rounded-[10px] border border-red/40 bg-red/5 p-4 hover:bg-red/10">
         <AlertTriangle className="text-red shrink-0" size={20} />
-        <span className="min-w-0 flex-1"><span className="block font-medium">This video hit a problem</span><span className="block t-small text-fg2 truncate">{v.error || "Open it to try again."}</span></span>
+        <span className="min-w-0 flex-1"><span className="block font-medium">This video didn’t finish</span><span className="block t-small text-fg2 truncate">{v.error || "Open it to try again."}</span></span>
         <ArrowUpRight size={16} className="text-fg3" />
       </Link>
     );
   }
-  const idx = Math.max(0, STAGES.findIndex((s) => s.key === v.stage));
-  const pct = Math.round(((idx + (v.stage === "animating" ? v.scenes.filter((s) => s.status === "done").length / Math.max(1, v.scenes.length) : 0.4)) / STAGES.length) * 100);
+  const p = videoProgress(v, now);
   return (
-    <Link href={workspacePath(`/videos/${v.id}`)} className="block rounded-[10px] border border-subtle bg-surface overflow-hidden hover:border-fg3 transition-colors">
-      <div className="aspect-video max-h-56 w-full thumb relative grid place-items-center">
-        <svg viewBox="0 0 160 90" className="absolute inset-0 w-full h-full opacity-60" aria-hidden>
-          <path className="write-path" pathLength={1} d="M10 70 Q50 70 70 40 T150 15" fill="none" stroke="var(--accent-blue)" strokeWidth="1.2" />
-          <line x1="10" y1="75" x2="150" y2="75" stroke="var(--border-subtle)" />
-        </svg>
-        {v.status === "paused"
-          ? <span className="relative flex items-center gap-2 rounded-full bg-canvas/80 border border-subtle px-3 h-8 t-small text-fg2"><Pause size={13} fill="currentColor" />Paused at {STAGES[idx]?.label.toLowerCase() ?? "start"}</span>
-          : <span className="relative flex items-center gap-2 rounded-full bg-canvas/80 border border-subtle px-3 h-8 t-small text-blue glow-blue"><Loader2 size={14} className="animate-spin" />{STAGES[idx]?.label ?? "Starting"}</span>}
+    <Link href={workspacePath(`/videos/${v.id}`)} className="block rounded-[20px] border border-subtle bg-surface overflow-hidden hover:border-fg3 transition-colors">
+      <div className="aspect-video max-h-56 w-full thumb grid place-items-center">
+        <GrowingSprout leaves={p.leaves} still={v.status === "paused"} className="h-28 w-auto" />
       </div>
       <div className="p-4">
         <p className="font-medium line-clamp-1">{v.title}</p>
-        <p className="t-small text-fg2 mt-0.5 truncate">{v.subStatus || "Getting started"}</p>
-        <div className="mt-3 h-1 rounded-full bg-raised overflow-hidden"><div className={`h-full transition-[width] duration-500 ${v.status === "paused" ? "bg-fg3" : "bg-blue"}`} style={{ width: `${pct}%` }} /></div>
+        <p className="t-small text-fg2 mt-0.5 truncate">{videoStatusLine(v, now)}</p>
       </div>
     </Link>
   );
@@ -131,17 +126,12 @@ function VideoPick({ id, stage }: { id: string; stage: ThreadStage }) {
   const v = useLiveVideo(id);
   if (!v) return <p className="t-small text-fg3">This video was deleted.</p>;
   const on = stage.selected === id;
-  const idx = Math.max(0, STAGES.findIndex((s) => s.key === v.stage));
-  const status = v.status === "done" ? (on ? "On screen" : "Ready · show it")
-    : v.status === "failed" ? "Hit a problem"
-    : v.status === "paused" ? "Paused"
-    : v.stage === "review" ? "Storyboard ready to review"
-    : `Growing · ${STAGES[idx]?.label ?? "Starting"}`;
+  const status = v.status === "done" ? (on ? "On screen" : "Ready · show it") : videoStatusLine(v, Date.now());
   return (
     <button type="button" onClick={() => stage.onSelect(id)} aria-pressed={on}
       className={"-mx-2 flex items-center gap-3 rounded-[16px] p-2 text-left transition-colors hover:bg-raised"}>
       <span className={`grid place-items-center w-16 aspect-video shrink-0 rounded-[8px] ${on ? "ring-2 ring-[var(--marker)] ring-offset-2 ring-offset-surface" : ""} ${v.status === "done" ? "bg-black text-white" : v.status === "failed" ? "bg-red/10 text-red" : "thumb text-blue"}`} aria-hidden>
-        {v.status === "done" ? <Check size={16} /> : v.status === "failed" ? <AlertTriangle size={16} /> : v.status === "paused" ? <Pause size={14} /> : <Loader2 size={16} className="animate-spin" />}
+        {v.status === "done" ? <Check size={16} /> : v.status === "failed" ? <AlertTriangle size={16} /> : v.status === "paused" ? <Pause size={14} /> : <GrowingSprout leaves={videoProgress(v, Date.now()).leaves} className="h-8 w-auto" />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block t-small font-medium line-clamp-1">{v.title}</span>
@@ -179,7 +169,7 @@ function suggestionsFor(thread: Thread): string[] {
     : ["Why does a ball thrown up slow down?", "What does a derivative really tell us?", "How do plants make food?"];
 }
 
-/** "Make a video of this" under a text answer: plans a video and shows it as a card to adjust. */
+/** "Make a video of this" under a text answer worth one (`offerVideo`): plans a video and shows it as a card to adjust. */
 function VideoFromAnswer({ threadId, messageId }: { threadId: string; messageId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -223,10 +213,10 @@ function AnswerTurn({ thread, m, onSuggest, stage }: { thread: Thread; m: Messag
       ) : (
         <>
             <div className="min-w-0 overflow-x-auto max-md:text-[15px] leading-6 md:pt-1 md:leading-7" aria-live={thinking ? "polite" : undefined} aria-busy={thinking}>
-            {m.text ? <AnswerMarkdown text={m.text} /> : <span className="inline-flex items-center gap-2 text-fg2"><Loader2 size={16} className="animate-spin text-blue" />Thinking…</span>}
+            {m.text ? <AnswerMarkdown text={m.text} /> : <span className="inline-flex items-center gap-2"><ThinkingSprout /><span className="shimmer-text">{m.stage ?? "Thinking…"}</span></span>}
             {thinking && m.text && <span className="inline-block w-1.5 h-4 ml-0.5 align-middle bg-blue animate-pulse" aria-hidden />}
           </div>
-          {m.status === "done" && !m.videoIds?.length && m.proposal?.status !== "open" && <VideoFromAnswer threadId={thread.id} messageId={m.id} />}
+          {m.status === "done" && m.offerVideo && !m.videoIds?.length && m.proposal?.status !== "open" && <VideoFromAnswer threadId={thread.id} messageId={m.id} />}
           {m.proposal && <VideoProposalCard threadId={thread.id} messageId={m.id} proposal={m.proposal} withSummary />}
           {!!m.videoIds?.length && <MessageVideos threadId={thread.id} message={m} stage={stage} />}
         </>
@@ -245,9 +235,9 @@ function BotTurn({ thread, m, stage }: { thread: Thread; m: Message; stage?: Thr
   const narr = m.opts ? presetById(m.opts.narrator)?.label ?? "My voice" : null;
   return (
     <AssistantTurn>
-      <p className={`flex items-center gap-2 max-md:text-[15px] max-md:leading-6 md:pt-1 ${m.status === "failed" ? "text-red" : ""}`}>
-        {m.status === "thinking" && <Loader2 size={16} className="animate-spin text-blue shrink-0" />}
-        <span className="min-w-0 whitespace-pre-wrap wrap-anywhere">{m.status === "pick" && shown.length && shown.every((p) => completed.has(p.id)) ? (shown.length === 1 ? "Your video is ready." : "Your videos are ready.") : m.text}</span>
+      <p aria-live={m.status === "thinking" ? "polite" : undefined} className={`flex items-center gap-2 max-md:text-[15px] max-md:leading-6 md:pt-1 ${m.status === "failed" ? "text-red" : ""}`}>
+        {m.status === "thinking" && <ThinkingSprout />}
+        <span className={`min-w-0 whitespace-pre-wrap wrap-anywhere ${m.status === "thinking" ? "shimmer-text" : ""}`}>{m.status === "pick" && shown.length && shown.every((p) => completed.has(p.id)) ? (shown.length === 1 ? "Your video is ready." : "Your videos are ready.") : m.text}</span>
       </p>
       {m.status === "failed" && (
         <button onClick={() => retryTurn(thread.id, m.id)} className="self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] t-small font-medium bg-raised hover:bg-subtle">

@@ -6,7 +6,7 @@ The design guide for the xplAIn web app. The design and branding system is **Sag
 1. **Calm and botanical.** Sage-mist grounds, a leaf-green primary and soft, rounded shapes keep the chrome quiet so the luminous math videos stand out.
 2. **Content is the hero.** Notes, equations and videos take the space. The chrome stays quiet.
 3. **One clear action per screen.** Upload, Record, Generate, Watch. Everything else is secondary.
-4. **Show the machine thinking.** Generation takes minutes, so progress is visible, specific and reassuring, never a bare spinner.
+4. **Reassure, don't report.** Generation takes minutes, so say it's working, roughly how long is left and that it's fine to leave. Never show how it's built: no scene counts, step lists or retries, and never a bare spinner.
 5. **Voice is personal.** Recording screens are intimate, focused and free of distractions.
 
 ## 2. Color
@@ -102,7 +102,7 @@ Both Geist faces load through `next/font/google` in `app/layout.tsx`.
 
 ### Suggestions
 - Example requests are plain `text.secondary` lines under the composer (`components/PromptList.tsx`), two columns where there's room, never outlined pills. Picking one fills the composer.
-- In a chat, suggestions live inside the composer: one message that fits the conversation shows as `text.muted` text where the placeholder would be, with a small Tab key beside it ("Use" on touch). Tab completes it, up and down arrows or the refresh button show the others, typing completes a matching one, and Escape hides them so Tab moves on. They are written once per reply (`/api/chat/suggest`, `lib/useSuggestions.ts`).
+- In a chat, suggestions live inside the composer: one message that fits the conversation shows as `text.muted` text where the placeholder would be, with a small Tab key beside it ("Use" on touch). Tab completes it, up and down arrows or the refresh button show the others, typing completes a matching one, and Escape hides them so Tab moves on. They are written once per reply (`/api/chat/suggest`, `lib/useSuggestions.ts`). The same call decides whether "Make a video of this" appears under the reply: only when it explains something a video would make clearer, never under greetings, clarifying questions or one-line answers.
 
 ### Conversation
 - Replies run the full width with no avatar or box; only the reader's own messages sit in a bubble. Videos are unboxed rows, and the one on screen has a lime `marker` ring on its thumbnail.
@@ -113,9 +113,15 @@ Both Geist faces load through `next/font/google` in `app/layout.tsx`.
 - Nothing is made until Create video is pressed. Only the latest proposal stays open; earlier ones collapse to a line.
 
 ### Generation progress
-- A vertical stepper: Understanding → Planning scenes → Writing script → Voicing → Animating (scene 3/7) → Finalizing.
-- Active step: a primary (leaf green) halo ring and a live sub-status. Done: teal check. Failed and retrying: yellow, with "Fixing an animation…".
-- Show the ETA and allow the user to leave ("We'll notify you").
+- One panel in the frame the video will play in (`components/VideoGrowing.tsx`): the Growing sprout, "Your video is growing", one plain line and a thin bar. Title, time left and Pause sit underneath.
+- The line is one of four: Working out the explanation → Recording the narration → Drawing the animations → Putting it all together. Wording, percentages and time left come from `lib/videoProgress.ts`; don't write them anywhere else.
+- Retries and overruns only say "Still growing. This one needs a little longer."
+- Everywhere else (chat, library, Home) shows one short status from `videoStatusLine()`: "Growing · About 3 min left".
+
+### Script check
+- Off by default. Teachers turn on "Let me check the script first" when creating a video, or in Settings (`components/CheckScriptSwitch.tsx`); the choice is remembered.
+- The script is one readable page edited in place (`components/ScriptCheck.tsx`), with one `cta` "Make the video".
+- The only time we stop a teacher unasked is when the answer couldn't be confirmed. Then the page says why, in `accent.yellow`, and what's on screen can be edited too.
 
 ### Video player
 - 16:9, black letterbox, custom controls in `bg.surface` at 80% opacity, subtitles on by default (Inter 18px with a background box).
@@ -145,6 +151,8 @@ These make xplAIn recognisable. Reuse them before inventing new patterns, and ke
 | Narrator swatch | Default narrator | `components/PresetPicker.tsx` |
 | Present dock | Present mode | `components/PresentDock.tsx` |
 | Bloom toast | Video ready / failed, app-wide, dropping in from the top centre (`showBloom()` in `lib/toasts.ts`) | `components/BloomToast.tsx` |
+| Thinking sprout | Chat, while a reply is being thought out: a seed grows two leaves and folds back beside a shimmering label that names the real step ("Reading your message…", "Reading notes.pdf…", "Thinking…", "Planning the video…"); also in the send button while busy | `components/ThinkingSprout.tsx` |
+| Growing sprout | Any video being made: gains a leaf at each stage and ends in a bud | `components/GrowingSprout.tsx` |
 | While it grows | Student topic page, while its video is made: steps as a vine, plus practice one question at a time | `app/s/study/[track]/[subject]/[chapter]/[topic]/WhileItGrows.tsx` |
 
 Proposed next (designs on the "xplAIn green theme" canvas, not built yet): step ladder for worked examples, letterhead preview for school branding, seed prompts for the composer, sprout steps for onboarding, day & night theme switch, worksheet scanner for uploads.
@@ -154,7 +162,7 @@ Proposed next (designs on the "xplAIn green theme" canvas, not built yet): step 
 2. **Voice setup:** the prompt card is centered, PTT at the bottom, nothing else. There's a consent step first and a "Listen to your voice" preview at the end.
 3. **Library (home):** tabs for Materials / Videos. On mobile, a floating "+ Upload". On web, a left sidebar for navigation.
 4. **Material detail:** extracted problems list, each with "Explain this" and the options sheet (length: short/medium/deep; style: intuitive/rigorous).
-5. **Generating:** the progress stepper with live scene thumbnails as they render.
+5. **Generating:** the growing panel, where the video will play. No scene list.
 6. **Watch:** player, transcript synced to playback below it, share/download.
 7. **Settings:** voice (re-record, delete voice), theme, notifications, data and privacy.
 

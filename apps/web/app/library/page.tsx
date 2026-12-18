@@ -7,6 +7,8 @@ import { FileText, Image as ImageIcon, FileType, Plus, Loader2, PlayCircle, Chec
 import { ButtonLink, Card, EmptyState, MathText, PageHeader } from "@/components/ui";
 import { liveVideo, useCanClone, useStore } from "@/lib/store";
 import { isStudentPath, studentPath, workspacePath } from "@/lib/workspace";
+import { GrowingSprout } from "@/components/GrowingSprout";
+import { videoProgress, videoStatusLine } from "@/lib/videoProgress";
 import { useImageUrl } from "@/components/AttachmentThumb";
 import type { Material, Video } from "@/lib/types";
 
@@ -338,14 +340,14 @@ function UploadRow({ m, title, videos, now }: { m: Material; title: { text: stri
 function VideoCard({ v, source, now }: { v: Video; source?: string | null; now: number }) {
   const done = v.status === "done";
   const review = v.status === "running" && v.stage === "review";
-  const label = done ? "Ready" : v.status === "failed" ? "Failed" : v.status === "paused" ? "Paused" : review ? "Needs review" : "Generating";
+  const label = done ? "Ready" : videoStatusLine(v, now);
   return (
     <Link href={workspacePath(`/videos/${v.id}`)} className="group">
       <Card className="overflow-hidden h-full group-hover:bg-raised transition-colors">
         <div className="aspect-video thumb relative grid place-items-center">
           {done && v.url ? (
             <video src={`${v.url}#t=2`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden className="absolute inset-0 w-full h-full object-cover bg-black pointer-events-none" />
-          ) : (
+          ) : (done || v.status === "failed") && (
             <svg viewBox="0 0 160 90" className="absolute inset-0 w-full h-full opacity-70" aria-hidden>
               <path d="M10 70 Q50 70 70 40 T150 15" fill="none" stroke="var(--accent-blue)" strokeWidth="1.5" />
               <line x1="10" y1="75" x2="150" y2="75" stroke="var(--border-subtle)" />
@@ -354,15 +356,13 @@ function VideoCard({ v, source, now }: { v: Video; source?: string | null; now: 
           {done ? (v.url
             ? <span className="relative grid place-items-center size-12 rounded-full bg-black/45 text-white backdrop-blur-sm transition-transform group-hover:scale-110"><PlayCircle size={40} strokeWidth={1.5} /></span>
             : <PlayCircle className="relative text-fg" size={40} strokeWidth={1.5} />)
-            : v.status === "failed" ? <span className="relative t-caption text-red">Failed</span>
-            : v.status === "paused" ? <span className="relative t-caption text-fg2">Paused</span>
-            : review ? <span className="relative t-caption text-blue">Review the storyboard</span>
-            : <span className="relative t-caption text-blue flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" />{v.subStatus || "Generating"}</span>}
+            : v.status === "failed" ? <span className="relative t-caption text-red">Didn’t finish</span>
+            : <GrowingSprout leaves={videoProgress(v, now).leaves} still={v.status === "paused" || review} className="relative h-28 w-auto" />}
         </div>
         <div className="p-4">
           <p className="font-medium line-clamp-2">{v.title}</p>
-          <p className="t-small text-fg2 mt-1 flex items-center gap-1.5">
-            {done ? <><Check size={14} className="text-teal" /> Ready</> : <span className={v.status === "failed" ? "text-red" : ""}>{label}</span>} · {v.scenes.length} scenes · {when(v.createdAt, now)}
+          <p className="t-small text-fg2 mt-1 flex flex-wrap items-center gap-x-1.5">
+            {done ? <><Check size={14} className="text-teal" /> Ready</> : <span className={v.status === "failed" ? "text-red" : review ? "text-yellow font-medium" : ""}>{label}</span>}<span>· {when(v.createdAt, now)}</span>
           </p>
           {source && <p className="t-caption font-normal text-fg3 mt-1 truncate">From {source}</p>}
         </div>

@@ -1,4 +1,6 @@
 import { asksForExample, readStep, rowsAt, type BoardStep } from "./tutorBoard";
+import { diagramStrokes, needsTemplate } from "./tutorDiagrams";
+import { sketchProblem } from "./tutorSketch";
 
 type Cue = { id?: string; drawing: BoardStep } | { transcript: string };
 
@@ -13,6 +15,8 @@ export class TutorPlayback {
   private visualStep = 0;
   private newExample = false;
   private continuations = 0;
+  private sketchErrors = 0;
+  private diagrams = new Map<number, object>();
 
   constructor(private port: Pick<MessagePort, "postMessage">, private reveal: (cue: Cue) => void) {}
 
@@ -22,7 +26,27 @@ export class TutorPlayback {
 
   draw(call: { id?: string; name?: string; args?: Record<string, unknown> }) {
     if (this.held.length) return { error: "Explain the previous drawing aloud first, then call this tool again." };
-    const drawing = readStep({ ...call.args, kind: call.name });
+    const { diagram: asked, ...args } = call.args ?? {};
+    // focus_step only names what changes (a stage, an angle); the rest comes from the diagram already on that step.
+    const diagram = asked && call.name === "focus_step" ? { ...this.diagrams.get(Number(args.step)), ...asked } : asked;
+    let sketchLost = false, unfinished = false, shows = "";
+    if (diagram !== undefined || args.sketch !== undefined) {
+      const computed = diagram === undefined ? undefined : diagramStrokes(diagram);
+      const words = [args.note, args.caption, args.setup, args.outcomes].flat().filter(s => typeof s === "string").join(" ");
+      const problem = computed ? ("error" in computed ? computed.error : undefined)
+        : needsTemplate(words) ? "Ray diagrams must use diagram (refraction, apparent_depth or bent_pencil), not a freehand sketch. If none fits, leave the sketch out."
+        : sketchProblem(args.sketch);
+      // Never drop a picture silently: the tutor would go on to describe it. One chance to correct it, then words only.
+      if (problem && ++this.sketchErrors < 2) return { error: `Nothing was drawn. ${problem} Call the tool again.` };
+      if (problem) { delete args.sketch; sketchLost = true; }
+      else if (computed && "strokes" in computed) {
+        args.sketch = computed.strokes;
+        unfinished = computed.stage < computed.stages;
+        shows = `Diagram stage ${computed.stage} of ${computed.stages} is on the board. Describe only what this stage shows.`;
+        delete args.focus; // stroke numbers of a computed diagram are unknown to the tutor
+      }
+    }
+    const drawing = readStep({ ...args, kind: call.name });
     if (!drawing) return { error: "Invalid drawing. Check KaTeX, label lengths, increasing x values and paired branches." };
     if (this.newExample) {
       if (drawing.kind === "focus_step") return { error: "Use show_example to illustrate the new scenario." };
@@ -38,10 +62,14 @@ export class TutorPlayback {
         return { error: "Choose a visible step, valid one-based focus and matching sketch or graph sample count." };
     }
     this.newExample = false;
-    this.more = call.args?.more === true;
+    this.sketchErrors = 0;
+    // Stopping at an early stage would leave half a diagram, so ask for the rest unless the tutor said it is done.
+    this.more = (args.more === true || unfinished && args.more === undefined) && !(sketchLost && drawing.kind !== "show_math");
     this.visualStep = drawing.kind === "show_math" ? 0 : drawing.kind === "focus_step" ? drawing.step : planned.length+1;
+    if (args.sketch && diagram) this.diagrams.set(this.visualStep, diagram);
+    else if (drawing.kind !== "focus_step") this.diagrams.delete(planned.length + 1);
     if (!this.more) this.continuations = 0;
-    const instruction = drawing.kind !== "show_math" ? undefined : this.more
+    const instruction = sketchLost ? "The text is on the board but the picture could NOT be drawn. Explain in words and do not refer to a picture." : drawing.kind !== "show_math" ? shows || undefined : this.more
       ? "Say this relation or substitution aloud, including the actual values and why they apply. Wait for the next board cue."
       : "Say the final result aloud now, including the number and units if applicable. Then check understanding.";
     this.pending.set(++this.serial, { id: call.id, drawing });
@@ -55,7 +83,7 @@ export class TutorPlayback {
     if (this.held.length || !this.more || this.continuations >= 5) return;
     this.more = false;
     this.continuations++;
-    if (this.visualStep) return `(Board cue: advance the same diagram using focus_step on step ${this.visualStep}. Explain the change aloud. Finish with more=false.)`;
+    if (this.visualStep) return `(Board cue: advance the same diagram using focus_step on step ${this.visualStep}${this.diagrams.has(this.visualStep) ? " with the next diagram stage" : ""}. Explain the change aloud. Use more=false on the last one.)`;
     return "(Board cue: continue the same calculation. Call show_math for the next line now, then explain that line aloud. Finish the requested result before checking understanding.)";
   }
 

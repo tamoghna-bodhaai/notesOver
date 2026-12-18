@@ -170,16 +170,29 @@ html { scroll-padding-top: 72px; }
 @keyframes unfurl { from { opacity: 0; transform: scale(0) rotate(-12deg) } to { opacity: 1; transform: none } }
 .sprout-leaf { animation: unfurl 0.6s var(--ease) both; }
 
+/* Growing sprout: a video being made sways gently (components/GrowingSprout.tsx) */
+@keyframes sway { 0%, 100% { transform: rotate(-1.2deg) } 50% { transform: rotate(1.2deg) } }
+.sprout-sway { animation: sway 4s ease-in-out infinite; transform-origin: 120px 182px; }
+
 /* Bloom toast: the toast rises in, then its petals open one by one */
 @keyframes bloomIn { from { opacity: 0; transform: translateY(-24px) scale(0.97) } to { opacity: 1; transform: none } }
 .bloom-in { animation: bloomIn 0.32s var(--ease) both; }
 @keyframes petal { from { opacity: 0; transform: scale(0) } to { opacity: 1; transform: scale(1) } }
 .bloom-petal { animation: petal 0.42s var(--ease) both; transform-box: view-box; transform-origin: 0 0; }
 
+/* Thinking sprout: a seed grows a stem and two leaves, then folds back, on a loop (components/ThinkingSprout.tsx) */
+@keyframes thinkStem { 0% { stroke-dashoffset: 1.1 } 25%, 84% { stroke-dashoffset: 0 } 100% { stroke-dashoffset: 1.1 } }
+@keyframes thinkLeaf1 { 0%, 18% { transform: scale(0) rotate(14deg) } 42%, 76% { transform: none } 90%, 100% { transform: scale(0) rotate(14deg) } }
+@keyframes thinkLeaf2 { 0%, 32% { transform: scale(0) rotate(-14deg) } 56%, 70% { transform: none } 84%, 100% { transform: scale(0) rotate(-14deg) } }
+.think-stem { stroke-dasharray: 1 2; animation: thinkStem 2.4s var(--ease) infinite; }
+.think-leaf-1, .think-leaf-2 { transform-box: view-box; animation: thinkLeaf1 2.4s var(--ease) infinite; transform-origin: 12px 15.5px; }
+.think-leaf-2 { animation-name: thinkLeaf2; transform-origin: 12px 11.5px; }
+.think-stem, .think-leaf-1, .think-leaf-2 { animation-delay: var(--think-delay, 0s); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
   .write-path { stroke-dashoffset: 0; }
-  .sprout-leaf, .bloom-in, .bloom-petal { animation: none; }
+  .sprout-leaf, .sprout-sway, .bloom-in, .bloom-petal, .shimmer-text, .think-stem, .think-leaf-1, .think-leaf-2 { animation: none !important; }
   @keyframes fadeUp { from { opacity: 0 } to { opacity: 1 } }
 }
 

@@ -8,6 +8,7 @@ import { canRender, createVideo, resolveNarrator, useCanClone, deleteMaterial, l
 import { inStudentApp, workspacePath } from "@/lib/workspace";
 import type { Problem, Video } from "@/lib/types";
 import { ProblemReview } from "@/components/ProblemReview";
+import { CheckScriptSwitch } from "@/components/CheckScriptSwitch";
 import { NarratorSelect } from "@/components/PresetPicker";
 import { presetById } from "@/lib/presets";
 
@@ -146,6 +147,7 @@ function OptionsSheet({ problem, onClose, onGo }: { problem: Problem; onClose: (
             { v: "on", label: "With examples", hint: style === "eli5" ? "Always on in ELI5" : "A little longer" },
           ]} />
           <NarratorSelect value={narrator} onChange={setNarrator} cloneReady={cloneReady} canClone={canClone} />
+          {!inStudentApp() && <CheckScriptSwitch className="border-t border-subtle" />}
         </div>
         <RenderNote narrator={narrator} />
         <Button className="w-full mt-4 mb-2" disabled={going} onClick={() => { setGoing(true); onGo(length, style, narrator, examples === "on"); }}>{going ? "Starting…" : "Make the video"}</Button>

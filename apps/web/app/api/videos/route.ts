@@ -39,8 +39,9 @@ export const POST = withUser(async (req, user) => {
   }
   if (!(await workerStatus()).online) return Response.json({ error: user.role === "student" ? "Videos can't be made right now. Try again in a few minutes." : "No renderer is online. Start the worker (npm run worker:dev) and try again." }, { status: 503 });
   if (!usageLimitExemption(user.platformRole) && !(await rateLimit(user.id, "videos", 20, 3600))) return Response.json({ error: "You've started a lot of videos this hour. Try again a little later." }, { status: 429 });
-  // Students get the video straight away. The script is still checked automatically, and an unverified one never renders.
-  const request: JobRequest = { problem: b.problem, studyText: b.studyText?.trim(), review: b.review === true && user.role !== "student", answer: b.answer || undefined, solution: b.solution || undefined, length: String(b.length || "medium"), style: String(b.style || "intuitive"), examples: b.examples === true || undefined, narrator: typeof b.narrator === "string" ? b.narrator : undefined, instructions: typeof b.instructions === "string" ? b.instructions.slice(0, 1000) : undefined, audience: audienceFor(user) };
+  // Videos are made straight away unless a teacher asked to check the script. Every script is still checked automatically:
+  // an unconfirmed one waits for the teacher to fix it, and fails for students, who can't edit it.
+  const request: JobRequest = { problem: b.problem, studyText: b.studyText?.trim(), review: b.review === true && user.role !== "student", askIfUnsure: user.role !== "student", answer: b.answer || undefined, solution: b.solution || undefined, length: String(b.length || "medium"), style: String(b.style || "intuitive"), examples: b.examples === true || undefined, narrator: typeof b.narrator === "string" ? b.narrator : undefined, instructions: typeof b.instructions === "string" ? b.instructions.slice(0, 1000) : undefined, audience: audienceFor(user) };
   try { await reserveVideos(user.id, [id]); }
   catch (e) { return Response.json({ error: e instanceof Error ? e.message : String(e) }, { status: e instanceof QuotaError ? 402 : 409 }); }
   try {

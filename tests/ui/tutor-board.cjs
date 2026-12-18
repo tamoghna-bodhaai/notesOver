@@ -60,7 +60,9 @@ async function run() {
       if(url.startsWith("/worklets/")) return send("text/javascript",fs.readFileSync(web+"/public"+url));
       if(url.startsWith("/chalk/")) return route.fulfill({path:path.join(web,"public/chalk",path.basename(url))});
       if(url.includes("/fonts/")) return route.fulfill({path:path.resolve(web,"../../node_modules/katex/dist/fonts",path.basename(url))});
-      if(url.endsWith("/history") && req.method()==="POST") {
+      // A chat with no drawings is saved as plain JSON, without audio.
+      if(url.endsWith("/history") && req.method()==="POST" && req.headers()["content-type"].includes("json")) chats=req.postDataJSON().chats;
+      else if(url.endsWith("/history") && req.method()==="POST") {
         const form = await new Response(req.postDataBuffer(),{headers:req.headers()}).formData();
         chats=JSON.parse(form.get("history")).chats;
         const pcm=Buffer.from(await form.get("pcm").arrayBuffer());
@@ -336,6 +338,47 @@ async function run() {
     await review.getByText("Ground contact").waitFor();
     assert.equal(await review.locator("audio").count(),0);
     await button("Close board").click();
+    assert.deepEqual(errors,[]);
+    // A half-typed doubt must outlast the 20 s idle limit; clearing it starts the clock again.
+    await page.evaluate(()=>delete window.emit);
+    await button("Ask a doubt").click();
+    await page.waitForFunction(()=>!!window.emit);
+    await page.evaluate(()=>speak(.2));
+    await page.locator("#tutor-typed").fill("why does");
+    await page.waitForTimeout(22500);
+    assert.equal(await page.locator("#tutor-typed").inputValue(),"why does");
+    await page.locator("#tutor-typed").fill("");
+    await page.locator("#tutor-typed").waitFor({state:"detached",timeout:23000});
+    // No microphone: the doubt can still be typed.
+    await page.evaluate(()=>{
+      delete window.emit;
+      navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException("blocked","NotAllowedError");};
+    });
+    await button("Ask a doubt").click();
+    await page.waitForFunction(()=>!!window.emit);
+    await page.getByText(/can.t use your microphone/).waitFor();
+    await page.locator("#tutor-typed").fill("Why is it zero?");
+    await button("Send").click();
+    assert.match(await page.evaluate(()=>JSON.stringify(sent)),/Why is it zero/);
+    assert.ok(await button("Mute").isDisabled());
+    assert.deepEqual(errors,[]);
+    // resume_video straight after an answer must not cut the learner off; after "got it" it closes.
+    await page.evaluate(()=>{
+      emit({serverContent:{outputTranscription:{text:"Because the speeds cancel. Does that make sense?"}}});
+      speak(.3);
+      draw("resume_video",{});
+      emit({serverContent:{turnComplete:true}});
+    });
+    await page.waitForTimeout(1800);
+    await page.locator("#tutor-typed").fill("Okay, got it, thanks");
+    await button("Send").click();
+    await page.evaluate(()=>{
+      emit({serverContent:{outputTranscription:{text:"Great, back to the video!"}}});
+      speak(.3);
+      draw("resume_video",{});
+    });
+    await page.locator("#tutor-typed").waitFor({state:"detached"});
+    await page.waitForFunction(()=>!document.querySelector("video").paused);
     assert.deepEqual(errors,[]);
     console.log("Tutor board browser checks passed");
   } finally {server.close(); await browser.close();}

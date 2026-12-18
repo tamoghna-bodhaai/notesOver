@@ -6,7 +6,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Menu } from "@/components/Menu";
 import { completionFor } from "@/lib/chatSuggestions";
 import { VideoOptions } from "@/components/VideoOptions";
-import { ArrowUp, FileText, FileType, Image as ImageIcon, Loader2, Paperclip, Camera, RefreshCw, X } from "lucide-react";
+import { ArrowUp, FileText, FileType, Image as ImageIcon, Paperclip, Camera, RefreshCw, X } from "lucide-react";
+import { ThinkingSprout } from "@/components/ThinkingSprout";
 import { canRender, refreshCaps, resolveNarrator, useCanClone, useStore } from "@/lib/store";
 import type { ExplainMode, SendOpts, Video } from "@/lib/types";
 
@@ -232,7 +233,7 @@ export function Composer({ mode, onModeChange, onSend, busy = false, autoFocus =
           {mode === "video" && <VideoOptions quiet narrator={n} length={len} style={sty} examples={ex} onChange={(o) => { if (o.narrator) setNarrator(o.narrator); if (o.length) setLength(o.length); if (o.style) setStyle(o.style); if (o.examples !== undefined) setExamples(o.examples); }} />}
           <button type="button" onClick={send} disabled={!canSend} aria-label={busy ? "Working on your last request" : mode === "chat" ? "Send chat message" : previewOnly ? "Send for preview only" : "Send video request"}
             className="ml-auto size-10 shrink-0 grid place-items-center rounded-full bg-blue text-on-accent transition-[filter,transform,opacity] hover:brightness-110 active:scale-95 disabled:bg-raised disabled:text-fg3 disabled:hover:brightness-100 disabled:active:scale-100">
-            {busy ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <ArrowUp size={19} strokeWidth={2.25} aria-hidden />}
+            {busy ? <ThinkingSprout size={22} /> : <ArrowUp size={19} strokeWidth={2.25} aria-hidden />}
           </button>
           </div>
         </div>

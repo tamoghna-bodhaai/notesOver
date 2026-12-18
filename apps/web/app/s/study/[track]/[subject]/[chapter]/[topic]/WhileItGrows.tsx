@@ -33,7 +33,7 @@ export function WhileItGrows({ page, practising, writing, busy, error, onPractis
   const growing = video.status === "running";
   const status = growing ? STEPS[step].label : video.status === "done" ? "Your video is ready" : video.status === "failed" ? "This video didn’t finish" : "This video is paused";
   const details = video.id && (growing || video.status === "paused") && (
-    <Link href={`/s/videos/${video.id}`} className="inline-flex min-h-11 items-center t-small font-medium text-blue hover:underline">{growing ? "See the details" : "Open the video"}</Link>
+    <Link href={`/s/videos/${video.id}`} className="inline-flex min-h-11 items-center t-small font-medium text-blue hover:underline">Open the video</Link>
   );
 
   if (practising) {

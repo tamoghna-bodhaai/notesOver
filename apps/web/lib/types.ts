@@ -85,7 +85,7 @@ export type VideoCost = { total: number; pending: number; calls: number; byStage
 export type Caps = { openrouter: boolean; ffmpeg: boolean; worker: boolean; voice: boolean; clone: boolean };
 
 /** narrator: "clone" (the user's own voice) or a preset id from lib/presets.ts. */
-export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; narrator?: string; length?: Video["length"]; style?: Video["style"]; examples?: boolean; /** Branding picked first for worksheet downloads. */ brandId?: string | null;
+export type Settings = { theme: "dark" | "light"; notifications: boolean; pttMode: "hold" | "tap"; narrator?: string; length?: Video["length"]; style?: Video["style"]; examples?: boolean; /** Pause new videos so the teacher can check the script first. Off by default. */ checkScript?: boolean; /** Branding picked first for worksheet downloads. */ brandId?: string | null;
   /** Where the teacher last was in Create lesson, for Home's "Continue" card. */
   lastSyllabus?: { board: string; grade: number; subject: string; chapterName?: string; at: number } };
 
@@ -99,6 +99,8 @@ export type Message = {
   attachments?: Attachment[];
   /** assistant: "thinking" while reading files / routing; "pick" when it asks which problem. */
   status?: "thinking" | "pick" | "done" | "failed";
+  /** answer: what is happening before its first words arrive ("Reading notes.pdf…"); `text` is empty until then. */
+  stage?: string;
   problemIds?: string[];
   videoIds?: string[];
   lessonVideo?: { lessonId: string; itemId: string; playbackId: string; title: string; length: Video["length"]; style: Video["style"]; examples?: boolean; narrator?: string };
@@ -113,6 +115,8 @@ export type Message = {
   offTopic?: boolean;
   /** assistant: messages the user might send next, offered in the composer. Empty when none could be written. */
   next?: string[];
+  /** answer: worth explaining as a video, so "Make a video of this" is shown. Decided along with `next`; absent means no. */
+  offerVideo?: boolean;
 };
 
 /** What a quick explanation does when a message doesn't say: reply in text or make a video. Explicit requests always win. */

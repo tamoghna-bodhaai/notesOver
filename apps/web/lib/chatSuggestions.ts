@@ -17,6 +17,11 @@ export function parseSuggestions(out: unknown): string[] {
   }).slice(0, 3);
 }
 
+/** Whether the latest reply is worth offering a video of. Anything but a clear yes means no. */
+export function parseOfferVideo(out: unknown): boolean {
+  return (out as { video?: unknown } | null)?.video === true;
+}
+
 /** The suggestion to show for what's typed: the chosen one in an empty box, else the first that continues the text. */
 export function completionFor(text: string, suggestions: string[], index = 0): string | null {
   if (!suggestions.length) return null;

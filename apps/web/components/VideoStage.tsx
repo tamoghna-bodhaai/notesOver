@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Player } from "@/components/Player";
-import { StoryboardReview } from "@/components/StoryboardReview";
+import { ScriptCheck } from "@/components/ScriptCheck";
 import { VideoGrowing } from "@/components/VideoGrowing";
 import { Button, MathText } from "@/components/ui";
 import { lengthLabel, styleWithExamples } from "@/lib/labels";
@@ -28,7 +28,7 @@ export function useLiveVideo(id: string | undefined): Video | undefined {
 }
 
 /**
- * The chat's stage: one slot for the selected video, whatever state it is in (storyboard, growing,
+ * The chat's stage: one slot for the selected video, whatever state it is in (script to check, growing,
  * ready, failed). It sits beside the conversation, so the video and what is said about it share the screen.
  */
 export function VideoStage({ videoId, versions, onSelect, rail }: {
@@ -41,7 +41,7 @@ export function VideoStage({ videoId, versions, onSelect, rail }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const meta = v && `${lengthLabel(v.length)} · ${styleWithExamples(v.style, v.examples)} · ${v.scenes.length} scenes${presetById(v.narrator) ? ` · ${presetById(v.narrator)!.label} (${presetById(v.narrator)!.languageLabel})` : ""}`;
+  const meta = v && `${lengthLabel(v.length)} · ${styleWithExamples(v.style, v.examples)}${v.status === "done" ? ` · ${v.scenes.length} scenes` : ""}${presetById(v.narrator) ? ` · ${presetById(v.narrator)!.label} (${presetById(v.narrator)!.languageLabel})` : ""}`;
   const heading = v && (
     <div className="min-w-0">
       <h2 className="text-base leading-6 font-semibold wrap-anywhere">{v.title}</h2>
@@ -69,13 +69,13 @@ export function VideoStage({ videoId, versions, onSelect, rail }: {
         <Player key={v.id} video={v} rail={rail} caption={heading}
           onRegenerate={inStudentApp() ? undefined : (idx, instructions) => regenerateScene(v.id, idx, instructions)} />
       ) : v.status === "running" && v.stage === "review" ? (
-        <StoryboardReview key={v.id} video={v} />
+        <ScriptCheck key={v.id} video={v} />
       ) : v.status === "failed" ? (
         <div className="rounded-[20px] border border-red/40 bg-red/5 p-5 flex flex-col gap-3">
           <div className="flex items-start gap-3">
             <AlertTriangle className="text-red shrink-0 mt-0.5" size={20} aria-hidden />
             <div className="min-w-0">
-              <p className="font-medium">This video hit a problem</p>
+              <p className="font-medium">This video didn’t finish</p>
               <div className="t-small text-fg2 mt-1 overflow-x-auto"><MathText text={v.error || "Something went wrong while rendering."} /></div>
             </div>
           </div>
@@ -89,10 +89,7 @@ export function VideoStage({ videoId, versions, onSelect, rail }: {
           <p className="t-small text-fg3">Finished steps are saved, so trying again picks up where it stopped.</p>
         </div>
       ) : (
-        <div className="flex flex-col gap-5">
-          {heading}
-          <VideoGrowing video={v} now={Date.now()} />
-        </div>
+        <VideoGrowing video={v} now={Date.now()} heading={heading} />
       )}
     </div>
   );

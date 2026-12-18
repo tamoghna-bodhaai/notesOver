@@ -18,6 +18,7 @@ import { LessonGarden } from "@/components/LessonGarden";
 import { showBloom } from "@/lib/toasts";
 import { WorksheetDialog } from "@/components/WorksheetDialog";
 import { WorkedExampleCounts } from "@/components/WorkedExampleCounts";
+import { stageLine } from "@/lib/videoProgress";
 import { openLessonChat } from "@/lib/store";
 import { LessonVideo } from "@/components/LessonVideo";
 import { ExerciseDiagram } from "@/components/ExerciseDiagram";
@@ -942,7 +943,7 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
 
 function Status({ it }: { it: Item }) {
   if (it.status === "done") return <span className="flex items-center gap-1 text-green"><Check size={13} />{it.cached ? "Ready (reused)" : "Ready"}</span>;
-  if (it.status === "running") return <span className="flex items-center gap-1 text-blue"><Loader2 size={13} className="animate-spin" />{it.subStatus || it.stage || "Generating"}</span>;
+  if (it.status === "running") return <span className="flex items-center gap-1 text-blue"><Loader2 size={13} className="animate-spin" />{stageLine(it.stage)}</span>;
   if (it.status === "paused") return <span className="text-yellow">Paused</span>;
   if (it.status === "failed") return <span className="text-red">Failed</span>;
   return <span className="text-fg2">Not made yet</span>;

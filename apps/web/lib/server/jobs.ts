@@ -18,7 +18,7 @@ import type { Solution } from "./solver";
 import type { ScriptSource } from "./sourcePrompt";
 import type { FigureSourceKind, ProblemFigure } from "../problem-figures";
 
-export type JobRequest = { problem: string; studyText?: string | null; answer?: string; solution?: string; length: string; style: string; /** Example scenes woven in; lessonExamples are the explainer's attached worked examples to use for them. */ examples?: boolean; lessonExamples?: LessonExample[]; narrator?: string; instructions?: string; /** Who the video is for, e.g. "a CBSE Class 10 student". Set by the server from the profile. */ audience?: string; review?: boolean; presolved?: Solution; /** The lesson's material for this item, as it was when the video was started. Only lesson batches set it. */ source?: ScriptSource; introFigures?: { kind: FigureSourceKind; crops: ProblemFigure[] } };
+export type JobRequest = { problem: string; studyText?: string | null; answer?: string; solution?: string; length: string; style: string; /** Example scenes woven in; lessonExamples are the explainer's attached worked examples to use for them. */ examples?: boolean; lessonExamples?: LessonExample[]; narrator?: string; instructions?: string; /** Who the video is for, e.g. "a CBSE Class 10 student". Set by the server from the profile. */ audience?: string; /** The teacher asked to check the script before anything is made. */ review?: boolean; /** Stop for the user, instead of failing, when the answer can't be confirmed. */ askIfUnsure?: boolean; presolved?: Solution; /** The lesson's material for this item, as it was when the video was started. Only lesson batches set it. */ source?: ScriptSource; introFigures?: { kind: FigureSourceKind; crops: ProblemFigure[] } };
 /** A student's board and class, for pitching explanations at their level. Teachers' requests carry their own context. */
 export function audienceFor(user: { role: string; board: string | null; grades: number[] | null }) {
   if (user.role !== "student" || !user.grades?.length) return undefined;
@@ -217,8 +217,8 @@ export async function retryJob(userId: string, id: string) {
       await update(userId, id, { state: "planning", stage: "planning", sub: "Solving and verifying the problem", error: null, attempt, heartbeatAt: null });
       return enqueue({ kind: "plan", userId, videoId: id, attempt });
     }
-    if (req.review && (row.stage === "planning" || script.verificationIssue)) {
-      return update(userId, id, { state: "review", stage: "review", sub: "Review your script before rendering", error: null });
+    if (script.verificationIssue || (req.review && row.stage === "planning")) {
+      return update(userId, id, { state: "review", stage: "review", sub: "Waiting for you to check the script", error: null });
     }
     await startRender(userId, id);
   });

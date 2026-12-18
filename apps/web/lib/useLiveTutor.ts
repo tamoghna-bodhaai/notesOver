@@ -2,6 +2,7 @@
 /** Real-time voice conversation with the Gemini Live tutor. Browser connects directly with a single-use token from our server. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GoogleGenAI, Modality, type LiveServerMessage, type Session } from "@google/genai";
+import { TutorHandover } from "./tutorHandover";
 import { TutorPlayback } from "./tutorPlayback";
 import { asksForExample, liveBoard, type BoardStep } from "./tutorBoard";
 import { TUTOR_IDLE_MS, TUTOR_TOOLS } from "./tutorTools";
@@ -52,6 +53,8 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
   const [steps, setSteps] = useState<BoardStep[]>([]);
   const [error, setError] = useState("");
   const [muted, setMuted] = useState(false);
+  /** No usable microphone: the session still runs, the learner types and the tutor answers aloud. */
+  const [micOff, setMicOff] = useState(false);
   const [level, setLevel] = useState(0);
   const [history, setHistory] = useState<TutorChat[]>([]);
   const pendingSave = useRef<Promise<unknown>>(Promise.resolve());
@@ -72,7 +75,7 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
   }, [historyUrl, legacyId]);
   const linesRef = useRef<Line[]>([]);
   const metaRef = useRef<Omit<TutorChat, "lines"> | null>(null);
-  const r = useRef<{ pcm?: ArrayBuffer[]; session?: Session; playback?: TutorPlayback; ctx?: AudioContext; player?: AudioWorkletNode; stream?: MediaStream; timer?: ReturnType<typeof setTimeout>; idle?: ReturnType<typeof setTimeout>; soft?: ReturnType<typeof setTimeout>; hard?: ReturnType<typeof setTimeout>; fallback?: ReturnType<typeof setTimeout>; timeUp?: boolean; timeUpSent?: boolean; playing?: boolean; resume?: boolean; sid?: string; tin: number; tout: number; closed: boolean }>({ tin: 0, tout: 0, closed: true });
+  const r = useRef<{ pcm?: ArrayBuffer[]; session?: Session; playback?: TutorPlayback; handover?: TutorHandover; ctx?: AudioContext; player?: AudioWorkletNode; stream?: MediaStream; timer?: ReturnType<typeof setTimeout>; idle?: ReturnType<typeof setTimeout>; soft?: ReturnType<typeof setTimeout>; hard?: ReturnType<typeof setTimeout>; fallback?: ReturnType<typeof setTimeout>; armIdle?: () => void; drafting?: boolean; timeUp?: boolean; timeUpSent?: boolean; playing?: boolean; resume?: boolean; sid?: string; tin: number; tout: number; closed: boolean }>({ tin: 0, tout: 0, closed: true });
   const mutedRef = useRef(false);
   mutedRef.current = muted;
   const resumeRef = useRef(onResume);
@@ -135,16 +138,23 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
   const start = useCallback(async (sceneIdx: number, t: number, sceneTitle = "") => {
     if (!r.current.closed) return;
     const s = (r.current = { tin: 0, tout: 0, closed: false } as typeof r.current);
-    setError(""); setLines([]); setSteps([]); linesRef.current = []; metaRef.current = { at: Date.now(), t, sceneIdx, sceneTitle }; setState("connecting");
+    setError(""); setLines([]); setSteps([]); setMicOff(false); linesRef.current = []; metaRef.current = { at: Date.now(), t, sceneIdx, sceneTitle }; setState("connecting");
     const fail = (msg: string) => {
       if (s.closed) return;
       setError(msg); setState("error"); stop();
     };
     try {
-      // Ask for the mic first so a denied permission fails fast, before we spend a token.
-      s.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      // Ask for the mic first, so the learner answers the permission prompt before the session clock starts.
+      // Without one (denied, missing, in use) carry on: doubts can be typed.
+      try {
+        s.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      } catch (e) {
+        if (s.closed) return;
+        console.warn("[tutor] no microphone, typing only:", e);
+        setMicOff(true);
+      }
       if (s.closed) {
-        s.stream.getTracks().forEach((track) => track.stop());
+        s.stream?.getTracks().forEach((track) => track.stop());
         return;
       }
       const ctx = (s.ctx = new AudioContext({ sampleRate: 24000 }));
@@ -161,9 +171,17 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
         linesRef.current = [...linesRef.current, { who: "tutor", text: "", board: cue.drawing, sample, at: Date.now() }];
         setLines(linesRef.current);
       });
+      const handover = s.handover = new TutorHandover();
       // Hand back to the video once the tutor's last words have actually played.
       const done = () => { if (!s.closed) resumeRef.current ? resumeRef.current() : stop(); };
-      const armIdle = () => { clearTimeout(s.idle); if (!linesRef.current.some(l => l.board)) s.idle = setTimeout(done, TUTOR_IDLE_MS); };
+      const armIdle = () => { clearTimeout(s.idle); if (!s.drafting && !linesRef.current.some(l => l.board)) s.idle = setTimeout(done, TUTOR_IDLE_MS); };
+      s.armIdle = armIdle;
+      // The tutor asked to close. Do so only if the learner is done; otherwise keep listening for their reply.
+      const handBack = () => {
+        if (s.timeUpSent || handover.allowed()) { done(); return; }
+        s.resume = false;
+        armIdle();
+      };
       // Time's up: ask for one closing line (after the tutor finishes its current sentence), stop listening, then resume.
       const sendTimeUp = () => {
         if (s.closed || s.timeUpSent) return;
@@ -171,7 +189,7 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
         s.resume = true;
         setWrapping(true);
         setLevel(0);
-        s.session?.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(Time's up for this pause: say one warm closing line like a teacher, e.g. "let's keep going, ask me again at the next pause", then call resume_video.)` }] }], turnComplete: true });
+        s.session?.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(Time's up for this pause: in the language you have been speaking, say one warm closing line like a teacher, inviting them to ask again at the next pause, then call resume_video.)` }] }], turnComplete: true });
         s.fallback = setTimeout(done, 12_000);
       };
       player.port.onmessage = (e) => {
@@ -182,7 +200,7 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
         setState(e.data.playing ? "speaking" : "listening");
         if (e.data.playing) clearTimeout(s.idle);
         else if (s.timeUp && !s.timeUpSent) sendTimeUp();
-        else if (s.resume) done();
+        else if (s.resume) handBack();
         else armIdle();
       };
 
@@ -200,10 +218,11 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
           onmessage: (m: LiveServerMessage) => {
             if (s.closed) return;
             const c = m.serverContent;
+            if (m.usageMetadata) { s.tin += m.usageMetadata.promptTokenCount ?? 0; s.tout += m.usageMetadata.responseTokenCount ?? 0; }
             if (m.toolCallCancellation?.ids) playback.cancelled(m.toolCallCancellation.ids);
-            if (c?.interrupted) { playback.interrupt(); s.resume = s.timeUpSent; return; }
+            if (c?.interrupted) { playback.interrupt(); handover.endTurn(); s.resume = s.timeUpSent; return; }
             // Live sends transcription alongside the audio it describes.
-            if (c?.outputTranscription?.text) playback.transcript(c.outputTranscription.text);
+            if (c?.outputTranscription?.text) { playback.transcript(c.outputTranscription.text); handover.said(c.outputTranscription.text); }
             for (const p of c?.modelTurn?.parts ?? []) {
               const data = p.inlineData?.data;
               if (!data) continue;
@@ -213,22 +232,24 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
             }
             if (c?.inputTranscription?.text) {
               append("you", c.inputTranscription.text);
+              handover.heard(c.inputTranscription.text);
               playback.learnerQuestion(linesRef.current[linesRef.current.length - 1].text);
               armIdle();
             }
             const calls = m.toolCall?.functionCalls ?? [];
             if (calls.length) {
               clearTimeout(s.idle);
+              if (calls.some(f => f.name !== "resume_video")) handover.drawn();
               s.session?.sendToolResponse({ functionResponses: calls.map(f => ({
                 id: f.id, name: f.name, response: f.name === "resume_video" ? { ok: true } : playback.draw(f),
               })) });
-              if (calls.some((f) => f.name === "resume_video")) { s.resume = true; if (!s.playing) setTimeout(() => { if (s.resume && !s.playing) done(); }, 600); }
+              if (calls.some((f) => f.name === "resume_video")) { s.resume = true; if (!s.playing) setTimeout(() => { if (s.resume && !s.playing) handBack(); }, 600); }
             }
+            if (c?.turnComplete) handover.endTurn();
             if (c?.turnComplete && !s.resume && !s.timeUp && !s.timeUpSent) {
               const next = playback.endTurn();
               if (next) s.session?.sendClientContent({ turns: [{ role: "user", parts: [{ text: next }] }], turnComplete: true });
             }
-            if (m.usageMetadata) { s.tin += m.usageMetadata.promptTokenCount ?? 0; s.tout += m.usageMetadata.responseTokenCount ?? 0; }
             if (m.goAway) fail("The session is ending. Start a new one to keep going.");
           },
           onerror: (e) => fail(e.message || "Connection error."),
@@ -237,9 +258,9 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
       });
       if (s.closed) { s.session.close(); return; }
 
-      const mic = new AudioWorkletNode(ctx, "mic-capture");
-      ctx.createMediaStreamSource(s.stream).connect(mic);
-      mic.port.onmessage = (e) => {
+      const mic = s.stream && new AudioWorkletNode(ctx, "mic-capture");
+      if (mic) ctx.createMediaStreamSource(s.stream!).connect(mic);
+      if (mic) mic.port.onmessage = (e) => {
         if (s.closed) return;
         if (s.timeUpSent) return;
         setLevel(mutedRef.current ? 0 : e.data.level);
@@ -259,10 +280,9 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
       s.timer = setTimeout(done, j.maxSeconds * 1000);
       setState("listening");
       // Greet so the learner knows it's live.
-      s.session.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(The learner paused the video in scene ${sceneIdx + 1}${sceneTitle ? ` "${sceneTitle}"` : ""} and opened the voice chat. Greet them in one short line, mention this part, and invite them to ask what's unclear, or a "why" or "what if" about it.)` }] }], turnComplete: true });
+      s.session.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(The learner paused the video in scene ${sceneIdx + 1}${sceneTitle ? ` "${sceneTitle}"` : ""} and opened the voice chat. Greet them in one short line, mention this part, and invite them to ask what's unclear, or why something happens or what would change. Speak your usual language.${s.stream ? "" : " They have no microphone and will type."})` }] }], turnComplete: true });
     } catch (e) {
-      const msg = e instanceof DOMException && e.name === "NotAllowedError" ? "Microphone access is blocked. Allow it in your browser to talk to the tutor." : e instanceof Error ? e.message : String(e);
-      fail(msg);
+      fail(e instanceof Error ? e.message : String(e));
     }
   }, [videoId, sessionUrl, stop]);
 
@@ -293,10 +313,19 @@ export function useLiveTutor(videoId: string, onResume?: () => void, endpoints?:
     s.resume = false;
     append("you", clean);
     s.playback?.learnerQuestion(clean);
+    s.handover?.heard(clean, true);
     const hint = asksForExample(clean) ? " (Draw the new example with show_example before explaining it.)" : "";
     s.session.sendClientContent({ turns: [{ role: "user", parts: [{ text: `(Typed by the learner) ${clean}${hint}` }] }], turnComplete: true });
     return true;
   }, []);
+  /** A half-typed doubt is not silence: hold the idle timer while there is a draft. */
+  const setDrafting = useCallback((drafting: boolean) => {
+    const s = r.current;
+    if (s.closed || !!s.drafting === drafting) return;
+    s.drafting = drafting;
+    if (drafting) clearTimeout(s.idle);
+    else if (!s.playing && s.session) s.armIdle?.();
+  }, []);
   const displayed = useMemo(() => liveBoard(steps, lines), [steps, lines]);
-  return { historyUrl, state, lines, steps: displayed, error, muted, setMuted, level, deadline, wrapping, start, stop, sendText, history, historyError, clearHistory };
+  return { historyUrl, state, lines, steps: displayed, error, micOff, setDrafting, muted, setMuted, level, deadline, wrapping, start, stop, sendText, history, historyError, clearHistory };
 }

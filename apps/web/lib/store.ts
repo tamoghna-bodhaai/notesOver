@@ -588,6 +588,9 @@ function offTopicReply(opts: SendOpts): Partial<Message> {
   return { status: "done", kind: "answer", offTopic: true, opts, text: "I can help with anything you're teaching or studying. Ask me about a question, a topic or something you've shared here." };
 }
 
+/** "notes.pdf" or "3 files", for progress labels. */
+const fileLabel = (files: { name: string }[]) => (files.length === 1 ? files[0].name : `${files.length} files`);
+
 /** Streams a text answer grounded in what the chat has shared, discussed and made. */
 async function answerTurn(tid: string, user: Message, botId: string, problems: Problem[], current: number, opts: SendOpts, fresh = false) {
   const thread = state.threads.find((t) => t.id === tid)!;
@@ -595,9 +598,11 @@ async function answerTurn(tid: string, user: Message, botId: string, problems: P
   const before = thread.messages.slice(0, userIdx);
   const history = chatHistory(before);
   const about = fresh ? undefined : problems[current];
-  patchMessage(tid, botId, { kind: "answer", offTopic: undefined, text: "", opts, problemIds: about && [about.id] });
-  const request = JSON.stringify({ message: user.text, problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, ...videoContext(before), history, study: thread.study });
   const files = await recentFiles(thread.messages.slice(0, userIdx + 1));
+  // The originals go along on every follow-up, so say whether they are new or being looked at again.
+  const stage = files.length ? `${user.attachments?.length ? "Reading" : "Looking back at"} ${fileLabel(files)}…` : "Thinking…";
+  patchMessage(tid, botId, { kind: "answer", offTopic: undefined, text: "", stage, opts, problemIds: about && [about.id] });
+  const request = JSON.stringify({ message: user.text, problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current, ...videoContext(before), history, study: thread.study });
   let body: string | FormData = request;
   if (files.length) {
     body = new FormData();
@@ -625,8 +630,8 @@ async function answerTurn(tid: string, user: Message, botId: string, problems: P
   }
   const text = shown().trim();
   if (!text) throw new Error("I couldn't answer that right now.");
-  if (acc.trimStart().startsWith(OFF_TOPIC)) return patchMessage(tid, botId, { ...offTopicReply(opts), text });
-  patchMessage(tid, botId, { status: "done", text });
+  if (acc.trimStart().startsWith(OFF_TOPIC)) return patchMessage(tid, botId, { ...offTopicReply(opts), text, stage: undefined });
+  patchMessage(tid, botId, { status: "done", text, stage: undefined });
 }
 
 /** Close proposals still waiting in a chat: a newer one replaces them, so only one can be created at a time. */
@@ -671,21 +676,25 @@ async function proposeTurn(tid: string, user: Message, botId: string, opts: Send
 }
 
 const suggesting = new Set<string>();
-/** Writes what the user might ask next under the latest reply. On failure the reply keeps an empty list, so it isn't asked for again. */
+/** Writes what the user might ask next under the latest reply, and whether to offer a video of it. On failure the reply keeps an empty list and no offer, so it isn't asked for again. */
 export async function suggestNext(tid: string, msgId: string) {
   const t = state.threads.find((x) => x.id === tid);
   if (!t || suggesting.has(msgId)) return;
   suggesting.add(msgId);
-  let next: string[] = [];
+  let next: string[] = [], offerVideo = false;
   try {
     const problems = threadProblems(t), currentId = currentProblemId(t.messages);
     const res = await fetch("/api/chat/suggest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
       problems: problems.map((p) => ({ text: p.text, answer: p.answer, solution: p.solution })), current: Math.max(0, problems.findIndex((p) => p.id === currentId)),
       ...videoContext(t.messages), history: chatHistory(t.messages), study: t.study,
     }) });
-    if (res.ok) next = (await res.json()).suggestions ?? [];
+    if (res.ok) {
+      const data = await res.json();
+      next = data.suggestions ?? [];
+      offerVideo = data.video === true;
+    }
   } catch {} finally { suggesting.delete(msgId); }
-  patchMessage(tid, msgId, { next });
+  patchMessage(tid, msgId, { next, offerVideo });
 }
 
 /** "Make a video of this" on a text answer: offers a video of what was just discussed, under that answer. */
@@ -782,7 +791,7 @@ export function sendMessage(threadId: string | null, text: string, files: File[]
   const tid = threadId ?? uid();
   const attachments: Attachment[] = files.map((f) => ({ name: f.name, kind: guessKind(f.name), materialId: uploadMaterial(f) }));
   const user: Message = { id: uid(), role: "user", text, createdAt: Date.now(), attachments };
-  const bot: Message = { id: uid(), role: "assistant", text: files.length ? `Reading ${files.length === 1 ? files[0].name : `${files.length} files`}…` : "Thinking…", createdAt: Date.now(), status: "thinking", opts };
+  const bot: Message = { id: uid(), role: "assistant", text: files.length ? `Reading ${fileLabel(files)}…` : "Thinking…", createdAt: Date.now(), status: "thinking", opts };
   if (threadId) patchThread(tid, (t) => ({ ...t, ...(opts.mode && { mode: opts.mode }), ...(study && { study }), messages: [...t.messages, user, bot] }));
   else {
     const name = title?.trim() || (text.trim() ? problemTitle(text, 60) : files[0]?.name) || "New chat";
@@ -825,7 +834,9 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
       const sheet = threadProblems(thread, userIdx);
       const current = Math.max(0, sheet.findIndex((p) => p.id === currentProblemId(before)));
       // Files alone, and syllabus topics, don't say what they want: the mode decides.
-      const route: Route = text && !opts.studyText
+      const routed = !!text && !opts.studyText;
+      if (routed) patchMessage(tid, bot.id, { text: "Reading your message…" });
+      const route: Route = routed
         ? await routeMessage(text, sheet, current, chatHistory(before, 4), mode, !!before[0]?.lessonVideo || threadVideos(before).length > 0)
         : { about: "new", want: "auto", pick: [] };
       const resolved = resolveAction(route, mode, attachments.length > 0);
@@ -847,6 +858,7 @@ async function runTurn(tid: string, user: Message, botId: string, opts: SendOpts
         const earlier = state.materials.find((m) => m.pasted && m.name === name && m.studyText === opts.studyText && m.createdAt >= user.createdAt && m.status !== "failed");
         materialIds.push(earlier?.id ?? addTextMaterial(name, text, opts.studyText));
       }
+      if (materialIds.length) patchMessage(tid, bot.id, { text: attachments.length ? `Reading ${fileLabel(attachments)}…` : "Reading the question…" });
       await waitForMaterials(materialIds);
       const unavailable = materialIds.map((id) => state.materials.find((m) => m.id === id)).filter((m) => !m || m.status !== "ready");
       if (unavailable.length) {
@@ -1002,7 +1014,7 @@ function patchVideo(id: string, patch: Partial<Video>) {
 async function startServerVideo(id: string, p: Problem, length: Video["length"], style: Video["style"], narrator: string, instructions?: string, examples?: boolean) {
   try {
     const studyText = state.materials.find((m) => m.id === p.materialId)?.studyText;
-    const request = { id, review: true, problem: p.text, studyText, answer: p.answer, solution: p.solution, length, style, examples, narrator, instructions };
+    const request = { id, review: state.settings.checkScript === true && !inStudentApp(), problem: p.text, studyText, answer: p.answer, solution: p.solution, length, style, examples, narrator, instructions };
     const source = p.figures?.length ? await getSourceFile(p.materialId) : undefined;
     let body: string | FormData = JSON.stringify(request);
     if (source && figureSourceKind(source)) {
@@ -1056,6 +1068,15 @@ async function pollServerVideos() {
         ...(d.title ? { title: d.title } : {}),
         ...(d.scenes?.length ? { scenes: d.scenes } : {}),
       });
+      // The one time we interrupt: the video can't go on without the teacher.
+      if (d.status === "running" && d.stage === "review" && prev.stage !== "review") {
+        const title = d.verificationIssue ? "Can you check the answer?" : "Your script is ready to check";
+        notify(title, d.title || v.title, workspacePath(`/videos/${v.id}`));
+        // In its own chat the script is already on screen.
+        if (!state.threads.some((t) => location.pathname === workspacePath(`/chat/${t.id}`) && t.messages.some((m) => m.videoIds?.includes(v.id))) && location.pathname !== workspacePath(`/videos/${v.id}`)) {
+          showBloom({ kind: "update", title, detail: d.title || v.title, href: workspacePath(`/videos/${v.id}`), action: "Open", videoIds: [v.id] });
+        }
+      }
       if (d.status === "done") notify("Your video is ready", d.title || v.title, workspacePath(`/videos/${v.id}`));
       if (d.status === "failed") notify("A video hit a problem", d.error || v.title, workspacePath(`/videos/${v.id}`));
       if ((d.status === "done" || d.status === "failed") && location.pathname !== workspacePath(`/videos/${v.id}`)) {
@@ -1252,6 +1273,15 @@ export async function retryVideo(id: string) {
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't retry");
   missingVideoPolls.delete(id);
   patchVideo(id, { status: "running", error: undefined, subStatus: "Resuming", startedAt: Date.now() });
+}
+
+/** The teacher has checked the script: carry on making the video. `scenes` only when they changed something. */
+export async function approveScript(id: string, scenes?: Pick<Scene, "title" | "visual" | "narration">[]) {
+  const res = await fetch(`/api/videos/${id}/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(scenes ? { scenes } : {}) });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't start the video. Try again.");
+  // The wait starts now, not when the script was first asked for.
+  const count = scenes?.length ?? state.videos.find((v) => v.id === id)?.scenes.length ?? 0;
+  patchVideo(id, { startedAt: Date.now(), etaSeconds: 30 + count * 45 });
 }
 
 export async function pauseVideo(id: string) {
