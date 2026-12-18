@@ -1,5 +1,4 @@
 "use client";
-import { Menu } from "@/components/Menu";
 import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, PhoneOff, Loader2, GraduationCap, Play } from "lucide-react";
 import type { Line, TutorChat, TutorState } from "@/lib/useLiveTutor";
@@ -71,29 +70,25 @@ export function TutorPanel({ state, lines, error, muted, level, onMute, onEnd, s
 
 const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
-/** Past tutor conversations for this video, newest first. Includes snapshots of the board. `menu` opens them from a button, for the chat panel's header. */
-export function TutorHistory({ chats, onSeek, onClear, moments, menu = false }: { chats: TutorChat[]; onSeek: (t: number) => void; onClear: () => void; moments?: Moments; menu?: boolean }) {
+/** Past tutor conversations for this video, newest first. Includes snapshots of the board. */
+export function TutorHistory({ chats, onSeek, onClear, moments }: { chats: TutorChat[]; onSeek: (t: number) => void; onClear: () => void; moments?: Moments }) {
   if (!chats.length) return null;
-  const list = [...chats].reverse().map((c) => (
-    <div key={c.at} className="grid gap-2 border-t border-subtle pt-3 first:border-0 first:pt-0">
-      <div className="flex items-center gap-2 t-caption text-fg3">
-        <button type="button" onClick={() => onSeek(c.t)} className="font-mono text-blue hover:underline" title="Jump to this moment">{fmt(c.t)}</button>
-        <span className="truncate">{c.sceneTitle}</span>
-        <span className="ml-auto shrink-0">{new Date(c.at).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}</span>
-      </div>
-      <Bubbles lines={c.lines} fallbackAt={c.at} moments={moments} />
-    </div>
-  ));
-  const clear = <button type="button" onClick={onClear} className="justify-self-start t-caption text-fg3 hover:text-red">Clear history</button>;
-  if (menu) return (
-    <Menu dialog variant="quiet" label={`Tutor conversations (${chats.length})`} trigger={<>Tutor conversations <span className="font-mono text-[12px]">{chats.length}</span></>}>
-      {() => <div className="grid gap-4 p-4">{list}{clear}</div>}
-    </Menu>
-  );
   return (
     <details className="rounded-[10px] border border-subtle bg-surface p-4">
       <summary className="cursor-pointer font-medium">Tutor conversations <span className="t-caption text-fg3">({chats.length})</span></summary>
-      <div className="mt-3 grid gap-4 max-h-96 overflow-y-auto">{list}{clear}</div>
+      <div className="mt-3 grid gap-4 max-h-96 overflow-y-auto">
+        {[...chats].reverse().map((c) => (
+          <div key={c.at} className="grid gap-2 border-t border-subtle pt-3 first:border-0 first:pt-0">
+            <div className="flex items-center gap-2 t-caption text-fg3">
+              <button onClick={() => onSeek(c.t)} className="font-mono text-blue hover:underline" title="Jump to this moment">{fmt(c.t)}</button>
+              <span className="truncate">{c.sceneTitle}</span>
+              <span className="ml-auto shrink-0">{new Date(c.at).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}</span>
+            </div>
+            <Bubbles lines={c.lines} fallbackAt={c.at} moments={moments} />
+          </div>
+        ))}
+        <button onClick={onClear} className="justify-self-start t-caption text-fg3 hover:text-red">Clear history</button>
+      </div>
     </details>
   );
 }

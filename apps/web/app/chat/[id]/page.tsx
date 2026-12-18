@@ -79,6 +79,7 @@ export default function ChatPage() {
   const thread_ = (
     <div ref={body} className="pb-1 pt-4 md:pt-0">
       <ChatThread thread={thread} onSuggest={(text) => setSeed({ text, n: Date.now() })} stage={staged ? { selected, onSelect: setPicked } : undefined} />
+      {staged && <div ref={setHistoryEl} className="mt-6 empty:hidden" />}
       <div ref={end} className={staged ? "h-px max-lg:scroll-mb-72" : "h-px md:scroll-mb-52"} />
     </div>
   );
@@ -105,11 +106,6 @@ export default function ChatPage() {
       </section>
       <aside aria-label={doubt ? "Doubt" : "Conversation"} className="min-h-0 flex-1 flex flex-col lg:rounded-[20px] lg:border lg:border-subtle lg:bg-surface lg:overflow-hidden max-lg:border-t max-lg:border-subtle">
         <div ref={setTutorEl} className={doubt ? "flex-1 min-h-0 max-lg:min-h-[50dvh]" : "hidden"} />
-        {/* Below the stage there's no room to spare, so the header only shows there when it holds the tutor conversations. */}
-        <div data-menu-bounds className={doubt ? "hidden" : "@container relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-x-2 border-b border-subtle pl-4 pr-2 py-1.5 lg:pl-5 max-lg:[&:not(:has(button,p))]:hidden"}>
-          <h2 className="font-semibold leading-9">Conversation</h2>
-          <div ref={setHistoryEl} className="min-w-0" />
-        </div>
         <div className={doubt ? "hidden" : "chat-messages min-h-0 flex-1 overflow-y-auto px-4 lg:px-5 pt-4"}>{thread_}</div>
         <div className={doubt ? "hidden" : "relative z-10 shrink-0 bg-canvas lg:bg-surface px-4 lg:px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pb-4"}>
           {composer}

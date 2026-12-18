@@ -230,7 +230,7 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
       {(() => {
         const live = tutorOpen && <TutorPanel state={tutor.state} lines={tutor.lines} error={tutor.error} muted={tutor.muted} level={tutor.level} onMute={() => tutor.setMuted((m) => !m)} onEnd={endTutor} sceneTitle={video.scenes[tutorScene]?.title ?? ""} pausedAt={fmt(tutorAt)} fill={inRail} moments={moments} deadline={tutor.deadline} wrapping={tutor.wrapping} onSend={tutor.sendText} />;
         const past = <>
-          <TutorHistory menu={!!rail} chats={tutor.history} onSeek={(s) => { if (tutorOpen) endTutor(); seek(s); setPlaying(false); }} onClear={tutor.clearHistory} moments={{ ...moments, onSeek: (s) => { if (tutorOpen) endTutor(); moments.onSeek(s); } }} />
+          <TutorHistory chats={tutor.history} onSeek={(s) => { if (tutorOpen) endTutor(); seek(s); setPlaying(false); }} onClear={tutor.clearHistory} moments={{ ...moments, onSeek: (s) => { if (tutorOpen) endTutor(); moments.onSeek(s); } }} />
           {tutor.historyError && <p role="status" className="t-small text-fg2">{tutor.historyError}</p>}
         </>;
         return <>

@@ -106,7 +106,7 @@ Both Geist faces load through `next/font/google` in `app/layout.tsx`.
 
 ### Conversation
 - Replies run the full width with no avatar or box; only the reader's own messages sit in a bubble. Videos are unboxed rows, and the one on screen has a lime `marker` ring on its thumbnail.
-- Beside a video, the panel header holds the past tutor conversations.
+- Beside a video, past tutor conversations stay in the chat, in a fold-out box after the last message. Don't move them into a menu.
 
 ### Video proposal card
 - Shown in a chat when someone asks for a video or a change to one (`components/VideoProposalCard.tsx`): title, suggestion toggles (mint `chip` with a check when on, hairline pill with a plus when off), the video settings pill, then one `cta` "Create video" and a ghost "Not now".
