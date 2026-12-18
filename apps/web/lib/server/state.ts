@@ -1,3 +1,4 @@
+import { removeRecordings } from "./tutorAudio";
 /**
  * The browser's app state, stored relationally per user: materials, problems, threads and videos are one row
  * each (typed columns for querying + the full record as jsonb); singletons (settings, voice, flags) live in
@@ -41,11 +42,13 @@ async function read(q: Tx | ReturnType<typeof db>, userId: string): Promise<Snap
 export function loadSnapshot(userId: string) { return read(db(), userId); }
 
 export async function clearSnapshot(userId: string) {
-  await db().transaction(async (tx) => {
+  const removed = await db().transaction(async (tx) => {
     for (const kind of COLLECTIONS) await tx.delete(tables[kind]).where(eq(tables[kind].userId, userId));
     await tx.delete(schema.userState).where(eq(schema.userState.userId, userId));
-    await tx.delete(schema.tutorChats).where(eq(schema.tutorChats.userId, userId));
+    const chats = await tx.delete(schema.tutorChats).where(eq(schema.tutorChats.userId, userId)).returning();
+    return chats;
   });
+  await removeRecordings(removed);
 }
 
 const object = (v: unknown): v is Snapshot => Boolean(v && typeof v === "object" && !Array.isArray(v));

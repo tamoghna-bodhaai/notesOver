@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Play, Pause, RotateCcw, Captions, ChevronDown, Maximize, MoreVertical, RefreshCw, Download, MessageCircleQuestion } from "lucide-react";
 import { useLiveTutor, type TutorEndpoints } from "@/lib/useLiveTutor";
+import { BoardHistory } from "./BoardHistory";
 import { TutorBoard } from "./TutorBoard";
 import { TutorPanel, TutorHistory } from "@/components/TutorPanel";
 import type { Video } from "@/lib/types";
@@ -251,7 +252,8 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
       {!!scene.qualityWarnings?.length && <p className="t-small text-fg2" role="status">{scene.qualityWarnings.join(" ")}</p>}
 
       {/* Transcript synced to playback */}
-      {!compact && <details className="player-transcript group/transcript rounded-[10px] border border-subtle">
+      <div className="grid items-start gap-2 sm:grid-flow-col sm:auto-cols-fr">
+      {(!compact || video.scenes.some(s=>s.narration)) && <details className="player-transcript group/transcript rounded-[10px] border border-subtle">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-[9px] px-3 py-2 hover:bg-surface [&::-webkit-details-marker]:hidden">
           <span className="t-h2">Transcript</span>
           <ChevronDown size={18} aria-hidden className="shrink-0 text-fg2 group-open/transcript:rotate-180" />
@@ -265,6 +267,8 @@ export function Player({ video, caption, onRegenerate, compact = false, autoPlay
           ))}
         </div>
       </details>}
+      {!tutorOpen && <BoardHistory historyUrl={tutor.historyUrl} key={video.id} chats={tutor.history} pause={()=>setPlaying(false)} />}
+      </div>
     </div>
   );
 }

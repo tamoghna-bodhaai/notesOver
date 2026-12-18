@@ -1,3 +1,4 @@
+import { removeRecordings } from "./tutorAudio";
 /** Data for the signed-in student's pages under /s. Every function takes the student's own user id. */
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { summarize } from "../studentPractice";
@@ -90,13 +91,15 @@ export async function studentContext(studentId: string) {
 
 /** Remove the student's learning data (progress, saved doubts, lesson list). The account itself stays. */
 export async function clearStudentData(studentId: string) {
-  await db().transaction(async (tx) => {
+  const removed = await db().transaction(async (tx) => {
     await tx.delete(schema.studentLessonProgress).where(eq(schema.studentLessonProgress.studentId, studentId));
-    await tx.delete(schema.tutorChats).where(eq(schema.tutorChats.userId, studentId));
+    const chats = await tx.delete(schema.tutorChats).where(eq(schema.tutorChats.userId, studentId)).returning();
     await tx.delete(schema.studentLessons).where(eq(schema.studentLessons.studentId, studentId));
     await tx.delete(schema.lessons).where(and(eq(schema.lessons.userId, studentId), eq(schema.lessons.kind, "study")));
     await tx.update(schema.users).set({ exams: null }).where(eq(schema.users.id, studentId));
     // Old invite links stop opening this account's data.
     await tx.update(schema.users).set({ inviteTokenHash: null, updatedAt: new Date() }).where(eq(schema.users.claimedBy, studentId));
+    return chats;
   });
+  await removeRecordings(removed);
 }

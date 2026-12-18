@@ -1,7 +1,7 @@
 import { scenesOf } from "@/lib/server/jobs";
 import { itemTutorId, lessonItemVideo, sharedLessonAccess } from "@/lib/server/lessons";
 import { reportTutorUsage, startTutorSession } from "@/lib/server/tutor";
-import { clearTutorHistory, listTutorHistory, saveTutorHistory } from "@/lib/server/tutorHistory";
+import { tutorHistoryRequest } from "@/lib/server/tutorHistory";
 
 export const runtime = "nodejs";
 
@@ -21,11 +21,7 @@ async function handle(req: Request, { params }: Ctx) {
   if (new URL(req.url).searchParams.get("videoId") !== id) {
     return Response.json({ error: "This lesson video has changed. Reopen it to ask the tutor." }, { status: 409 });
   }
-  if (action === "history") {
-    if (req.method === "GET") return Response.json({ chats: await listTutorHistory(studentId, id) });
-    if (req.method === "POST") return saveTutorHistory(studentId, id, await req.json().catch(() => null));
-    if (req.method === "DELETE") return clearTutorHistory(studentId, id);
-  }
+  if (action === "history") return tutorHistoryRequest(req,studentId,id);
   if (req.method === "POST") {
     if (action === "session") return startTutorSession(studentId, id, job, (await req.json().catch(() => null)) ?? {});
     if (action === "usage") return reportTutorUsage(studentId, id, await req.json().catch(() => null));

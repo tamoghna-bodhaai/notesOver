@@ -17,8 +17,8 @@ async function run() {
     define:{"process.env":"{}","process.env.NODE_ENV":'"production"'},
     stdin:{resolveDir:web, loader:"tsx", contents:`
       import { createRoot } from "react-dom/client";
-      import { Player } from "./components/Player";
-      createRoot(document.querySelector("main")).render(<Player compact video={{id:"demo", url:"/video.webm", title:"Lesson", scenes:[{title:"Speed",duration:30,narration:"Speed"}]}} />);
+      import { LessonVideo } from "./components/LessonVideo";
+      createRoot(document.querySelector("main")).render(<LessonVideo token="student" itemId="demo" title="Lesson" />);
     `},
     plugins:[{name:"mock-live",setup(build){
       build.onResolve({filter:/^@google\/genai$/},()=>({path:"live",namespace:"mock"}));
@@ -48,18 +48,30 @@ async function run() {
     const errors = [];
     page.on("pageerror", e=>errors.push(e.message));
     page.on("pageerror",console.error);
-    let chats = [];
+    let chats = [], recording;
     await page.route("**/*", async route=>{
       const req=route.request(), url=new URL(req.url()).pathname;
       const send=(contentType,body)=>route.fulfill({contentType,body});
       if(url==="/") return send("text/html",'<meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/style.css"><main></main><script src="/test.js"></script>');
       if(url==="/test.js") return send("text/javascript",Buffer.from(script.outputFiles[0].contents));
       if(url==="/style.css") return send("text/css",css.css);
-      if(url==="/video.webm") return send("video/webm",video);
+      if(url.endsWith("/tutor/video")) return route.fulfill({json:{id:"demo",scenes:[{title:"Speed",duration:30,narration:"Speed"}]}});
+      if(url==="/api/share/student/items/demo") return send("video/webm",video);
       if(url.startsWith("/worklets/")) return send("text/javascript",fs.readFileSync(web+"/public"+url));
       if(url.startsWith("/chalk/")) return route.fulfill({path:path.join(web,"public/chalk",path.basename(url))});
       if(url.includes("/fonts/")) return route.fulfill({path:path.resolve(web,"../../node_modules/katex/dist/fonts",path.basename(url))});
-      if(url.endsWith("/history") && req.method()==="POST") chats=req.postDataJSON().chats;
+      if(url.endsWith("/history") && req.method()==="POST") {
+        const form = await new Response(req.postDataBuffer(),{headers:req.headers()}).formData();
+        chats=JSON.parse(form.get("history")).chats;
+        const pcm=Buffer.from(await form.get("pcm").arrayBuffer());
+        assert.ok(pcm.length && pcm.length%2===0);
+        chats[0].audioSeconds=pcm.length/48000;
+        recording=require("node:child_process").execFileSync("ffmpeg",["-v","error","-f","s16le","-ar","24000","-ac","1","-i","pipe:0","-c:a","libopus","-f","ogg","pipe:1"],{input:pcm});
+      }
+      if(url.endsWith("/history") && new URL(req.url()).searchParams.has("audio")) {
+        const offset=Number(req.headers().range?.match(/bytes=(\d+)/)?.[1] || 0);
+        return route.fulfill({status:206,contentType:"audio/ogg",headers:{"Accept-Ranges":"bytes","Content-Range":`bytes ${offset}-${recording.length-1}/${recording.length}`},body:recording.subarray(offset)});
+      }
       return route.fulfill({json:{chats,maxSeconds:240}});
     });
     const button=name=>page.getByRole("button",{name,exact:true});
@@ -85,14 +97,14 @@ async function run() {
     await page.waitForFunction(()=>!!window.emit);
     if (process.env.BOARD_CAPTURE) {
       const events=JSON.parse(fs.readFileSync(process.env.BOARD_CAPTURE,"utf8"));
-      const expected=[];
+      const offsets=[];
       let duration=0;
       for (const e of events) {
-        for(const f of e.toolCall?.functionCalls||[]) if(f.name!=="resume_video") expected.push(duration);
+        for(const f of e.toolCall?.functionCalls||[]) if(f.name!=="resume_video") offsets.push(duration);
         for(const p of e.serverContent?.modelTurn?.parts||[]) if(p.inlineData) duration+=Buffer.from(p.inlineData.data,"base64").length/48000;
       }
-      assert.ok(expected.length && duration);
-      await page.evaluate(events=>{
+      assert.ok(offsets.length && duration);
+      const accepted=await page.evaluate(events=>{
         window.observed=[];
         let previous;
         new MutationObserver(()=>{
@@ -102,14 +114,36 @@ async function run() {
             previous=current;
           }
         }).observe(document.body,{childList:true,subtree:true});
-        for (const event of events) emit(event);
+        const accepted=[];
+        for (const event of events) {
+          emit(event);
+          if(event.toolCall) for(const f of response.functionResponses)
+            if(f.name!=="resume_video") accepted.push(!!f.response.ok);
+        }
+        return accepted;
       },events);
+      const expected=offsets.filter((_,i)=>accepted[i]);
+      assert.ok(expected.length);
       await page.waitForFunction(n=>observed.length>=n,expected.length,{timeout:duration*1000+5000});
       const times=await page.evaluate(()=>observed.map(t=>t-firstPCM));
       console.log("PCM cue offsets",expected,"Rendered offsets",times);
       assert.ok(times.every((t,i)=>Math.abs(t-expected[i])<0.15));
-      await page.waitForTimeout(650);
-      await shot("live-"+path.basename(process.env.BOARD_CAPTURE,".json"));
+      await page.waitForTimeout(950);
+      const name=path.basename(process.env.BOARD_CAPTURE,".json");
+      await shot("live-"+name);
+      if(process.env.BOARD_REOPEN){
+        await button("Resume").click();
+        await page.waitForTimeout(500);
+        await page.reload();
+        await page.locator("summary").filter({hasText:"Board history"}).click();
+        await page.locator(".tb-thumb").first().waitFor();
+        await page.locator("details").filter({hasText:"Board history"}).getByRole("button").first().click();
+        const review=page.getByRole("dialog");
+        await review.getByRole("button",{name:"Replay"}).waitFor({timeout:12000});
+        await page.waitForTimeout(1000);
+        if(process.env.BOARD_SHOTS) await review.screenshot({path:process.env.BOARD_SHOTS+"/saved-"+name+".png"});
+        await button("Close board").click();
+      }
       assert.deepEqual(errors,[]);
       return;
     }
@@ -159,7 +193,7 @@ async function run() {
     assert.ok(await page.evaluate(()=>response.functionResponses[0].response.error));
     await button("Resume").click();
     await page.waitForFunction(()=>!document.querySelector("video").paused);
-    await page.locator("summary").click();
+    await page.locator("summary").filter({hasText:"Tutor conversations"}).click();
     await page.getByText("Review board").first().click();
     await page.getByRole("dialog").getByText("Constant acceleration").waitFor();
     await button("Close board").click();
@@ -229,7 +263,79 @@ async function run() {
     });
     await board.getByText("Sea",{exact:true}).waitFor();
     assert.equal(await board.locator(".tb-sketch ellipse").count(),0);
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await page.setViewportSize({width:960,height:850});
+    await page.evaluate(()=>{
+      draw("show_note",{fresh:true,note:"Ball above ground",sketch:["line 10 100 150 100","circle 80 20 10"]});
+      speak(.9);
+      draw("focus_step",{step:5,caption:"Ball falls",note:"Ground contact",sketch:["line 10 100 150 100","circle 80 90 10"],compare:true,focus:2});
+      speak(1);
+    });
+    await board.getByText("Ball above ground").waitFor();
+    await page.waitForFunction(()=>{
+      const y=Number(document.querySelector(".tb-sketch > g:not(.tb-ghost) circle")?.getAttribute("cy"));
+      return y>20 && y<90;
+    });
+    await board.locator('.tb-sketch circle[cy="90"]').waitFor();
+    assert.equal(await board.locator(".tb-ghost circle").getAttribute("cy"),"20");
+    await button("Previous step").click();
+    await board.getByText("Ball above ground").waitFor();
+    await button("Go live").click();
+    await board.getByText("Ground contact").waitFor();
     await button("Resume").click();
+    assert.deepEqual(errors,[]);
+    // Simulate reopening this video with the saved server response.
+    await page.waitForFunction(()=>!document.querySelector("video").paused);
+    await page.getByText("Saving tutor audio…").waitFor({state:"hidden"});
+    assert.equal(chats[0].lines.at(-1).board.kind,"focus_step");
+    await page.reload();
+    await page.getByText("Transcript",{exact:true}).waitFor();
+    await page.locator("summary").filter({hasText:"Board history"}).click();
+    await page.locator(".tb-thumb circle").first().waitFor();
+    if (process.env.BOARD_SHOTS) await page.locator("details").filter({hasText:"Board history"}).screenshot({path:process.env.BOARD_SHOTS+"/history.png"});
+    await page.getByRole("button",{name:/Ball above ground/}).click();
+    const review=page.getByRole("dialog");
+    await review.getByText("Ball above ground").waitFor();
+    await review.getByRole("button",{name:"Pause",exact:true}).click();
+    const range=review.getByRole("slider",{name:"Seek explanation"});
+    const jump=async t=>range.evaluate((input,value)=>{
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,value);
+      input.dispatchEvent(new Event("input",{bubbles:true}));
+    },t);
+    await jump(1.29);
+    await page.waitForFunction(()=>Math.abs(Number(document.querySelector("dialog[open] .tb-sketch > g:not(.tb-ghost) circle")?.getAttribute("cy"))-55)<1);
+    await jump(.1);
+    await review.getByText("Ball above ground").waitFor();
+    await review.getByRole("combobox").selectOption("2");
+    assert.equal(await review.locator("audio").evaluate(a=>a.playbackRate),2);
+    await review.getByRole("button",{name:"Play",exact:true}).click();
+    await review.getByRole("combobox").selectOption("0.75");
+    assert.equal(await review.locator("audio").evaluate(a=>a.playbackRate),.75);
+    await review.locator('.tb-sketch circle[cy="90"]').waitFor();
+    await button("Replay").click();
+    await review.getByText("Ball above ground").waitFor();
+    await review.locator('.tb-sketch circle[cy="90"]').waitFor();
+    await button("Close board").click();
+    await page.locator("summary").filter({hasText:"Tutor conversations"}).click();
+    await page.locator("li").filter({hasText:"Ball falls"}).getByRole("button",{name:"Review board"}).click();
+    const saved = page.getByRole("dialog");
+    await saved.getByText("Ground contact").waitFor();
+    await saved.locator('.tb-sketch circle[cy="90"]').waitFor();
+    await button("Previous step").click();
+    await saved.getByText("Ball above ground").waitFor();
+    await button("Next step").click();
+    await saved.locator('.tb-sketch circle[cy="90"]').waitFor();
+    await button("Close board").click();
+    assert.deepEqual(errors,[]);
+    // Legacy history contains drawings but no recording or sample offsets.
+    delete chats[0].audioSeconds;
+    for(const l of chats[0].lines) delete l.sample;
+    await page.reload();
+    await page.locator("summary").filter({hasText:"Board history"}).click();
+    await page.getByRole("button",{name:/Ball above ground/}).click();
+    await review.getByText("Ground contact").waitFor();
+    assert.equal(await review.locator("audio").count(),0);
+    await button("Close board").click();
     assert.deepEqual(errors,[]);
     console.log("Tutor board browser checks passed");
   } finally {server.close(); await browser.close();}

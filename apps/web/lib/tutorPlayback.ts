@@ -10,6 +10,7 @@ export class TutorPlayback {
   private visible: BoardStep[] = [];
   private serial = 0;
   private more = false;
+  private visualStep = 0;
   private newExample = false;
   private continuations = 0;
 
@@ -31,13 +32,14 @@ export class TutorPlayback {
     for (const item of this.pending.values()) if ("drawing" in item) planned.push(item.drawing);
     if (planned.length >= 80) return { error: "Board full. Continue aloud." };
     if (drawing.kind === "focus_step") {
-      const { rows } = rowsAt(planned);
+      const { rows } = rowsAt([...planned, drawing]);
       const target = rows.find(r => r.step === drawing.step);
-      if (!target || !readStep({ ...target.drawing, focus: drawing.focus, highlight: drawing.highlight }))
-        return { error: "Choose a visible step and valid one-based focus." };
+      if (target?.changedAt !== planned.length + 1)
+        return { error: "Choose a visible step, valid one-based focus and matching sketch or graph sample count." };
     }
     this.newExample = false;
-    this.more = drawing.kind === "show_math" && call.args?.more === true;
+    this.more = call.args?.more === true;
+    this.visualStep = drawing.kind === "show_math" ? 0 : drawing.kind === "focus_step" ? drawing.step : planned.length+1;
     if (!this.more) this.continuations = 0;
     const instruction = drawing.kind !== "show_math" ? undefined : this.more
       ? "Say this relation or substitution aloud, including the actual values and why they apply. Wait for the next board cue."
@@ -53,6 +55,7 @@ export class TutorPlayback {
     if (this.held.length || !this.more || this.continuations >= 5) return;
     this.more = false;
     this.continuations++;
+    if (this.visualStep) return `(Board cue: advance the same diagram using focus_step on step ${this.visualStep}. Explain the change aloud. Finish with more=false.)`;
     return "(Board cue: continue the same calculation. Call show_math for the next line now, then explain that line aloud. Finish the requested result before checking understanding.)";
   }
 

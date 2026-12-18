@@ -121,7 +121,45 @@ test("custom diagrams survive history and focus without subject lookup", () => {
 test("invalid or excessive sketches leave the original teaching text usable", () => {
   const note = {kind:"show_note",note:"Observe the outline"};
   for (const sketch of [["circle 80 60 500"], ["line 0 0 10 10","<script>"], ["label 10 10 x"], ["arrow NaN 1 2 3"],
-    ["box 100 20 90 10"], ["line 0 0 1"], Array(13).fill("circle 50 50 10"), {svg:"<svg/>"}]) {
+    ["box 100 20 90 10"], ["line 0 0 1"], Array(21).fill("circle 50 50 10"), {svg:"<svg/>"}]) {
     assert.deepEqual(readStep({...note,sketch}),{...note,sketch:undefined});
   }
+});
+
+test("animation edits use the original step and only advance on audio", () => {
+  const shown: BoardStep[] = [];
+  const p = new TutorPlayback({postMessage(){}},cue=>{ if ("drawing" in cue) shown.push(cue.drawing); });
+  const first = ["line 0 100 160 100","circle 50 20 8"];
+  const last = [first[0],"circle 50 92 8","arrow 70 20 70 90"];
+  p.draw({name:"show_note",args:{note:"Raised",sketch:first,more:true}});
+  assert.equal(p.endTurn(),undefined);
+  p.audio(new Float32Array(16));
+  assert.match(p.endTurn()! ,/focus_step on step 1/);
+  const update = {name:"focus_step",args:{step:1,caption:"Falling",sketch:last,focus:2,compare:true,note:"Down"}};
+  assert.ok(p.draw({...update,args:{...update.args,focus:4}}).error);
+  assert.equal(p.draw(update).step,1);
+  p.played(1);
+  assert.equal(shown.length,1);
+  p.audio(new Float32Array(16));
+  p.played(2);
+  const row = rowsAt(shown).rows[0];
+  assert.equal(row.step,1);
+  assert.equal(row.compare,true);
+  assert.deepEqual(row.previous,rowsAt(shown,1).rows[0].drawing);
+  assert.ok(row.drawing.kind === "show_note" && row.drawing.note === "Down");
+  assert.deepEqual(row.drawing.sketch,last);
+  p.draw(update);
+  p.interrupt();
+  p.played(3);
+  assert.equal(shown.length,2);
+});
+
+test("graph transformations preserve x and reject mismatched values", () => {
+  const graph: BoardStep = {kind:"show_graph",xLabel:"x",yLabel:"y",points:[{x:-1,y:1},{x:0,y:0},{x:1,y:1}]};
+  const edit: BoardStep = {kind:"focus_step",step:1,values:[2,0,2],caption:"Narrower"};
+  const changed = rowsAt([graph,edit]).rows[0].drawing;
+  assert.ok(changed.kind==="show_graph");
+  assert.deepEqual(changed.points,[{x:-1,y:2},{x:0,y:0},{x:1,y:2}]);
+  assert.equal(rowsAt([graph,{...edit,values:[2,0]}]).rows[0].drawing,graph);
+  assert.equal(rowsAt([graph,{...edit,sketch:["circle 30 30 10"]}]).rows[0].drawing,graph);
 });

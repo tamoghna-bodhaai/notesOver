@@ -1,3 +1,5 @@
+import { audioKey } from "./tutorAudio";
+import { copy } from "./storage";
 import { randomBytes, randomUUID } from "node:crypto";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { hashToken } from "./auth";
@@ -93,8 +95,14 @@ export async function claimInvite(tx: Tx, accountId: string, token: string) {
       || jsonb_build_object('responses', coalesce(excluded.progress->'responses', '{}') || coalesce(${p}.progress->'responses', '{}'),
         'watched', coalesce(excluded.progress->'watched', '{}') || coalesce(${p}.progress->'watched', '{}'))`);
   const c = schema.tutorChats;
-  await tx.execute(sql`insert into ${c} (user_id, video_id, at, chat, created_at)
-    select ${accountId}, video_id, at, chat, created_at from ${c} where user_id = ${invite.id} on conflict do nothing`);
+  const transferred = await tx.execute<{video_id:string;chat:unknown}>(sql`insert into ${c} (user_id, video_id, at, chat, created_at)
+    select ${accountId}, video_id, at, chat, created_at from ${c} where user_id = ${invite.id} on conflict do nothing
+    returning video_id, chat`);
+  for (const row of transferred.rows) {
+    const from = audioKey(invite.id,row.video_id,row.chat);
+    const to = audioKey(accountId,row.video_id,row.chat);
+    if (from && to) await copy(from,to,"audio/ogg");
+  }
   // Using the teacher's link is the student's yes to being on their list.
   await activateEnrollment(tx, invite.ownerId, accountId);
   return { lessonId: invite.lessonId };

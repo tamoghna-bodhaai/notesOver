@@ -99,10 +99,13 @@
   .tb-flow button {min-height:26px}
 }
 @media(prefers-reduced-motion:no-preference){
-  .tb-paper [aria-current] :is(.tb-trace,.tb-arrow path,.tb-ring path,.tb-sketch [pathLength]) {
+  .tb-paper [aria-current] :is(.tb-trace,.tb-arrow path,.tb-ring path) {
     stroke-dasharray:1;animation:board-draw .52s ease-out both;
   }
   .tb-paper [aria-current] :is(.tb-math,.tb-example li,.tb-annotation) {animation:board-write .32s ease-out}
+  .tb-paper [aria-current] .tb-new {animation:chalk-in .14s ease-out both}
+  .tb-paper [aria-current] .tb-new > [pathLength] {stroke-dasharray:1;animation:board-draw .36s ease-out both;animation-delay:inherit}
+  @keyframes chalk-in {from{opacity:0}to{opacity:1}}
   @keyframes board-draw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
   @keyframes board-write {from{clip-path:inset(0 96% 0 0)}to{clip-path:inset(0)}}
 }
@@ -118,3 +121,15 @@
   .tb-sketch {width:min(52cqw,215px);align-self:center}
   .tb-paper .tb-sketch ~ .tb-annotation {flex:auto}
 }
+.tb-thumb {position:relative;display:block;width:112px;height:70px;flex:none;overflow:hidden;border-radius:6px}
+.tb-thumb .tutor-board {width:800px;height:500px;transform-origin:top left;transform:scale(.14);pointer-events:none}
+.tb-thumb .tb-paper {justify-content:center;overflow:hidden;font-size:51px}
+.tb-thumb .tb-sketch {height:95%;width:auto}
+.tb-thumb .tb-graph {width:100%;max-width:none}
+.tb-thumb .tb-graph label {display:none}
+.tb-thumb .tb-flow {font-size:40px}
+.tb-audio {display:flex;width:100%;align-items:center;gap:9px;flex-wrap:wrap;justify-content:center;font-variant-numeric:tabular-nums}
+.tb-audio input {min-width:50px;flex:1;accent-color:var(--mint)}
+.tb-audio select {background:#222;color:var(--sky);padding:4px}
+.tb-audio>div {display:flex;align-items:center;gap:8px}
+.tb-audio>button {width:5.5em}

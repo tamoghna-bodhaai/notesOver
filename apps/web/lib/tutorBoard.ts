@@ -4,10 +4,10 @@ import { z } from "zod";
 
 // Lose the optional sketch as a whole if any stroke is invalid. Partial
 // diagrams (e.g. a missing force vector) could teach the wrong relationship.
-const sketch = z.array(z.string().max(140)).min(1).max(12)
-  .refine(lines => lines.length <= 12 && lines.every(parseStroke) && lines.some(line => !parseStroke(line)?.label))
-  .optional().catch(undefined);
-const label = z.string().trim().min(1).max(80);
+const sketchLines = z.array(z.string().max(140)).min(1).max(20)
+  .refine(lines => lines.length <= 20 && lines.every(parseStroke) && lines.some(line => !parseStroke(line)?.label));
+const sketch = sketchLines.optional().catch(undefined);
+const label = z.string().trim().min(1).max(120);
 const common = { caption: label.optional(), fresh: z.boolean().optional() };
 const value = z.number().min(-1e12).max(1e12);
 const axis = z.string().trim().min(1).max(24);
@@ -19,11 +19,12 @@ const schema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("show_note"), sketch, ...common, note: z.string().trim().min(1).max(180) }),
   z.object({ kind: z.literal("show_graph"), ...common, xLabel: axis, yLabel: axis, points: z.array(point).min(2).max(80), threshold: value.optional(), focus: z.int().positive().optional() }),
   z.object({ kind: z.literal("show_flow"), ...common, steps: z.array(label).min(1).max(7), yes: label.optional(), no: label.optional(), focus: z.int().positive().optional() }),
-  z.object({ kind: z.literal("focus_step"), step: z.int().positive(), caption: label, highlight: label.optional(), focus: z.int().positive().optional() }),
+  z.object({ kind: z.literal("focus_step"), sketch: sketchLines.optional(), motion: z.enum(["accelerate","decelerate","linear"]).optional(), compare: z.boolean().optional(),
+    values: z.array(value).min(2).max(80).optional(), note: z.string().trim().min(1).max(180).optional(), step: z.int().positive(), caption: label, highlight: label.optional(), focus: z.int().positive().optional() }),
 ]);
 export type BoardStep = z.infer<typeof schema>;
-export type Drawing = Exclude<BoardStep, { kind: "focus_step" }>;
-export type BoardRow = { step: number; drawing: Drawing };
+export type Drawing = Exclude<BoardStep, { kind: "focus_step" }> & { focus?: number };
+export type BoardRow = { step: number; drawing: Drawing; previous?: Drawing; motion?: Extract<BoardStep, {kind:"focus_step"}>["motion"]; compare?: boolean; changedAt?: number };
 
 export function formula(latex: string, highlight?: string) {
   const render = (s: string) => katex.renderToString(s, { displayMode: true, trust: false, maxSize: 10, maxExpand: 300, throwOnError: true });
@@ -48,7 +49,7 @@ export function formula(latex: string, highlight?: string) {
 function validFocus(d: Drawing) {
   if (d.kind === "show_flow") return !!d.yes === !!d.no && (!d.focus || d.focus <= d.steps.length + (d.yes ? 2 : 0));
   if (d.kind === "show_graph") return (!d.focus || d.focus <= d.points.length) && d.points.every((p,i,a) => !i || p.x > a[i-1].x);
-  return true;
+  return !d.focus || (!!d.sketch && d.focus <= d.sketch.length);
 }
 
 // The same boundary handles model output and untrusted saved chats.
@@ -70,8 +71,20 @@ export function rowsAt(steps: BoardStep[], count = steps.length) {
     if (d.kind === "focus_step") {
       const row = rows.find(r => r.step === d.step);
       if (!row) continue;
-      const updated = { ...row.drawing, caption: d.caption, highlight: d.highlight, focus: d.focus };
+      const old = row.drawing;
+      if (d.note && old.kind !== "show_note") continue;
+      if (d.sketch && (old.kind === "show_graph" || old.kind === "show_flow")) continue;
+      if (d.values && (old.kind !== "show_graph" || d.values.length !== old.points.length)) continue;
+      const updated = { ...old, caption: d.caption, highlight: d.highlight, focus: d.focus };
+      if (d.sketch && updated.kind !== "show_graph" && updated.kind !== "show_flow") updated.sketch = d.sketch;
+      if (d.note && updated.kind === "show_note") updated.note = d.note;
+      const values = d.values;
+      if (values && updated.kind === "show_graph") updated.points = updated.points.map(({x}, j) => ({x,y:values[j]}));
       if (!validFocus(updated)) continue;
+      row.previous = old;
+      row.changedAt = i+1;
+      row.compare = d.compare;
+      row.motion = d.motion;
       row.drawing = updated;
       active = row.step;
     } else {

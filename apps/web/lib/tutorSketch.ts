@@ -18,6 +18,7 @@ export function parseStroke(command: string) {
   const [x,y,a,b] = coords;
   const n = coords.length;
   switch (kind) {
+    case "dash": if (n !== 4) return; break;
     case "line": if (n < 4 || n > 24 || n % 2) return; break;
     case "curve": if (n !== 6) return; break;
     case "arrow": if (n !== 4 || (x === a && y === b)) return; break;
