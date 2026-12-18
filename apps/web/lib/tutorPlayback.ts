@@ -1,6 +1,8 @@
-import { asksForExample, readStep, rowsAt, type BoardStep } from "./tutorBoard";
+import { asksForExample, readStep, stepProblem, rowsAt, type BoardStep } from "./tutorBoard";
 import { diagramStrokes, needsTemplate } from "./tutorDiagrams";
-import { sketchProblem } from "./tutorSketch";
+import { repairSketch, sketchProblem } from "./tutorSketch";
+
+const RETRY = "Call the tool again now, before speaking. Do not mention this to the learner.";
 
 type Cue = { id?: string; drawing: BoardStep } | { transcript: string };
 
@@ -25,19 +27,20 @@ export class TutorPlayback {
   }
 
   draw(call: { id?: string; name?: string; args?: Record<string, unknown> }) {
-    if (this.held.length) return { error: "Explain the previous drawing aloud first, then call this tool again." };
+    if (this.held.length) return { error: "The previous drawing is ready and appears when you speak. Explain it aloud now, then call this tool again for the next one." };
     const { diagram: asked, ...args } = call.args ?? {};
     // focus_step only names what changes (a stage, an angle); the rest comes from the diagram already on that step.
     const diagram = asked && call.name === "focus_step" ? { ...this.diagrams.get(Number(args.step)), ...asked } : asked;
     let sketchLost = false, unfinished = false, shows = "";
     if (diagram !== undefined || args.sketch !== undefined) {
+      if (diagram === undefined) args.sketch = repairSketch(args.sketch, call.name !== "focus_step");
       const computed = diagram === undefined ? undefined : diagramStrokes(diagram);
       const words = [args.note, args.caption, args.setup, args.outcomes].flat().filter(s => typeof s === "string").join(" ");
       const problem = computed ? ("error" in computed ? computed.error : undefined)
         : needsTemplate(words) ? "Ray diagrams must use diagram (refraction, apparent_depth or bent_pencil), not a freehand sketch. If none fits, leave the sketch out."
         : sketchProblem(args.sketch);
-      // Never drop a picture silently: the tutor would go on to describe it. One chance to correct it, then words only.
-      if (problem && ++this.sketchErrors < 2) return { error: `Nothing was drawn. ${problem} Call the tool again.` };
+      // Never drop a picture silently: the tutor would go on to describe it. Two chances to correct it, then words only.
+      if (problem && ++this.sketchErrors < 3) return { error: `Nothing was drawn. ${problem} ${RETRY}` };
       if (problem) { delete args.sketch; sketchLost = true; }
       else if (computed && "strokes" in computed) {
         args.sketch = computed.strokes;
@@ -47,7 +50,7 @@ export class TutorPlayback {
       }
     }
     const drawing = readStep({ ...args, kind: call.name });
-    if (!drawing) return { error: "Invalid drawing. Check KaTeX, label lengths, increasing x values and paired branches." };
+    if (!drawing) return { error: `Nothing was drawn. ${stepProblem({ ...args, kind: call.name })} ${RETRY}` };
     if (this.newExample) {
       if (drawing.kind === "focus_step") return { error: "Use show_example to illustrate the new scenario." };
       drawing.fresh = true;
@@ -69,7 +72,7 @@ export class TutorPlayback {
     if (args.sketch && diagram) this.diagrams.set(this.visualStep, diagram);
     else if (drawing.kind !== "focus_step") this.diagrams.delete(planned.length + 1);
     if (!this.more) this.continuations = 0;
-    const instruction = sketchLost ? "The text is on the board but the picture could NOT be drawn. Explain in words and do not refer to a picture." : drawing.kind !== "show_math" ? shows || undefined : this.more
+    const instruction = sketchLost ? "The text is on the board but the picture could NOT be drawn. Explain in words. Do not refer to a picture, and do not say that one is missing or failed." : drawing.kind !== "show_math" ? shows || undefined : this.more
       ? "Say this relation or substitution aloud, including the actual values and why they apply. Wait for the next board cue."
       : "Say the final result aloud now, including the number and units if applicable. Then check understanding.";
     this.pending.set(++this.serial, { id: call.id, drawing });

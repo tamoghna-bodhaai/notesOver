@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DIAGRAM_TYPES, MEDIA, diagramStrokes, needsTemplate } from "./tutorDiagrams";
 import { readStep } from "./tutorBoard";
-import { parseStroke, sketchProblem } from "./tutorSketch";
+import { parseStroke, repairSketch, sketchProblem } from "./tutorSketch";
 import { TutorPlayback } from "./tutorPlayback";
 
 const strokes = (input: unknown) => {
@@ -22,6 +22,7 @@ test("every diagram stays drawable across its whole range, and stages only appen
     bent_pencil: [{}, { from: "glass" }], reflection: [20, 40, 60].map(angle => ({ angle })),
     incline: [20, 30, 45].flatMap(angle => [{ angle }, { angle, friction: false }]), pendulum: [15, 30, 45].map(angle => ({ angle })),
     projectile: [30, 45, 60, 70].map(angle => ({ angle })), right_triangle: [{}, { base: 12, height: 5, unit: "cm" }, { base: 1, height: 6 }, { base: 999999, height: 500000, unit: "km" }],
+    journey: [{}, { positions: [0, 10, 4], places: ["Home", "Shop", "Park"] }, { positions: [5, -5], unit: "km" }, { positions: [0, 30, 15, 50] }, { positions: [0, 1e6, 0] }],
     convex_lens: [.3, .5, .7, 1.3, 1.5, 2, 3, 3.5].map(objectDistance => ({ objectDistance })),
   };
   for (const type of DIAGRAM_TYPES) for (const args of ranges[type]) {
@@ -71,17 +72,19 @@ test("lens images match 1/v = 1/f - 1/u", () => {
 
 test("impossible values explain themselves", () => {
   for (const bad of [null, { type: "prism" }, { type: "refraction", from: "air", to: "air" }, { type: "refraction", from: "oil" }, { type: "refraction", angle: "35" },
-    { type: "pendulum", angle: 90 }, { type: "convex_lens", objectDistance: 1 }, { type: "right_triangle", base: 1, height: 100 }, { type: "bent_pencil", from: "constructor" }])
+    { type: "pendulum", angle: 90 }, { type: "convex_lens", objectDistance: 1 }, { type: "right_triangle", base: 1, height: 100 }, { type: "bent_pencil", from: "constructor" },
+    { type: "journey", positions: [0] }, { type: "journey", positions: [3, 3] }, { type: "journey", positions: [0, 100, 99] }, { type: "journey", positions: ["0", "5"] }])
     assert.ok("error" in diagramStrokes(bad), JSON.stringify(bad));
 });
 
 const board = () => new TutorPlayback({ postMessage() {} }, () => {});
 test("a rejected sketch is reported, then falls back to words the tutor knows are only words", () => {
-  const p = board(), call = { name: "show_note", args: { note: "A plant cell", more: true, sketch: ["box 10 10 50 50", "arrow 80 -5 90 20"] } };
+  const p = board(), call = { name: "show_note", args: { note: "A plant cell", more: true, sketch: ["box 10 10 50 50", "arc 80 5 90 20"] } };
   assert.match(p.draw(call).error!, /Nothing was drawn.*command 2/);
-  const second = p.draw(call);
-  assert.equal(second.ok, true);
-  assert.match(second.instruction!, /could NOT be drawn/);
+  assert.match(p.draw(call).error!, /before speaking/);
+  const third = p.draw(call);
+  assert.equal(third.ok, true);
+  assert.match(third.instruction!, /could NOT be drawn/);
   p.audio(new Float32Array(4));
   assert.equal(p.endTurn(), undefined, "no cue to animate a picture that isn't there");
   assert.equal(board().draw({ name: "show_note", args: { note: "A plant cell", sketch: ["cyan box 10 10 50 50"] } }).ok, true);
@@ -99,4 +102,30 @@ test("ray optics is only drawn from templates", () => {
   assert.equal(p.draw({ name: "focus_step", args: { step: 1, caption: "Away from the normal", more: false, diagram: { stage: 2 } } }).ok, true);
   p.audio(new Float32Array(4));
   assert.equal(p.endTurn(), undefined);
+});
+
+test("a round trip has equal legs and no net displacement", () => {
+  const s = strokes({ type: "journey", positions: [0, 10, 0] }), [out, back, ...rest] = s.filter(x => x.kind === "arrow").map(x => x.coords);
+  assert.deepEqual([out[0], out[2]], [back[2], back[0]]);
+  assert.equal(rest.length, 0);
+  assert.ok(s.some(x => x.label === "Net 0 m"));
+  const oneWay = strokes({ type: "journey", positions: [0, 10, 5] }).filter(x => x.kind === "arrow").map(x => x.coords)[2];
+  near(oneWay[2] - oneWay[0], 56);
+});
+
+test("harmless spelling differences are repaired, unclear strokes are not guessed", () => {
+  assert.deepEqual(repairSketch(["dot 30 60", "line (10, 20) (30, 40) blue", 'text 20 45 "Home"', "red rect 1 2 3 4"]),
+    ["circle 30 60 2", "blue line 10 20 30 40", "label 20 45 Home", "red box 1 2 3 4"]);
+  assert.ok(sketchProblem(repairSketch(["line 1 1 5 5", "arc 20 60 140 60 0.2 1"])));
+  const fitted = repairSketch(["box -20 0 200 100", "circle 80 50 20", "label 170 50 End"]) as string[];
+  assert.equal(sketchProblem(fitted), undefined);
+  const [, , , w, h] = fitted[0].split(" ").map(Number), r = Number(fitted[1].split(" ")[3]);
+  near(w / h, 2, .02); near(w / r, 10, .1);
+  const fine = ["line 0 0 160 120", "label 80 60 A b"];
+  assert.deepEqual(repairSketch(fine), fine);
+  assert.deepEqual(repairSketch(["line 0 0 170 10"], false), ["line 0 0 170 10"]);
+});
+
+test("a refused step names the field to fix", () => {
+  assert.match(board().draw({ name: "show_example", args: { setup: "x".repeat(141), outcomes: ["a"] } }).error!, /setup/);
 });

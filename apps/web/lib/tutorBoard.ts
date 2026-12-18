@@ -63,6 +63,12 @@ export function readStep(input: unknown): BoardStep | undefined {
   if (d.kind === "focus_step" || validFocus(d)) return d;
 }
 
+/** Why readStep refused a step, naming the field so the tutor can correct it. */
+export function stepProblem(input: unknown) {
+  const issue = schema.safeParse(input).error?.issues[0];
+  return issue ? `${issue.path.join(".") || "drawing"}: ${issue.message}.` : "Check the KaTeX, increasing x values, paired yes/no branches and that focus exists.";
+}
+
 export function rowsAt(steps: BoardStep[], count = steps.length) {
   let rows: BoardRow[] = [];
   let active = 0;

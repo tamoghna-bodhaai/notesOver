@@ -19,6 +19,7 @@ from dotenv import load_dotenv
 from render_sandbox import check_sandbox, render_scene
 
 ROOT = Path(__file__).resolve().parent
+VIDEO_LOGO = ROOT / "assets" / "xplain-logo.png"
 load_dotenv(ROOT.parents[1] / ".env")
 API = "https://openrouter.ai/api/v1"
 KEY = os.environ.get("OPENROUTER_API_KEY", "")
@@ -739,6 +740,21 @@ def normalize_legacy_part(part, quality, expected):
     tmp.replace(part)
 
 
+def assemble_video(parts_list: Path, out: Path, quality: str):
+    """Brand the entire assembled video, including cached scenes and the opening card."""
+    width, height, _ = PROFILES[quality]
+    logo_width = round(width * 0.16)
+    margin = round(height * 0.02)
+    filters = (f"[1:v]scale={logo_width}:-1[logo];"
+               f"[0:v][logo]overlay={margin}:{margin}:format=auto[v]")
+    with render_slot():
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0",
+                        "-i", str(parts_list), "-i", str(VIDEO_LOGO), "-filter_complex", filters,
+                        "-map", "[v]", "-map", "0:a", "-af", "loudnorm=I=-16:TP=-1.5",
+                        "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+                        "-c:a", "aac", "-movflags", "+faststart", str(out)], check=True)
+
+
 def main():
     global RUN
     ap = argparse.ArgumentParser()
@@ -837,8 +853,7 @@ def build(a, run: Path):
     lst.write_text("".join(f"file '{x}'\n" for x in parts))
     final = run / "final.mp4"
     tmp = run / "final.tmp.mp4"
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
-                    "-af", "loudnorm=I=-16:TP=-1.5", "-c:v", "copy", "-c:a", "aac", "-movflags", "+faststart", str(tmp)], check=True)
+    assemble_video(lst, tmp, a.quality)
     if not media_info(tmp, {"video", "audio"}, sum(durs) + 0.4 * len(durs) + intro_seconds):
         raise RuntimeError("Final export failed its media check")
     tmp.replace(final)

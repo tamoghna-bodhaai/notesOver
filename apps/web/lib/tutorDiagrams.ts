@@ -3,7 +3,7 @@
  * directions are computed here, then drawn through the same sketch strokes as everything else.
  * Stages are cumulative and keep stroke order, so moving to the next stage or value animates in place.
  */
-export const DIAGRAM_TYPES = ["refraction", "apparent_depth", "bent_pencil", "reflection", "incline", "pendulum", "projectile", "right_triangle", "convex_lens"] as const;
+export const DIAGRAM_TYPES = ["refraction", "apparent_depth", "bent_pencil", "reflection", "incline", "pendulum", "projectile", "right_triangle", "convex_lens", "journey"] as const;
 export type DiagramType = (typeof DIAGRAM_TYPES)[number];
 export const MEDIA = { air: 1, water: 4 / 3, glass: 1.5, diamond: 2.42 } as const;
 type Medium = keyof typeof MEDIA;
@@ -135,6 +135,29 @@ const draw: Record<DiagramType, (a: Args) => string[][]> = {
       [`line 4 ${axis} 156 ${axis}`, `blue ellipse 80 ${axis} 6 48`, `yellow arrow ${at(xo, axis, xo, axis - h)}`, `yellow label ${at(xo, axis + 11)} O`, `circle ${at(80 + f, axis)} 1.5`, `label ${at(80 + f, axis + (real ? -10 : 11))} F`],
       [`line ${at(xo, axis - h, 80, axis - h, ...one)}`, `line ${at(xo, axis - h, ...two)}`],
       [...(real ? [] : [`dash ${at(80, axis - h, xi, yi)}`, `dash ${at(xo, axis - h, xi, yi)}`]), `mint arrow ${at(xi, axis, xi, yi)}`, `mint label ${at(xi, axis + (real ? -10 : 11))} I`],
+    ];
+  },
+  // Motion along a straight line, to scale: one arrow per leg, then the displacement from start to finish.
+  journey(a) {
+    const p = a.positions ?? [0, 10, 0], unit = word(a, "unit", "m", 3);
+    if (!Array.isArray(p) || p.length < 2 || p.length > 4 || !p.every(v => typeof v === "number" && Math.abs(v) <= 1e6) || p.some((v, i) => i && v === p[i - 1]))
+      throw new DiagramError("positions must be 2 to 4 numbers, each different from the one before, e.g. [0, 10, 0].");
+    const lo = Math.min(...p), hi = Math.max(...p), x = (v: number) => 24 + 112 * (v - lo) / (hi - lo);
+    const stops = [...new Set<number>(p)], sorted = [...stops].sort((m, k) => m - k);
+    if (sorted.some((v, i) => i && x(v) - x(sorted[i - 1]) < 24)) throw new DiagramError("Two positions are too close together to draw to scale. Choose others.");
+    const places = Array.isArray(a.places) ? a.places : [];
+    const name = (v: number) => word({ place: places[p.indexOf(v)] }, "place", "ABCD"[stops.indexOf(v)], 8);
+    const size = (v: number) => `${Number(Math.abs(v).toPrecision(3))} ${unit}`;
+    const leg = (i: number) => {
+      const y = 54 - 17 * i, color = ["yellow", "blue", "red"][i];
+      return [`${color} arrow ${at(x(p[i]), y, x(p[i + 1]), y)}`, `${color} label ${at((x(p[i]) + x(p[i + 1])) / 2, y - 9)} ${size(p[i + 1] - p[i])}`];
+    };
+    const end = p[p.length - 1], net = end - p[0], label = `mint label 80 112 Net ${size(net)}`;
+    return [
+      ["line 12 66 148 66", ...stops.flatMap(v => [`circle ${at(x(v), 66)} 2`, `label ${at(x(v), 78)} ${name(v)}`]), ...leg(0)],
+      ...p.slice(2, -1).map((_, i) => leg(i + 1)),
+      // The net displacement comes with the final leg, so the tutor can't finish without it.
+      [...(p.length > 2 ? leg(p.length - 2) : []), net ? `mint arrow ${at(x(p[0]), 96, x(end), 96)}` : `mint circle ${at(x(end), 66)} 5`, label],
     ];
   },
 };
