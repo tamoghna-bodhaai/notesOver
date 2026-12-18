@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export type Recording = { src:string; cues:number[]; end:number };
@@ -33,6 +33,8 @@ export function BoardAudio({recording, onTime, onFailure}:{
       else if (e.name!=="AbortError") onFailure();
     });
   }
+  // Parent renders can replace onTime without changing the active recording.
+  const reportTime = useEffectEvent(onTime);
   useEffect(()=>{
     const el=audio.current!;
     let frame=0;
@@ -43,13 +45,13 @@ export function BoardAudio({recording, onTime, onFailure}:{
         const t=Math.min(end,Math.max(start,el.currentTime));
         if (t>=end) el.pause();
         setTime(t);
-        onTime(t);
+        reportTime(t);
       }
       frame=requestAnimationFrame(tick);
     }
     tick();
     return ()=>{cancelAnimationFrame(frame);el.pause();};
-  },[end,start,onTime]);
+  },[src,end,start]);
   return <div className="tb-audio">
     <audio ref={audio} src={src} preload="auto" onLoadedMetadata={()=>{seek(start);play();}}
       onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}

@@ -362,6 +362,11 @@ def tts(scene: dict, ref: Path, run: Path) -> Path:
 
 
 # ---------- stage 4: Manim codegen + render/repair ----------
+SCENE_RULES = """- Start with `from manim_kit import *`. Define exactly `class {cls}(Scene):` with `def construct(self):`. Use self inside construct, never reference a numbered Scene class there. No external files, images, sounds, or network.
+- Call self.play(..., run_time=seconds) directly with positive seconds. Do not define wrappers like play_for. Match the narration order and target {dur:.1f}s total. For a final hold use `remaining = {dur:.1f} - self.time`, then `if remaining > 0: self.wait(remaining)`.
+- Before the first reveal, place complete blocks together with `layout_content(diagram, equations, title=title)` (side by side) or `layout_content(upper, lower, title=title, direction=DOWN)`. It moves and fits the blocks in place. Keep each diagram and its labels in one VGroup. Animate the positioned objects, without shifting them again. Split dense content into successive reveals instead of shrinking text to unreadable sizes.
+- FadeOut old labels before reusing their space, or use ReplacementTransform. Keep all text readable, separated and inside the frame."""
+
 CODEGEN_PROMPT = """Write one Manim Community v0.22 scene for a 3Blue1Brown-style explainer.
 Full problem (for context):
 ---
@@ -373,9 +378,8 @@ Narration spoken during this scene (may be Hindi, Hinglish or Bengali; on-screen
 "{narration}"
 
 Rules:
-- Start with `from manim_kit import *` (re-exports all of manim plus colors BLUE_3B, YELLOW_3B, TEAL_3B, RED_3B, sizes FS_TITLE/FS_BODY/FS_SMALL/FS_LABEL, and layout helpers fit/card/stack/grid; dark background is preset).
-- Define exactly `class {cls}(Scene):`. No external files, images, sounds, or network.
-- Total animation time (run_times + waits) must be about {dur:.1f}s; pace animations to match the narration order, end with a self.wait to fill the remaining time.
+""" + SCENE_RULES + """
+- manim_kit re-exports Manim plus colors BLUE_3B, YELLOW_3B, TEAL_3B, RED_3B, sizes FS_TITLE/FS_BODY/FS_SMALL/FS_LABEL, and layout helpers fit/card/stack/grid. Dark background is preset.
 - Use MathTex/Tex for math (LaTeX works).
 - For matrices use Matrix (or MobjectMatrix), which spaces cells by their rendered dimensions; do not position entries by fixed coordinates. Fit the complete matrix into its region, and show fewer matrices at once if necessary to keep entries readable.
 - Layout (3Blue1Brown style — calm, spacious, consistent):
@@ -387,7 +391,7 @@ Rules:
 - Shared look (use these so all scenes match): `title_text("...")` for the scene title.
   * Function graphs: `ax, labels = graph_axes((x_min, x_max), f=f, x_label="x", y_label="f(x)", pi_ticks=True)` — the x-range MUST be exactly the domain you plot (negative values are fine; use pi_ticks=True for trig domains). Then `curve = plot(ax, f)` (clipped to the axes, so it can never leave the plot). Put points with `Dot(ax.c2p(x, f(x)))`.
   * P-V / physics plots: `ax, labels = pv_axes(x_max, y_max, x_step, y_step)` (starts at 0; pass x_min/y_min for negatives); curves with `path_between(ax, f, x0, x1, color)` (x1 may be smaller than x0, to follow the cycle direction) or `Line(ax.c2p(...), ax.c2p(...))`; direction with `direction_arrow(curve)`.
-  * Never plot a point or curve at an x outside the axes' x-range. Group `VGroup(ax, labels)`, fit it to its region (e.g. `fit(group, 7, 5)`), and place equations NEXT to the graph group (`.next_to(group, RIGHT)`), never on top of the axes or at hard-coded coordinates over it. The renderer rejects overlapping text.
+  * Never plot a point or curve at an x outside the axes' x-range. Include axes, labels, curves and points together in the diagram block before calling layout_content. Never place equations over the axes.
 - Known pitfalls: ParametricFunction/graphs have NO add_tip — use direction_arrow. Never index into ranges, axis numbers/labels, or submobjects by position you didn't create (no `ax.x_axis.numbers[3]`, no `range(...)[i]` beyond its length); compute points with ax.c2p. Fill areas with `ax.get_area(graph, x_range=...)` or a Polygon of c2p points.
 - Colors: use the named constants (BLUE_3B, TEAL_3B, YELLOW_3B, RED_3B, WHITE, GREY_B...). Never use set_color_by_tex / tex_to_color_map / substrings_to_isolate — color a whole MathTex, or build an equation from separate MathTex parts with .arrange(RIGHT) and color each part.
 - LaTeX: one MathTex per line of math; put spacing like \\qquad inside a single string; never use \\text with non-ASCII; no \\begin environments (MathTex is already in align*).
@@ -463,7 +467,8 @@ def scene_video(scene: dict, idx: int, problem: str, dur: float, run: Path, q: s
         failed = code_file.with_name(f"{code_file.stem}.fail{attempt + 1}.py")  # keep for debugging
         failed.write_text(code_file.read_text() + "\n# --- render error ---\n" + "".join(f"# {l}\n" for l in err.strip().splitlines()[-25:]))
         code_file.write_text(extract_code(chat(CODEGEN_MODEL, [{"role": "user", "content":
-            f"This Manim scene failed to render. Fix it and return the full corrected file in one ```python block.\n\n"
+            f"This Manim scene failed to render. Correct the failure while preserving the mathematics, visuals and narration timing. Return the full corrected file in one ```python block.\n"
+            f"{SCENE_RULES.format(cls=cls, dur=dur)}\n\n"
             f"```python\n{code_file.read_text()}```\n\nError:\n{err}"}], stage="repair", scene=scene["id"])))
     errors = [err.strip().splitlines()[-1][:200] if err else "?"]
     code_file.with_name(f"{code_file.stem}.fail{MAX_REPAIRS + 1}.py").write_text(code_file.read_text() + "\n# --- render error ---\n" + "".join(f"# {l}\n" for l in (err or "").strip().splitlines()[-25:]))
@@ -795,10 +800,16 @@ def build(a, run: Path):
               for i, s in enumerate(script["scenes"])]
     save_progress(stage="voicing", failed=False, error=None, scenes=[{"idx": i, "status": "pending", "duration": None} for i in range(len(scenes))])
 
-    # voicing: all narration first (in parallel) so scene durations are known up front
     n = len(scenes)
-    voiced = 0
+    voiced = animated = 0
     save_progress(sub=f"Recording narration for {n} scenes")
+
+    def update_counts():
+        # Called under _state. A late voice must never move progress back to voicing.
+        sub = f"Animated {animated} of {n} scenes"
+        if voiced < n:
+            sub += f" · Recorded {voiced} of {n} narrations"
+        save_progress(stage="animating", sub=sub)
 
     def voice(i):
         nonlocal voiced
@@ -807,39 +818,37 @@ def build(a, run: Path):
         with _state:
             voiced += 1
             progress["scenes"][i]["duration"] = round(dur + 0.4, 2)
-            save_progress(sub=f"Recorded narration for {voiced} of {n} scenes")
-        return audio, dur
+            update_counts()
+        return dur, animations.submit(animate, i, audio, dur)
 
-    voices = run_parallel(voice, n, TTS_PARALLEL)
-    audios, durs = [v[0] for v in voices], [v[1] for v in voices]
-    save_progress(stage="animating", sub=f"Animating {n} scenes")
-
-    # animating: every scene writes, renders and repairs its own animation in parallel
-    animated = 0
-
-    def animate(i):
+    def animate(i, audio, dur):
         nonlocal animated
         sc = scenes[i]
-        part = run / "parts" / f"{sc['id']}.mp4"; part.parent.mkdir(exist_ok=True)
+        part = run / "parts" / f"{sc['id']}.mp4"
         report = part.with_suffix(".quality.json")
         warnings = []
-        if not media_info(part, {"video", "audio"}, durs[i] + 0.4):
+        if not media_info(part, {"video", "audio"}, dur + 0.4):
             scene_status(i, "rendering")
-            vid = scene_video(sc, i, problem, durs[i], run, a.quality, warnings)
-            mux(vid, audios[i], durs[i], part, a.quality, warnings)
+            vid = scene_video(sc, i, problem, dur, run, a.quality, warnings)
+            mux(vid, audio, dur, part, a.quality, warnings)
         else:
-            if not media_info(part, {"video", "audio"}, durs[i] + 0.4, PROFILES[a.quality]):
-                normalize_legacy_part(part, a.quality, durs[i] + 0.4)
+            if not media_info(part, {"video", "audio"}, dur + 0.4, PROFILES[a.quality]):
+                normalize_legacy_part(part, a.quality, dur + 0.4)
             if report.exists():
                 warnings = json.loads(report.read_text())
         with _state:
             animated += 1
             scene_status(i, "done", qualityWarnings=warnings)
-            save_progress(sub=f"Animated {animated} of {n} scenes")
+            update_counts()
         return part
 
     (run / "parts").mkdir(exist_ok=True)
-    parts = run_parallel(animate, n, SCENE_PARALLEL)
+    # Hand off each recording immediately, freeing its TTS thread for the next scene.
+    # Drain both pools even on failure so successful parts remain available for retries.
+    with ThreadPoolExecutor(max_workers=SCENE_PARALLEL) as animations:
+        jobs = run_parallel(voice, n, TTS_PARALLEL)
+    durs = [dur for dur, _ in jobs]
+    parts = [future.result() for _, future in jobs]  # script order, not completion order
 
     save_progress(stage="finalizing", sub="Adding the opening card")
     study_text = prob.get("studyText")

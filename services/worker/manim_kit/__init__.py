@@ -58,6 +58,17 @@ def fit(m: Mobject, max_w: float = SAFE_W, max_h: float = SAFE_H) -> Mobject:
     return m.scale(k) if k < 1 else m
 
 
+def layout_content(*blocks, title=None, direction=RIGHT, buff=0.5) -> VGroup:
+    """Place complete blocks below the title before animating them, keeping their internal geometry."""
+    bottom, top = -SAFE_H / 2, SAFE_H / 2
+    if title is not None:
+        top = min(top, title.get_bottom()[1] - 0.3)
+    if top <= bottom:
+        raise ValueError("The title leaves no room for content. Shorten the title.")
+    group = VGroup(*blocks).arrange(direction, buff=buff)
+    return fit(group, SAFE_W, top - bottom).move_to(UP * ((top + bottom) / 2))
+
+
 def card(content: Mobject, color=BLUE_3B, pad: float = 0.25, min_w: float = 0) -> VGroup:
     """Rounded box sized to its content (not the other way round). Returns VGroup(box, content)."""
     box = SurroundingRectangle(content, buff=pad, corner_radius=0.12, color=color, stroke_width=2)
@@ -295,6 +306,16 @@ def _play(self, *a, **k):
     _check(self, f"animation #{_n[0]}"); _check_overlap(self, f"animation #{_n[0]}")
     return out
 Scene.play = _play
+
+
+class Scene(_m.Scene):
+    def wait(self, duration=DEFAULT_WAIT_TIME, stop_condition=None, frozen_frame=None):
+        # A computed narration remainder can be exactly zero. Keep one frame so the
+        # final reveal still renders and passes through the usual layout checks.
+        if duration == 0:
+            duration = 1 / config.frame_rate
+        return super().wait(duration, stop_condition=stop_condition, frozen_frame=frozen_frame)
+
 
 @_atexit.register
 def _dump():
